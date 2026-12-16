@@ -293,9 +293,15 @@
       ? '<a class="btn bx-btn-red bx-r-btn" href="' + esc(link) + '" rel="noopener">Buy ' + esc(r.s.name) + '</a>'
       : '<span class="btn btn-ghost bx-r-btn" role="button" aria-disabled="true">Opening soon</span>';
   }
+  // 2026-12-14: the strategy's own buying facts (what one script contains, the script that already holds it, the least
+  // TradingView plan), over its trial line and button. Nothing is printed for a strategy without such a fact.
+  function factsHtml(s) {
+    var f = A.facts ? A.facts(s) : [];
+    return f.length ? '<ul class="bx-c-facts">' + f.map(function (x) { return '<li>' + esc(x.line) + '</li>'; }).join('') + '</ul>' : '';
+  }
   function cardHtml(r) {
     return '<div class="bx-c-rec">' + (r.f ? '<p class="bx-note">Loading…</p>' : '<p class="bx-c-none">No figures published yet</p>') + '</div>' +
-      '<p class="bx-c-hyp">' + esc(HYPOTHETICAL) + '</p>' +
+      '<p class="bx-c-hyp">' + esc(HYPOTHETICAL) + '</p>' + factsHtml(r.s) +
       (A.isSoon(r.s) ? '' : (A.trialWords && A.trialWords(r.price) ? '<p class="bx-c-trial">' + esc(A.trialWords(r.price)) + '</p>' : '') +   // row E832: its trial, over its button
         '<div class="bx-c-buy">' + buyHtml(r) + '</div>');
   }

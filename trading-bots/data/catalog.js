@@ -14,6 +14,9 @@
 // tiers repeats each tier card of index.html, so the Strategies page can show the same tiers; aft_bots_publish.py refuses
 // to run if the two differ.
 // Each named strategy also needs its data file beside this one: data/<slug>.json, written by aft_bots_publish.py.
+// Three optional buying facts (2026-12-14), printed in the strategy's own view: contains is the list of slugs one script
+// holds; inside is the slug of the script that already holds this strategy; tv_plan is the least TradingView plan it
+// needs ("Premium"), set only when that is above the lowest paid plan.
 // Nothing else on the page has to change to name a strategy, price it or move it to another tier.
 // coming_soon set to true marks a strategy that is not released yet (row E754, replacing E736). It is an entry like any other:
 // it may carry a tier, a grade, a price and a data file with figures, in the same shape as a released one, and never a
@@ -323,6 +326,39 @@ window.AFT_BOTS_CATALOG = {
       tier: "ultimate",
       grade: 1,
       price: 797
+    },
+    {
+      slug: "causeway",
+      coming_soon: true,
+      name: "Causeway",
+      market_line: "MBT · Micro Bitcoin",
+      timeframe: "1-minute chart",
+      tier: "ultimate",
+      grade: 1,
+      price: 797,
+      contains: ["nightjar", "floodgate"]
+    },
+    {
+      slug: "nightjar",
+      coming_soon: true,
+      name: "Nightjar",
+      market_line: "MBT · Micro Bitcoin",
+      timeframe: "1-minute chart",
+      tier: "ultimate",
+      grade: 1,
+      price: 797,
+      inside: "causeway"
+    },
+    {
+      slug: "floodgate",
+      coming_soon: true,
+      name: "Floodgate",
+      market_line: "MBT · Micro Bitcoin",
+      timeframe: "1-minute chart",
+      tier: "supreme",
+      grade: 2,
+      price: 627,
+      inside: "causeway"
     }
   ]
 };
@@ -1022,6 +1058,93 @@ window.AFT_BOTS_CATALOG.figures = {
    "monthly_profit": "+$8,412.84",
    "trading_days": "236",
    "trade_frequency": "3 per day"
+  }
+ },
+ "causeway": {
+  "label": "Hypothetical backtest",
+  "window_from": "2026-01-01",
+  "window_to": "2026-12-15",
+  "run_date": "2026-12-16",
+  "start_capital_usd": 50000.0,
+  "net_profit_usd": 102120.0,
+  "profit_factor": 3.513,
+  "trades": 757,
+  "win_rate_pct": 73.45,
+  "max_drawdown_usd": 1401.75,
+  "return_on_drawdown": 72.85,
+  "avg_trade_usd": 134.9,
+  "monthly_profit_usd": 8510.0,
+  "trading_days": 249,
+  "trade_frequency": 3.0402,
+  "display": {
+   "net_profit": "+$102,120.00",
+   "profit_factor": "3.513",
+   "trades": "757",
+   "win_rate": "73.45%",
+   "max_drawdown_usd": "$1,401.75",
+   "return_on_drawdown": "72.85",
+   "avg_trade": "+$134.90",
+   "monthly_profit": "+$8,510.00",
+   "trading_days": "249",
+   "trade_frequency": "3 per day"
+  }
+ },
+ "nightjar": {
+  "label": "Hypothetical backtest",
+  "window_from": "2026-01-01",
+  "window_to": "2026-12-15",
+  "run_date": "2026-12-16",
+  "start_capital_usd": 25000.0,
+  "net_profit_usd": 82500.0,
+  "profit_factor": 4.089,
+  "trades": 340,
+  "win_rate_pct": 76.76,
+  "max_drawdown_usd": 1352.5,
+  "return_on_drawdown": 61.0,
+  "avg_trade_usd": 242.65,
+  "monthly_profit_usd": 6875.0,
+  "trading_days": 249,
+  "trade_frequency": 1.3655,
+  "display": {
+   "net_profit": "+$82,500.00",
+   "profit_factor": "4.089",
+   "trades": "340",
+   "win_rate": "76.76%",
+   "max_drawdown_usd": "$1,352.50",
+   "return_on_drawdown": "61.00",
+   "avg_trade": "+$242.65",
+   "monthly_profit": "+$6,875.00",
+   "trading_days": "249",
+   "trade_frequency": "1 per day"
+  }
+ },
+ "floodgate": {
+  "label": "Hypothetical backtest",
+  "window_from": "2026-01-01",
+  "window_to": "2026-12-15",
+  "run_date": "2026-12-16",
+  "start_capital_usd": 25000.0,
+  "net_profit_usd": 69527.5,
+  "profit_factor": 2.68,
+  "trades": 416,
+  "win_rate_pct": 71.15,
+  "max_drawdown_usd": 1461.25,
+  "return_on_drawdown": 47.58,
+  "avg_trade_usd": 167.13,
+  "monthly_profit_usd": 5793.96,
+  "trading_days": 249,
+  "trade_frequency": 1.6707,
+  "display": {
+   "net_profit": "+$69,527.50",
+   "profit_factor": "2.680",
+   "trades": "416",
+   "win_rate": "71.15%",
+   "max_drawdown_usd": "$1,461.25",
+   "return_on_drawdown": "47.58",
+   "avg_trade": "+$167.13",
+   "monthly_profit": "+$5,793.96",
+   "trading_days": "249",
+   "trade_frequency": "2 per day"
   }
  }
 };

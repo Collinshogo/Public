@@ -75,6 +75,9 @@
         <div class="cx-fld cx-inl"><label for="lp-MNQ">MNQ</label><div class="cx-lpr"><select id="lp-MNQ"></select><select id="lx-MNQ" class="cx-lx" aria-label="MNQ multiplier"></select></div></div>
         <div class="cx-fld cx-inl"><label for="lp-MES">MES</label><div class="cx-lpr"><select id="lp-MES"></select><select id="lx-MES" class="cx-lx" aria-label="MES multiplier"></select></div></div>
         <div class="cx-fld cx-inl"><label for="lp-MGC">MGC</label><div class="cx-lpr"><select id="lp-MGC"></select><select id="lx-MGC" class="cx-lx" aria-label="MGC multiplier"></select></div></div>
+        <div class="cx-fld cx-inl" hidden><label for="lp-MYM">MYM</label><div class="cx-lpr"><select id="lp-MYM"></select><select id="lx-MYM" class="cx-lx" aria-label="MYM multiplier"></select></div></div>
+        <div class="cx-fld cx-inl" hidden><label for="lp-M2K">M2K</label><div class="cx-lpr"><select id="lp-M2K"></select><select id="lx-M2K" class="cx-lx" aria-label="M2K multiplier"></select></div></div>
+        <div class="cx-fld cx-inl" hidden><label for="lp-MBT">MBT</label><div class="cx-lpr"><select id="lp-MBT"></select><select id="lx-MBT" class="cx-lx" aria-label="MBT multiplier"></select></div></div>
         <p class="cx-hint">One strategy per market, all in the same account. Each trades at its tested size times the multiplier beside it.</p>
       </fieldset>
 
@@ -90,6 +93,9 @@
         <div class="cx-fld cx-inl"><label for="wp-MNQ">MNQ</label><select id="wp-MNQ"></select></div>
         <div class="cx-fld cx-inl"><label for="wp-MES">MES</label><select id="wp-MES"></select></div>
         <div class="cx-fld cx-inl"><label for="wp-MGC">MGC</label><select id="wp-MGC"></select></div>
+        <div class="cx-fld cx-inl" hidden><label for="wp-MYM">MYM</label><select id="wp-MYM"></select></div>
+        <div class="cx-fld cx-inl" hidden><label for="wp-M2K">M2K</label><select id="wp-M2K"></select></div>
+        <div class="cx-fld cx-inl" hidden><label for="wp-MBT">MBT</label><select id="wp-MBT"></select></div>
         <p class="cx-hint">One account trades them all at once: every day counts all of their trades together, so the target, the loss limit and the drawdown apply to the combined balance.</p>
       </fieldset>
 
@@ -112,7 +118,7 @@
         <label for="lm">Margin per micro contract</label>
         <div class="cx-money"><span aria-hidden="true">$</span><input id="lm" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="lm-err lm-hint"></div>
         <p class="cx-err" id="lm-err" hidden></p>
-        <p class="cx-hint" id="lm-hint">Margin is set at $200 per micro contract by default, based on Tradovate’s margins (on Nov 21, 2026, Tradovate’s own day-trading margin for these micros was $50 to $200, and its initial margin, for a position held overnight, $1,933.80 to $4,360.16); change it to your broker’s rate.</p>
+        <p class="cx-hint" id="lm-hint">Margin is set at $200 per micro contract by default, based on Tradovate’s margins (on Dec 16, 2026, Tradovate’s own day-trading margin for these micros was $50 to $200, and its initial margin, for a position held overnight, $999.90 to $4,567.13); change it to your broker’s rate.</p>
       </div>
 
       <div class="cx-fld cx-live">

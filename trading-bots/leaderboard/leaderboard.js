@@ -111,7 +111,7 @@
     return i < 0 ? '' : '<span class="bx-tier" data-lvl="' + badgeFinish(i) + '">' + esc(LAD[i].name) + '</span>';
   }
   function colour(c) { return /^#[0-9a-f]{3,8}$/i.test(String(c)); }
-  var MKT = { MNQ: 'mnq', MGC: 'mgc', MES: 'mes' };
+  var MKT = { MNQ: 'mnq', MGC: 'mgc', MES: 'mes', MYM: 'mym', M2K: 'm2k', MCL: 'mcl', MBT: 'mbt' };
   function marketCode(s) { return s.chip || String(s.market_line || '').split(' · ')[0]; }
   function palette(s) {
     var g = s.lettering, out = ['--n:' + String(s.name).length], m = MKT[String(marketCode(s)).toUpperCase()];

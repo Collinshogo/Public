@@ -120,6 +120,11 @@
 .bx-c-none{margin:0;padding:14px;border:1px dashed var(--line2);border-radius:10px;background:var(--panel);color:var(--dim);font-size:15.5px}
 .bx-c-rec .bx-note{margin:0}
 .bx-c-hyp{margin:0;color:var(--dim);font-size:13.5px;line-height:1.4}
+/* 2026-12-14: the strategy's own buying facts, over its trial line and button */
+.bx-c-facts{margin:0;padding:0;list-style:none;color:var(--bright);font-size:14.5px;line-height:1.45}
+.bx-c-facts li{position:relative;margin:0;padding:0 0 0 15px;overflow-wrap:anywhere}
+.bx-c-facts li + li{margin-top:3px}
+.bx-c-facts li::before{content:"";position:absolute;left:1px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--red-soft)}
 .bx-r-btn{width:100%;min-height:44px;padding:8px 12px;font-size:15px}
 span.bx-r-btn{color:var(--dim);cursor:default}
 @media(min-width:640px){.bx-r-btn{width:220px}}

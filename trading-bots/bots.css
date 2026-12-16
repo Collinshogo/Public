@@ -21,6 +21,14 @@
   --mnq-0:#f2f6f3;--mnq:#8ea0ff;--mnq-2:#3ddc84;
   --mgc-0:#fff6dc;--mgc:#f7c948;--mgc-2:#ff8a3d;
   --mes-0:#f3ecff;--mes:#b57bff;--mes-2:#ff5a5f;
+  /* Four more markets (the owner's ask of 2026-12-11: every instrument keeps a colour of its own). Each sits in a colour
+     family no other market's name uses: MYM an ice cyan, M2K a lime green, MCL an ember orange, MBT a silver. The same
+     5.5:1 floor on the three backgrounds. A new market gets its three stops here and one entry in the MKT map of
+     bots.js, calculator/calc.js and leaderboard/leaderboard.js. */
+  --mym-0:#ecfdff;--mym:#19e6f7;--mym-2:#5cb8ff;
+  --m2k-0:#f5ffe1;--m2k:#8ae234;--m2k-2:#42d466;
+  --mcl-0:#fff1e8;--mcl:#ff8a52;--mcl-2:#ff5d47;
+  --mbt-0:#ffffff;--mbt:#d3dce8;--mbt-2:#8ea4bd;
   padding-bottom:calc(var(--bar-h) + env(safe-area-inset-bottom,0px));
 }
 /* keep anything scrolled or tabbed into view clear of the fixed selection bar */

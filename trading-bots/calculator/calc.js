@@ -111,7 +111,7 @@
   // Row E833 (the director's follow-up, 2026-11-22): a name's colours are its market's, as bots.js palette() has them
   // (row E802; bots.css: --mnq, --mgc, --mes, each with its light and end stops, on .bots); only a strategy on another
   // market keeps its own three colours from the catalog. marketCode() is bots.js's as it is.
-  var MKT = { MNQ: 'mnq', MGC: 'mgc', MES: 'mes' };
+  var MKT = { MNQ: 'mnq', MGC: 'mgc', MES: 'mes', MYM: 'mym', M2K: 'm2k', MCL: 'mcl', MBT: 'mbt' };
   function marketCode(s) { return s.chip || String(s.market_line || '').split(' \u00b7 ')[0]; }
   function palette(s) {
     var g = s.lettering, out = ['--n:' + String(s.name).length], m = MKT[String(marketCode(s)).toUpperCase()];
@@ -333,9 +333,11 @@
   Object.keys(DEF).forEach(function (k) { st[k] = DEF[k]; });
   // Row E780: the Live account mode keeps its own state (lv), so the Prop firm account mode and its address are exactly as
   // before; the address carries a=live and the live keys only in the Live account mode.
-  var MKTS = ['MNQ', 'MES', 'MGC'];
-  var lv = { on: false, s: { MNQ: '', MES: '', MGC: '' }, d: '', b: null, bSet: false,   // bSet: a starting balance was typed
-    x: { MNQ: 1, MES: 1, MGC: 1 }, m: 20000, mSet: false };   // row E797: a multiplier per market; the margin per micro (mSet: typed)
+  var MKTS = ['MNQ', 'MES', 'MGC', 'MYM', 'M2K', 'MBT'];
+  function perMkt(v) { var o = {}; MKTS.forEach(function (m) { o[m] = v; }); return o; }   // one value for every market
+  var HAS = {};   // market -> a loaded record trades it (set in build()); a market with none shows no picker
+  var lv = { on: false, s: perMkt(''), d: '', b: null, bSet: false,   // bSet: a starting balance was typed
+    x: perMkt(1), m: 20000, mSet: false };   // row E797: a multiplier per market; the margin per micro (mSet: typed)
   var MPM = 20000;   // row E797: $200 of margin per micro contract by default (the owner, 2026-11-21), based on Tradovate's margins
   var MAXC = 1000000000;   // $10,000,000
   // A box's text to whole cents: digits with at most two decimals, a $ and commas allowed. Anything else says why.
@@ -865,9 +867,9 @@
   }
 
   /* ---------- row E780: the Live account mode ---------- */
-  // One account holds one to three strategies, at most one per market, each at its tested size times the page's multiple
+  // One account holds at most one strategy per market (MKTS), each at its tested size times the page's multiple
   // (st.x, the Multiplier). Every amount is in whole cents.
-  function mktOf(rec) { var m = /([A-Z]{2,4})1!$/.exec(String((rec.d.test || {}).symbol || '')); return m && MKTS.indexOf(m[1]) >= 0 ? m[1] : ''; }
+  function mktOf(rec) { var m = /([A-Z0-9]{2,4})1!$/.exec(String((rec.d.test || {}).symbol || '')); return m && MKTS.indexOf(m[1]) >= 0 ? m[1] : ''; }
   function capC(rec) { var v = (rec.d.test || {}).start_capital_usd; return typeof v === 'number' && isFinite(v) && v > 0 ? cents(v) : null; }
   function liveSlugs() { return MKTS.map(function (m) { return lv.s[m]; }).filter(function (s) { return s && recs[s]; }); }
   // The range every picked record covers: from the latest test start to the earliest test end. The start dates are the
@@ -1082,7 +1084,7 @@
     MKTS.forEach(function (m) {
       var sel = F['wp' + m];
       if (!sel) return;
-      sel.closest('.cx-inl').hidden = m === mm;
+      sel.closest('.cx-inl').hidden = m === mm || !HAS[m];
       sel.value = by[m] || '';
       selTexts(sel);
     });
@@ -1092,8 +1094,11 @@
     margin: liveMargin };
 
   var liveCur = null, TEXTP = null, ldOut = '';
-  var LCOL = ['#8ea0ff', '#f5c542', '#c58cff'];
-  var LEAD_LIVE = 'Choose up to three strategies, one per market, and see how one account holding them all would have gone from a start date.';
+  var LCOL = ['#8ea0ff', '#f5c542', '#c58cff', '#19e6f7', '#8ae234', '#8ea4bd'];   // one per strategy held, in MKTS order: as many as MKTS
+  // The count is the markets that have a strategy to pick, in words: three until a strategy on a fourth market is listed.
+  var NUMW = ['', 'one', 'two', 'three', 'four', 'five', 'six'];
+  function pickWords() { var n = MKTS.filter(function (m) { return HAS[m]; }).length; return 'Choose up to ' + (NUMW[n] || String(n)) + ' strategies, one per market'; }
+  function leadLive() { return pickWords() + ', and see how one account holding them all would have gone from a start date.'; }
   // Row E797: the start date is the browser's calendar, limited to the first and last tested days every chosen record
   // covers (row E793's range). lv.d keeps the date as chosen (the address carries it); a date on which no chosen strategy
   // traded starts on the next tested day, and the note under the box says so.
@@ -1126,7 +1131,7 @@
     F.acct.value = lv.on ? 'live' : 'prop';
     grid.classList.toggle('is-live', lv.on);
     $('#rules-h').textContent = lv.on ? 'Your live account' : TEXTP.h2;
-    lead.textContent = lv.on ? LEAD_LIVE : TEXTP.lead;
+    lead.textContent = lv.on ? leadLive() : TEXTP.lead;
     MKTS.forEach(function (m) { F['lp' + m].value = lv.s[m]; lpTexts(F['lp' + m]); F['lx' + m].value = String(lv.x[m]); });
     var slugs = liveSlugs();
     fillLiveDates(slugs);
@@ -1139,18 +1144,18 @@
     var p = ['a=live', 'ls=' + liveSlugs().map(encodeURIComponent).join(',')];
     if (lv.d && liveCur && liveCur.res.span.days[0] !== lv.d) p.push('ld=' + lv.d);
     if (lv.bSet && lv.b) p.push('lb=' + plain(lv.b));
-    MKTS.forEach(function (m) { if (lv.x[m] !== 1) p.push('x' + m + '=' + lv.x[m]); });   // row E797: a multiplier per market
+    MKTS.forEach(function (m) { if (HAS[m] && lv.x[m] !== 1) p.push('x' + m + '=' + lv.x[m]); });   // row E797: a multiplier per market that has a picker
     if (lv.mSet && lv.m && lv.m !== MPM) p.push('mm=' + plain(lv.m));
     var h = '#' + p.join('&');
     if (location.hash !== h) { try { history.replaceState(null, '', h); } catch (e) { /* the view still works */ } }
   }
   // The address in the Live account mode: a=live, ls (the strategies), ld (the start date), lb (the starting balance),
-  // xMNQ, xMES and xMGC (row E797: each market's multiplier; an older link's one x applies to every market) and mm (the
+  // x plus a market's code, such as xMNQ (row E797: each market's multiplier; an older link's one x applies to every market) and mm (the
   // margin per micro contract). Without a=live the page is the Prop firm account mode, exactly as before.
   function readLive() {
     var raw = location.hash.replace(/^#/, ''), q = {}, reset = [];
-    lv.on = false; lv.s = { MNQ: '', MES: '', MGC: '' }; lv.d = ''; lv.b = null; lv.bSet = false;
-    lv.x = { MNQ: 1, MES: 1, MGC: 1 }; lv.m = MPM; lv.mSet = false;
+    lv.on = false; lv.s = perMkt(''); lv.d = ''; lv.b = null; lv.bSet = false;
+    lv.x = perMkt(1); lv.m = MPM; lv.mSet = false;
     raw.split('&').forEach(function (kv) {
       var i = kv.indexOf('=');
       if (i > 0) { try { q[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); } catch (e) { q[kv.slice(0, i)] = '\u0000'; } }
@@ -1411,6 +1416,8 @@
     }).join('');
     // row E780: the Account type choice and the Live account mode's boxes
     F.acct = $('#acct'); F.ld = $('#ld'); F.lb = $('#lb'); F.lm = $('#lm');
+    MKTS.forEach(function (m) { HAS[m] = order.some(function (s) { return mktOf(recs[s]) === m; }); });
+    $('#live-pick legend').textContent = pickWords();
     MKTS.forEach(function (m) {   // Collin 2026-11-23: the prop firm account's other markets
       var sel = F['wp' + m] = $('#wp-' + m);
       sel.innerHTML = '<option value="">None</option>' + order.filter(function (s) { return mktOf(recs[s]) === m; }).map(function (s) {
@@ -1431,6 +1438,7 @@
         return '<option value="' + esc(s) + '">' + esc(optText(recs[s])) + '</option>';
       }).join('');
       lpTexts(sel);
+      sel.closest('.cx-inl').hidden = !HAS[m];
       sel.addEventListener('change', function () { lv.s[m] = sel.value; lpTexts(sel); if (!lv.bSet) F.lb.value = plain(liveDefB(liveSlugs())); render(true); });
     });
     F.acct.addEventListener('change', function () { setAcct(F.acct.value === 'live'); });

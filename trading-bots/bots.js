@@ -162,7 +162,7 @@
   // strategy to another tier there changes its lettering everywhere on the page with no style edit.
   // Row E802: the colours are the strategy's market's (bots.css: --mnq, --mgc, --mes, each with its light and end stops);
   // only a strategy on another market keeps its own three colours from the catalog.
-  var MKT = { MNQ: 'mnq', MGC: 'mgc', MES: 'mes' };
+  var MKT = { MNQ: 'mnq', MGC: 'mgc', MES: 'mes', MYM: 'mym', M2K: 'm2k', MCL: 'mcl', MBT: 'mbt' };
   function palette(s) {          // [custom property, value] pairs for one name
     var g = s.lettering, out = [['--n', String(String(s.name).length)]], m = MKT[String(marketCode(s)).toUpperCase()];
     if (m) {
@@ -413,6 +413,20 @@
   var carded = (CAT.strategies || []).filter(function (s) { return onPage(s) && (inTier(s) || (isSoon(s) && (s.tier === null || s.tier === undefined))); });
   var shown = ON_LIST ? listed : carded;
   shown.forEach(function (s) { names[s.slug] = s.name; tiers[s.slug] = s.tier; slugs.push(s.slug); if (isSoon(s)) soon[s.slug] = s; });
+  // 2026-12-14: a strategy's own buying facts, from three optional catalog fields. contains: the slugs of the strategies
+  // one script holds. inside: the slug of the script that already holds this one. tv_plan: the least TradingView plan it
+  // needs, when that is above the lowest paid plan. A name is printed only for a strategy this page lists.
+  function listWords(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+  function facts(s) {
+    var out = [];
+    if (!s) return out;
+    var parts = (Array.isArray(s.contains) ? s.contains : []).map(function (x) { return names[x] || ''; }).filter(Boolean);
+    if (parts.length) out.push({ k: 'Contains', v: listWords(parts) + '. Do not run them beside it on the same account.', line: 'Contains ' + listWords(parts) + '. Do not run them beside it on the same account.' });
+    var book = typeof s.inside === 'string' ? (names[s.inside] || '') : '';
+    if (book) out.push({ k: 'Also inside', v: book + '. Do not run both on the same account.', line: 'Also inside ' + book + '. Do not run both on the same account.' });
+    if (typeof s.tv_plan === 'string' && /^[A-Za-z]+$/.test(s.tv_plan)) out.push({ k: 'TradingView plan', v: s.tv_plan + ' or higher', line: 'Needs TradingView ' + s.tv_plan + ' or higher.' });
+    return out;
+  }
 
   // The one mark of a coming-soon strategy: a small plain tag right after its name, read with the name.
   function soonTag(s) { return isSoon(s) ? '<span class="bx-cs"><span class="bx-vh">, </span>Coming soon</span>' : ''; }
@@ -896,7 +910,7 @@
 
     var what = '<section class="bx-part"><h3>The strategy</h3>' +
       dl([['Market', has(w.market_line) && esc(w.market_line)], ['Chart', has(w.timeframe) && esc(w.timeframe)],
-        ['Plan', tierWith(tiers[d.slug])], ['On its own', isSoon(own) ? 'Coming soon' : esc(ownPrice)]]) + '</section>';   // rows E758, E832: a coming-soon build is not sold on its own: "Coming soon" in place of a price
+        ['Plan', tierWith(tiers[d.slug])], ['On its own', isSoon(own) ? 'Coming soon' : esc(ownPrice)]].concat(facts(own).map(function (x) { return [x.k, esc(x.v)]; }))) + '</section>';   // rows E758, E832: a coming-soon build is not sold on its own: "Coming soon" in place of a price
 
     if (d.status !== 'figures') {
       sheetBody.innerHTML = '<div class="bx-nofig">' +
@@ -1212,7 +1226,7 @@
   })();
   window.AFT_BOTS = { named: named, listed: listed, isSoon: isSoon, soonTag: soonTag, plans: plans, ladder: ladder, nameSpan: nameSpan, grade: grade, finish: finish, esc: esc,
     usd: usd, day: day, tone: tone, dollars: dollars, retPct: retPct, priceWords: priceWords, dayWords: dayWords, monthItem: monthItem, dailyCals: dailyCals,
-    calcLink: calcLink, span: span, pf2: pf2, trialDays: TRIAL, trialWords: trialWords };   // row E832: the trial (bots-config.js trialDays)
+    calcLink: calcLink, span: span, pf2: pf2, trialDays: TRIAL, trialWords: trialWords, facts: facts };   // row E832: the trial (bots-config.js trialDays)
   load();
   render();
   if (stratGrid) slugs.forEach(function (slug) {
