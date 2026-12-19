@@ -43,7 +43,13 @@ window.AFT_BOTS_CONFIG = {
     "the-assay": "https://whop.com/checkout/plan_Y3xJlZBXd0zwF",
     "the-fix": "https://whop.com/checkout/plan_bR8PrCJzJ169m",
     "the-ingot": "https://whop.com/checkout/plan_r73qgrN3XufO4",
-    "the-print": "https://whop.com/checkout/plan_2Jfn3cs2VfYdR"
+    "the-print": "https://whop.com/checkout/plan_2Jfn3cs2VfYdR",
+    "night-watch": "https://whop.com/checkout/plan_EJsEmnpQRdCN2",
+    "moontide": "https://whop.com/checkout/plan_8pOHkYy2BVTkA",
+    "polaris": "https://whop.com/checkout/plan_2afCmwfdXqbLz",
+    "causeway": "https://whop.com/checkout/plan_DtB16AQPFcCJc",
+    "nightjar": "https://whop.com/checkout/plan_axUEJRaZaALSV",
+    "floodgate": "https://whop.com/checkout/plan_obteaIgbaVjsL"
   },
 
   // The cart's checkout (row E805's test: Whop charges several monthly plans together as one payment). true = the cart
