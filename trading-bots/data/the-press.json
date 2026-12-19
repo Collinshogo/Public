@@ -2,7 +2,7 @@
  "schema": "aft.strategy-performance/2",
  "slug": "the-press",
  "name": "The Press",
- "tier": "select",
+ "tier": "ultimate",
  "what": {
   "market_line": "MNQ · Micro Nasdaq",
   "timeframe": "1-minute chart"
