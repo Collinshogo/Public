@@ -420,10 +420,16 @@
   function facts(s) {
     var out = [];
     if (!s) return out;
-    var parts = (Array.isArray(s.contains) ? s.contains : []).map(function (x) { return names[x] || ''; }).filter(Boolean);
-    if (parts.length) out.push({ k: 'Contains', v: listWords(parts) + '. Do not run them beside it on the same account.', line: 'Contains ' + listWords(parts) + '. Do not run them beside it on the same account.' });
-    var book = typeof s.inside === 'string' ? (names[s.inside] || '') : '';
-    if (book) out.push({ k: 'Also inside', v: book + '. Do not run both on the same account.', line: 'Also inside ' + book + '. Do not run both on the same account.' });
+    var list = function (a) { return (Array.isArray(a) ? a : typeof a === 'string' ? [a] : []); };
+    var held = function (x) { return list(x && x.contains).concat(list(x && x.also_holds)); };   // a book's parts: slugs listed here, and names of parts that are not
+    var beside = function (a) { return a.length > 2 ? 'Do not run it beside any of them' : a.length > 1 ? 'Do not run it beside either of them' : 'Do not run both'; };
+    var acct = ' on the same account.', put = function (k, a, rest) { if (a.length) out.push({ k: k, v: listWords(a) + '. ' + rest + acct, line: k + ' ' + listWords(a) + '. ' + rest + acct }); };
+    put('Contains', list(s.contains).map(function (x) { return names[x] || ''; }).concat(list(s.also_holds)).filter(Boolean), 'Do not run them beside it');
+    var books = list(s.inside).map(function (x) { return names[x] || ''; }).filter(Boolean);
+    put('Also inside', books, beside(books));
+    // Two books that hold a strategy in common would trade it twice.
+    var twins = held(s).length ? shown.filter(function (o) { return o.slug !== s.slug && held(o).some(function (x) { return held(s).indexOf(x) >= 0; }); }).map(function (o) { return o.name; }) : [];
+    put('Shares strategies with', twins, beside(twins));
     if (typeof s.tv_plan === 'string' && /^[A-Za-z]+$/.test(s.tv_plan)) out.push({ k: 'TradingView plan', v: s.tv_plan + ' or higher', line: 'Needs TradingView ' + s.tv_plan + ' or higher.' });
     return out;
   }
