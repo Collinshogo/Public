@@ -312,6 +312,10 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
   .bx-strats[data-p4]>*{--fg-cols:minmax(0,1fr) 41px 30px 40px;--fix:142px}
   .bx-strats .bx-fg,.bx-strats .bx-fh{font-size:11px}
   .bx-strats .bx-arw,.bx-strats .bx-fh>span:last-child{display:none}
+  /* 2026-12-20: a coming-soon name's asterisk is smaller and raised here and the lettered names a hair closer, so the
+     card's widest name still holds beside its figures at the 11px floor */
+  .bx-strats .bx-star{font-size:.72em;margin-left:.04em;vertical-align:.32em}
+  .bx-srow .bx-sname.bx-wm:not([data-lvl="plain"]){letter-spacing:.03em}
 }
 /* Row E832 (addendum D): a list narrower than 250px (a window under about 333px wide that keeps 15px of it for a desktop
    scrollbar, or a phone under about 318px) is too narrow for the longest name at 11px beside its figures, so there the
@@ -326,10 +330,21 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 /* Row E816: a plan's coming-soon strategies stand under its released ones, in a box of their own inside the list's frame,
    headed by the "Coming soon" tag (the one mark: no line carries it). The box's inset (6px and its 1px edge) comes off its
    lines' own, so their figures stand in the head's columns. */
-.bx-soon{margin:2px 6px 6px;border:1px dashed var(--line2);border-radius:8px}
-.bx-soon-h{margin:0;padding:6px calc(var(--ul-pad) - 7px) 0;line-height:1}
-.bx-soon-h .bx-cs{margin:0}
-.bx-strats .bx-soon ul{padding:0 calc(var(--ul-pad) - 7px) 1px}
+/* 2026-12-20, the owner's ask: a plan's strategies stand by instrument. A group is headed by a small box with the instrument's
+   code in the instrument's colour (--mc, set by bots.js from the market colours above) and its name beside it; a thin
+   line parts the groups. A coming-soon strategy carries an asterisk right after its name, in plain bright type, and
+   the card says once under its list what the asterisk means. */
+.bx-strats ul ul{padding:0}
+.bx-mkg{margin:0;padding:0 0 3px}
+.bx-mkg+.bx-mkg{border-top:1px solid var(--line)}
+.bx-mkh{display:flex;align-items:center;gap:8px;min-width:0;margin:0;padding:10px 0 2px;line-height:1.2}
+.bx-mk{flex:none;display:inline-block;padding:1px 7px;border:1px solid var(--line2);border-radius:6px;color:var(--mc,var(--bright));
+  font-family:var(--sans);font-size:11.5px;font-weight:700;letter-spacing:.05em;line-height:1.5;white-space:nowrap}
+@supports (color:color-mix(in srgb,red,blue)){.bx-mk{border-color:color-mix(in srgb,var(--mc,#9aa3b8) 55%,transparent)}}
+.bx-mkn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dim);font-size:12.5px;font-weight:600}
+.bx-star{margin-left:.12em;font-family:var(--sans);font-weight:700;letter-spacing:0;text-transform:none;color:var(--bright);-webkit-text-fill-color:var(--bright)}
+.bx-starnote{margin:0;padding:4px var(--ul-pad) 4px;border-top:1px solid var(--line);font-size:12px;line-height:1.35;color:var(--dim)}
+.bx-starnote .bx-star{margin:0 2px 0 0}
 .bx-srow{display:flex;min-width:0;max-width:100%;margin:0}
 .bots .bx-slink{display:flex;align-items:center;gap:6px;min-width:0;min-height:40px;box-sizing:border-box;padding:0;border:0;border-radius:6px;background:none;color:var(--bright);font-weight:600;white-space:nowrap}
 .bots .bx-slink:hover{text-decoration:none}
@@ -820,3 +835,67 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bots .bx-cal td.is-loss{background:rgba(255,107,107,.10);border-color:rgba(255,107,107,.45)}
 .bots .bx-cal td i{display:block;font-style:normal;font-size:10px;color:var(--dim)}
 .bots .bx-cal td b{display:block;font-size:11px;font-weight:600;text-align:right;white-space:nowrap}
+
+/* 2026-12-20, the owner's ask: the page opens on results (index.html, #bx-top; bots.js fills it from the catalog's leaders).
+   Two boards, one over the other on a phone and side by side from 760 px: a label and its dates, then three lines,
+   each a place, the name in its lettering over its instrument's code in small letters, the period's return on
+   drawdown and its profit. On a narrow board the
+   profit stands under the return; from 470 px of board they share the line. The lists keep the height of their three
+   lines before the script has run, so nothing below them moves. */
+.bx-top{padding:14px 0 12px;border-bottom:1px solid var(--line);
+  background:radial-gradient(90% 150% at 100% 0,rgba(225,25,30,.17),rgba(225,25,30,0) 62%),var(--bg)}
+.bx-top[hidden],.bx-tb[hidden]{display:none}
+.bx-top-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.bx-top-t{margin:0;font-family:var(--display);font-size:21px;font-weight:800;line-height:1.1;letter-spacing:-.015em;color:var(--bright)}
+.bots .bx-top-all{flex:none;color:var(--red-soft);font-size:14px;font-weight:600;white-space:nowrap}
+.bx-top-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:10px}
+.bx-tb{container-type:inline-size;min-width:0;padding:10px 14px 4px;border:1px solid var(--line2);border-top-color:var(--red-brand);border-radius:14px;
+  background:var(--panel);box-shadow:inset 0 1px 0 var(--red-brand)}
+.bx-tb-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 3px;line-height:1.3}
+.bx-tb-k{color:var(--red-soft);font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.bx-tb-k::before{content:"";display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:var(--red-edge);vertical-align:1px}
+.bx-tb-d{color:var(--bright);font-size:14px;font-weight:600;white-space:nowrap}
+.bx-tb-l{list-style:none;margin:0;padding:0;min-height:152px}
+.bx-tr{margin:0;padding:0}
+.bx-tr+.bx-tr{border-top:1px solid var(--line)}
+.bots .bx-tr-a{display:grid;grid-template-columns:24px minmax(0,1fr) auto;grid-template-areas:"k n v" "k n p";align-items:center;column-gap:10px;row-gap:1px;
+  min-height:50px;box-sizing:border-box;padding:5px 0;color:inherit;text-decoration:none}
+.bots .bx-tr-a:hover{text-decoration:none;background:rgba(255,255,255,.035)}
+.bx-tr-k{grid-area:k;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#2a2f41;color:var(--bright);
+  font-family:var(--display);font-size:13px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.bx-tr[data-r="1"] .bx-tr-k{background:#f7c948;color:#15161d}
+.bx-tr[data-r="2"] .bx-tr-k{background:#cdd5e4;color:#15161d}
+.bx-tr[data-r="3"] .bx-tr-k{background:#d9925b;color:#15161d}
+.bx-tr-n{grid-area:n;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0}
+.bx-tr-n .bx-sname.bx-wm{max-width:100%;font-size:clamp(12px,4.5cqw,16px);line-height:1.3;letter-spacing:.06em}
+.bx-tr-n .bx-sname.bx-wm[data-lvl="plain"]{font-size:clamp(13px,4.9cqw,16.5px);letter-spacing:-.01em}
+.bx-tr-n .bx-sname.bx-wm:not([data-bolt]){overflow:hidden;text-overflow:ellipsis}
+.bx-tr-n .bx-nt{flex-wrap:wrap;gap:2px 8px}
+.bx-tr-n .bx-cs{font-size:11px;padding:0 6px}
+.bx-tr-m{display:flex;align-items:baseline;min-width:0;max-width:100%;color:var(--dim);font-size:11.5px;line-height:1.2;white-space:nowrap}
+.bx-tr-mk{color:var(--mc,var(--dim));font-size:11px;font-weight:700;letter-spacing:.08em}
+.bx-tr-e{color:var(--dim);font-size:11.5px;line-height:1.2;white-space:nowrap}
+.bx-tr-mk+.bx-tr-e::before{content:"\00b7";margin:0 5px}
+.bx-tr-v{grid-area:v;justify-self:end;align-self:end;color:var(--bright);font-family:var(--display);font-size:20px;font-weight:800;line-height:1.05;letter-spacing:-.01em;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.bx-tr-v small{margin-left:4px;color:var(--dim);font-family:var(--sans);font-size:10.5px;font-weight:600;letter-spacing:.04em}
+.bx-tr-p{grid-area:p;justify-self:end;align-self:start;font-family:var(--sans);font-size:13px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bx-top-note{margin:8px 0 0;color:var(--dim);font-size:12px;line-height:1.4}
+@container (min-width:470px){
+  .bots .bx-tr-a{grid-template-columns:24px minmax(0,1fr) auto 122px;grid-template-areas:"k n p v";min-height:46px}
+  .bx-tr-v,.bx-tr-p{align-self:center}
+  .bx-tr-p{font-size:14px}
+  .bx-tb-l{min-height:140px}
+}
+@media(min-width:760px){
+  .bx-top{padding:18px 0 14px}
+  .bx-top-t{font-size:24px}
+  .bx-top-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:12px}
+  .bx-top[data-one] .bx-top-grid{grid-template-columns:minmax(0,1fr)}
+  .bx-tb{padding:12px 18px 5px}
+}
+/* from 900 px the hero is one screen with the video behind it (index.html): under the results block it is shorter by
+   the block's height (about 280 px there), never under the height its own lines need */
+@media(min-width:900px){
+  .bx-top:not([hidden])+.bx-hero .bx-hero-in{--bx-off:440px;--bx-min:380px}
+}

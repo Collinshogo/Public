@@ -75,7 +75,9 @@
      bright part. The hypothetical line is the last line under the buttons, as on a phone: over the scrim (at least
      .86 there), so no chart label shows through it. */
   .bx-hero{padding:0;container-type:inline-size}
-  .bx-hero-in{--bx-h:max(520px,min(100vh - 160px,100cqw * 662 / 1388));
+  /* 2026-12-20, the owner's ask: under the results block (bots.css: --bx-off, --bx-min) the hero is shorter by the block's height,
+     so its buttons and its hypothetical line stay on the first screen. */
+  .bx-hero-in{--bx-h:max(var(--bx-min,520px),min(100vh - var(--bx-off,160px),100cqw * 662 / 1388));
     --bx-s:max(100cqw / 1388,var(--bx-h) / 662);
     --bx-wr:min(100cqw - 1.02625 * var(--bx-h) - 40px,100cqw * .85 - var(--bx-s) * 314.8 - 200px);
     --bx-col:calc(var(--bx-wr) - 20px - max(0px,(100cqw - 1160px) / 2));
@@ -100,10 +102,10 @@
    to about 1.3 (still over 44 px on screen), and its top is divided by the same .7, which its own zoom multiplies back,
    so it still sits 16 px under the caption strip; the hypothetical line is set at .7 of its size, as in A. */
 @media(min-width:2300px){
-  .bx-hero-in{--bx-h:max(520px,min(100vh / 1.3 - 160px,100cqw * 662 / 1388))}
+  .bx-hero-in{--bx-h:max(var(--bx-min,520px),min(100vh / 1.3 - var(--bx-off,160px),100cqw * 662 / 1388))}
 }
 @media(min-width:3200px){
-  .bx-hero-in{--bx-h:max(300px,min(100vh / 1.9 - 160px,100cqw * 662 / 1388))}
+  .bx-hero-in{--bx-h:max(300px,min(100vh / 1.9 - var(--bx-off,160px),100cqw * 662 / 1388))}
   .bx-hero-snd{zoom:.7;top:calc((var(--bx-s) * 128 + 16px) / .7)}
   .bx-hero-in .bx-hyp{font-size:8.75px}
 }
@@ -113,20 +115,22 @@
 <meta property="og:title" content="All Fluence Trading — AFT Trading Bots">
 <meta property="og:description" content="Automated futures strategies for TradingView, built on the All Fluence method. Sold in three monthly plans.">
 <meta property="og:url" content="https://allfluencetrading.com/trading-bots/">
-<meta property="og:image" content="https://allfluencetrading.com/assets/og-trading-bots-2026-11-22.png">
+<meta property="og:image" content="https://allfluencetrading.com/assets/og-top5-2026-11-65b09e74.png">
+<meta property="og:image:alt" content="Top 5 AFT Trading Bots strategies for November 2026 by return on drawdown: Continuum 2,187%, Grand Junction 1,671%, Midas 1,572%, Highline 1,403%, Keystone 1,397%. Hypothetical backtests.">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="All Fluence Trading — AFT Trading Bots">
 <meta name="twitter:description" content="Automated futures strategies for TradingView, built on the All Fluence method. Sold in three monthly plans.">
-<meta name="twitter:image" content="https://allfluencetrading.com/assets/og-trading-bots-2026-11-22.png">
+<meta name="twitter:image" content="https://allfluencetrading.com/assets/og-top5-2026-11-65b09e74.png">
+<meta name="twitter:image:alt" content="Top 5 AFT Trading Bots strategies for November 2026 by return on drawdown: Continuum 2,187%, Grand Junction 1,671%, Midas 1,572%, Highline 1,403%, Keystone 1,397%. Hypothetical backtests.">
 <script src="/config.js"></script>
 <script src="/tracking.js" defer></script>
 <link rel="stylesheet" href="/trading-bots/nav.css">
 <script src="/trading-bots/nav.js" defer></script>
 <link rel="stylesheet" href="/trading-bots/cart.css">
 <script src="/trading-bots/cart.js" defer></script>
-<meta name="description" content="AFT Trading Bots: automated MNQ, MGC, MES and MBT futures strategies for TradingView, built on the All Fluence method and sold in three monthly plans.">
+<meta name="description" content="AFT Trading Bots: automated MNQ, MGC, MES, MBT and MYM futures strategies for TradingView, built on the All Fluence method and sold in three monthly plans.">
 </head>
 <body class="bots">
 
@@ -148,6 +152,25 @@
 </header>
 
 <main>
+
+<!-- 2026-12-20, the owner's ask: the page opens on results. Two boards from the catalog's leaders (data/catalog.js, written by the
+     records tool by the leaderboard's own rule): the newest week in the records and the last full month, three lines
+     each. The page script (bots.js) fills the lines, the dates and the two labels; the frames stand here so nothing
+     moves when it does. With no leaders the section is taken away. Its title is not a heading: the page's first
+     heading is still its h1. -->
+<section class="bx-top" id="bx-top" aria-label="Top strategies">
+  <div class="wrap">
+    <div class="bx-top-head">
+      <p class="bx-top-t">Top strategies</p>
+      <a class="bx-top-all" href="leaderboard/">Full leaderboard<span aria-hidden="true"> ›</span></a>
+    </div>
+    <div class="bx-top-grid">
+      <div class="bx-tb" data-board="week"><p class="bx-tb-h"><span class="bx-tb-k">Latest week</span><span class="bx-tb-d"></span></p><ol class="bx-tb-l"></ol></div>
+      <div class="bx-tb" data-board="month"><p class="bx-tb-h"><span class="bx-tb-k">Last month</span><span class="bx-tb-d"></span></p><ol class="bx-tb-l"></ol></div>
+    </div>
+    <p class="bx-top-note">Hypothetical backtest results, ranked by return on drawdown (RoDD). Not live trading.</p>
+  </div>
+</section>
 
 <section class="bx-hero">
   <div class="wrap bx-hero-in">
@@ -365,7 +388,7 @@
       </details>
       <details>
         <summary>Are the figures on this page real results?</summary>
-        <p>No. Each strategy's full record is labelled hypothetical backtest. A backtest is hypothetical and does not represent actual trading.</p>
+        <p>Yes. These are real strategy backtest results, taken from TradingView's Strategy Tester. They are not live trading results: a backtest is hypothetical and does not represent actual trading.</p>
       </details>
     </div>
     <p class="bx-cta bx-cta-end"><a class="btn btn-ghost" href="/master-trader/" data-ev="content" data-name="bots-home">See the Master Traders</a></p>

@@ -432,10 +432,12 @@
     var n = '<span class="bx-sname bx-wm"' + lettering(s) + '>' + esc(s.name) + sheen(s) + '</span>';
     return isSoon(s) ? '<span class="bx-nt">' + n + soonTag(s) + '</span>' : n;
   }
-  // Row E816: a plan card's line shows the name alone, so the line keeps to one row at every width; a coming-soon line
-  // sits in the card's "Coming soon" box and reads ", Coming soon" after the name, as the tag did.
+  // Row E816: a plan card's line shows the name alone, so the line keeps to one row at every width. 2026-12-20, the owner's ask:
+  // a coming-soon line carries an asterisk right after its name (inside the name, so it is never cut off) and reads
+  // ", coming soon"; the card says once, under its list, what the asterisk means.
   function rowName(s) {
-    return '<span class="bx-sname bx-wm"' + lettering(s) + '>' + esc(s.name) + sheen(s) + '</span>' + (isSoon(s) ? '<span class="bx-vh">, Coming soon</span>' : '');
+    return '<span class="bx-sname bx-wm"' + lettering(s) + '>' + esc(s.name) +
+      (isSoon(s) ? '<span class="bx-star" aria-hidden="true">*</span><span class="bx-vh">, coming soon</span>' : '') + sheen(s) + '</span>';
   }
 
   // Tier cards (row E803): one line per named strategy, in the catalog's order: its name, its return on drawdown (row E815:
@@ -462,32 +464,46 @@
     var ok = f && typeof f.net_profit_usd === 'number' && typeof f.max_drawdown_usd === 'number' && f.max_drawdown_usd > 0 && typeof f.profit_factor === 'number';
     var ret = ok ? retPct(f.net_profit_usd, f.max_drawdown_usd) : null, pf = ok ? half(f.profit_factor, 2) : '';
     // row E832 (BRAND-62, DP-078 c): a coming-soon strategy shows no price until it can be bought; its line stands in the
-    // card's box headed "Coming soon" and reads ", Coming soon" after its name
+    // card with an asterisk and reads ", coming soon" after its name
     var pr = !isSoon(s) && typeof s.price === 'number' && s.price > 0 ? s.price : null;
     return '<span class="bx-fg" data-fig="rod"' + (ret ? ' data-v="' + ret.t + '"' : '') + '><span class="bx-vh">, return on drawdown </span>' + (ret ? ret.t : dash) + '</span>' +
       '<span class="bx-fg" data-fig="pf"' + (ok ? ' data-v="' + pf + '"' : '') + '><span class="bx-vh">, profit factor </span>' + (ok ? pf : dash) + '</span>' +
       '<span class="bx-fg bx-fg-p" data-fig="price"' + (pr ? ' data-v="' + pr + '"' : '') + '>' +
       (pr ? '<span class="bx-vh">, on its own </span>$' + pr.toLocaleString('en-US') + '<span class="bx-fg-u">/mo</span>' : '') + '</span>';
   }
-  // Row E816: the released strategies first; the plan's coming-soon ones in a box under them, inside the same list frame,
-  // headed "Coming soon", one a line with the same figures. A plan with no coming-soon strategy has no box.
-  named.forEach(function (s) {
-    var ul = $('[data-tier-list="' + s.tier + '"]');
-    if (!ul) return;
-    if (isSoon(s)) {
-      var box = $('[data-soon-list="' + s.tier + '"]');
-      if (!box) {
-        ul.insertAdjacentHTML('afterend', '<div class="bx-soon"><p class="bx-soon-h" aria-hidden="true"><span class="bx-cs">Coming soon</span></p>' +
-          '<ul data-soon-list="' + esc(s.tier) + '"></ul></div>');
-        box = $('[data-soon-list="' + s.tier + '"]');
-      }
-      ul = box;
-    }
-    var li = document.createElement('li');
-    li.className = 'bx-srow';
-    li.setAttribute('data-lvl', finish(s.tier));
-    li.innerHTML = '<a class="bx-slink" href="#' + s.slug + '">' + rowName(s) + figCells(s) + '<span class="bx-arw" aria-hidden="true">›</span></a>';
-    ul.appendChild(li);
+  // 2026-12-20, the owner's ask: a plan card lists its strategies by instrument. Each instrument the plan has a strategy on is a
+  // group headed by a small box with the instrument's code in its colour and its name beside it (from the catalog's
+  // market_line); the instruments stand in one fixed order on every card, an instrument this list does not know after
+  // them. Inside a group the released strategies come first, in the catalog's order, then the coming-soon ones, each
+  // with its asterisk (rowName). This replaces the "Coming soon" box of row E816.
+  var MARKET_ORDER = ['MNQ', 'MGC', 'MES', 'MBT', 'MYM', 'M2K', 'MCL'];
+  function marketName(s) { var p = String(s.market_line || '').split(' \u00b7 '); return p.length > 1 ? p.slice(1).join(' \u00b7 ') : ''; }
+  function marketPlace(m) { var i = MARKET_ORDER.indexOf(String(m).toUpperCase()); return i < 0 ? MARKET_ORDER.length : i; }
+  $$('[data-tier-list]').forEach(function (ul) {
+    var tier = ul.getAttribute('data-tier-list'), groups = [], at = {};
+    named.forEach(function (s) {
+      if (s.tier !== tier) return;
+      var m = marketCode(s) || '';
+      if (!Object.prototype.hasOwnProperty.call(at, m)) { at[m] = groups.length; groups.push({ m: m, name: marketName(s), list: [] }); }
+      groups[at[m]].list.push(s);
+    });
+    groups.map(function (g, i) { g.i = i; return g; }).sort(function (a, b) { return marketPlace(a.m) - marketPlace(b.m) || a.i - b.i; }).forEach(function (g) {
+      var key = MKT[String(g.m).toUpperCase()];
+      var li = document.createElement('li');
+      li.className = 'bx-mkg';
+      li.setAttribute('data-market', g.m);
+      li.innerHTML = '<p class="bx-mkh"><span class="bx-mk"' + (key ? ' style="--mc:var(--' + key + ')"' : '') + '>' + esc(g.m) + '</span>' +
+        (g.name ? '<span class="bx-mkn">' + esc(g.name) + '</span>' : '') + '</p><ul class="bx-mkl"></ul>';
+      var inner = $('.bx-mkl', li);
+      g.list.filter(function (s) { return !isSoon(s); }).concat(g.list.filter(isSoon)).forEach(function (s) {
+        var row = document.createElement('li');
+        row.className = 'bx-srow';
+        row.setAttribute('data-lvl', finish(s.tier));
+        row.innerHTML = '<a class="bx-slink" href="#' + s.slug + '">' + rowName(s) + figCells(s) + '<span class="bx-arw" aria-hidden="true">›</span></a>';
+        inner.appendChild(row);
+      });
+      ul.appendChild(li);
+    });
   });
 
   // What a tier saves against buying its strategies one by one (row E803): the one-by-one total, struck through, before
@@ -518,12 +534,12 @@
     if (a[0] === b[0] && a[1] === b[1]) return MON[Number(a[1]) - 1] + ' ' + Number(a[2]) + '\u2013' + Number(b[2]) + ', ' + a[0];
     return day(u[0]) + ' \u2013 ' + day(u[u.length - 1]);
   }
-  // Row E816: the head and the dates cover the coming-soon box too: the head over the first list, the dates under the box.
+  // The head stands over the list and the dates under it; a card with a coming-soon strategy says under its list what
+  // the asterisk means (2026-12-20, the owner's ask), before the dates.
   // In a narrow list the lines leave out their "/mo" (bots.css). Row E827 item 16: its price column's head reads "Price",
   // as on desktop; "$/mo" beside the performance figures read as monthly profit.
   $$('[data-tier-list]').forEach(function (ul) {
-    var box = ul.nextElementSibling && ul.nextElementSibling.classList.contains('bx-soon') ? ul.nextElementSibling : null;
-    var links = $$('.bx-slink', ul).concat(box ? $$('.bx-slink', box) : []);
+    var links = $$('.bx-slink', ul);
     var fs = links.map(function (a) { return FIGS[a.getAttribute('href').slice(1)]; }).filter(function (f) { return f && f.window_from && f.window_to; });
     if (!links.length) return;
     // A list with an own price of four digits ("$1,012") gets a wider price column (bots.css, data-p4), so the price
@@ -532,10 +548,12 @@
     if (st4 && $$('.bx-fg-p[data-v]', ul).some(function (e) { return Number(e.getAttribute('data-v')) >= 1000; })) st4.setAttribute('data-p4', '');
     ul.insertAdjacentHTML('beforebegin', '<p class="bx-fh" aria-hidden="true"><span class="bx-fh-rod" title="Return on drawdown">Return on drawdown</span><span title="Profit factor">PF</span>' +
       '<span><span class="bx-fh-pw">Price</span><span class="bx-fh-pn">Price</span></span><span></span></p>');
+    var last = ul;
+    if ($('.bx-star', ul)) { ul.insertAdjacentHTML('afterend', '<p class="bx-starnote" aria-hidden="true"><span class="bx-star">*</span> Coming soon</p>'); last = ul.nextElementSibling; }
     if (!fs.length) return;
     var from = span(fs.map(function (f) { return f.window_from; })), to = span(fs.map(function (f) { return f.window_to; }));
     if (from.slice(-6) === to.slice(-6) && from.indexOf('\u2013') < 0) from = from.slice(0, -6);   // one year: said once, at the end
-    (box || ul).insertAdjacentHTML('afterend', '<p class="bx-hypo">Hypothetical backtest, ' + from + ' to ' + to + '</p>');
+    last.insertAdjacentHTML('afterend', '<p class="bx-hypo">Hypothetical backtest, ' + from + ' to ' + to + '</p>');
   });
   // Row E816: a plan line's name takes the size at which its card's widest name fits beside the figures: --pr-k is that
   // name's width per pixel of font, and bots.css works the size out from the list's width. The lists' letter spacing
@@ -550,6 +568,8 @@
         if (!t || t.nodeType !== 3 || !(f > 0)) return;
         r = document.createRange();
         r.selectNodeContents(t);
+        var star = $('.bx-star', nm);
+        if (star) r.setEndAfter(star);        // a coming-soon name is measured with its asterisk
         widest = Math.max(widest, r.getBoundingClientRect().width / f);
       });
       if (widest > 0) st.style.setProperty('--pr-k', (0.97 / widest).toFixed(5));
@@ -1187,6 +1207,73 @@
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(redraw, 120);
   });
+
+
+  /* ---------- the page opens on results (2026-12-20, the owner's ask) ---------- */
+  // Two boards from the catalog's leaders (data/catalog.js; the records tool writes them by the leaderboard's own rule):
+  // the newest week in the records and the last full month, three lines each. A line is the strategy's name in its
+  // lettering, its return on drawdown for the period (the period's profit over the record's max drawdown, printed as
+  // the leaderboard prints it) and the period's profit; it opens the strategy. A week's line whose record stops before
+  // the week's Friday says so. The labels follow the calendar in New York: "This week" until the Sunday after the
+  // week's Friday, then "Latest week"; "Last month" while the board's month is the month before this one. Nothing is
+  // typed here; a board with no line is taken away, and with no board the section is.
+  // Under each name stands its instrument's code in small letters, in the instrument's colour (2026-12-20, the
+  // owner's ask); a week's line that stops early says so beside it.
+  (function () {
+    var box = $('#bx-top'), L = CAT.leaders;
+    if (!box) return;
+    var bySlug = {};
+    (CAT.strategies || []).forEach(function (s) { if (s && s.slug) bySlug[s.slug] = s; });
+    var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    function isDay(d) { return /^\d{4}-\d{2}-\d{2}$/.test(String(d)); }
+    function shortDay(d) { return MON[Number(d.slice(5, 7)) - 1] + ' ' + Number(d.slice(8)); }
+    function daySpan(a, b) {        // "Dec 14–18, 2026", "Nov 30 – Dec 4, 2026"
+      return (a.slice(0, 7) === b.slice(0, 7) ? shortDay(a) + '\u2013' + Number(b.slice(8)) : shortDay(a) + ' \u2013 ' + shortDay(b)) + ', ' + b.slice(0, 4);
+    }
+    function addDays(d, n) { return new Date(Date.UTC(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1, Number(d.slice(8)) + n)).toISOString().slice(0, 10); }
+    var today = '';
+    try { today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); } catch (e) { /* an older browser */ }
+    if (!isDay(today)) today = '';
+    // the leaderboard's own figures: a whole percent with a thousands separator, and the profit with its sign and cents
+    function pct(p) { var r = Math.round(Math.abs(p)); return (p < 0 && r > 0 ? MINUS : '') + r.toLocaleString('en-US') + '%'; }
+    function lines(b, kind) {
+      return ((b && b.rows) || []).slice(0, 3).map(function (r, i) {
+        var s = bySlug[r.slug], f = FIGS[r.slug];
+        if (!s || typeof r.pnl_usd !== 'number' || !isFinite(r.pnl_usd)) return '';
+        var dd = f && typeof f.max_drawdown_usd === 'number' && f.max_drawdown_usd > 0 ? f.max_drawdown_usd : null;
+        var p = dd ? r.pnl_usd / dd * 100 : null, c = Math.round(r.pnl_usd * 100);
+        var part = [isDay(r.from) ? 'from ' + shortDay(r.from) : '', isDay(r.to) ? 'to ' + shortDay(r.to) : ''].filter(Boolean).join(' ');
+        var mk = marketCode(s) || '', mkey = MKT[String(mk).toUpperCase()];
+        return '<li class="bx-tr" data-r="' + (i + 1) + '"><a class="bx-tr-a" href="#' + esc(s.slug) + '">' +
+          '<span class="bx-tr-k"><span class="bx-vh">Place </span>' + (i + 1) + '<span class="bx-vh">: </span></span>' +
+          '<span class="bx-tr-n">' + nameSpan(s) + (mk || part ? '<span class="bx-tr-m">' +
+            (mk ? '<span class="bx-tr-mk"' + (mkey ? ' style="--mc:var(--' + mkey + ')"' : '') + '><span class="bx-vh">, </span>' + esc(mk) + '</span>' : '') +
+            (part ? '<span class="bx-tr-e">' + esc(part) + '</span>' : '') + '</span>' : '') + '</span>' +
+          '<span class="bx-tr-v' + (p === null ? '' : ' ' + tone(c)) + '"><span class="bx-vh">, return on drawdown </span>' +
+          (p === null ? '<span aria-hidden="true">\u2014</span><span class="bx-vh">no drawdown stated</span>' : pct(p)) + '<small aria-hidden="true">RoDD</small></span>' +
+          '<span class="bx-tr-p ' + tone(c) + '"><span class="bx-vh">, profit </span>' + usd(r.pnl_usd, c > 0) + '</span>' +
+          '</a></li>';
+      }).join('');
+    }
+    var shown = 0;
+    $$('.bx-tb', box).forEach(function (el) {
+      var kind = el.getAttribute('data-board'), b = L && L[kind], html = lines(b, kind), k = $('.bx-tb-k', el), d = $('.bx-tb-d', el);
+      var ok = !!html && (kind === 'week' ? isDay(b.from) && isDay(b.to) : /^\d{4}-(0[1-9]|1[0-2])$/.test(String(b.month)));
+      if (!ok) { el.hidden = true; return; }
+      shown++;
+      $('.bx-tb-l', el).innerHTML = html;
+      if (kind === 'week') {
+        k.textContent = today && today >= addDays(b.from, -1) && today <= addDays(b.to, 2) ? 'This week' : 'Latest week';
+        d.textContent = daySpan(b.from, b.to);
+      } else {
+        var before = today ? addDays(today.slice(0, 8) + '01', -1).slice(0, 7) : '';
+        k.textContent = b.month === before ? 'Last month' : 'Latest full month';
+        d.textContent = MONTHS[Number(b.month.slice(5)) - 1] + ' ' + b.month.slice(0, 4);
+      }
+    });
+    if (!shown) box.hidden = true;
+    else if (shown === 1) box.setAttribute('data-one', '');
+  })();
 
 
   /* ---------- start ---------- */

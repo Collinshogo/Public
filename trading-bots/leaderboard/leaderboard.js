@@ -18,7 +18,8 @@
    - A board's bars are drawn against that month's largest RoDD, so they compare the strategies within the month.
      A loss is red and carries its minus sign.
    - Names are lettered by the site's rule (as bots.js and calc.js have it): the level from the strategy's plan, the
-     colours from its market. A coming-soon strategy carries the tag "Coming soon" right after its name.
+     colours from its market, the sheen where the level is lit and the lightning on the top plan's names, on the
+     podium as on the lines. A coming-soon strategy carries the tag "Coming soon" right after its name.
    - Under 1100 px one board shows at a time, picked with the month buttons; from 1100 px the boards stand in one row,
      the current month at the far left, and the row slides sideways to the older months (leaderboard.css): a month
      button slides its board to the left edge, and the buttons of the months in view are the pressed ones. A link to
@@ -101,6 +102,8 @@
     var i = rungOf(s), n = LAD.length;
     return i <= 0 ? 'plain' : (i === n - 1 || (n >= 3 && i === n - 2) ? 'sheen' : 'solid');
   }
+  // The top plan's names carry the lightning as well (bots.js BOLT, row E810).
+  function nameBolt(s) { var i = rungOf(s); return i >= 0 && i === LAD.length - 1; }
   // A plan's badge: the lowest plain, the top the sheen, with four or more the one under it polished, the rest the gradient.
   function badgeFinish(i) {
     var n = LAD.length;
@@ -120,18 +123,87 @@
     return out;
   }
   function soonTag(s) { return isSoon(s) ? '<span class="bx-cs"><span class="bx-vh">, </span>Coming soon</span>' : ''; }
-  // A line's name: one row of letters, with the sheen where its level is lit.
-  function nameSpan(s) {
+  // bots.js's boltSpan() as it is (this page does not load bots.js), so a name gets the same bolt here.
+  // The lightning (row E810; bots.css): one bolt that strikes down through the name, seeded by the name.
+  function boltSpan(text) {
+    var t = String(text), h = 2166136261, k, W = 120, H = 96;
+    for (k = 0; k < t.length; k++) h = Math.imul(h ^ t.charCodeAt(k), 16777619) >>> 0;
+    function rnd() { h = (Math.imul(h, 1103515245) + 12345) >>> 0; return (h >>> 8) / 16777216; }
+    function jit() { return rnd() + rnd() + rnd() - 1.5; }               // -1.5 to 1.5, most often near 0
+    function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+    function walk(x, y, a0, steps, l0, l1, turn, aim) {   // a channel of segments from (x, y), heading a0 (radians, down = pi/2)
+      var p = [[x, y]];
+      for (var i = 0; i < steps && y < H; i++) {
+        var a = clamp((aim ? Math.atan2(H - y, aim - x) : a0) + jit() * turn, 0.42, Math.PI - 0.42), l = l0 + rnd() * (l1 - l0);
+        x = clamp(x + Math.cos(a) * l, 3, W - 3); y = Math.min(H, y + Math.sin(a) * l); p.push([x, y]);
+      }
+      return p;
+    }
+    function fine(p, amp) {                               // a smaller kink in each longer step, off to one side of it
+      var o = [p[0]];
+      for (var i = 1; i < p.length; i++) {
+        var a = p[i - 1], b = p[i], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.sqrt(dx * dx + dy * dy);
+        if (l > 8) { var f = 0.3 + rnd() * 0.4, s = jit() * amp / 1.5; o.push([clamp(a[0] + dx * f - dy / l * s, 3, W - 3), a[1] + dy * f + dx / l * s]); }
+        o.push(b);
+      }
+      return o;
+    }
+    function d(p) { return p.map(function (q, i) { return (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join(''); }
+    var side = rnd() < 0.5 ? -1 : 1, x0 = W / 2 - side * (26 + rnd() * 10);
+    var main = fine(walk(x0, 0, 0, 40, 7, 16, 0.7, W / 2 + side * (24 + rnd() * 14)), 4), forks = [];
+    var nf = rnd() < 0.55 ? 2 : 1, used = {};
+    for (k = 0; k < nf; k++) {
+      var cand = [];
+      main.forEach(function (q, i) { if (q[1] > 26 && q[1] < 60 && !used[i] && !used[i - 1] && !used[i + 1]) cand.push(i); });
+      if (!cand.length) break;
+      var at = cand[Math.floor(rnd() * cand.length)], q = main[at], nx = main[Math.min(at + 1, main.length - 1)];
+      var dir = Math.atan2(nx[1] - q[1], nx[0] - q[0]) + (k ? -1 : 1) * side * (0.5 + rnd() * 0.35);
+      used[at] = 1;
+      forks.push(fine(walk(q[0], q[1], dir, k ? 2 + Math.floor(rnd() * 2) : 3 + Math.floor(rnd() * 2), 6, 12, 0.45), 2));
+    }
+    var fd = forks.map(d).join(''), md = d(main);
+    return '<span class="bx-bolt" aria-hidden="true" data-t="' + esc(t) + '" style="--bd:-' + (rnd() * 7.8).toFixed(2) + 's"><svg viewBox="0 0 ' + W + ' ' + H + '" focusable="false" style="left:' + (30 + rnd() * 40).toFixed(1) + '%">'
+      + (fd ? '<path class="g fg" d="' + fd + '"/><path class="c fc" d="' + fd + '"/>' : '') + '<path class="g" d="' + md + '"/><path class="c" d="' + md + '"/></svg></span>';
+  }
+  // What lies over a name: the sheen where its level is lit, and the lightning on the top plan's names.
+  function lights(s) {
     var fin = nameFinish(s);
-    var sh = fin === 'sheen' ? '<span class="bx-sh" aria-hidden="true" data-t="' + esc(s.name) + '"></span>' : '';
-    var n = '<span class="bx-sname bx-wm" data-lvl="' + fin + '" style="' + palette(s).join(';') + '">' + esc(s.name) + sh + '</span>';
+    return (fin === 'sheen' || fin === 'polished' ? '<span class="bx-sh" aria-hidden="true" data-t="' + esc(s.name) + '"></span>' : '') +
+      (nameBolt(s) ? boltSpan(s.name) : '');
+  }
+  function level(s) { return ' data-lvl="' + nameFinish(s) + '"' + (nameBolt(s) ? ' data-bolt=""' : ''); }
+  // A line's name: one row of letters.
+  function nameSpan(s) {
+    var n = '<span class="bx-sname bx-wm"' + level(s) + ' style="' + palette(s).join(';') + '">' + esc(s.name) + lights(s) + '</span>';
     return isSoon(s) ? '<span class="bx-nt">' + n + soonTag(s) + '</span>' : n;
   }
-  // A podium name: the same level and colours, but it may break between its words, so it carries no sheen (the sheen
-  // repeats the name on one row). --w is its longest word, which sets its size in a narrow place (leaderboard.css).
+  // A podium name: the same level, colours, sheen and lightning as on a line. It may break between its words; what
+  // lies over it repeats the name in the name's own box, so it breaks at the same place (leaderboard.css). --w is its
+  // longest word, which sets its size in a narrow place.
   function podName(s) {
     var w = String(s.name).split(/\s+/).reduce(function (a, b) { return Math.max(a, b.length); }, 1);
-    return '<span class="lb-pname bx-wm" data-lvl="' + nameFinish(s) + '" style="' + palette(s).concat('--w:' + w).join(';') + '">' + esc(s.name) + '</span>';
+    return '<span class="lb-pname bx-wm"' + level(s) + ' style="' + palette(s).concat('--w:' + w).join(';') + '">' + esc(s.name) + lights(s) + '</span>';
+  }
+  // As on the bots page (bots.js, rows E802 and E810): a name's lightning runs only while the name is on screen, and
+  // each lit name that comes on screen takes the least-used of thirteen moments 0.6 s apart in the 7.8 s strike loop
+  // (bots.css), so no two names on screen strike together. A board that is not shown never strikes.
+  if ('IntersectionObserver' in window && 'MutationObserver' in window) {
+    var BOLT_AT = [0, 5, 10, 2, 7, 12, 4, 9, 1, 6, 11, 3, 8], boltUse = {};
+    var boltIO = new IntersectionObserver(function (es) { es.forEach(function (e) {
+      var b = e.target, s = b.getAttribute('data-s');
+      if (e.isIntersecting && s === null) {
+        s = BOLT_AT[0]; BOLT_AT.forEach(function (m) { if ((boltUse[m] || 0) < (boltUse[s] || 0)) s = m; });
+        boltUse[s] = (boltUse[s] || 0) + 1; b.setAttribute('data-s', s);
+        b.style.setProperty('--bd', (((s * 0.6 - performance.now() / 1000) % 7.8 + 7.8) % 7.8 - 7.8).toFixed(3) + 's');
+      } else if (!e.isIntersecting && s !== null) { boltUse[s]--; b.removeAttribute('data-s'); }
+      b.classList.toggle('is-off', !e.isIntersecting);
+      if (!b.isConnected) boltIO.unobserve(b);
+    }); });
+    var watchBolts = function () {
+      Array.prototype.forEach.call(document.querySelectorAll('.bx-bolt:not([data-w])'), function (b) { b.setAttribute('data-w', ''); b.classList.add('is-off'); boltIO.observe(b); });
+    };
+    watchBolts();
+    new MutationObserver(watchBolts).observe(document.body, { childList: true, subtree: true });
   }
 
   /* ---------- the boards ---------- */
