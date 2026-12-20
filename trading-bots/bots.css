@@ -839,9 +839,12 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 /* 2026-12-20, the owner's ask: the page opens on results (index.html, #bx-top; bots.js fills it from the catalog's leaders).
    Two boards, one over the other on a phone and side by side from 760 px: a label and its dates, then three lines,
    each a place, the name in its lettering over its instrument's code in small letters, the period's return on
-   drawdown and its profit. On a narrow board the
-   profit stands under the return; from 470 px of board they share the line. The lists keep the height of their three
-   lines before the script has run, so nothing below them moves. */
+   drawdown and its profit, and three figures of the strategy's full backtest: max drawdown, win rate, profit factor.
+   By the board's own width: under 500 px the profit stands under the return and the three figures take a line of
+   their own under the instrument's code, each after its label; from 500 px every figure has a column of its own
+   under a row of column labels (index.html, .bx-tb-c) and the labels inside the lines are not shown (wider columns
+   from 590 px). The lists keep the height of their three lines before the script has run, so nothing below them
+   moves. */
 .bx-top{padding:14px 0 12px;border-bottom:1px solid var(--line);
   background:radial-gradient(90% 150% at 100% 0,rgba(225,25,30,.17),rgba(225,25,30,0) 62%),var(--bg)}
 .bx-top[hidden],.bx-tb[hidden]{display:none}
@@ -855,47 +858,73 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bx-tb-k{color:var(--red-soft);font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
 .bx-tb-k::before{content:"";display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:var(--red-edge);vertical-align:1px}
 .bx-tb-d{color:var(--bright);font-size:14px;font-weight:600;white-space:nowrap}
-.bx-tb-l{list-style:none;margin:0;padding:0;min-height:152px}
+.bx-tb-l{list-style:none;margin:0;padding:0;min-height:207px}
+.bx-tb-c{display:none}
 .bx-tr{margin:0;padding:0}
 .bx-tr+.bx-tr{border-top:1px solid var(--line)}
-.bots .bx-tr-a{display:grid;grid-template-columns:24px minmax(0,1fr) auto;grid-template-areas:"k n v" "k n p";align-items:center;column-gap:10px;row-gap:1px;
-  min-height:50px;box-sizing:border-box;padding:5px 0;color:inherit;text-decoration:none}
+.bots .bx-tr-a{display:grid;grid-template-columns:24px minmax(0,1fr) auto;grid-template-areas:"k n v" "k m p" ". s s";align-items:center;column-gap:10px;row-gap:1px;
+  min-height:68px;box-sizing:border-box;padding:6px 0;color:inherit;text-decoration:none}
 .bots .bx-tr-a:hover{text-decoration:none;background:rgba(255,255,255,.035)}
 .bx-tr-k{grid-area:k;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#2a2f41;color:var(--bright);
   font-family:var(--display);font-size:13px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 .bx-tr[data-r="1"] .bx-tr-k{background:#f7c948;color:#15161d}
 .bx-tr[data-r="2"] .bx-tr-k{background:#cdd5e4;color:#15161d}
 .bx-tr[data-r="3"] .bx-tr-k{background:#d9925b;color:#15161d}
-.bx-tr-n{grid-area:n;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0}
+.bx-tr-n{grid-area:n;align-self:end;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0}
 .bx-tr-n .bx-sname.bx-wm{max-width:100%;font-size:clamp(12px,4.5cqw,16px);line-height:1.3;letter-spacing:.06em}
 .bx-tr-n .bx-sname.bx-wm[data-lvl="plain"]{font-size:clamp(13px,4.9cqw,16.5px);letter-spacing:-.01em}
 .bx-tr-n .bx-sname.bx-wm:not([data-bolt]){overflow:hidden;text-overflow:ellipsis}
 .bx-tr-n .bx-nt{flex-wrap:wrap;gap:2px 8px}
 .bx-tr-n .bx-cs{font-size:11px;padding:0 6px}
-.bx-tr-m{display:flex;align-items:baseline;min-width:0;max-width:100%;color:var(--dim);font-size:11.5px;line-height:1.2;white-space:nowrap}
+.bx-tr-m{grid-area:m;align-self:start;display:flex;align-items:baseline;min-width:0;max-width:100%;color:var(--dim);font-size:11.5px;line-height:1.2;white-space:nowrap}
 .bx-tr-mk{color:var(--mc,var(--dim));font-size:11px;font-weight:700;letter-spacing:.08em}
 .bx-tr-e{color:var(--dim);font-size:11.5px;line-height:1.2;white-space:nowrap}
 .bx-tr-mk+.bx-tr-e::before{content:"\00b7";margin:0 5px}
-.bx-tr-v{grid-area:v;justify-self:end;align-self:end;color:var(--bright);font-family:var(--display);font-size:20px;font-weight:800;line-height:1.05;letter-spacing:-.01em;
+.bx-tr-v{grid-area:v;justify-self:end;align-self:end;color:var(--bright);font-family:var(--display);font-size:clamp(17px,6.2cqw,20px);font-weight:800;line-height:1.05;letter-spacing:-.01em;
   font-variant-numeric:tabular-nums;white-space:nowrap}
 .bx-tr-v small{margin-left:4px;color:var(--dim);font-family:var(--sans);font-size:10.5px;font-weight:600;letter-spacing:.04em}
 .bx-tr-p{grid-area:p;justify-self:end;align-self:start;font-family:var(--sans);font-size:13px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* the three figures of the full backtest: each a short label and the value */
+.bx-tr-s{grid-area:s;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;min-width:0;margin-top:3px;color:var(--dim);font-family:var(--sans);font-size:11px;
+  line-height:1.35;white-space:nowrap}
+.bx-tr-q{display:inline-flex;align-items:baseline;gap:4px}
+.bx-tr-q b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
 .bx-top-note{margin:8px 0 0;color:var(--dim);font-size:12px;line-height:1.4}
-@container (min-width:470px){
-  .bots .bx-tr-a{grid-template-columns:24px minmax(0,1fr) auto 122px;grid-template-areas:"k n p v";min-height:46px}
+@container (min-width:500px){
+  .bx-tb-c,.bots .bx-tr-a{grid-template-columns:24px minmax(0,1fr) 78px 68px 64px 48px 28px;column-gap:11px}
+  .bx-tb-c{display:grid;margin:0;padding:1px 0 4px;border-bottom:1px solid var(--line);color:var(--dim);font-size:11px;font-weight:600;line-height:1.2;white-space:nowrap}
+  .bx-tb-c span{justify-self:end}
+  .bx-tb-c span:first-child{grid-column:3}
+  .bots .bx-tr-a{grid-template-areas:"k n p v dd wr pf" "k m p v dd wr pf";min-height:46px;padding:5px 0}
   .bx-tr-v,.bx-tr-p{align-self:center}
-  .bx-tr-p{font-size:14px}
+  .bx-tr-s{display:contents}
+  .bx-tr-q{justify-self:end;align-self:center;font-size:13px;line-height:1.2}
+  .bx-tr-q[data-q="dd"]{grid-area:dd}
+  .bx-tr-q[data-q="wr"]{grid-area:wr}
+  .bx-tr-q[data-q="pf"]{grid-area:pf}
+  .bx-tr-ql{display:none}
+  .bx-tr-v{font-size:17.5px}
+  .bx-tr-v small{display:none}
+  .bx-tr-n .bx-sname.bx-wm{font-size:13.5px}
+  .bx-tr-n .bx-sname.bx-wm[data-lvl="plain"]{font-size:14px}
   .bx-tb-l{min-height:140px}
+}
+@container (min-width:590px){
+  .bx-tb-c,.bots .bx-tr-a{grid-template-columns:24px minmax(0,1fr) 92px 76px 72px 58px 36px;column-gap:12px}
+  .bx-tr-p,.bx-tr-q{font-size:13.5px}
+  .bx-tr-v{font-size:19px}
+  .bx-tr-n .bx-sname.bx-wm{font-size:15px}
+  .bx-tr-n .bx-sname.bx-wm[data-lvl="plain"]{font-size:15.5px}
 }
 @media(min-width:760px){
   .bx-top{padding:18px 0 14px}
   .bx-top-t{font-size:24px}
   .bx-top-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:12px}
   .bx-top[data-one] .bx-top-grid{grid-template-columns:minmax(0,1fr)}
-  .bx-tb{padding:12px 18px 5px}
+  .bx-tb{padding:12px 14px 5px}
 }
 /* from 900 px the hero is one screen with the video behind it (index.html): under the results block it is shorter by
-   the block's height (about 280 px there), never under the height its own lines need */
+   the block's height (about 300 px there), never under the height its own lines need */
 @media(min-width:900px){
-  .bx-top:not([hidden])+.bx-hero .bx-hero-in{--bx-off:440px;--bx-min:380px}
+  .bx-top:not([hidden])+.bx-hero .bx-hero-in{--bx-off:459px;--bx-min:361px}
 }

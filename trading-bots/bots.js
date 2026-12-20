@@ -1219,6 +1219,11 @@
   // typed here; a board with no line is taken away, and with no board the section is.
   // Under each name stands its instrument's code in small letters, in the instrument's colour (2026-12-20, the
   // owner's ask); a week's line that stops early says so beside it.
+  // Each line also carries three figures of the strategy's full backtest (2026-12-20, the owner's ask): its max
+  // drawdown, its win rate and its profit factor, as the strategy's own card prints them; a dash for one the record
+  // does not hold. bots.css sets them by the board's width: a labelled line of their own on a narrow board, a column
+  // each under the board's row of column labels (index.html, .bx-tb-c) on a wide one. The note under the boards says
+  // they are the full backtest's; the return and the profit are the period's.
   (function () {
     var box = $('#bx-top'), L = CAT.leaders;
     if (!box) return;
@@ -1236,6 +1241,13 @@
     if (!isDay(today)) today = '';
     // the leaderboard's own figures: a whole percent with a thousands separator, and the profit with its sign and cents
     function pct(p) { var r = Math.round(Math.abs(p)); return (p < 0 && r > 0 ? MINUS : '') + r.toLocaleString('en-US') + '%'; }
+    // one figure of the record: read out under its full name, shown after its short label where the board has no row
+    // of column labels (bots.css)
+    function stat(key, full, short, val) {
+      return '<span class="bx-tr-q" data-q="' + key + '"><span class="bx-vh">, ' + full + ' </span>' +
+        '<span class="bx-tr-ql" aria-hidden="true">' + short + '</span>' +
+        '<b>' + (val ? esc(val) : '<span aria-hidden="true">\u2014</span><span class="bx-vh">not published</span>') + '</b></span>';
+    }
     function lines(b, kind) {
       return ((b && b.rows) || []).slice(0, 3).map(function (r, i) {
         var s = bySlug[r.slug], f = FIGS[r.slug];
@@ -1244,14 +1256,17 @@
         var p = dd ? r.pnl_usd / dd * 100 : null, c = Math.round(r.pnl_usd * 100);
         var part = [isDay(r.from) ? 'from ' + shortDay(r.from) : '', isDay(r.to) ? 'to ' + shortDay(r.to) : ''].filter(Boolean).join(' ');
         var mk = marketCode(s) || '', mkey = MKT[String(mk).toUpperCase()];
+        var fd = (f && f.display) || {}, ddT = fd.max_drawdown_usd || (dd ? usd(dd) : ''), wrT = fd.win_rate || '';
         return '<li class="bx-tr" data-r="' + (i + 1) + '"><a class="bx-tr-a" href="#' + esc(s.slug) + '">' +
           '<span class="bx-tr-k"><span class="bx-vh">Place </span>' + (i + 1) + '<span class="bx-vh">: </span></span>' +
-          '<span class="bx-tr-n">' + nameSpan(s) + (mk || part ? '<span class="bx-tr-m">' +
+          '<span class="bx-tr-n">' + nameSpan(s) + '</span>' + (mk || part ? '<span class="bx-tr-m">' +
             (mk ? '<span class="bx-tr-mk"' + (mkey ? ' style="--mc:var(--' + mkey + ')"' : '') + '><span class="bx-vh">, </span>' + esc(mk) + '</span>' : '') +
-            (part ? '<span class="bx-tr-e">' + esc(part) + '</span>' : '') + '</span>' : '') + '</span>' +
+            (part ? '<span class="bx-tr-e">' + esc(part) + '</span>' : '') + '</span>' : '') +
           '<span class="bx-tr-v' + (p === null ? '' : ' ' + tone(c)) + '"><span class="bx-vh">, return on drawdown </span>' +
           (p === null ? '<span aria-hidden="true">\u2014</span><span class="bx-vh">no drawdown stated</span>' : pct(p)) + '<small aria-hidden="true">RoDD</small></span>' +
           '<span class="bx-tr-p ' + tone(c) + '"><span class="bx-vh">, profit </span>' + usd(r.pnl_usd, c > 0) + '</span>' +
+          '<span class="bx-tr-s">' + stat('dd', 'max drawdown', 'Max DD', ddT) + stat('wr', 'win rate', 'Win rate', wrT) +
+            stat('pf', 'profit factor', 'PF', pf2(f)) + '<span class="bx-vh"> (full backtest)</span></span>' +
           '</a></li>';
       }).join('');
     }

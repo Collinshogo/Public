@@ -13,7 +13,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/style.css">
-<link rel="stylesheet" href="bots.css">
+<!-- ?v= names the push that last changed bots.css or bots.js: a page read fresh never runs an older cached copy of either -->
+<link rel="stylesheet" href="bots.css?v=57">
 <style>
 /* row E795: the hero. Row E801: the video is the original vertical recording (720x1280) and plays like a background.
    Under 900 px it fills the hero edge to edge behind the title, lead and buttons, pinned to its top so the caption of
@@ -157,7 +158,9 @@
      records tool by the leaderboard's own rule): the newest week in the records and the last full month, three lines
      each. The page script (bots.js) fills the lines, the dates and the two labels; the frames stand here so nothing
      moves when it does. With no leaders the section is taken away. Its title is not a heading: the page's first
-     heading is still its h1. -->
+     heading is still its h1. Each line also shows three figures of the strategy's full backtest (max drawdown, win
+     rate, profit factor); the row of column labels (.bx-tb-c) shows only on a board wide enough to give every figure
+     a column of its own (bots.css), and the note says which figures are the full backtest's. -->
 <section class="bx-top" id="bx-top" aria-label="Top strategies">
   <div class="wrap">
     <div class="bx-top-head">
@@ -165,10 +168,10 @@
       <a class="bx-top-all" href="leaderboard/">Full leaderboard<span aria-hidden="true"> ›</span></a>
     </div>
     <div class="bx-top-grid">
-      <div class="bx-tb" data-board="week"><p class="bx-tb-h"><span class="bx-tb-k">Latest week</span><span class="bx-tb-d"></span></p><ol class="bx-tb-l"></ol></div>
-      <div class="bx-tb" data-board="month"><p class="bx-tb-h"><span class="bx-tb-k">Last month</span><span class="bx-tb-d"></span></p><ol class="bx-tb-l"></ol></div>
+      <div class="bx-tb" data-board="week"><p class="bx-tb-h"><span class="bx-tb-k">Latest week</span><span class="bx-tb-d"></span></p><p class="bx-tb-c" aria-hidden="true"><span>Profit</span><span>RoDD</span><span>Max DD</span><span>Win rate</span><span>PF</span></p><ol class="bx-tb-l"></ol></div>
+      <div class="bx-tb" data-board="month"><p class="bx-tb-h"><span class="bx-tb-k">Last month</span><span class="bx-tb-d"></span></p><p class="bx-tb-c" aria-hidden="true"><span>Profit</span><span>RoDD</span><span>Max DD</span><span>Win rate</span><span>PF</span></p><ol class="bx-tb-l"></ol></div>
     </div>
-    <p class="bx-top-note">Hypothetical backtest results, ranked by return on drawdown (RoDD). Not live trading.</p>
+    <p class="bx-top-note">Hypothetical backtest results, ranked by return on drawdown (RoDD). Not live trading. <span class="bx-top-full">Max drawdown (Max DD), win rate and profit factor (PF): each strategy's full backtest.</span></p>
   </div>
 </section>
 
@@ -437,7 +440,7 @@
 
 <script src="bots-config.js"></script>
 <script src="data/catalog.js"></script>
-<script src="bots.js"></script>
+<script src="bots.js?v=57"></script>
 <script>
 /* row E795: the hero video. Its source is set after first paint; it plays muted and looping while on screen. With reduced
    motion or Save-Data it shows the poster and a play button instead (nothing downloads until play is pressed).
