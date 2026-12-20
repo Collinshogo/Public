@@ -2,7 +2,7 @@
  "schema": "aft.strategy-performance/2",
  "slug": "crosswind",
  "name": "Crosswind",
- "tier": "supreme",
+ "tier": "select",
  "what": {
   "market_line": "MYM · Micro Dow",
   "timeframe": "1-minute chart"

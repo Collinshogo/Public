@@ -19,7 +19,6 @@ window.AFT_BOTS_CONFIG = {
   // the last part of the link, in Whop's embedded checkout; the link itself is the fallback when that does not load.
   // Empty = the tier has no Add to cart, and the bar's button reads "Opening soon" and does nothing.
   checkout: {
-    base: "https://whop.com/checkout/plan_VFbm88vz1SjKE",
     select: "https://whop.com/checkout/plan_kPldynvOihuRy",
     supreme: "https://whop.com/checkout/plan_YE62Ksh1O6DTV",
     ultimate: "https://whop.com/checkout/plan_5R6oGBr425hQF",
@@ -31,8 +30,8 @@ window.AFT_BOTS_CONFIG = {
   strategyCheckout: {
     "continuum": "https://whop.com/checkout/plan_xL4ZPnS70DB2P",
     "midas": "https://whop.com/checkout/plan_eU8ffzIr3yuSF",
-    "slipstream": "https://whop.com/checkout/plan_i5OkH1MQALBye",
-    "aftershock": "https://whop.com/checkout/plan_NzzGbajiqyIly",
+    "slipstream": "https://whop.com/checkout/plan_A0Szterl5P2zz",
+    "aftershock": "https://whop.com/checkout/plan_I0hyUMaUhQ1DP",
     "lantern": "https://whop.com/checkout/plan_OWbr5WvEqOKJS",
     "the-press": "https://whop.com/checkout/plan_NtpuvXMo7mPme",
     "meridian": "https://whop.com/checkout/plan_74xeEkAVzza2h",

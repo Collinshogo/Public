@@ -18,8 +18,8 @@
      example accounts first, target and loss limit side by side, the kind as one switch, the other rules under "More
      rules". Every input, its meaning and its default are as before.
    - Strategy names are lettered by the site's rule (bots.js, rows E728, E704 and E802): a grade sets the tier, and a name
-     wears its tier's lettering as on the bots page (row E833, the owner's scheme by plan): Base's names plain, Select's
-     bold in one solid colour, Supreme's bold with the sheen, Ultimate's bold with the sheen and the lightning through
+     wears its tier's lettering as on the bots page (row E833, the owner's scheme by plan): Select's names plain, Supreme's
+     bold with the sheen, Ultimate's bold with the sheen and the lightning through
      the letters; each name in its market's colours, as on the bots page (bots.js palette(), row E802). */
 (function () {
   'use strict';

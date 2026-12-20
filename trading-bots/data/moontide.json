@@ -2,7 +2,7 @@
  "schema": "aft.strategy-performance/2",
  "slug": "moontide",
  "name": "Moontide",
- "tier": "supreme",
+ "tier": "ultimate",
  "what": {
   "market_line": "MES · Micro S&P 500",
   "timeframe": "1-minute chart"

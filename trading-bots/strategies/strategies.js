@@ -206,7 +206,7 @@
     return r.s.named === true && !A.isSoon(r.s) && r.price !== null &&
       /^https:\/\/whop\.com\/checkout\/plan_[A-Za-z0-9]+\/?$/.test(String(LINKS[r.s.slug] || ''));
   }
-  // Row E832: a released strategy's free trial, read before its price: "14 days free, then $97 a month" (bots-config.js trialDays)
+  // Row E832: a released strategy's free trial, read before its price: "14 days free, then $347 a month" (bots-config.js trialDays)
   function trialHead(r) { return A.trialDays && r.price !== null && !A.isSoon(r.s) ? '<span class="bx-r-trial">' + A.trialDays + ' days free, then</span> ' : ''; }
   function rowHtml(r) {
     var s = r.s;

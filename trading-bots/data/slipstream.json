@@ -2,7 +2,7 @@
  "schema": "aft.strategy-performance/2",
  "slug": "slipstream",
  "name": "Slipstream",
- "tier": "ultimate",
+ "tier": "supreme",
  "what": {
   "market_line": "MNQ · Micro Nasdaq",
   "timeframe": "1-minute chart"

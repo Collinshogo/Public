@@ -2,7 +2,7 @@
  "schema": "aft.strategy-performance/2",
  "slug": "crossbeam",
  "name": "Crossbeam",
- "tier": "supreme",
+ "tier": "ultimate",
  "what": {
   "market_line": "MYM · Micro Dow",
   "timeframe": "1-minute chart"

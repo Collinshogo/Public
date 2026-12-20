@@ -247,7 +247,7 @@
   // Row E803: what Lifetime costs against the top tier's monthly price, both read from the page: the fewest whole months
   // of the top tier that cost more than Lifetime, and what they cost. No saving over a period is claimed.
   function lifeSum(top) {
-    var tp = Number(top.dataset.price), life = 10000;
+    var tp = Number(top.dataset.price), life = 15000;
     if (!(tp > 0) || !(life > tp)) return '';
     var m = Math.floor(life / tp) + 1;
     return '<p class="bx-life-sum">Less than ' + m + ' months of ' + esc(top.dataset.name) + ' (' + m + ' \u00d7 $' + tp.toLocaleString('en-US') +
@@ -258,7 +258,7 @@
     var topCard = $$('#plan-grid .bx-plan[data-rank]').sort(function (a, b) { return Number(b.dataset.rank) - Number(a.dataset.rank); })[0];
     if (grid && topCard) {     // it stands level with the top tier, whichever tier that is, and wears its finish (wear(), below)
       grid.insertAdjacentHTML('afterend',
-        '<article class="bx-plan bx-life" data-plan="lifetime" data-name="Lifetime" data-price="10000" data-kind="lifetime" data-rank="' + esc(topCard.dataset.rank) + '">' +
+        '<article class="bx-plan bx-life" data-plan="lifetime" data-name="Lifetime" data-price="15000" data-kind="lifetime" data-rank="' + esc(topCard.dataset.rank) + '">' +
         '<div class="bx-life-main"><header><h3 class="bx-wm bx-tname">Lifetime</h3>' +
         '<p class="bx-plan-for">Pay once, with no monthly charge. Every strategy in every plan, and everything new the bots produce in future.</p>' +
         '<p class="bx-life-note">Yours for life, with every update pushed to you automatically and ' + esc(topCard.dataset.name) + '\'s support and access.</p>' +
@@ -267,7 +267,7 @@
         '<li>A one-on-one with the founder: help setting up your strategies and answers to your questions</li></ul></header>' +
         // row E832: Lifetime's four terms, word for word (BRAND-62, DP-076), always shown: no tap opens them
         '<ul class="bx-life-terms"><li>"For life" means for as long as All Fluence Trading offers the bots.</li><li>Access starts when Whop confirms the transfer (a bank transfer can take a few business days).</li><li>The one-on-one is booked by email after purchase.</li><li>The transfer goes to the bank details Whop shows at checkout; AFT never sends bank details by email or Discord.</li></ul></div>' +
-        '<div class="bx-life-buy"><p class="bx-price"><span class="bx-amt">$10,000</span><span class="bx-per">once</span></p>' + lifeSum(topCard) +
+        '<div class="bx-life-buy"><p class="bx-price"><span class="bx-amt">$15,000</span><span class="bx-per">once</span></p>' + lifeSum(topCard) +
         // row E827 item 15: how Lifetime is paid, under its price and above its button (the cart, the FAQ and the thanks
         // page say it in the same words)
         '<p class="bx-life-pay">Paid by bank transfer or wire through Whop <span class="bx-nb">(no card)</span>. No free trial.</p>' +   // row E832: when access starts is its second term
@@ -294,7 +294,7 @@
   });
   // Row E832: the free trial (bots-config.js trialDays; BRAND-62). Every monthly plan and every released single strategy
   // starts with that many days free, and Lifetime has none. A plan card, a Library line and the open strategy say it in a
-  // BRAND-48 phrase with the price ("14 days free, then $197 a month"); with no trialDays nothing about a trial is shown.
+  // BRAND-48 phrase with the price ("14 days free, then $497 a month"); with no trialDays nothing about a trial is shown.
   var TRIAL = typeof CFG.trialDays === 'number' && CFG.trialDays > 0 ? Math.floor(CFG.trialDays) : 0;
   function trialWords(price) { return TRIAL && typeof price === 'number' && price > 0 ? TRIAL + ' days free, then ' + dollars(price) + ' a month' : ''; }
   Object.keys(plans).forEach(function (id) {
@@ -392,14 +392,6 @@
   (CAT.strategies || []).forEach(function (s) {
     if (s && [1, 2, 3, 4].indexOf(s.grade) >= 0 && ladder[ladder.length - s.grade]) s.tier = ladder[ladder.length - s.grade].id;
   });
-  // Row E832 (BRAND-62, DP-078 a): Base's price stays as it is and its card says how many strategies it holds once they are
-  // released, coming-soon ones included, counted from the catalog, so a strategy added to Base changes the number by itself.
-  // It stands where the other cards have their savings line.
-  if (plans.base && plans.base.kind === 'monthly') {
-    var nBase = (CAT.strategies || []).filter(function (s) { return s && s.tier === 'base'; }).length;
-    if (nBase) $('header', plans.base.el).insertAdjacentHTML('afterend', '<p class="bx-base-line">' + nBase +
-      (nBase === 1 ? ' strategy as it releases' : ' strategies as they release') + ', no price change</p>');
-  }
   var names = {}, tiers = {}, slugs = [], soon = {};
   function onPage(s) { return s && (s.named === true || isSoon(s)) && /^[a-z0-9-]+$/.test(String(s.slug)) && s.name && !document.getElementById(s.slug); }
   function inTier(s) { return !!plans[s.tier] && plans[s.tier].kind === 'monthly'; }
@@ -534,6 +526,10 @@
     var links = $$('.bx-slink', ul).concat(box ? $$('.bx-slink', box) : []);
     var fs = links.map(function (a) { return FIGS[a.getAttribute('href').slice(1)]; }).filter(function (f) { return f && f.window_from && f.window_to; });
     if (!links.length) return;
+    // A list with an own price of four digits ("$1,012") gets a wider price column (bots.css, data-p4), so the price
+    // never runs into the profit factor beside it.
+    var st4 = ul.closest('.bx-strats');
+    if (st4 && $$('.bx-fg-p[data-v]', ul).some(function (e) { return Number(e.getAttribute('data-v')) >= 1000; })) st4.setAttribute('data-p4', '');
     ul.insertAdjacentHTML('beforebegin', '<p class="bx-fh" aria-hidden="true"><span class="bx-fh-rod" title="Return on drawdown">Return on drawdown</span><span title="Profit factor">PF</span>' +
       '<span><span class="bx-fh-pw">Price</span><span class="bx-fh-pn">Price</span></span><span></span></p>');
     if (!fs.length) return;

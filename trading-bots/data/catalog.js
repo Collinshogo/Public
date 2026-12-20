@@ -1,12 +1,12 @@
 // AFT Trading Bots: which strategies the page names, and the tier each one is in.
 // One entry per strategy. named: true puts the name on the page; named: false (or no entry) keeps it
 // under its tier's unnamed line ("Named here at release"). tier is the data-plan of a tier card in index.html:
-// base, select, supreme or ultimate.
+// select, supreme or ultimate.
 // tier also sets how the name is lettered (the ladder in bots.css), by the tier's place among the tiers: the lowest
 // is plain, then the quiet gradient, then a satin polish with a slow sheen, and the top tier a mirror polish with a
 // glow and a bright sheen, all at the same size. lettering is the strategy's own three colours, used at every level.
-// grade is the strategy's grade, 1 (the strongest) to 4. null = it follows tier (base 4, select 3, supreme 2, ultimate 1).
-// A grade that is set decides the tier: 1 ultimate, 2 supreme, 3 select, 4 base.
+// grade is the strategy's grade, 1 (the strongest) to 3. null = it follows tier (select 3, supreme 2, ultimate 1).
+// A grade that is set decides the tier: 1 ultimate, 2 supreme, 3 select.
 // tier may also be null: the tier is not set yet. Such a strategy shows "Tier not set", belongs to no plan, and appears on no
 // tier card and in no plan's savings. The tier is set in the catalog: no figure and no rule sets it.
 // tv_url is the strategy's public TradingView script page. The Strategies page lists only the entries that have one.
@@ -29,32 +29,25 @@ window.AFT_BOTS_CATALOG = {
   schema: "aft.bots-catalog/3",
   tiers: [
     {
-      id: "base",
-      name: "Base",
-      rank: 1,
-      price: 197,
-      line: "All Tier 4 strategies."
-    },
-    {
       id: "select",
       name: "Select",
-      rank: 2,
-      price: 397,
-      line: "All Tier 3 and Tier 4 strategies."
+      rank: 1,
+      price: 497,
+      line: "All Tier 3 strategies."
     },
     {
       id: "supreme",
       name: "Supreme",
-      rank: 3,
-      price: 897,
-      line: "All Tier 2, 3 and 4 strategies."
+      rank: 2,
+      price: 997,
+      line: "All Tier 2 and Tier 3 strategies."
     },
     {
       id: "ultimate",
       name: "Ultimate",
-      rank: 4,
-      price: 1197,
-      line: "All strategies, Tier 1 to 4."
+      rank: 3,
+      price: 1447,
+      line: "All strategies, Tier 1 to 3."
     }
   ],
   strategies: [
@@ -65,7 +58,7 @@ window.AFT_BOTS_CATALOG = {
       tv_url: "https://www.tradingview.com/script/GoazA2iD-Continuum-AFT/",
       tier: "ultimate",
       grade: 1,
-      price: 797,
+      price: 1012,
       chip: "MNQ",
       market_line: "MNQ · Micro Nasdaq",
       lettering: ["#f2f6f3", "#8ea0ff", "#3ddc84"],
@@ -79,7 +72,7 @@ window.AFT_BOTS_CATALOG = {
       tv_url: "https://www.tradingview.com/script/uljkARS5-Midas-AFT/",
       tier: "ultimate",
       grade: 1,
-      price: 797,
+      price: 1012,
       chip: "MGC",
       market_line: "MGC · Micro Gold",
       lettering: ["#fff6dc", "#f7c948", "#ff8a3d"]
@@ -89,9 +82,9 @@ window.AFT_BOTS_CATALOG = {
       named: true,
       name: "Slipstream",
       tv_url: "https://www.tradingview.com/script/ikYoLFYO-Slipstream-AFT/",
-      tier: "ultimate",
-      grade: 1,
-      price: 797,
+      tier: "supreme",
+      grade: 2,
+      price: 697,
       chip: "MNQ",
       market_line: "MNQ · Micro Nasdaq",
       lettering: ["#f2f6f3", "#ff9fd0", "#b388ff"],
@@ -102,9 +95,9 @@ window.AFT_BOTS_CATALOG = {
       named: true,
       name: "Aftershock",
       tv_url: "https://www.tradingview.com/script/8plxyoYn-Aftershock-AFT/",
-      tier: "base",
-      grade: 4,
-      price: 97,
+      tier: "select",
+      grade: 3,
+      price: 347,
       chip: "MNQ",
       market_line: "MNQ · Micro Nasdaq",
       lettering: ["#fff1ec", "#ff7a59", "#ffc94d"]
@@ -116,7 +109,7 @@ window.AFT_BOTS_CATALOG = {
       tv_url: "https://www.tradingview.com/script/4ckOe4KX-Lantern-AFT/",
       tier: "select",
       grade: 3,
-      price: 277,
+      price: 347,
       chip: "MNQ",
       market_line: "MNQ · Micro Nasdaq",
       lettering: ["#fff8e6", "#ffb347", "#ff6f91"]
@@ -126,9 +119,9 @@ window.AFT_BOTS_CATALOG = {
       named: true,
       name: "The Press",
       tv_url: "https://www.tradingview.com/script/YSUDmL8e-The-Press-AFT/",
-      tier: "ultimate",
-      grade: 1,
-      price: 797,
+      tier: "supreme",
+      grade: 2,
+      price: 697,
       chip: "MNQ",
       market_line: "MNQ · Micro Nasdaq",
       lettering: ["#eef3ff", "#7fb2ff", "#c9d6ff"],
@@ -139,9 +132,9 @@ window.AFT_BOTS_CATALOG = {
       named: true,
       name: "Meridian",
       tv_url: "https://www.tradingview.com/script/TR5t3w88-Meridian-AFT/",
-      tier: "ultimate",
-      grade: 1,
-      price: 797,
+      tier: "supreme",
+      grade: 2,
+      price: 697,
       chip: "MNQ",
       market_line: "MNQ · Micro Nasdaq",
       lettering: ["#e9fbff", "#4fd8eb", "#5b8cff"],
@@ -152,9 +145,9 @@ window.AFT_BOTS_CATALOG = {
       named: true,
       name: "Prime Meridian",
       tv_url: "https://www.tradingview.com/script/V6XGLqQq-Prime-Meridian-AFT/",
-      tier: "supreme",
-      grade: 2,
-      price: 627,
+      tier: "select",
+      grade: 3,
+      price: 347,
       chip: "MES",
       market_line: "MES · Micro S&P 500",
       lettering: ["#eefcf4", "#5fe3a1", "#37c6d0"]
@@ -164,9 +157,9 @@ window.AFT_BOTS_CATALOG = {
       named: true,
       name: "Golden Meridian",
       tv_url: "https://www.tradingview.com/script/XaWdIs0A-Golden-Meridian-AFT/",
-      tier: "ultimate",
-      grade: 1,
-      price: 797,
+      tier: "supreme",
+      grade: 2,
+      price: 697,
       chip: "MGC",
       market_line: "MGC · Micro Gold",
       lettering: ["#fff9e0", "#ffd65c", "#46d5c4"]
@@ -178,7 +171,7 @@ window.AFT_BOTS_CATALOG = {
       tv_url: "https://www.tradingview.com/script/teBARQ5o-Hallmark-AFT/",
       tier: "ultimate",
       grade: 1,
-      price: 797,
+      price: 1012,
       chip: "MGC",
       market_line: "MGC · Micro Gold",
       lettering: ["#fdf3e3", "#e6b873", "#c77dff"]
@@ -188,9 +181,9 @@ window.AFT_BOTS_CATALOG = {
       named: true,
       name: "The Alloy",
       tv_url: "https://www.tradingview.com/script/837aV0Y8-The-Alloy-AFT/",
-      tier: "supreme",
-      grade: 2,
-      price: 627,
+      tier: "ultimate",
+      grade: 1,
+      price: 1012,
       chip: "MGC",
       market_line: "MGC · Micro Gold",
       lettering: ["#f4f1ea", "#c9b18a", "#7fd1c7"]
@@ -200,9 +193,9 @@ window.AFT_BOTS_CATALOG = {
       named: true,
       name: "The Assay",
       tv_url: "https://www.tradingview.com/script/XemUIkde-The-Assay-AFT/",
-      tier: "select",
-      grade: 3,
-      price: 277,
+      tier: "supreme",
+      grade: 2,
+      price: 697,
       chip: "MGC",
       market_line: "MGC · Micro Gold",
       lettering: ["#fff4d6", "#f0c14b", "#8fd14f"]
@@ -212,9 +205,9 @@ window.AFT_BOTS_CATALOG = {
       named: true,
       name: "The Fix",
       tv_url: "https://www.tradingview.com/script/XrpbFoZt-The-Fix-AFT/",
-      tier: "select",
-      grade: 3,
-      price: 277,
+      tier: "supreme",
+      grade: 2,
+      price: 697,
       chip: "MGC",
       market_line: "MGC · Micro Gold",
       lettering: ["#fdeef0", "#ff8fa3", "#ffd166"]
@@ -224,9 +217,9 @@ window.AFT_BOTS_CATALOG = {
       named: true,
       name: "The Ingot",
       tv_url: "https://www.tradingview.com/script/UNIo4H1s-The-Ingot-AFT/",
-      tier: "base",
-      grade: 4,
-      price: 97,
+      tier: "supreme",
+      grade: 2,
+      price: 697,
       chip: "MGC",
       market_line: "MGC · Micro Gold",
       lettering: ["#fff3da", "#ffb627", "#e85d04"]
@@ -236,22 +229,12 @@ window.AFT_BOTS_CATALOG = {
       named: true,
       name: "The Print",
       tv_url: "https://www.tradingview.com/script/iTT56GNd-The-Print-AFT/",
-      tier: "select",
-      grade: 3,
-      price: 277,
+      tier: "supreme",
+      grade: 2,
+      price: 697,
       chip: "MGC",
       market_line: "MGC · Micro Gold",
       lettering: ["#f1f4ff", "#a5b4fc", "#f9c74f"]
-    },
-    {
-      slug: "undercurrent",
-      coming_soon: true,
-      name: "Undercurrent",
-      market_line: "MNQ · Micro Nasdaq",
-      timeframe: "1-minute chart",
-      tier: "base",
-      grade: 4,
-      price: 97
     },
     {
       slug: "capstone",
@@ -260,7 +243,7 @@ window.AFT_BOTS_CATALOG = {
       tv_url: "https://www.tradingview.com/script/iKdFswfC-Capstone-AFT/",
       tier: "ultimate",
       grade: 1,
-      price: 797,
+      price: 1012,
       chip: "MNQ",
       market_line: "MNQ · Micro Nasdaq",
       lettering: ["#eef7f3", "#6fd6b4", "#8ea0ff"],
@@ -274,7 +257,7 @@ window.AFT_BOTS_CATALOG = {
       tv_url: "https://www.tradingview.com/script/HXFE3sbx-Keystone-AFT/",
       tier: "ultimate",
       grade: 1,
-      price: 797,
+      price: 1012,
       chip: "MNQ",
       market_line: "MNQ · Micro Nasdaq",
       lettering: ["#f6f1e4", "#e2b866", "#8ea0ff"],
@@ -287,18 +270,18 @@ window.AFT_BOTS_CATALOG = {
       name: "Riptide",
       market_line: "MES · Micro S&P 500",
       timeframe: "1-minute chart",
-      tier: "supreme",
-      grade: 2,
-      price: 627
+      tier: "select",
+      grade: 3,
+      price: 347
     },
     {
       slug: "night-watch",
       named: true,
       name: "Night Watch",
       tv_url: "https://www.tradingview.com/script/lEfr5w4x-Night-Watch-AFT/",
-      tier: "supreme",
-      grade: 2,
-      price: 627,
+      tier: "select",
+      grade: 3,
+      price: 347,
       chip: "MES",
       market_line: "MES · Micro S&P 500",
       lettering: ["#f3ecff", "#b57bff", "#ff5a5f"]
@@ -309,28 +292,18 @@ window.AFT_BOTS_CATALOG = {
       name: "Tripwire",
       market_line: "MES · Micro S&P 500",
       timeframe: "1-minute chart",
-      tier: "supreme",
-      grade: 2,
-      price: 627
-    },
-    {
-      slug: "the-kilo",
-      coming_soon: true,
-      name: "The Kilo",
-      market_line: "MGC · Micro Gold",
-      timeframe: "1-minute chart",
-      tier: "base",
-      grade: 4,
-      price: 97
+      tier: "select",
+      grade: 3,
+      price: 347
     },
     {
       slug: "moontide",
       named: true,
       name: "Moontide",
       tv_url: "https://www.tradingview.com/script/vYLjDAaE-Moontide-AFT/",
-      tier: "supreme",
-      grade: 2,
-      price: 627,
+      tier: "ultimate",
+      grade: 1,
+      price: 1012,
       chip: "MES",
       market_line: "MES · Micro S&P 500",
       lettering: ["#f3ecff", "#b57bff", "#ff5a5f"]
@@ -342,7 +315,7 @@ window.AFT_BOTS_CATALOG = {
       tv_url: "https://www.tradingview.com/script/u8r1iqfC-Polaris-AFT/",
       tier: "ultimate",
       grade: 1,
-      price: 797,
+      price: 1012,
       chip: "MES",
       market_line: "MES · Micro S&P 500",
       lettering: ["#f3ecff", "#b57bff", "#ff5a5f"]
@@ -354,7 +327,7 @@ window.AFT_BOTS_CATALOG = {
       tv_url: "https://www.tradingview.com/script/nU2htne5-Causeway-AFT/",
       tier: "ultimate",
       grade: 1,
-      price: 797,
+      price: 1012,
       chip: "MBT",
       market_line: "MBT · Micro Bitcoin",
       lettering: ["#ffffff", "#d3dce8", "#8ea4bd"],
@@ -365,9 +338,9 @@ window.AFT_BOTS_CATALOG = {
       named: true,
       name: "Nightjar",
       tv_url: "https://www.tradingview.com/script/wZxjv0H1-Nightjar-AFT/",
-      tier: "ultimate",
-      grade: 1,
-      price: 797,
+      tier: "supreme",
+      grade: 2,
+      price: 697,
       chip: "MBT",
       market_line: "MBT · Micro Bitcoin",
       lettering: ["#ffffff", "#d3dce8", "#8ea4bd"],
@@ -378,9 +351,9 @@ window.AFT_BOTS_CATALOG = {
       named: true,
       name: "Floodgate",
       tv_url: "https://www.tradingview.com/script/8RzlQXX9-Floodgate-AFT/",
-      tier: "supreme",
-      grade: 2,
-      price: 627,
+      tier: "select",
+      grade: 3,
+      price: 347,
       chip: "MBT",
       market_line: "MBT · Micro Bitcoin",
       lettering: ["#ffffff", "#d3dce8", "#8ea4bd"],
@@ -394,7 +367,7 @@ window.AFT_BOTS_CATALOG = {
       timeframe: "1-minute chart",
       tier: "ultimate",
       grade: 1,
-      price: 797,
+      price: 1012,
       contains: ["crosswind", "fieldstone", "switchyard"],
       also_holds: ["Waymark"]
     },
@@ -406,7 +379,7 @@ window.AFT_BOTS_CATALOG = {
       timeframe: "1-minute chart",
       tier: "supreme",
       grade: 2,
-      price: 627,
+      price: 697,
       inside: ["grand-junction", "highline", "crossbeam"]
     },
     {
@@ -415,9 +388,9 @@ window.AFT_BOTS_CATALOG = {
       name: "Crosswind",
       market_line: "MYM · Micro Dow",
       timeframe: "1-minute chart",
-      tier: "supreme",
-      grade: 2,
-      price: 627,
+      tier: "select",
+      grade: 3,
+      price: 347,
       inside: ["grand-junction", "crossbeam"]
     },
     {
@@ -428,7 +401,7 @@ window.AFT_BOTS_CATALOG = {
       timeframe: "1-minute chart",
       tier: "ultimate",
       grade: 1,
-      price: 797,
+      price: 1012,
       contains: ["fieldstone", "stonebridge"],
       also_holds: ["Waymark"]
     },
@@ -438,9 +411,9 @@ window.AFT_BOTS_CATALOG = {
       name: "Crossbeam",
       market_line: "MYM · Micro Dow",
       timeframe: "1-minute chart",
-      tier: "supreme",
-      grade: 2,
-      price: 627,
+      tier: "ultimate",
+      grade: 1,
+      price: 1012,
       contains: ["crosswind", "fieldstone"]
     },
     {
@@ -449,9 +422,9 @@ window.AFT_BOTS_CATALOG = {
       name: "Switchyard",
       market_line: "MYM · Micro Dow",
       timeframe: "1-minute chart",
-      tier: "supreme",
-      grade: 2,
-      price: 627,
+      tier: "select",
+      grade: 3,
+      price: 347,
       inside: "grand-junction"
     },
     {
@@ -460,9 +433,9 @@ window.AFT_BOTS_CATALOG = {
       name: "Stonebridge",
       market_line: "MYM · Micro Dow",
       timeframe: "1-minute chart",
-      tier: "supreme",
-      grade: 2,
-      price: 627,
+      tier: "select",
+      grade: 3,
+      price: 347,
       inside: "highline"
     },
     {
@@ -473,7 +446,7 @@ window.AFT_BOTS_CATALOG = {
       timeframe: "1-minute chart",
       tier: "ultimate",
       grade: 1,
-      price: 797,
+      price: 1012,
       contains: ["ironwood", "ridgeline", "headwater"],
       also_holds: ["Rampart"]
     },
@@ -483,9 +456,9 @@ window.AFT_BOTS_CATALOG = {
       name: "Hemlock",
       market_line: "M2K · Micro Russell 2000",
       timeframe: "1-minute chart",
-      tier: "supreme",
-      grade: 2,
-      price: 627,
+      tier: "ultimate",
+      grade: 1,
+      price: 1012,
       contains: ["ironwood", "highbank", "headwater"]
     },
     {
@@ -494,9 +467,9 @@ window.AFT_BOTS_CATALOG = {
       name: "Junction",
       market_line: "M2K · Micro Russell 2000",
       timeframe: "1-minute chart",
-      tier: "supreme",
-      grade: 2,
-      price: 627,
+      tier: "ultimate",
+      grade: 1,
+      price: 1012,
       contains: ["highbank", "ridgeline", "headwater"],
       also_holds: ["Rampart"]
     },
@@ -506,9 +479,9 @@ window.AFT_BOTS_CATALOG = {
       name: "Highbank",
       market_line: "M2K · Micro Russell 2000",
       timeframe: "1-minute chart",
-      tier: "supreme",
-      grade: 2,
-      price: 627,
+      tier: "select",
+      grade: 3,
+      price: 347,
       inside: ["junction", "hemlock"]
     },
     {
@@ -517,9 +490,9 @@ window.AFT_BOTS_CATALOG = {
       name: "Ironwood",
       market_line: "M2K · Micro Russell 2000",
       timeframe: "1-minute chart",
-      tier: "supreme",
-      grade: 2,
-      price: 627,
+      tier: "select",
+      grade: 3,
+      price: 347,
       inside: ["slate", "hemlock"]
     },
     {
@@ -528,9 +501,9 @@ window.AFT_BOTS_CATALOG = {
       name: "Headwater",
       market_line: "M2K · Micro Russell 2000",
       timeframe: "1-minute chart",
-      tier: "supreme",
-      grade: 2,
-      price: 627,
+      tier: "select",
+      grade: 3,
+      price: 347,
       inside: ["slate", "hemlock", "junction"]
     },
     {
@@ -539,9 +512,9 @@ window.AFT_BOTS_CATALOG = {
       name: "Ridgeline",
       market_line: "M2K · Micro Russell 2000",
       timeframe: "1-minute chart",
-      tier: "supreme",
-      grade: 2,
-      price: 627,
+      tier: "select",
+      grade: 3,
+      price: 347,
       inside: ["slate", "junction"]
     }
   ]
@@ -1215,35 +1188,6 @@ window.AFT_BOTS_CATALOG.figures = {
    "trade_frequency": "2 per day"
   }
  },
- "undercurrent": {
-  "label": "Hypothetical backtest",
-  "window_from": "2026-01-01",
-  "window_to": "2026-12-09",
-  "run_date": "2026-12-11",
-  "start_capital_usd": 25000.0,
-  "net_profit_usd": 30188.0,
-  "profit_factor": 4.725,
-  "trades": 51,
-  "win_rate_pct": 78.43,
-  "max_drawdown_usd": 1461.0,
-  "return_on_drawdown": 20.66,
-  "avg_trade_usd": 591.92,
-  "monthly_profit_usd": 2515.67,
-  "trading_days": 245,
-  "trade_frequency": 0.2082,
-  "display": {
-   "net_profit": "+$30,188.00",
-   "profit_factor": "4.725",
-   "trades": "51",
-   "win_rate": "78.43%",
-   "max_drawdown_usd": "$1,461.00",
-   "return_on_drawdown": "20.66",
-   "avg_trade": "+$591.92",
-   "monthly_profit": "+$2,515.67",
-   "trading_days": "245",
-   "trade_frequency": "1 per week"
-  }
- },
  "riptide": {
   "label": "Hypothetical backtest",
   "window_from": "2026-01-01",
@@ -1300,35 +1244,6 @@ window.AFT_BOTS_CATALOG.figures = {
    "monthly_profit": "+$2,487.02",
    "trading_days": "245",
    "trade_frequency": "2 per day"
-  }
- },
- "the-kilo": {
-  "label": "Hypothetical backtest",
-  "window_from": "2026-01-01",
-  "window_to": "2026-11-26",
-  "run_date": "2026-11-26",
-  "start_capital_usd": 25000.0,
-  "net_profit_usd": 28770.0,
-  "profit_factor": 2.962,
-  "trades": 120,
-  "win_rate_pct": 74.17,
-  "max_drawdown_usd": 1624.5,
-  "return_on_drawdown": 17.71,
-  "avg_trade_usd": 239.75,
-  "monthly_profit_usd": 2615.45,
-  "trading_days": 236,
-  "trade_frequency": 0.5085,
-  "display": {
-   "net_profit": "+$28,770.00",
-   "profit_factor": "2.962",
-   "trades": "120",
-   "win_rate": "74.17%",
-   "max_drawdown_usd": "$1,624.50",
-   "return_on_drawdown": "17.71",
-   "avg_trade": "+$239.75",
-   "monthly_profit": "+$2,615.45",
-   "trading_days": "236",
-   "trade_frequency": "3 per week"
   }
  },
  "grand-junction": {

@@ -2,7 +2,7 @@
  "schema": "aft.strategy-performance/2",
  "slug": "headwater",
  "name": "Headwater",
- "tier": "supreme",
+ "tier": "select",
  "what": {
   "market_line": "M2K · Micro Russell 2000",
   "timeframe": "1-minute chart"

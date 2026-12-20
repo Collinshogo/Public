@@ -2,7 +2,7 @@
  "schema": "aft.strategy-performance/2",
  "slug": "junction",
  "name": "Junction",
- "tier": "supreme",
+ "tier": "ultimate",
  "what": {
   "market_line": "M2K · Micro Russell 2000",
   "timeframe": "1-minute chart"

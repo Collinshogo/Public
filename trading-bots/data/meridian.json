@@ -2,7 +2,7 @@
  "schema": "aft.strategy-performance/2",
  "slug": "meridian",
  "name": "Meridian",
- "tier": "ultimate",
+ "tier": "supreme",
  "what": {
   "market_line": "MNQ · Micro Nasdaq",
   "timeframe": "1-minute chart"
