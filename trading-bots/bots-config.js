@@ -35,7 +35,7 @@ window.AFT_BOTS_CONFIG = {
     "aftershock": "https://whop.com/checkout/plan_NzzGbajiqyIly",
     "lantern": "https://whop.com/checkout/plan_OWbr5WvEqOKJS",
     "the-press": "https://whop.com/checkout/plan_NtpuvXMo7mPme",
-    "meridian": "https://whop.com/checkout/plan_fTIZHOXtXNubG",
+    "meridian": "https://whop.com/checkout/plan_74xeEkAVzza2h",
     "prime-meridian": "https://whop.com/checkout/plan_jbRY9EWVlWGSH",
     "golden-meridian": "https://whop.com/checkout/plan_DEN4YZza190i2",
     "hallmark": "https://whop.com/checkout/plan_IahXagsZJcfRA",
