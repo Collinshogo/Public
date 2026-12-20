@@ -68,7 +68,9 @@ window.AFT_BOTS_CATALOG = {
       price: 797,
       chip: "MNQ",
       market_line: "MNQ · Micro Nasdaq",
-      lettering: ["#f2f6f3", "#8ea0ff", "#3ddc84"]
+      lettering: ["#f2f6f3", "#8ea0ff", "#3ddc84"],
+      contains: ["meridian", "the-press", "slipstream"],
+      also_holds: ["Monarch", "Lodestar", "Bastion"]
     },
     {
       slug: "midas",
@@ -92,7 +94,8 @@ window.AFT_BOTS_CATALOG = {
       price: 797,
       chip: "MNQ",
       market_line: "MNQ · Micro Nasdaq",
-      lettering: ["#f2f6f3", "#ff9fd0", "#b388ff"]
+      lettering: ["#f2f6f3", "#ff9fd0", "#b388ff"],
+      inside: ["continuum", "keystone", "capstone"]
     },
     {
       slug: "aftershock",
@@ -128,7 +131,8 @@ window.AFT_BOTS_CATALOG = {
       price: 797,
       chip: "MNQ",
       market_line: "MNQ · Micro Nasdaq",
-      lettering: ["#eef3ff", "#7fb2ff", "#c9d6ff"]
+      lettering: ["#eef3ff", "#7fb2ff", "#c9d6ff"],
+      inside: ["continuum", "keystone"]
     },
     {
       slug: "meridian",
@@ -140,7 +144,8 @@ window.AFT_BOTS_CATALOG = {
       price: 277,
       chip: "MNQ",
       market_line: "MNQ · Micro Nasdaq",
-      lettering: ["#e9fbff", "#4fd8eb", "#5b8cff"]
+      lettering: ["#e9fbff", "#4fd8eb", "#5b8cff"],
+      inside: ["continuum", "keystone"]
     },
     {
       slug: "prime-meridian",
@@ -250,23 +255,31 @@ window.AFT_BOTS_CATALOG = {
     },
     {
       slug: "capstone",
-      coming_soon: true,
+      named: true,
       name: "Capstone",
+      tv_url: "https://www.tradingview.com/script/iKdFswfC-Capstone-AFT/",
+      tier: "ultimate",
+      grade: 1,
+      price: 797,
+      chip: "MNQ",
       market_line: "MNQ · Micro Nasdaq",
-      timeframe: "1-minute chart",
-      tier: "supreme",
-      grade: 2,
-      price: 627
+      lettering: ["#eef7f3", "#6fd6b4", "#8ea0ff"],
+      contains: ["slipstream"],
+      also_holds: ["Monarch", "Bastion"]
     },
     {
       slug: "keystone",
-      coming_soon: true,
+      named: true,
       name: "Keystone",
+      tv_url: "https://www.tradingview.com/script/HXFE3sbx-Keystone-AFT/",
+      tier: "ultimate",
+      grade: 1,
+      price: 797,
+      chip: "MNQ",
       market_line: "MNQ · Micro Nasdaq",
-      timeframe: "1-minute chart",
-      tier: "supreme",
-      grade: 2,
-      price: 627
+      lettering: ["#f6f1e4", "#e2b866", "#8ea0ff"],
+      contains: ["meridian", "the-press", "slipstream"],
+      also_holds: ["Lodestar"]
     },
     {
       slug: "riptide",
@@ -538,29 +551,29 @@ window.AFT_BOTS_CATALOG.figures = {
  "continuum": {
   "label": "Hypothetical backtest",
   "window_from": "2026-01-01",
-  "window_to": "2026-12-17",
-  "run_date": "2026-12-19",
+  "window_to": "2026-12-18",
+  "run_date": "2026-12-20",
   "start_capital_usd": 25000.0,
-  "net_profit_usd": 267279.0,
-  "profit_factor": 2.204,
-  "trades": 2995,
-  "win_rate_pct": 62.54,
+  "net_profit_usd": 269628.0,
+  "profit_factor": 2.21,
+  "trades": 3010,
+  "win_rate_pct": 62.59,
   "max_drawdown_usd": 1519.75,
-  "return_on_drawdown": 175.87,
-  "avg_trade_usd": 89.24,
-  "monthly_profit_usd": 22273.25,
-  "trading_days": 251,
-  "trade_frequency": 11.9323,
+  "return_on_drawdown": 177.42,
+  "avg_trade_usd": 89.58,
+  "monthly_profit_usd": 22469.0,
+  "trading_days": 252,
+  "trade_frequency": 11.9444,
   "display": {
-   "net_profit": "+$267,279.00",
-   "profit_factor": "2.204",
-   "trades": "2,995",
-   "win_rate": "62.54%",
+   "net_profit": "+$269,628.00",
+   "profit_factor": "2.210",
+   "trades": "3,010",
+   "win_rate": "62.59%",
    "max_drawdown_usd": "$1,519.75",
-   "return_on_drawdown": "175.87",
-   "avg_trade": "+$89.24",
-   "monthly_profit": "+$22,273.25",
-   "trading_days": "251",
+   "return_on_drawdown": "177.42",
+   "avg_trade": "+$89.58",
+   "monthly_profit": "+$22,469.00",
+   "trading_days": "252",
    "trade_frequency": "12 per day"
   }
  },
@@ -970,6 +983,64 @@ window.AFT_BOTS_CATALOG.figures = {
    "trade_frequency": "1 per day"
   }
  },
+ "capstone": {
+  "label": "Hypothetical backtest",
+  "window_from": "2026-01-01",
+  "window_to": "2026-12-18",
+  "run_date": "2026-12-20",
+  "start_capital_usd": 25000.0,
+  "net_profit_usd": 139810.0,
+  "profit_factor": 1.984,
+  "trades": 2157,
+  "win_rate_pct": 63.93,
+  "max_drawdown_usd": 1386.5,
+  "return_on_drawdown": 100.84,
+  "avg_trade_usd": 64.82,
+  "monthly_profit_usd": 11650.83,
+  "trading_days": 252,
+  "trade_frequency": 8.5595,
+  "display": {
+   "net_profit": "+$139,810.00",
+   "profit_factor": "1.984",
+   "trades": "2,157",
+   "win_rate": "63.93%",
+   "max_drawdown_usd": "$1,386.50",
+   "return_on_drawdown": "100.84",
+   "avg_trade": "+$64.82",
+   "monthly_profit": "+$11,650.83",
+   "trading_days": "252",
+   "trade_frequency": "9 per day"
+  }
+ },
+ "keystone": {
+  "label": "Hypothetical backtest",
+  "window_from": "2026-01-01",
+  "window_to": "2026-12-18",
+  "run_date": "2026-12-20",
+  "start_capital_usd": 25000.0,
+  "net_profit_usd": 154978.5,
+  "profit_factor": 2.56,
+  "trades": 1647,
+  "win_rate_pct": 62.84,
+  "max_drawdown_usd": 1407.25,
+  "return_on_drawdown": 110.13,
+  "avg_trade_usd": 94.1,
+  "monthly_profit_usd": 12914.88,
+  "trading_days": 252,
+  "trade_frequency": 6.5357,
+  "display": {
+   "net_profit": "+$154,978.50",
+   "profit_factor": "2.560",
+   "trades": "1,647",
+   "win_rate": "62.84%",
+   "max_drawdown_usd": "$1,407.25",
+   "return_on_drawdown": "110.13",
+   "avg_trade": "+$94.10",
+   "monthly_profit": "+$12,914.88",
+   "trading_days": "252",
+   "trade_frequency": "7 per day"
+  }
+ },
  "night-watch": {
   "label": "Hypothetical backtest",
   "window_from": "2026-01-01",
@@ -1171,64 +1242,6 @@ window.AFT_BOTS_CATALOG.figures = {
    "monthly_profit": "+$2,515.67",
    "trading_days": "245",
    "trade_frequency": "1 per week"
-  }
- },
- "capstone": {
-  "label": "Hypothetical backtest",
-  "window_from": "2026-01-01",
-  "window_to": "2026-11-26",
-  "run_date": "2026-11-26",
-  "start_capital_usd": 25000.0,
-  "net_profit_usd": 74473.0,
-  "profit_factor": 2.228,
-  "trades": 854,
-  "win_rate_pct": 66.74,
-  "max_drawdown_usd": 1691.5,
-  "return_on_drawdown": 44.03,
-  "avg_trade_usd": 87.2,
-  "monthly_profit_usd": 6770.27,
-  "trading_days": 236,
-  "trade_frequency": 3.6186,
-  "display": {
-   "net_profit": "+$74,473.00",
-   "profit_factor": "2.228",
-   "trades": "854",
-   "win_rate": "66.74%",
-   "max_drawdown_usd": "$1,691.50",
-   "return_on_drawdown": "44.03",
-   "avg_trade": "+$87.20",
-   "monthly_profit": "+$6,770.27",
-   "trading_days": "236",
-   "trade_frequency": "4 per day"
-  }
- },
- "keystone": {
-  "label": "Hypothetical backtest",
-  "window_from": "2026-01-01",
-  "window_to": "2026-12-09",
-  "run_date": "2026-12-11",
-  "start_capital_usd": 25000.0,
-  "net_profit_usd": 58656.0,
-  "profit_factor": 2.29,
-  "trades": 880,
-  "win_rate_pct": 71.93,
-  "max_drawdown_usd": 1777.0,
-  "return_on_drawdown": 33.01,
-  "avg_trade_usd": 66.65,
-  "monthly_profit_usd": 4888.0,
-  "trading_days": 245,
-  "trade_frequency": 3.5918,
-  "display": {
-   "net_profit": "+$58,656.00",
-   "profit_factor": "2.290",
-   "trades": "880",
-   "win_rate": "71.93%",
-   "max_drawdown_usd": "$1,777.00",
-   "return_on_drawdown": "33.01",
-   "avg_trade": "+$66.65",
-   "monthly_profit": "+$4,888.00",
-   "trading_days": "245",
-   "trade_frequency": "4 per day"
   }
  },
  "riptide": {

@@ -49,7 +49,9 @@ window.AFT_BOTS_CONFIG = {
     "polaris": "https://whop.com/checkout/plan_2afCmwfdXqbLz",
     "causeway": "https://whop.com/checkout/plan_DtB16AQPFcCJc",
     "nightjar": "https://whop.com/checkout/plan_axUEJRaZaALSV",
-    "floodgate": "https://whop.com/checkout/plan_obteaIgbaVjsL"
+    "floodgate": "https://whop.com/checkout/plan_obteaIgbaVjsL",
+    "keystone": "https://whop.com/checkout/plan_6elUGAlPuQhg9",
+    "capstone": "https://whop.com/checkout/plan_laB3s4JdsFsZS"
   },
 
   // The cart's checkout (row E805's test: Whop charges several monthly plans together as one payment). true = the cart
