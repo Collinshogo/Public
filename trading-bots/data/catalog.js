@@ -415,26 +415,6 @@ window.AFT_BOTS_CATALOG = {
       contains: ["rivet", "turntable", "girder", "roundhouse", "gantry", "viaduct"]
     },
     {
-      slug: "fieldstone",
-      coming_soon: true,
-      name: "Fieldstone",
-      market_line: "MYM · Micro Dow",
-      timeframe: "1-minute chart",
-      tier: "supreme",
-      grade: 2,
-      price: 697
-    },
-    {
-      slug: "crosswind",
-      coming_soon: true,
-      name: "Crosswind",
-      market_line: "MYM · Micro Dow",
-      timeframe: "1-minute chart",
-      tier: "select",
-      grade: 3,
-      price: 347
-    },
-    {
       slug: "highline",
       named: true,
       name: "Highline",
@@ -547,16 +527,6 @@ window.AFT_BOTS_CATALOG = {
       grade: 2,
       price: 697,
       inside: ["grand-junction", "crossbeam", "highline"]
-    },
-    {
-      slug: "switchyard",
-      coming_soon: true,
-      name: "Switchyard",
-      market_line: "MYM · Micro Dow",
-      timeframe: "1-minute chart",
-      tier: "select",
-      grade: 3,
-      price: 347
     },
     {
       slug: "slate",
@@ -1540,64 +1510,6 @@ window.AFT_BOTS_CATALOG.figures = {
    "trade_frequency": "2 per day"
   }
  },
- "fieldstone": {
-  "label": "Hypothetical backtest",
-  "window_from": "2026-01-01",
-  "window_to": "2026-12-17",
-  "run_date": "2026-12-18",
-  "start_capital_usd": 25000.0,
-  "net_profit_usd": 57013.5,
-  "profit_factor": 3.247,
-  "trades": 434,
-  "win_rate_pct": 60.83,
-  "max_drawdown_usd": 1394.0,
-  "return_on_drawdown": 40.9,
-  "avg_trade_usd": 131.37,
-  "monthly_profit_usd": 4751.13,
-  "trading_days": 251,
-  "trade_frequency": 1.7291,
-  "display": {
-   "net_profit": "+$57,013.50",
-   "profit_factor": "3.247",
-   "trades": "434",
-   "win_rate": "60.83%",
-   "max_drawdown_usd": "$1,394.00",
-   "return_on_drawdown": "40.90",
-   "avg_trade": "+$131.37",
-   "monthly_profit": "+$4,751.13",
-   "trading_days": "251",
-   "trade_frequency": "2 per day"
-  }
- },
- "crosswind": {
-  "label": "Hypothetical backtest",
-  "window_from": "2026-01-01",
-  "window_to": "2026-12-17",
-  "run_date": "2026-12-17",
-  "start_capital_usd": 25000.0,
-  "net_profit_usd": 34682.5,
-  "profit_factor": 4.105,
-  "trades": 440,
-  "win_rate_pct": 77.95,
-  "max_drawdown_usd": 957.0,
-  "return_on_drawdown": 36.24,
-  "avg_trade_usd": 78.82,
-  "monthly_profit_usd": 2890.21,
-  "trading_days": 251,
-  "trade_frequency": 1.753,
-  "display": {
-   "net_profit": "+$34,682.50",
-   "profit_factor": "4.105",
-   "trades": "440",
-   "win_rate": "77.95%",
-   "max_drawdown_usd": "$957.00",
-   "return_on_drawdown": "36.24",
-   "avg_trade": "+$78.82",
-   "monthly_profit": "+$2,890.21",
-   "trading_days": "251",
-   "trade_frequency": "2 per day"
-  }
- },
  "girder": {
   "label": "Hypothetical backtest",
   "window_from": "2026-01-01",
@@ -1830,35 +1742,6 @@ window.AFT_BOTS_CATALOG.figures = {
    "trade_frequency": "3 per day"
   }
  },
- "switchyard": {
-  "label": "Hypothetical backtest",
-  "window_from": "2026-01-01",
-  "window_to": "2026-12-17",
-  "run_date": "2026-12-18",
-  "start_capital_usd": 25000.0,
-  "net_profit_usd": 43857.0,
-  "profit_factor": 2.943,
-  "trades": 538,
-  "win_rate_pct": 80.48,
-  "max_drawdown_usd": 1414.5,
-  "return_on_drawdown": 31.01,
-  "avg_trade_usd": 81.52,
-  "monthly_profit_usd": 3654.75,
-  "trading_days": 251,
-  "trade_frequency": 2.1434,
-  "display": {
-   "net_profit": "+$43,857.00",
-   "profit_factor": "2.943",
-   "trades": "538",
-   "win_rate": "80.48%",
-   "max_drawdown_usd": "$1,414.50",
-   "return_on_drawdown": "31.01",
-   "avg_trade": "+$81.52",
-   "monthly_profit": "+$3,654.75",
-   "trading_days": "251",
-   "trade_frequency": "2 per day"
-  }
- },
  "slate": {
   "label": "Hypothetical backtest",
   "window_from": "2026-01-01",
@@ -2071,8 +1954,8 @@ window.AFT_BOTS_CATALOG.leaders = {
    "2026-12-17",
    "2026-12-18"
   ],
-  "ranked": 43,
-  "in_profit": 34,
+  "ranked": 40,
+  "in_profit": 33,
   "rows": [
    {
     "slug": "grand-junction",
@@ -2102,8 +1985,8 @@ window.AFT_BOTS_CATALOG.leaders = {
    "2026-11-26",
    "2026-11-30"
   ],
-  "ranked": 49,
-  "in_profit": 49,
+  "ranked": 46,
+  "in_profit": 46,
   "rows": [
    {
     "slug": "continuum",
