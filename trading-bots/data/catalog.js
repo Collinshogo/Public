@@ -148,12 +148,13 @@ window.AFT_BOTS_CATALOG = {
       named: true,
       name: "Prime Meridian",
       tv_url: "https://www.tradingview.com/script/V6XGLqQq-Prime-Meridian-AFT/",
-      tier: "select",
-      grade: 3,
-      price: 347,
+      tier: "supreme",
+      grade: 2,
+      price: 697,
       chip: "MES",
       market_line: "MES · Micro S&P 500",
-      lettering: ["#eefcf4", "#5fe3a1", "#37c6d0"]
+      lettering: ["#eefcf4", "#5fe3a1", "#37c6d0"],
+      inside: ["polaris", "night-watch"]
     },
     {
       slug: "golden-meridian",
@@ -337,7 +338,7 @@ window.AFT_BOTS_CATALOG = {
       chip: "MES",
       market_line: "MES · Micro S&P 500",
       lettering: ["#f3ecff", "#b57bff", "#ff5a5f"],
-      contains: ["landfall", "afterglow", "anchorage", "foghorn", "narrows", "sea-wall", "slack-water"]
+      contains: ["landfall", "afterglow", "anchorage", "prime-meridian", "narrows", "sea-wall", "slack-water"]
     },
     {
       slug: "moontide",
@@ -363,7 +364,7 @@ window.AFT_BOTS_CATALOG = {
       chip: "MES",
       market_line: "MES · Micro S&P 500",
       lettering: ["#f3ecff", "#b57bff", "#ff5a5f"],
-      contains: ["afterglow", "anchorage", "foghorn", "sea-wall"]
+      contains: ["afterglow", "anchorage", "prime-meridian", "sea-wall"]
     },
     {
       slug: "landfall",
@@ -380,17 +381,6 @@ window.AFT_BOTS_CATALOG = {
       slug: "sea-wall",
       coming_soon: true,
       name: "Sea Wall",
-      market_line: "MES · Micro S&P 500",
-      timeframe: "1-minute chart",
-      tier: "supreme",
-      grade: 2,
-      price: 697,
-      inside: ["polaris", "night-watch"]
-    },
-    {
-      slug: "foghorn",
-      coming_soon: true,
-      name: "Foghorn",
       market_line: "MES · Micro S&P 500",
       timeframe: "1-minute chart",
       tier: "supreme",
@@ -908,30 +898,30 @@ window.AFT_BOTS_CATALOG.figures = {
  "prime-meridian": {
   "label": "Hypothetical backtest",
   "window_from": "2026-01-01",
-  "window_to": "2026-12-09",
-  "run_date": "2026-12-11",
-  "start_capital_usd": 50000.0,
-  "net_profit_usd": 50670.25,
-  "profit_factor": 3.693,
-  "trades": 475,
-  "win_rate_pct": 62.95,
-  "max_drawdown_usd": 2213.5,
-  "return_on_drawdown": 22.89,
-  "avg_trade_usd": 106.67,
-  "monthly_profit_usd": 4222.52,
-  "trading_days": 245,
-  "trade_frequency": 1.9388,
+  "window_to": "2026-12-18",
+  "run_date": "2026-12-20",
+  "start_capital_usd": 25000.0,
+  "net_profit_usd": 112830.75,
+  "profit_factor": 2.182,
+  "trades": 1065,
+  "win_rate_pct": 66.67,
+  "max_drawdown_usd": 1551.5,
+  "return_on_drawdown": 72.72,
+  "avg_trade_usd": 105.94,
+  "monthly_profit_usd": 9402.56,
+  "trading_days": 252,
+  "trade_frequency": 4.2262,
   "display": {
-   "net_profit": "+$50,670.25",
-   "profit_factor": "3.693",
-   "trades": "475",
-   "win_rate": "62.95%",
-   "max_drawdown_usd": "$2,213.50",
-   "return_on_drawdown": "22.89",
-   "avg_trade": "+$106.67",
-   "monthly_profit": "+$4,222.52",
-   "trading_days": "245",
-   "trade_frequency": "2 per day"
+   "net_profit": "+$112,830.75",
+   "profit_factor": "2.182",
+   "trades": "1,065",
+   "win_rate": "66.67%",
+   "max_drawdown_usd": "$1,551.50",
+   "return_on_drawdown": "72.72",
+   "avg_trade": "+$105.94",
+   "monthly_profit": "+$9,402.56",
+   "trading_days": "252",
+   "trade_frequency": "4 per day"
   }
  },
  "golden-meridian": {
@@ -1659,35 +1649,6 @@ window.AFT_BOTS_CATALOG.figures = {
    "trade_frequency": "4 per day"
   }
  },
- "foghorn": {
-  "label": "Hypothetical backtest",
-  "window_from": "2026-01-01",
-  "window_to": "2026-12-18",
-  "run_date": "2026-12-20",
-  "start_capital_usd": 25000.0,
-  "net_profit_usd": 112830.75,
-  "profit_factor": 2.182,
-  "trades": 1065,
-  "win_rate_pct": 66.67,
-  "max_drawdown_usd": 1551.5,
-  "return_on_drawdown": 72.72,
-  "avg_trade_usd": 105.94,
-  "monthly_profit_usd": 9402.56,
-  "trading_days": 252,
-  "trade_frequency": 4.2262,
-  "display": {
-   "net_profit": "+$112,830.75",
-   "profit_factor": "2.182",
-   "trades": "1,065",
-   "win_rate": "66.67%",
-   "max_drawdown_usd": "$1,551.50",
-   "return_on_drawdown": "72.72",
-   "avg_trade": "+$105.94",
-   "monthly_profit": "+$9,402.56",
-   "trading_days": "252",
-   "trade_frequency": "4 per day"
-  }
- },
  "afterglow": {
   "label": "Hypothetical backtest",
   "window_from": "2026-01-01",
@@ -2308,8 +2269,8 @@ window.AFT_BOTS_CATALOG.leaders = {
    "2026-11-26",
    "2026-11-30"
   ],
-  "ranked": 54,
-  "in_profit": 54,
+  "ranked": 53,
+  "in_profit": 53,
   "rows": [
    {
     "slug": "continuum",
