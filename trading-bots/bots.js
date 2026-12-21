@@ -479,6 +479,10 @@
   var MARKET_ORDER = ['MNQ', 'MGC', 'MES', 'MBT', 'MYM', 'M2K', 'MCL'];
   function marketName(s) { var p = String(s.market_line || '').split(' \u00b7 '); return p.length > 1 ? p.slice(1).join(' \u00b7 ') : ''; }
   function marketPlace(m) { var i = MARKET_ORDER.indexOf(String(m).toUpperCase()); return i < 0 ? MARKET_ORDER.length : i; }
+  // 2026-12-20, the owner's ask: the lists are long on a phone, so the figures' column names stand under every
+  // instrument's head, not once over the whole list: whichever group is on screen says what its figures are.
+  var FIG_HEAD = '<p class="bx-fh" aria-hidden="true"><span class="bx-fh-rod" title="Return on drawdown">Return on drawdown</span><span title="Profit factor">PF</span>' +
+    '<span><span class="bx-fh-pw">Price</span><span class="bx-fh-pn">Price</span></span><span></span></p>';
   $$('[data-tier-list]').forEach(function (ul) {
     var tier = ul.getAttribute('data-tier-list'), groups = [], at = {};
     named.forEach(function (s) {
@@ -493,7 +497,7 @@
       li.className = 'bx-mkg';
       li.setAttribute('data-market', g.m);
       li.innerHTML = '<p class="bx-mkh"><span class="bx-mk"' + (key ? ' style="--mc:var(--' + key + ')"' : '') + '>' + esc(g.m) + '</span>' +
-        (g.name ? '<span class="bx-mkn">' + esc(g.name) + '</span>' : '') + '</p><ul class="bx-mkl"></ul>';
+        (g.name ? '<span class="bx-mkn">' + esc(g.name) + '</span>' : '') + '</p>' + FIG_HEAD + '<ul class="bx-mkl"></ul>';
       var inner = $('.bx-mkl', li);
       g.list.filter(function (s) { return !isSoon(s); }).concat(g.list.filter(isSoon)).forEach(function (s) {
         var row = document.createElement('li');
@@ -534,7 +538,7 @@
     if (a[0] === b[0] && a[1] === b[1]) return MON[Number(a[1]) - 1] + ' ' + Number(a[2]) + '\u2013' + Number(b[2]) + ', ' + a[0];
     return day(u[0]) + ' \u2013 ' + day(u[u.length - 1]);
   }
-  // The head stands over the list and the dates under it; a card with a coming-soon strategy says under its list what
+  // The column names stand in every instrument group (FIG_HEAD) and the dates under the list; a card with a coming-soon strategy says under its list what
   // the asterisk means (2026-12-20, the owner's ask), before the dates.
   // In a narrow list the lines leave out their "/mo" (bots.css). Row E827 item 16: its price column's head reads "Price",
   // as on desktop; "$/mo" beside the performance figures read as monthly profit.
@@ -546,8 +550,6 @@
     // never runs into the profit factor beside it.
     var st4 = ul.closest('.bx-strats');
     if (st4 && $$('.bx-fg-p[data-v]', ul).some(function (e) { return Number(e.getAttribute('data-v')) >= 1000; })) st4.setAttribute('data-p4', '');
-    ul.insertAdjacentHTML('beforebegin', '<p class="bx-fh" aria-hidden="true"><span class="bx-fh-rod" title="Return on drawdown">Return on drawdown</span><span title="Profit factor">PF</span>' +
-      '<span><span class="bx-fh-pw">Price</span><span class="bx-fh-pn">Price</span></span><span></span></p>');
     var last = ul;
     if ($('.bx-star', ul)) { ul.insertAdjacentHTML('afterend', '<p class="bx-starnote" aria-hidden="true"><span class="bx-star">*</span> Coming soon</p>'); last = ul.nextElementSibling; }
     if (!fs.length) return;
