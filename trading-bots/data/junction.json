@@ -16,14 +16,14 @@
   "tester": "TradingView Strategy Tester",
   "window_from": "2026-01-01",
   "window_to": "2026-12-18",
-  "run_date": "2026-12-20",
+  "run_date": "2026-12-21",
   "symbol": "CME_MINI:M2K1!",
   "timeframe": "1 minute",
   "start_capital_usd": 25000.0,
   "commission": "$0.75 per contract",
   "slippage": "2 ticks"
  },
- "record_line": "TradingView Strategy Tester · Jan 1, 2026 to Dec 18, 2026 · $25,000 start · commission $0.75 per contract · slippage 2 ticks · run Dec 20, 2026",
+ "record_line": "TradingView Strategy Tester · Jan 1, 2026 to Dec 18, 2026 · $25,000 start · commission $0.75 per contract · slippage 2 ticks · run Dec 21, 2026",
  "figures": {
   "net_profit_usd": 139646.0,
   "win_rate_pct": 69.77,
@@ -13740,12 +13740,12 @@
   ]
  ],
  "proof": {
-  "run_date": "2026-12-20",
+  "run_date": "2026-12-21",
   "tradingview_url": null
  },
  "source": {
   "generated_by": "aft_strategy_export.py",
-  "properties_sha256": "9865d9081109ed76e12ab59af1e7575db70766aa85fecb03b4a31276c804ad48",
+  "properties_sha256": "65b61bdf1af40f1a6e56631fc1c78ff844f80b0c8b6881570e0e43142654776f",
   "trade_list_sha256": "3345c1510448df1167d09d81887af77fbdaac12444d43954e4ab5df0ae961c5b"
  }
 }

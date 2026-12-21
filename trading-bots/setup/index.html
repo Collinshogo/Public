@@ -404,7 +404,7 @@
   <ul class="do">
     <li>Check your TradingView plan. It has to be a paid plan: Essential or higher. The <span class="ui">TradingView plans</span> button under this list shows the plans, and is where you upgrade.<small>A bot sends its orders as "webhook" messages, and TradingView's free Basic plan cannot send them.</small><small>On Essential and Plus, TradingView's plans page lists two months as the longest an alert lasts, so on those plans you create the bot's alert again every two months (step 6 says how). From Premium up, an alert can run with no end date.</small></li>
     <li>Turn on two-factor authentication. In TradingView open your profile menu, then <span class="ui">Account Settings</span>, then the <span class="ui">Privacy and Security</span> tab.<small>TradingView only allows webhook messages with two-factor authentication enabled.</small></li>
-    <li>Add real-time futures data to your TradingView account. The <span class="ui">Real-time futures data</span> button under this list opens TradingView's page for it; there, click <span class="ui">Subscribe to real-time CME Group futures</span>.<small>It is a paid monthly add-on from TradingView, and that page shows its price. TradingView sells it on its website, not in its phone app. One subscription covers every exchange the bots trade: CME for Micro Nasdaq (MNQ), Micro S&amp;P 500 (MES) and Micro Bitcoin (MBT), CBOT for Micro Dow (MYM), and COMEX for Micro Gold (MGC). Without it, TradingView's futures prices are delayed, and a strategy on delayed prices sends late orders.</small></li>
+    <li>Add real-time futures data to your TradingView account. The <span class="ui">Real-time futures data</span> button under this list opens TradingView's page for it; there, click <span class="ui">Subscribe to real-time CME Group futures</span>.<small>It is a paid monthly add-on from TradingView, and that page shows its price. TradingView sells it on its website, not in its phone app. One subscription covers every exchange the bots trade: CME for Micro Nasdaq (MNQ), Micro S&amp;P 500 (MES), Micro Russell 2000 (M2K) and Micro Bitcoin (MBT), CBOT for Micro Dow (MYM), and COMEX for Micro Gold (MGC). Without it, TradingView's futures prices are delayed, and a strategy on delayed prices sends late orders.</small></li>
   </ul>
   <p class="go"><a href="https://www.tradingview.com/pricing/" rel="noopener" target="_blank">TradingView plans</a><a href="https://www.tradingview.com/support/solutions/43000572460-how-to-configure-2fa/" rel="noopener" target="_blank">How to turn on 2FA</a><a href="https://www.tradingview.com/cme/" rel="noopener" target="_blank">Real-time futures data</a></p>
 
@@ -492,6 +492,7 @@
         <div class="row"><div class="name">MGC</div><div class="what">Micro Gold, <code>MGC1!</code><br><a href="https://www.tradingview.com/chart/?symbol=COMEX_MINI%3AMGC1%21&amp;interval=1" rel="noopener" target="_blank">Open the MGC chart</a></div></div>
         <div class="row"><div class="name">MBT</div><div class="what">Micro Bitcoin, <code>MBT1!</code><br><a href="https://www.tradingview.com/chart/?symbol=CME%3AMBT1%21&amp;interval=1" rel="noopener" target="_blank">Open the MBT chart</a></div></div>
         <div class="row"><div class="name">MYM</div><div class="what">Micro Dow, <code>MYM1!</code><br><a href="https://www.tradingview.com/chart/?symbol=CBOT_MINI%3AMYM1%21&amp;interval=1" rel="noopener" target="_blank">Open the MYM chart</a></div></div>
+        <div class="row"><div class="name">M2K</div><div class="what">Micro Russell 2000, <code>M2K1!</code><br><a href="https://www.tradingview.com/chart/?symbol=CME_MINI%3AM2K1%21&amp;interval=1" rel="noopener" target="_blank">Open the M2K chart</a></div></div>
       </div>
     </li>
     <li>Set the chart to the timeframe your strategy's page states. Each link above opens the chart at 1 minute.<small>To change it, click the timeframe button in the toolbar at the top of the chart (it shows the chart's current timeframe), and choose the one your strategy's page states.</small></li>
@@ -529,17 +530,18 @@
   <p><strong>The contract code goes out of date every few months.</strong> What to do then is under <a href="#roll">When the contract month changes</a>, further down this page.</p>
 
   <h3 id="contract">How to work out your contract code</h3>
-  <p>The chart uses a symbol that never expires (<code>MNQ1!</code>, <code>MES1!</code>, <code>MGC1!</code>, <code>MBT1!</code>, <code>MYM1!</code>). An order has to name one dated contract. The code is the root, then a month letter, then the last digit of the year:</p>
+  <p>The chart uses a symbol that never expires (<code>MNQ1!</code>, <code>MES1!</code>, <code>MGC1!</code>, <code>MBT1!</code>, <code>MYM1!</code>, <code>M2K1!</code>). An order has to name one dated contract. The code is the root, then a month letter, then the last digit of the year:</p>
   <div class="panel">
     <div class="row"><div class="name"><code>MNQZ6</code> (example)</div><div class="what">MNQ · Z = December · 6 = 2026</div></div>
     <div class="row"><div class="name"><code>MESH7</code> (example)</div><div class="what">MES · H = March · 7 = 2027</div></div>
     <div class="row"><div class="name"><code>MGCG7</code> (example)</div><div class="what">MGC · G = February · 7 = 2027</div></div>
     <div class="row"><div class="name"><code>MBTF7</code> (example)</div><div class="what">MBT · F = January · 7 = 2027</div></div>
     <div class="row"><div class="name"><code>MYMH7</code> (example)</div><div class="what">MYM · H = March · 7 = 2027</div></div>
+    <div class="row"><div class="name"><code>M2KH7</code> (example)</div><div class="what">M2K · H = March · 7 = 2027</div></div>
   </div>
   <ul class="do">
     <li>Sign in to Tradovate's web app at <a href="https://trader.tradovate.com/" rel="noopener" target="_blank">trader.tradovate.com</a>, with the login you linked in step 2.<small>If your prop firm gave you its own address for the Tradovate platform, sign in there instead.</small></li>
-    <li>In the Search Bar at the top of the app, type the root: <code>MNQ</code>, <code>MES</code>, <code>MGC</code>, <code>MBT</code> or <code>MYM</code>.</li>
+    <li>In the Search Bar at the top of the app, type the root: <code>MNQ</code>, <code>MES</code>, <code>MGC</code>, <code>MBT</code>, <code>MYM</code> or <code>M2K</code>.</li>
     <li>Click a result. A Quote Info window opens. Its <span class="ui">Front Month</span> line says whether this is the front-month contract, which is the current one. If it is not, click the next result and look again.</li>
     <li>Type the code of the front-month contract into the contract box, written in exactly the format above.</li>
   </ul>
@@ -548,7 +550,7 @@
     <div>
       <div class="months" role="list" aria-label="Futures month letters"><div role="listitem"><span>Jan</span><b>F</b></div><div role="listitem"><span>Feb</span><b>G</b></div><div role="listitem"><span>Mar</span><b>H</b></div><div role="listitem"><span>Apr</span><b>J</b></div><div role="listitem"><span>May</span><b>K</b></div><div role="listitem"><span>Jun</span><b>M</b></div><div role="listitem"><span>Jul</span><b>N</b></div><div role="listitem"><span>Aug</span><b>Q</b></div><div role="listitem"><span>Sep</span><b>U</b></div><div role="listitem"><span>Oct</span><b>V</b></div><div role="listitem"><span>Nov</span><b>X</b></div><div role="listitem"><span>Dec</span><b>Z</b></div></div>
       <ul>
-        <li>MNQ, MES and MYM have four contracts a year: March (H), June (M), September (U) and December (Z).</li>
+        <li>MNQ, MES, MYM and M2K have four contracts a year: March (H), June (M), September (U) and December (Z).</li>
         <li>MGC trades mainly in February (G), April (J), June (M), August (Q) and December (Z).</li>
         <li>MBT has a contract every month.</li>
         <li>TradingView's symbol search lists the same contracts with a four-digit year, for example MNQZ2026. Keep only the last digit of the year.</li>
