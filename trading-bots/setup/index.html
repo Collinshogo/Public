@@ -17,15 +17,15 @@
 <meta property="og:title" content="All Fluence Trading — Set up your AFT trading bot">
 <meta property="og:description" content="Eight steps, in writing and on video: a CrossTrade account, your Tradovate connection, the strategy on your TradingView chart and the one alert that sends its orders.">
 <meta property="og:url" content="https://allfluencetrading.com/trading-bots/setup/">
-<meta property="og:image" content="https://allfluencetrading.com/assets/og-top5-2026-11-90178abc.png">
-<meta property="og:image:alt" content="Top 5 AFT Trading Bots strategies for November 2026 by return on drawdown: Continuum 2,187%, Polaris 2,174%, Moontide 2,131%, Night Watch 1,885%, Hemlock 1,779%. Hypothetical backtests.">
+<meta property="og:image" content="https://allfluencetrading.com/assets/og-top5-2026-11-bfd75efd.png">
+<meta property="og:image:alt" content="Top 5 AFT Trading Bots strategies for November 2026 by return on drawdown: Polaris 2,174%, Continuum 2,167%, Moontide 2,131%, Night Watch 1,885%, Hemlock 1,779%. Hypothetical backtests.">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="All Fluence Trading — Set up your AFT trading bot">
 <meta name="twitter:description" content="Eight steps, in writing and on video: a CrossTrade account, your Tradovate connection, the strategy on your TradingView chart and the one alert that sends its orders.">
-<meta name="twitter:image" content="https://allfluencetrading.com/assets/og-top5-2026-11-90178abc.png">
-<meta name="twitter:image:alt" content="Top 5 AFT Trading Bots strategies for November 2026 by return on drawdown: Continuum 2,187%, Polaris 2,174%, Moontide 2,131%, Night Watch 1,885%, Hemlock 1,779%. Hypothetical backtests.">
+<meta name="twitter:image" content="https://allfluencetrading.com/assets/og-top5-2026-11-bfd75efd.png">
+<meta name="twitter:image:alt" content="Top 5 AFT Trading Bots strategies for November 2026 by return on drawdown: Polaris 2,174%, Continuum 2,167%, Moontide 2,131%, Night Watch 1,885%, Hemlock 1,779%. Hypothetical backtests.">
 <script src="/config.js"></script>
 <script src="/tracking.js" defer></script>
 <link rel="stylesheet" href="/trading-bots/nav.css">
@@ -586,6 +586,7 @@
       <li><strong>A second account never gets an alert of its own.</strong> To run the bot on more accounts, use the second guide, <a href="/trading-bots/setup/copy-trading/">Copy trading</a>. A second alert makes trades happen twice.</li>
       <li><strong>Never create a second alert for the same strategy on the same account.</strong> Both would send orders to it.</li>
       <li><strong>The alert remembers the settings it was created with.</strong> If you change a setting later, delete the alert and create a new one, while the strategy is flat (it holds no trade).</li>
+      <li><strong>It also remembers the version.</strong> When a strategy gets a new version, your alert stays on the old one until you replace it: see <a href="#new-version">When a strategy gets a new version</a>.</li>
       <li><strong>Editing or re-saving a running alert restarts it</strong>, which cancels that contract's working orders on the account. Only do it while the strategy is flat.</li>
       <li><strong>If you name the alert,</strong> never put your key or account name in the name.</li>
     </ul>
@@ -670,6 +671,27 @@
         <li>Delete the alert and create it again (step 6).</li>
         <li>In Tradovate, check that nothing is left in the old contract.</li>
       </ol>
+    </div>
+  </details>
+  <details id="new-version">
+    <summary>When a strategy gets a new version</summary>
+    <div>
+      <p>When we post a new version, a running alert keeps the version it was created with, and the strategy on your chart stays on the old one too. The strategy's TradingView page shows the date of its newest version and says what changed. If your alert is older than that date:</p>
+      <ol>
+        <li>Wait until the bot holds no trade, on the chart and on your account. Between 16:09 and 18:00 New York time is simplest.</li>
+        <li>Delete the alert.</li>
+        <li>Remove the strategy from the chart and add it again (step 4). It comes back as the newest version.</li>
+        <li>Open its settings and check that every box is filled in (step 5).</li>
+        <li>Create the alert again (step 6).</li>
+      </ol>
+      <p><strong>December 22, 2026: replace your alerts.</strong> Every strategy on sale has a new version. Replace each alert with the steps above.</p>
+      <p>The new versions fix two faults in live alerts. An alert could lose a finished minute and then trade differently from the backtest. And TradingView sometimes restarts a running alert by itself: the older versions could then miss trades shown in the backtest, and several restarts close together could send so many messages that TradingView paused the alert.</p>
+      <p>What a new version does when its alert starts, after four quiet minutes:</p>
+      <ul>
+        <li><strong>Lantern, Aftershock, Meridian, The Press, Slipstream and Sextant</strong> close nothing. An open position keeps its stop, and new entries go out as usual.</li>
+        <li><strong>Every other strategy</strong> cancels its orders and closes the position in that contract, then takes the backtest's open trades again at market, each with its stop and target. A trade already more than half way to its target is not taken again. Each restart costs the commission and spread of closing and re-entering. Because every start closes whatever the account holds in that contract, including a trade you placed by hand, use the account for that strategy only.</li>
+      </ul>
+      <p>Fill prices still differ from the backtest by normal slippage.</p>
     </div>
   </details>
   <details id="multiplier">

@@ -56,7 +56,8 @@ window.AFT_BOTS_CONFIG = {
     "highline": "https://whop.com/checkout/plan_JUezTVfzi5ThR",
     "hemlock": "https://whop.com/checkout/plan_stssMMs3ewtek",
     "junction": "https://whop.com/checkout/plan_7wYLW1XhAVzdL",
-    "slate": "https://whop.com/checkout/plan_dvcj9tfaqij4K"
+    "slate": "https://whop.com/checkout/plan_dvcj9tfaqij4K",
+    "sextant": "https://whop.com/checkout/plan_hlZEOa4bNBSbp"
   },
 
   // The cart's checkout (row E805's test: Whop charges several monthly plans together as one payment). true = the cart
