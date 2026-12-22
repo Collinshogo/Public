@@ -1,4 +1,4 @@
-/* AFT Trading Bots: the cart (row E806, cart.js). Its own colours and fonts, as nav.css does, so it looks the same on the
+/* AFT Trading Bots: the cart (cart.js). Its own colours and fonts, as nav.css does, so it looks the same on the
    bots pages and on the Setup pages, which do not load /style.css or bots.css. */
 
 /* the count in the top bar: beside the Menu button under 1040 px, after the seven links from 1040 px */
@@ -41,7 +41,7 @@ html.crt-lock{overflow:hidden}   /* the page under the panel stays put; the top 
 .crt-empty{color:#9a9fb3}
 .crt-links{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px !important}
 .crt-links a{text-decoration:underline;text-underline-offset:3px}
-/* Row E816: each link is at least 30px tall to tap, with no change to the lines around it */
+/* Each link is at least 30px tall to tap, with no change to the lines around it */
 .crt-links a{padding:5px 0;margin:-5px 0}
 .crt-items{list-style:none;margin:0;padding:0;border-top:1px solid #23263a}
 .crt-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline;padding:12px 0;border-bottom:1px solid #23263a}
@@ -54,11 +54,13 @@ html.crt-lock{overflow:hidden}   /* the page under the panel stays put; the top 
 .crt-rm:hover{color:#fff}
 .crt-tip{display:grid;gap:10px;margin:14px 0 0;padding:12px;border:1px solid rgba(52,194,122,.45);border-radius:8px;background:rgba(52,194,122,.08)}
 .crt-tip p{color:#fff;font-size:14.5px}
+/* the same box with an amber edge: a plan in the cart that has no released strategy yet (cart.js, emptyTier) */
+.crt-tip.crt-warn{border-color:rgba(245,158,11,.7);background:rgba(245,158,11,.08)}
 .crt-total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:16px 0 2px !important;color:#d8dbe6;font-weight:600}
 .crt-total b{font:700 24px/1.2 "Archivo","Helvetica Neue",Arial,sans-serif;color:#fff;letter-spacing:-.02em;white-space:nowrap}
 .crt-total small{font:400 14px "IBM Plex Sans","Helvetica Neue",Arial,sans-serif;color:#9a9fb3;letter-spacing:0}
 .crt-sum{color:#9a9fb3;font-size:13px}
-/* Row E832: a monthly cart's two totals: what is due today (the free trial), then the monthly sum after the trial */
+/* A monthly cart's two totals: what is due today (the free trial), then the monthly sum after the trial */
 .crt-today{margin-bottom:0 !important}
 .crt-after{margin-top:6px !important}
 .crt-after b{font-size:20px}
@@ -69,6 +71,7 @@ html.crt-lock{overflow:hidden}   /* the page under the panel stays put; the top 
 .crt-btn-red:hover{background:#e61d23;border-color:#ff5257}
 .crt a.crt-go{display:flex;width:100%;min-height:52px;margin:16px 0 10px;font-size:17px;color:#fff}
 .crt-fine{color:#80859c;font-size:12.5px;line-height:1.45}
+.crt .crt-fine a{color:#d8dbe6;text-decoration:underline;text-underline-offset:2px}   /* the links to the terms and the risk disclosure (/legal/) */
 .crt-paybar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px;margin:0 0 12px !important;color:#d8dbe6;font-weight:600;font-size:14.5px}
 .crt-back-b{min-height:40px;margin:0;padding:0;border:0;background:none;color:#fff;font:inherit;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .crt-load{padding:24px 0;color:#9a9fb3;text-align:center}
@@ -92,6 +95,6 @@ html.crt-lock{overflow:hidden}   /* the page under the panel stays put; the top 
 .crt-add-card{width:100%;min-height:44px;padding:9px 14px}
 /* the Strategy Library: under the price on each line, and in the open card */
 .crt-add-sm{display:flex;min-height:34px;margin-top:6px;padding:5px 10px;font-size:13px}
-/* Row E827: the button's room, kept by strategies.js until the button replaces it (the same height and margin) */
+/* The button's room, kept by strategies.js until the button replaces it (the same height and margin) */
 .crt-slot{display:block;height:34px;margin-top:6px}
 .crt-add-open{width:100%;min-height:44px;padding:8px 12px;font-size:15px}

@@ -3,7 +3,7 @@
      page, and a coming-soon one that has figures), by one calendar month's return on drawdown (RoDD), for the current
      month in the records and the eleven before it: a year of months at most, the current one first. When a new month
      opens it takes the first place and, once there are twelve, the oldest drops off.
-   - A month's RoDD (the owner's call, 2026-11-26: rank by risk, not by dollars): the month's profit over the strategy's
+   - A month's RoDD (2026-11-26: rank by risk, not by dollars): the month's profit over the strategy's
      max drawdown in its whole record (data/catalog.js figures, max_drawdown_usd, the drawdown its card states), as a
      whole percent like the site's other RoDD figures. The month's profit in dollars still stands on every line. A
      strategy with no stated drawdown has no RoDD and is placed after those that have one.
@@ -102,7 +102,7 @@
     var i = rungOf(s), n = LAD.length;
     return i <= 0 ? 'plain' : (i === n - 1 || (n >= 3 && i === n - 2) ? 'sheen' : 'solid');
   }
-  // The top plan's names carry the lightning as well (bots.js BOLT, row E810).
+  // The top plan's names carry the lightning as well (bots.js BOLT).
   function nameBolt(s) { var i = rungOf(s); return i >= 0 && i === LAD.length - 1; }
   // A plan's badge: the lowest plain, the top the sheen, with four or more the one under it polished, the rest the gradient.
   function badgeFinish(i) {
@@ -124,7 +124,7 @@
   }
   function soonTag(s) { return isSoon(s) ? '<span class="bx-cs"><span class="bx-vh">, </span>Coming soon</span>' : ''; }
   // bots.js's boltSpan() as it is (this page does not load bots.js), so a name gets the same bolt here.
-  // The lightning (row E810; bots.css): one bolt that strikes down through the name, seeded by the name.
+  // The lightning (bots.css): one bolt that strikes down through the name, seeded by the name.
   function boltSpan(text) {
     var t = String(text), h = 2166136261, k, W = 120, H = 96;
     for (k = 0; k < t.length; k++) h = Math.imul(h ^ t.charCodeAt(k), 16777619) >>> 0;
@@ -184,7 +184,7 @@
     var w = String(s.name).split(/\s+/).reduce(function (a, b) { return Math.max(a, b.length); }, 1);
     return '<span class="lb-pname bx-wm"' + level(s) + ' style="' + palette(s).concat('--w:' + w).join(';') + '">' + esc(s.name) + lights(s) + '</span>';
   }
-  // As on the bots page (bots.js, rows E802 and E810): a name's lightning runs only while the name is on screen, and
+  // As on the bots page (bots.js): a name's lightning runs only while the name is on screen, and
   // each lit name that comes on screen takes the least-used of thirteen moments 0.6 s apart in the 7.8 s strike loop
   // (bots.css), so no two names on screen strike together. A board that is not shown never strikes.
   if ('IntersectionObserver' in window && 'MutationObserver' in window) {
@@ -295,10 +295,11 @@
   }
   function boardHtml(b, i, top) {
     var id = 'm-' + b.ym, live = i === 0 && b.part;
-    var state = live ? 'In progress' : (b.part ? 'Part month' : 'Full month');
+    var state = live ? 'Month to date' : (b.part ? 'Part month' : 'Full month');
     var sub = [];
     if (b.part && b.ends) sub.push('Tested to ' + daySpan(b.ends[0], b.ends[1]) + ', ' + b.ends[1].slice(0, 4));
-    sub.push(b.up + ' of ' + b.rows.length + ' in profit');
+    sub.push(b.up + ' of ' + b.rows.length + ' in profit in the backtest');
+    sub.push('Not a live feed');
     var pod = b.rows.length >= 3 ? b.rows.slice(0, 3) : [], rest = b.rows.slice(pod.length);
     return '<section class="lb-board' + (i === 0 ? ' is-on' : '') + '" id="' + id + '" aria-labelledby="' + id + '-h" data-m="' + b.ym + '"' + (i === 0 ? ' data-main=""' : '') + '>' +
       '<header class="lb-bh"><h2 id="' + id + '-h">' + esc(monthLong(b.ym)) + '</h2>' +

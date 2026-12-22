@@ -4,7 +4,7 @@ window.AFT_BOTS_CONFIG = {
   // The one-time Lifetime plan. false = it is not on the page at all.
   lifetime: true,
 
-  // Row E832: the free trial's length in days (BRAND-62; DP-074, "14 days, like the membership"). Every monthly plan and
+  // The free trial's length in days. Every monthly plan and
   // every released single strategy starts with this many days free; Lifetime has none. The plan cards, the Strategy
   // Library's lines, the open strategy and the cart write their trial lines from it, and the pages' own sentences carry
   // it in a <span data-trial-days> that cart.js sets from it. 0 = no trial lines on the cards, the lines or the cart (the
@@ -14,6 +14,11 @@ window.AFT_BOTS_CONFIG = {
   // The link to the set-up guide. false = no link to it anywhere on the page.
   setupGuide: true,
   setupGuideUrl: "/trading-bots/setup/",
+
+  // A monthly plan with no released strategy (every strategy it holds is still coming soon).
+  // true = a plan with no released strategy stays purchasable and carries its warning; false = it cannot be added to
+  // the cart until one is released. The pages work it out from data/catalog.js, so nothing here changes on a release.
+  sellUnreleasedTiers: true,
 
   // Each tier's Whop checkout link, https://whop.com/checkout/<plan id>. The cart (cart.js) adds the tier and pays its plan id,
   // the last part of the link, in Whop's embedded checkout; the link itself is the fallback when that does not load.
@@ -60,7 +65,7 @@ window.AFT_BOTS_CONFIG = {
     "sextant": "https://whop.com/checkout/plan_hlZEOa4bNBSbp"
   },
 
-  // The cart's checkout (row E805's test: Whop charges several monthly plans together as one payment). true = the cart
+  // The cart's checkout (Whop charges several monthly plans together as one payment). true = the cart
   // holds any number of items and pays them in one checkout; false = one item at a time, and the cart says so.
   // Lifetime is always checked out alone: Whop takes it by bank payment only, which cannot share a checkout with a card.
   multiCart: true

@@ -14,14 +14,14 @@
   --win:var(--green);
   --loss:var(--red);
   --bar-h:72px;
-  /* row E802: a strategy's name is coloured by its market, not by the strategy. Each market is one token with a light
+  /* a strategy's name is coloured by its market, not by the strategy. Each market is one token with a light
      stop before it and an end stop after it (the ladder's --c0, --c1, --c2). MNQ is the colour Continuum's name had,
-     MGC the gold of the MGC strategy the owner named, MES a violet that runs to red (the owner's choice, 2026-11-25; a teal before, row E815). Every stop is at least
+     MGC a gold, MES a violet that runs to red (2026-11-25; a teal before). Every stop is at least
      5.5:1 on --bg, --bg2 and --panel. */
   --mnq-0:#f2f6f3;--mnq:#8ea0ff;--mnq-2:#3ddc84;
   --mgc-0:#fff6dc;--mgc:#f7c948;--mgc-2:#ff8a3d;
   --mes-0:#f3ecff;--mes:#b57bff;--mes-2:#ff5a5f;
-  /* Four more markets (the owner's ask of 2026-12-11: every instrument keeps a colour of its own). Each sits in a colour
+  /* Four more markets (2026-12-11: every instrument keeps a colour of its own). Each sits in a colour
      family no other market's name uses: MYM an ice cyan, M2K a lime green, MCL an ember orange, MBT a silver. The same
      5.5:1 floor on the three backgrounds. A new market gets its three stops here and one entry in the MKT map of
      bots.js, calculator/calc.js and leaderboard/leaderboard.js. */
@@ -60,7 +60,7 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
   background-repeat:no-repeat;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .bx-wm::selection{background:#3d5bd9;color:#fff;-webkit-text-fill-color:#fff}
 
-/* row E802: by tier, lowest first: plain (sentence case, one solid colour) for the lowest plan, solid (the upper-case letters in
+/* by tier, lowest first: plain (sentence case, one solid colour) for the lowest plan, solid (the upper-case letters in
    one solid colour, no gradient, polish or light) for a plan between it and the top two, the sheen for the top two, the lightning
    (data-bolt) for the top one. With three plans: Select plain, Supreme the sheen, Ultimate the sheen and the lightning. */
 .bx-wm[data-lvl="plain"]{font-weight:600;letter-spacing:-.01em;text-transform:none;
@@ -116,7 +116,7 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 /* reduced motion: the sheen stops and rests as one still highlight on the polished letters */
 @media(prefers-reduced-motion:reduce){.bx-wm[data-lvl]>.bx-sh,.bx-wm[data-lvl]>.bx-sh::before{animation:none}}
 
-/* The lightning (row E810; the top tier's names and title, data-bolt): now and then one bolt strikes down through the
+/* The lightning (the top tier's names and title, data-bolt): now and then one bolt strikes down through the
    letters. .bx-bolt is an empty element over the name, hidden from screen readers, holding one pre-drawn bolt (bots.js,
    boltSpan()): a crisp, irregular channel with a fork or two, seeded by the name, a white core over a thin glow in the
    name's own colour, both ends fading out just above and below the letters. A strike lasts about 0.4 s of a 7.8 s
@@ -125,7 +125,7 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
    so no two strike together. Only opacity is animated. Off screen, and with reduced motion, nothing strikes. */
 .bx-bolt{display:none}
 .bx-wm[data-bolt],.bx-srow .bx-sname.bx-wm[data-bolt]{overflow:clip;overflow-clip-margin:.7em}
-/* row E815 (E814 F1): on a plan line and a Library line the name is a grid cell as wide as its column; the lit name takes only its
+/* on a plan line and a Library line the name is a grid cell as wide as its column; the lit name takes only its
    text's width there, so the bolt (placed in the name's box) strikes through the letters, not the space after them */
 .bx-srow>.bx-slink>.bx-sname.bx-wm[data-bolt],.bx-r-id>.bx-sname.bx-wm[data-bolt]{justify-self:start;width:max-content;max-width:100%}
 .bx-wm[data-bolt]>.bx-bolt{display:block;position:absolute;inset:0;pointer-events:none;-webkit-user-select:none;user-select:none}
@@ -146,7 +146,7 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 @keyframes bx-lit{0%{opacity:0}.3%{opacity:.4}.9%{opacity:.36}1.5%{opacity:.04}2.1%{opacity:.34}3%{opacity:.2}5.2%{opacity:0}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.bx-bolt>svg,.bx-bolt::after{animation:none}}
 
-/* Option B (row E802), behind one switch, off: the class bx-ult-holo on the page root. The top tier's names and title
+/* Option B, behind one switch, off: the class bx-ult-holo on the page root. The top tier's names and title
    then wear a holographic foil instead of the lightning: the sheen's band turns prismatic and crosses slowly, and a
    rainbow copy of the letters sits a pixel off them as a coloured edge, which shifts a little with the pointer on a
    desktop (bots.js sets --hx and --hy). With reduced motion it is still. */
@@ -172,7 +172,7 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 
 /* the tier titles keep their tier's own colours, by the card's place on the ladder (the card's data-lvl):
    white, then a slate, then bright polished silver, and gold for the top tier alone. The title's finish is its own
-   data-lvl (row E802: Select plain, Supreme the sheen, Ultimate the sheen and the lightning). */
+   data-lvl (Select plain, Supreme the sheen, Ultimate the sheen and the lightning). */
 .bx-plan[data-lvl="plain"] .bx-tname{--c0:#ffffff;--c1:#ffffff;--c2:#ffffff}
 .bx-plan[data-lvl="gradient"] .bx-tname{--c0:#9ba7c3;--c1:#7687ad;--c2:#536799}
 .bx-plan[data-lvl="polished"] .bx-tname{--c0:#ffffff;--c1:#f2f5fa;--c2:#c9d3e4;filter:drop-shadow(0 0 .5em rgba(214,224,242,.2))}
@@ -193,7 +193,7 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bx-facts li{padding-left:22px;position:relative}
 .bx-facts li::before{content:"";position:absolute;left:2px;top:.62em;width:8px;height:8px;border-radius:2px;background:var(--red-brand)}
 @media(min-width:560px){.bx-cta{flex-direction:row;flex-wrap:wrap}}
-/* Row E816: on a phone the two hero buttons are 46px tall (the large buttons' padding made them taller); same words */
+/* On a phone the two hero buttons are 46px tall (the large buttons' padding made them taller); same words */
 @media(max-width:559.98px){.bx-hero .bx-cta .btn{min-height:46px;padding-top:10px;padding-bottom:10px;line-height:1.25}}
 @media(min-width:900px){.bx-hero{padding:84px 0 76px}.bx-facts{grid-template-columns:repeat(3,auto);justify-content:start;gap:10px 36px}}
 
@@ -201,7 +201,7 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bx-head{margin:0 0 28px;max-width:820px}
 .bx-head h2{margin-bottom:12px}
 .bx-sub{color:var(--dim);font-size:18px;margin:0}
-/* Row E827: under the plans' intro, what a bot also needs from other companies, with a link to the FAQ item */
+/* Under the plans' intro, what a bot also needs from other companies, with a link to the FAQ item */
 .bx-need{margin:10px 0 0;color:var(--text);font-size:15.5px}
 .bx-need a{color:var(--bright);font-weight:600;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
 .bx-need a:hover{text-decoration-color:var(--bright)}
@@ -267,13 +267,13 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bx-strats{border:1px solid var(--line);border-radius:10px;background:var(--bg2);overflow:hidden}
 .bx-list-h{margin:0;padding:9px 12px 0;font-size:13.5px;font-weight:600;line-height:1.3;color:var(--red-soft)}
 .bx-strats ul{list-style:none;margin:0;padding:0 var(--ul-pad) 2px;display:grid;gap:0}
-/* Row E803: one strategy a line: the name, then its return on drawdown (row E815: a percentage, its column 50 px wide), profit factor and own price in columns that line
+/* One strategy a line: the name, then its return on drawdown (a percentage, its column 50 px wide), profit factor and own price in columns that line
    up down the card (fixed widths, tabular numerals), then the arrow; a column head over them and one line under them */
 .bx-strats{--fg-cols:minmax(0,1fr) 50px 38px 58px 10px;--fg-gap:8px;--ul-pad:14px}
 /* a list with an own price of four digits ("$1,012"; bots.js sets data-p4): its price column is wider by what the fourth
    digit and its comma take, here and in the two narrower layouts below, where the name gives up the same room (--fix) */
 .bx-strats[data-p4]{--fg-cols:minmax(0,1fr) 50px 38px 70px 10px}
-/* row E815: "Return on drawdown" is written out in full on one line: its head spans the empty name column and ends over
+/* "Return on drawdown" is written out in full on one line: its head spans the empty name column and ends over
    its own figures, so the figure columns keep their widths and no word is cut short */
 .bx-fh span{white-space:nowrap}
 .bx-fh .bx-fh-rod{grid-column:1/3}
@@ -286,9 +286,9 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bx-fh span{justify-self:end}
 .bx-hypo{margin:0;padding:0 var(--ul-pad) 8px;font-size:12px;line-height:1.35;color:var(--dim)}
 .bx-strats{container-type:inline-size}
-/* Row E816 (the owner, 2026-11-22: every strategy on one line, so a phone scrolls less): a list narrower than 400px
+/* 2026-11-22: every strategy on one line, so a phone scrolls less. A list narrower than 400px
    (phones, two cards across at 768, four across from 1800px) keeps each name and its figures on one line. The figures
-   take 12px in narrower columns; the price column's head says "Price" (row E827: "$/mo" read as monthly profit), and the
+   take 12px in narrower columns; the price column's head says "Price" ("$/mo" read as monthly profit), and the
    lines leave their "/mo" out of sight (screen
    readers still read it); upper-case names are spaced a little closer; and each name takes the size at which its card's
    widest name fits (bots.js, fitRows: --pr-k; --fix is the room the rest of the line takes), never under 11px. Under
@@ -317,7 +317,7 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
   .bx-strats .bx-star{font-size:.72em;margin-left:.04em;vertical-align:.32em}
   .bx-srow .bx-sname.bx-wm:not([data-lvl="plain"]){letter-spacing:.03em}
 }
-/* Row E832 (addendum D): a list narrower than 250px (a window under about 333px wide that keeps 15px of it for a desktop
+/* A list narrower than 250px (a window under about 333px wide that keeps 15px of it for a desktop
    scrollbar, or a phone under about 318px) is too narrow for the longest name at 11px beside its figures, so there the
    11px floor gives way to 9px: every name takes the size at which its card's widest name fits (bots.js, fitRows), and
    none is cut. The lettering and its colours are unchanged; from 250px nothing changes. */
@@ -325,12 +325,12 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
   .bx-srow .bx-sname.bx-wm{font-size:clamp(9px,calc((100cqw - var(--fix)) * var(--pr-k,.066)),15px)}
   .bx-srow .bx-sname.bx-wm[data-lvl="plain"]{font-size:clamp(9px,calc((100cqw - var(--fix)) * var(--pr-k,.066)),15.5px)}
 }
-/* Row E816: the smallest phones give the cards 4px more room each side, so the lines' names stay at 11px or more */
+/* The smallest phones give the cards 4px more room each side, so the lines' names stay at 11px or more */
 @media(max-width:379.98px){.bots .bx-plan{padding-left:12px;padding-right:12px}}
-/* Row E816: a plan's coming-soon strategies stand under its released ones, in a box of their own inside the list's frame,
+/* A plan's coming-soon strategies stand under its released ones, in a box of their own inside the list's frame,
    headed by the "Coming soon" tag (the one mark: no line carries it). The box's inset (6px and its 1px edge) comes off its
    lines' own, so their figures stand in the head's columns. */
-/* 2026-12-20, the owner's ask: a plan's strategies stand by instrument. A group is headed by a small box with the instrument's
+/* 2026-12-20: a plan's strategies stand by instrument. A group is headed by a small box with the instrument's
    code in the instrument's colour (--mc, set by bots.js from the market colours above) and its name beside it; a thin
    line parts the groups. A coming-soon strategy carries an asterisk right after its name, in plain bright type, and
    the card says once under its list what the asterisk means. */
@@ -342,7 +342,7 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
   font-family:var(--sans);font-size:11.5px;font-weight:700;letter-spacing:.05em;line-height:1.5;white-space:nowrap}
 @supports (color:color-mix(in srgb,red,blue)){.bx-mk{border-color:color-mix(in srgb,var(--mc,#9aa3b8) 55%,transparent)}}
 .bx-mkn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dim);font-size:12.5px;font-weight:600}
-/* 2026-12-20, the owner's ask: the figures' column names stand under every instrument's head (bots.js, FIG_HEAD), in the
+/* 2026-12-20: the figures' column names stand under every instrument's head (bots.js, FIG_HEAD), in the
    lines' own columns. The list's inset is on the list already, so the row takes none of its own here. */
 .bx-mkg>.bx-fh{padding:0 0 1px}
 .bx-star{margin-left:.12em;font-family:var(--sans);font-weight:700;letter-spacing:0;text-transform:none;color:var(--bright);-webkit-text-fill-color:var(--bright)}
@@ -355,11 +355,11 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bx-arw{transition:transform .15s ease-out}
 .bx-sname.bx-wm{font-size:15px;line-height:1.3}
 .bx-sname.bx-wm[data-lvl="plain"]{font-size:15.5px}
-/* Row E827: a plan line's name is never shortened with an ellipsis, nor are its lit copies: it is sized to fit its column
+/* A plan line's name is never shortened with an ellipsis, nor are its lit copies: it is sized to fit its column
    (bots.js, fitRows) */
 .bx-srow .bx-sname{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:clip}
 .bx-srow .bx-sname>.bx-sh::before,.bx-srow .bx-sname>.bx-bolt::after,.bx-ult-holo .bx-srow .bx-sname>.bx-bolt::before{text-overflow:clip}
-/* Row E816: a letter's ink can reach a little past the name's box at either end (a plain name's first letter was cut by
+/* A letter's ink can reach a little past the name's box at either end (a plain name's first letter was cut by
    1px); the box takes 2px each side and gives them back, so nothing is cut and nothing moves. The lit copy over a sheen
    name starts 2px in to stay on the letters; a name with the lightning clips with room to spare already (above). */
 .bx-srow .bx-sname.bx-wm:not([data-bolt]){padding:0 2px;margin:0 -2px}
@@ -424,7 +424,7 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bx-life{margin-top:12px}
 .bx-life-note{margin:0;color:var(--dim);font-size:14px;line-height:1.4}
 .bx-life-buy{display:flex;flex-direction:column;gap:12px}
-/* row E796: what Lifetime adds (a short list under its two lines) and its no-refund line (under its button) */
+/* what Lifetime adds (a short list under its two lines) and its no-refund line (under its button) */
 .bx-life-adds{margin:10px 0 0;display:grid;gap:4px}
 .bx-life-fine{margin:-4px 0 0;color:var(--dim);font-size:13px;line-height:1.35;text-align:center}
 @media(max-width:999.98px){
@@ -443,9 +443,9 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bx-fine{margin:18px 0 0;color:var(--faint);font-size:14px;max-width:760px}
 /* what a tier saves against its strategies bought one by one (only when every price is set), under the tier's line */
 .bx-save{order:3;flex:0 0 100%;margin:0;color:var(--green);font-size:14.5px;font-weight:600;line-height:1.35}
-/* Row E832: a monthly plan's free trial with its price (bots.js), under the price and under the savings line where a card has one */
+/* A monthly plan's free trial with its price (bots.js), under the price and under the savings line where a card has one */
 .bx-trial{order:3;flex:0 0 100%;margin:-6px 0 0;color:var(--bright);font-size:14.5px;font-weight:600;line-height:1.35}
-/* Row E803: the line under each monthly tier's name is hidden (it stays in the page as data for the publish check);
+/* The line under each monthly tier's name is hidden (it stays in the page as data for the publish check);
    the one-by-one total stands just over the price, read before it, with a red slash through it, so the name and the
    price keep their one line at every width */
 .bx-plan[data-kind="monthly"] .bx-plan-for{display:none}
@@ -456,21 +456,28 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 @media(forced-colors:active){.bx-was{text-decoration:line-through}.bx-was::after{display:none}}
 /* where the tier pill shares the name's line, the first line makes room over the price for the struck total, on every
    card of the grid alike so the cards' first lines stay level; where the pill has its own line the total sits beside it.
-   Row E816: the total stands in that room, inside the card (it stood above the price's box, over the card's edge). */
+   The total stands in that room, inside the card (it stood above the price's box, over the card's edge). */
 @container bxplan (max-width:469.98px){.bx-plan-grid:has(.bx-was) .bx-plan>.bx-price{padding-top:22px}}
 /* a card wide enough for all of it on one line has the struck total right before the price */
 @container bxplan (min-width:470px){.bx-was{position:relative;left:auto;top:auto;margin:0 4px 0 0}}
 @media(max-width:379.98px),(min-width:1800px){.bx-plan-grid .bx-was{font-size:15px}}
-/* Row E803: Lifetime's arithmetic against the top tier, under its price */
+/* Lifetime's arithmetic against the top tier, under its price */
 .bx-life-sum{margin:-4px 0 0;color:var(--text);font-size:14px;line-height:1.4}
 @media(max-width:999.98px){.bx-life .bx-life-sum{order:3;flex:0 0 100%;margin-top:-2px}}
-/* Row E827 item 15: how Lifetime is paid, under its arithmetic and above its button */
+/* How Lifetime is paid, under its arithmetic and above its button */
 .bx-life-pay{margin:-4px 0 0;color:var(--text);font-size:14px;line-height:1.4}
 @media(max-width:999.98px){.bx-life .bx-life-pay{order:3;flex:0 0 100%;margin-top:-2px}}
-/* Row E832: Lifetime's four terms (BRAND-62), always shown: under its button below 1000px, under its words from 1000px */
+/* Lifetime's four terms, always shown: under its button below 1000px, under its words from 1000px */
 .bx-life-terms{margin:14px 0 0;padding:10px 0 0 18px;border-top:1px solid var(--line);display:grid;gap:5px;color:var(--dim);font-size:13.5px;line-height:1.4}
 .bx-life-terms li{margin:0}
 @media(max-width:999.98px){.bx-life .bx-life-terms{order:6;flex:0 0 100%;margin-top:-2px}}
+/* A monthly plan with no released strategy (bots.js, releasedIn): its note stands right above its button, in the body
+   text colour with an amber edge. With bots-config.js sellUnreleasedTiers off the button is "Not open yet" and does
+   nothing. */
+.bx-plan>.bx-empty-note{order:4;flex:0 0 100%;box-sizing:border-box;margin:0;padding:10px 12px;border:1px solid var(--orange);border-radius:8px;
+  color:var(--text);font-size:14px;line-height:1.45}
+.bots .bx-choose[aria-disabled="true"]{background:transparent;border-color:var(--line2);color:var(--dim);cursor:default}
+.bots .bx-choose[aria-disabled="true"]:hover{background:transparent;border-color:var(--line2)}
 /* the way to the Strategies page, under the tiers */
 .bx-one{margin:18px 0 0;font-size:17px;font-weight:600}
 .bx-one a{color:var(--bright);text-decoration:underline;text-underline-offset:3px}
@@ -502,7 +509,7 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bx-strat-grid{display:grid;gap:16px}
 .bots .bx-strat{display:flex;flex-direction:column;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px 12px;color:var(--text);transition:border-color .15s,transform .15s}
 .bots .bx-strat:hover{text-decoration:none;border-color:var(--red-edge)}
-/* Row E763 (the director's example card): one title line on every card: the name, the market code in a small outlined
+/* One title line on every card: the name, the market code in a small outlined
    chip beside it, the badge "Tier n" at the right */
 .bx-strat-top{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;height:28px;margin:0}
 .bx-strat-k{flex:none;margin:0;font-family:var(--sans);font-weight:600;font-size:11.5px;letter-spacing:.08em;line-height:1.5;text-transform:uppercase;color:#ff9a9d;border:1px solid rgba(255,82,87,.35);border-radius:5px;padding:1px 6px}
@@ -514,7 +521,7 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bots .bx-strat[data-lvl="polished"]{border-color:rgba(214,224,242,.5);box-shadow:0 0 22px -12px rgba(206,218,242,.42)}
 .bots .bx-strat[data-lvl="sheen"]{border-color:rgba(247,201,72,.66);box-shadow:inset 0 1px 0 rgba(255,236,170,.2),0 0 28px -10px rgba(247,201,72,.5)}
 .bots .bx-strat[data-lvl]:hover{border-color:var(--red-edge)}
-/* Row E766: the badge "Tier n" wherever a strategy's tier is shown, and leading each tier card's name */
+/* The badge "Tier n" wherever a strategy's tier is shown, and leading each tier card's name */
 /* beside the name where the name and the price fit on one line; on a narrow card it stands on its own line above the name,
    on every card alike, so the price keeps its place beside the name */
 .bx-plan{container:bxplan/inline-size}
@@ -524,11 +531,11 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bx-sheet-k .bx-tier,.bx-bar .bx-tier,.bx-part .bx-tier,.bx-r-sub .bx-tier{display:inline-block;font-family:var(--sans);font-weight:600;font-size:11.5px;letter-spacing:0;line-height:1.4;padding:0 8px;vertical-align:1px;white-space:nowrap;text-transform:none}
 .bx-r-sub .bx-tier{font-size:11px;line-height:1.25;padding:0 7px;vertical-align:0}
 .bx-strat-top .bx-tier{margin-left:auto;font-family:var(--sans);font-weight:600;font-size:12px;letter-spacing:0;line-height:1.5;padding:2px 10px;white-space:nowrap}
-/* Row E763: one name size on the whole grid: 16px, or less where the widest name does not fit beside the code and badge
+/* One name size on the whole grid: 16px, or less where the widest name does not fit beside the code and badge
    (--nm-r, their room; --nm-k, the widest name's width per pixel of font; both set by bots.js, fitNames) */
 .bx-strat h3{flex:0 1 auto;min-width:0;margin:0;font-size:16px;line-height:28px;white-space:nowrap}
 .bx-strat h3 .bx-wm,.bx-strat h3 .bx-wm[data-lvl]{font-size:min(16px,calc((100cqw - var(--nm-r,110px)) * var(--nm-k,.085)));line-height:1.15}
-/* a card's three figures (rows E702, E763): label over figure, one row: left, centre, right; an empty list takes no room */
+/* a card's three figures: label over figure, one row: left, centre, right; an empty list takes no room */
 .bx-hl{display:grid;grid-template-columns:max-content 1fr max-content;align-items:end;gap:10px;margin:12px 0 10px;container-type:inline-size}
 .bx-hl:empty{display:none}
 .bx-hl-i{min-width:0}
@@ -537,9 +544,9 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bx-hl dt{margin:0;font-size:11px;line-height:1.3;color:var(--dim);white-space:nowrap}
 .bx-hl dd{margin:2px 0 0;font-family:var(--display);font-weight:700;font-size:17px;color:var(--bright);letter-spacing:-.02em;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
 @container (max-width:300px){.bx-hl{gap:8px}.bx-hl dt{font-size:10.5px}.bx-hl dd{font-size:15.5px}}
-/* the card is the container its name size and its figures' small sizes are read from (rows E761, E763) */
+/* the card is the container its name size and its figures' small sizes are read from */
 .bots .bx-strat{container:bxcard/inline-size}
-/* Row E763 (the director's example card): the equity chart, drawn by bots.js at its box's width, 230/600 of it high;
+/* The equity chart, drawn by bots.js at its box's width, 230/600 of it high;
    the total profit written inside it bottom right (top left where the line would cross), a coming-soon mark top left */
 .bx-spark{position:relative;margin:auto 0 0;border:1px solid var(--line);border-radius:10px;background:var(--bg2);overflow:hidden;color:var(--faint);font-size:13.5px}
 .bx-spark svg{display:block;width:100%;height:auto}
@@ -555,15 +562,15 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bx-spark-tp.is-sm span{font-size:10px}
 .bx-spark-tp.is-sm b{font-size:15px}
 .bx-spark>.bx-cs{position:absolute;top:8px;left:8px;margin:0}
-/* Row E827: the line under each card's chart: "Hypothetical backtest" and that strategy's dates, 12px, 6.6:1 on the card */
+/* The line under each card's chart: "Hypothetical backtest" and that strategy's dates, 12px, 6.6:1 on the card */
 .bx-strat-hypo{margin:6px 0 0;font-size:12px;line-height:1.35;color:var(--dim)}
 .bx-strat-go{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0 0;min-height:44px;font-size:14px}
-/* Row E760: bottom left, the max drawdown and the profit factor, one under the other, label then figure */
+/* Bottom left, the max drawdown and the profit factor, one under the other, label then figure */
 .bx-risk{display:flex;flex-direction:column;gap:0;min-width:0;font-size:12.5px;line-height:1.45;color:var(--dim)}
 .bx-risk:empty{display:none}
 .bx-risk-i{white-space:nowrap}
 .bx-risk-i b{font-weight:600;color:var(--bright);font-variant-numeric:tabular-nums}
-.bx-strat-go .bx-open{margin-left:auto;font-family:var(--display);font-weight:700}   /* row E763: the example card's lettering */
+.bx-strat-go .bx-open{margin-left:auto;font-family:var(--display);font-weight:700}   /* the example card's lettering */
 .bx-open{color:var(--bright);font-weight:600;white-space:nowrap}
 .bx-open::after{content:" \203A";color:var(--red-soft)}
 @media(min-width:860px){.bx-strat-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}}
@@ -583,6 +590,15 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bx-foot{padding-bottom:44px}
 .bx-foot-line{color:var(--bright);font-weight:600;margin-bottom:10px}
 .bx-foot p{max-width:980px}
+
+/* The full hypothetical-performance statement (.bx-hypo-full; #hypo on each page): one block beside the figures on the
+   plans page, the Strategy Library, the Leaderboard and the calculator, and in every open record after its first
+   screen (bots.js HYPO_FULL). Always shown, in the body text colour. */
+.bx-hypo-full{box-sizing:border-box;max-width:860px;margin:14px 0 0;padding:12px 14px;border:1px solid var(--line2);border-radius:10px;
+  color:var(--text);font-size:13px;line-height:1.5}
+.bx-hypo-full[id]{scroll-margin-top:76px}   /* clear of the sticky top bar */
+.bots .bx-top-note a{color:var(--text);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.bots .bx-top-note a:hover{color:var(--bright)}
 
 /* the selection bar */
 .bx-bar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(18,19,28,.97);backdrop-filter:blur(10px);border-top:1px solid var(--line2);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -604,7 +620,7 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
   .bots.bx-bar-two .bx-bar-btn{flex:0 0 auto;min-width:0;padding-left:14px;padding-right:14px}
   .bots.bx-bar-two .bx-bar-alt{flex:1 1 auto}
 }
-/* Row E773 (review E769 B1): below 768px a chosen tier's plan line also carries its price, and the "Tier n" badge in
+/* Below 768px a chosen tier's plan line also carries its price, and the "Tier n" badge in
    front of the name pushed the price into the ellipsis; there the badge is left out of that line (the detail line says
    "Tier n strategies") */
 @media(max-width:767.98px){
@@ -742,7 +758,7 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
   .bx-bar-plan{font-size:15.5px}
 }
 
-/* the bar's button while a plan has no checkout link; .bx-open-note is the old note under the plans, unused since row E811 */
+/* the bar's button while a plan has no checkout link; .bx-open-note is the old note under the plans, no longer used */
 .bx-open-note{margin:20px 0 0;padding:18px 20px;border:1px solid var(--line);border-radius:10px;background:var(--panel);max-width:860px}
 .bx-open-note p{margin:0;color:var(--dim);font-size:15.5px}
 .bx-open-note .bx-open-h{margin:0 0 6px;font-family:var(--display);font-size:19px;font-weight:600;color:var(--bright)}
@@ -793,7 +809,7 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 /* the open strategy's name takes focus when the view opens (for screen readers); it is not a control, so no ring */
 .bots .bx-sheet h2:focus-visible{outline:0}
 
-/* Coming soon (row E754): the one mark, a small plain tag right after the name, never the name's lettering. In a chip it
+/* Coming soon: the one mark, a small plain tag right after the name, never the name's lettering. In a chip it
    keeps its size and the name gives way; beside a lettered title it stays plain text. */
 .bx-nt{display:inline-flex;align-items:center;gap:8px;min-width:0;max-width:100%}
 .bx-cs{flex:none;display:inline-block;margin-left:8px;padding:1px 7px;border:1px solid var(--line2);border-radius:6px;background:none;
@@ -802,22 +818,22 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bx-nt>.bx-cs{margin-left:0}
 .bx-srow .bx-nt{flex:0 1 auto}
 .bx-nt>.bx-sname{min-width:0;overflow:hidden;text-overflow:ellipsis}
-/* Row E758: in a chip the tag goes under the name when both do not fit on one line, so the name is never cut by it */
+/* In a chip the tag goes under the name when both do not fit on one line, so the name is never cut by it */
 .bx-srow .bx-nt{flex-wrap:wrap;row-gap:3px;padding:5px 0}
 .bx-list-soon{margin:0;padding:3px 12px 0;font-size:12.5px;line-height:1.35;color:var(--dim)}
 
-/* the open record's link to the account rules calculator (row E737) */
+/* the open record's link to the account rules calculator */
 .bots .bx-calc-l{margin:14px 0 0;font-size:15.5px;font-weight:600}
 .bots .bx-calc-l a{color:var(--bright);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
 .bots .bx-calc-l a:hover{text-decoration-color:var(--bright)}
-/* Row E816: on a phone every text link is at least 30px tall to tap: padding over and under its words, which an inline
+/* On a phone every text link is at least 30px tall to tap: padding over and under its words, which an inline
    link adds without moving a line (the words, their size and the line spacing stay) */
 @media(max-width:559.98px){
   .bx-perks a,.bots .bx-one a,.bx-steps p a,.bots .bx-guide a,.bx-faq p a,.bots .bx-calc-l a,.bots .bx-need a{padding-top:7px;padding-bottom:7px}
 }
 
 
-/* Daily P&L (rows E732, E735): under the Monthly P&L list, the two latest months by day, the latest first, small; an earlier month pressed in
+/* Daily P&L: under the Monthly P&L list, the two latest months by day, the latest first, small; an earlier month pressed in
    that list opens in the place after them. Each cell shows its sign as well as its colour. */
 .bx-mo-li{margin:0;min-width:0}
 .bx-mo-b{width:100%;margin:0;font-family:inherit;font-size:inherit;font-weight:inherit;letter-spacing:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-appearance:none;appearance:none}
@@ -839,7 +855,7 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bots .bx-cal td i{display:block;font-style:normal;font-size:10px;color:var(--dim)}
 .bots .bx-cal td b{display:block;font-size:11px;font-weight:600;text-align:right;white-space:nowrap}
 
-/* 2026-12-20, the owner's ask: the page opens on results (index.html, #bx-top; bots.js fills it from the catalog's leaders).
+/* 2026-12-20: the page opens on results (index.html, #bx-top; bots.js fills it from the catalog's leaders).
    Two boards, one over the other on a phone and side by side from 760 px: a label and its dates, then three lines,
    each a place, the name in its lettering over its instrument's code in small letters, the period's return on
    drawdown and its profit, and three figures of the strategy's full backtest: max drawdown, win rate, profit factor.
@@ -857,10 +873,14 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bx-top-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:10px}
 .bx-tb{container-type:inline-size;min-width:0;padding:10px 14px 4px;border:1px solid var(--line2);border-top-color:var(--red-brand);border-radius:14px;
   background:var(--panel);box-shadow:inset 0 1px 0 var(--red-brand)}
-.bx-tb-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 3px;line-height:1.3}
+/* the label keeps one line; where the label and the dates cannot share it (the longest label on a narrow phone) the
+   dates go under it */
+.bx-tb-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 10px;margin:0 0 3px;line-height:1.3}
 .bx-tb-k{color:var(--red-soft);font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
-.bx-tb-k::before{content:"";display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:var(--red-edge);vertical-align:1px}
 .bx-tb-d{color:var(--bright);font-size:14px;font-weight:600;white-space:nowrap}
+/* on a narrow board (a phone under about 400 px) the label's letters stand a little closer, so "Backtest · latest week"
+   and its dates still share the line */
+@container (max-width:319.98px){.bx-tb-k{letter-spacing:.04em}}
 .bx-tb-l{list-style:none;margin:0;padding:0;min-height:207px}
 .bx-tb-c{display:none}
 .bx-tr{margin:0;padding:0}

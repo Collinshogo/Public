@@ -9,8 +9,33 @@ Source of the All Fluence Trading website, served by GitHub Pages from `main`.
 
 The runbook (how to edit copy, swap testimonials, change links or prices, read the tracking events) and the planning notes are kept outside this public repository; ask the site owner.
 
-Facts for AI assistants and search engines live in `llms.txt`, `llms-full.txt` and `agents.md` (plus the JSON-LD in `index.html` and `master-trader/index.html`); change them with any price, trial or product change. The Whop rating appears twice in `master-trader/index.html`, the visible score in `#proof` and `aggregateRating` in the JSON-LD: change both together.
+Facts for AI assistants and search engines live in `llms.txt`, `llms-full.txt` and `agents.md` (plus the JSON-LD in `index.html` and `master-trader/index.html`); change them with any price, trial or product change. The Whop rating is stated in `master-trader/index.html` in `#proof` only (the score, the review count with its "as of" date, and the count again in the link under it) and in the `Reviews:` line of `llms.txt` and `llms-full.txt`: change them together, date included. The page's JSON-LD carries no `aggregateRating`, and none is to be added: the ratings are collected on Whop, not on this site.
 
 Quick edits: links and the Pixel ID are in `config.js`. The price and the trial terms are stated in full in `master-trader/index.html` (the pricing fine print, the FAQ and its JSON-LD, the Offer JSON-LD), `legal/index.html`, `welcome/index.html`, `llms.txt`, `llms-full.txt` and `agents.md`, and outside this repository in the Whop product page's description and FAQ and in the VSL; and in short lines in `master-trader/index.html`: the meta, OG and Twitter descriptions, the hero, every trial button (the sticky one too), the course section and the pricing card's billing line. Change them all together. The `plan` values in `config.js` feed Pixel event values only.
+
+## Publish checklist
+
+Before every publish:
+
+- No person's name and no internal work notes in a served file (who asked for a change, sales reasoning, row or ticket ids, tool names). Run this from the site root with the owner's first name in place of `NAME`; the name is not written in this repository. It must print nothing:
+
+  ```
+  grep -rniE "NAME|owner's ask|pitched|his phone|row E[0-9]" --include="*.html" --include="*.css" --include="*.js" --include="*.json" --include="*.txt" --include="*.xml" --include="agents.md" .
+  ```
+
+  The handle `shogotrades` is used on purpose and stays.
+- `trading-bots/data/catalog.js`: the block of figures is generated and never edited by hand. The header comment above it is hand-kept: no row ids, tool names or names in it.
+- `llms.txt`, `llms-full.txt` and `agents.md`: the publisher rewrites one line in each, the one that starts `- AFT Strategy Library (`. Every other line is kept by hand and is left alone by a publish. The leaderboard sentence in each (ranked by return on drawdown, with each month's profit shown) is one of the hand-kept lines: keep it in step with `trading-bots/leaderboard/index.html`. If the publisher is ever given more of these files to write, the same wording has to go into its template first, or a publish will overwrite it.
+- `sitemap.xml` holds `loc` and `lastmod` only. The publisher stamps the `/trading-bots/` and `/trading-bots/strategies/` entries with its run date each time it changes a file. `/trading-bots/leaderboard/` is stamped with them. Any hand edit to a page updates that page's `lastmod`.
+- `legal/index.html`: set "Last updated" to the publish date whenever the page changes.
+- `trading-bots/data/lowdd.js` is generated; its two header lines come from the generator, so change them there.
+
+## Release checklist
+
+When a strategy loses `coming_soon` in the catalog:
+
+- The first Select strategy to be released: put the Select link back at the head of the two noscript checkout lines, in `trading-bots/index.html` and `trading-bots/strategies/index.html` ("Without JavaScript the cart does not open. Check out one plan on Whop: ..."). It was taken out while Select held no released strategy. Use the `select` checkout address from `trading-bots/bots-config.js` and `data-name="bots-noscript-select"`, in the same form as the Supreme link beside it.
+- The Select card's note, the cart's warning and the closed state come from the catalog and clear themselves when a Select strategy is released. `sellUnreleasedTiers` in `trading-bots/bots-config.js` is the switch: true = a plan with no released strategy stays purchasable and carries its warning; false = it cannot be added to the cart until one is released.
+- The first Select strategy to be released: delete the sentence "No Select strategy is released yet: its strategies are marked coming soon, with no release date." from `llms.txt`, `llms-full.txt` and `agents.md`.
 
 For education only. Trading futures involves substantial risk of loss and is not suitable for every investor. Nothing here is financial advice.

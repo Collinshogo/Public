@@ -1,7 +1,7 @@
-/* AFT Trading Bots: the one top bar of the section (row E804). The bots page, the Strategy Library, the Calculator and
+/* AFT Trading Bots: the one top bar of the section. The bots page, the Strategy Library, the Calculator and
    the Setup pages all carry the same header markup and load this file, so the bar never changes between them.
    Every rule is scoped under .tbn and sets its own fonts, colours and sizes, so neither /style.css, bots.css, a page
-   stylesheet nor a guide page's own styles can restyle it. From 1040 px the seven links (the last, Discord, opens the invite in a new tab; Collin 2026-11-23) sit in the bar; below that a
+   stylesheet nor a guide page's own styles can restyle it. From 1040 px the seven links (the last, Discord, opens the invite in a new tab; 2026-11-23) sit in the bar; below that a
    Menu button opens the same six links in a panel under the bar (nav.js). The bar is 64 px plus its 1 px line at
    every width, open or closed. */
 

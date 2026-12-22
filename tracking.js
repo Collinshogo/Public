@@ -151,7 +151,7 @@
     var name = a.getAttribute("data-name") || a.textContent.trim();
     var dest = a.getAttribute("data-dest") || "";
     if (kind === "checkout") {
-      // row E811: a purchase checkout (data-kind="purchase": the Trading Bots cart) is not a trial: it sends
+      // A purchase checkout (data-kind="purchase": the Trading Bots cart) is not a trial: it sends
       // InitiateCheckout only, and leaves the trial-intent key alone
       var buy = a.getAttribute("data-kind") === "purchase";
       if (!buy) { try { localStorage.setItem(TRIAL_INTENT_KEY, String(Date.now())); } catch (e) {} }

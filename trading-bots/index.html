@@ -14,14 +14,14 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/style.css">
 <!-- ?v= names the push that last changed bots.css or bots.js: a page read fresh never runs an older cached copy of either -->
-<link rel="stylesheet" href="bots.css?v=60">
+<link rel="stylesheet" href="bots.css?v=61">
 <style>
-/* row E795: the hero. Row E801: the video is the original vertical recording (720x1280) and plays like a background.
+/* the hero. The video is the original vertical recording (720x1280) and plays like a background.
    Under 900 px it fills the hero edge to edge behind the title, lead and buttons, pinned to its top so the caption of
    each trade (the strategy and its step, at the top of the video) always shows; the words sit on a dark scrim (the
    scrim is the grid's ::before, spanning the text rows, so it grows with the words and the text always reads at AA).
-   Row E822 version B: from 900 px the same recording fills the whole hero behind the words (the block for 900 px and
-   up below). Row E831: neither file has the recording's opening card; each starts on the chart at the first trade, and
+   From 900 px the same recording fills the whole hero behind the words (the block for 900 px and
+   up below). Neither file has the recording's opening card; each starts on the chart at the first trade, and
    the wide file (1388x662) carries the caption of each trade in a strip over the chart. The buttons start at the top
    of their row, so a tall hero never stretches them. */
 .bx-hero{position:relative;overflow:hidden}
@@ -31,7 +31,7 @@
 .bx-hero-vid{position:relative;overflow:hidden;background:#000}
 .bx-hero-vid video{display:block;width:100%;height:100%;object-fit:cover;cursor:pointer}
 .bx-hero-vid video:focus-visible{outline:2px solid var(--blue);outline-offset:-4px}
-/* row E801: "Tap for sound" on the video, and a play button on it while it is paused (on a phone both sit at the top,
+/* "Tap for sound" on the video, and a play button on it while it is paused (on a phone both sit at the top,
    clear of the scrim; the scrim lets taps through to the video) */
 .bx-hero-snd{position:absolute;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 14px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(10,12,20,.78);color:#fff;font:600 14px/1 var(--sans);cursor:pointer}
 .bx-hero-snd::before{content:"";width:14px;height:14px;background:currentColor;clip-path:polygon(0 30%,35% 30%,75% 0,75% 100%,35% 70%,0 70%)}
@@ -42,10 +42,10 @@
 .bx-hero-snd:focus-visible,.bx-hero-play:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .bx-hero-in .bx-lead{grid-area:l}
 .bx-hero-in .bx-cta{grid-area:c;margin:0;align-self:start}
-/* row E822 addendum (04:46Z): the hypothetical line, at every width (under 900 px the last line under the buttons);
+/* the hypothetical line, at every width (under 900 px the last line under the buttons);
    it takes no clicks, so a tap on it reaches the video */
 .bx-hero-in .bx-hyp{grid-area:h;margin:14px 0 0;font-size:12.5px;line-height:1.4;color:var(--dim);pointer-events:none}
-/* Collin 2026-11-23 (his phone): under the words' scrim the recording could not be seen. Under 900 px it is now its
+/* 2026-11-23: under the words' scrim the recording could not be seen. Under 900 px it is now its
    own block under the title, at full brightness, edge to edge up to 520 px wide; the box is the file's width and 1100 of
    its 1280 rows (the bottom 180 are empty), pinned to its top, so the caption and the whole chart show. The words follow
    on the page's own background. */
@@ -58,7 +58,7 @@
   .bx-hero-play{top:12px;left:12px;width:56px;height:56px}
 }
 @media(min-width:900px){
-  /* row E822 version B, row E831: the recording fills the hero edge to edge and top to bottom, behind the words, as
+  /* the recording fills the hero edge to edge and top to bottom, behind the words, as
      the front page's .half-vid: the box at inset 0, the video object-fit cover, pinned to its top (object-position
      85% 0), so the caption strip at the top of the file always shows whole. The file (1388x662) is a 128-row strip with
      each trade's caption at its right over the recap's chart at its own size (no tables, widget, price or time axis,
@@ -76,7 +76,7 @@
      bright part. The hypothetical line is the last line under the buttons, as on a phone: over the scrim (at least
      .86 there), so no chart label shows through it. */
   .bx-hero{padding:0;container-type:inline-size}
-  /* 2026-12-20, the owner's ask: under the results block (bots.css: --bx-off, --bx-min) the hero is shorter by the block's height,
+  /* 2026-12-20: under the results block (bots.css: --bx-off, --bx-min) the hero is shorter by the block's height,
      so its buttons and its hypothetical line stay on the first screen. */
   .bx-hero-in{--bx-h:max(var(--bx-min,520px),min(100vh - var(--bx-off,160px),100cqw * 662 / 1388));
     --bx-s:max(100cqw / 1388,var(--bx-h) / 662);
@@ -97,7 +97,7 @@
 @media(min-width:1800px){
   .bx-hero-in{--bx-col:calc(var(--bx-wr) - 20px - max(0px,(100cqw - 1320px) / 2))}
 }
-/* row E822, row E831: from 2300 px the page is zoomed 1.3, from 3200 px 1.9 (bots.css), and 100vh is zoomed with it,
+/* from 2300 px the page is zoomed 1.3, from 3200 px 1.9 (bots.css), and 100vh is zoomed with it,
    so the window's height is divided back out; the hero is still as tall as the file at its width, up to the window's
    height less 160 px (at 2560x1080 the chart's foot is cut, the caption never). At 1.9 "Tap for sound" is zoomed back
    to about 1.3 (still over 44 px on screen), and its top is divided by the same .7, which its own zoom multiplies back,
@@ -154,7 +154,7 @@
 
 <main>
 
-<!-- 2026-12-20, the owner's ask: the page opens on results. Two boards from the catalog's leaders (data/catalog.js, written by the
+<!-- 2026-12-20: the page opens on results. Two boards from the catalog's leaders (data/catalog.js, written by the
      records tool by the leaderboard's own rule): the newest week in the records and the last full month, three lines
      each. The page script (bots.js) fills the lines, the dates and the two labels; the frames stand here so nothing
      moves when it does. With no leaders the section is taken away. Its title is not a heading: the page's first
@@ -168,19 +168,19 @@
       <a class="bx-top-all" href="leaderboard/">Full leaderboard<span aria-hidden="true"> ›</span></a>
     </div>
     <div class="bx-top-grid">
-      <div class="bx-tb" data-board="week"><p class="bx-tb-h"><span class="bx-tb-k">Latest week</span><span class="bx-tb-d"></span></p><p class="bx-tb-c" aria-hidden="true"><span>Profit</span><span>RoDD</span><span>Max DD</span><span>Win rate</span><span>PF</span></p><ol class="bx-tb-l"></ol></div>
-      <div class="bx-tb" data-board="month"><p class="bx-tb-h"><span class="bx-tb-k">Last month</span><span class="bx-tb-d"></span></p><p class="bx-tb-c" aria-hidden="true"><span>Profit</span><span>RoDD</span><span>Max DD</span><span>Win rate</span><span>PF</span></p><ol class="bx-tb-l"></ol></div>
+      <div class="bx-tb" data-board="week"><p class="bx-tb-h"><span class="bx-tb-k">Backtest · latest week</span><span class="bx-tb-d"></span></p><p class="bx-tb-c" aria-hidden="true"><span>Profit</span><span>RoDD</span><span>Max DD</span><span>Win rate</span><span>PF</span></p><ol class="bx-tb-l"></ol></div>
+      <div class="bx-tb" data-board="month"><p class="bx-tb-h"><span class="bx-tb-k">Backtest · last month</span><span class="bx-tb-d"></span></p><p class="bx-tb-c" aria-hidden="true"><span>Profit</span><span>RoDD</span><span>Max DD</span><span>Win rate</span><span>PF</span></p><ol class="bx-tb-l"></ol></div>
     </div>
-    <p class="bx-top-note">Hypothetical backtest results, ranked by return on drawdown (RoDD). Not live trading. <span class="bx-top-full">Max drawdown (Max DD), win rate and profit factor (PF): each strategy's full backtest.</span></p>
+    <p class="bx-top-note">Hypothetical backtest results, ranked by return on drawdown (RoDD). Not live trading. <a href="#hypo">Full statement</a>. <span class="bx-top-full">Max drawdown (Max DD), win rate and profit factor (PF): each strategy's full backtest.</span></p>
   </div>
 </section>
 
 <section class="bx-hero">
   <div class="wrap bx-hero-in">
     <h1>AFT Trading Bots</h1>
-    <!-- row E801, row E831: the promo recording without its opening card: AFT strategies taking trades on the chart in
+    <!-- the promo recording without its opening card: AFT strategies taking trades on the chart in
          a hypothetical backtest replay, each trade's step in the caption above the chart, with its sound (no figures
-         from the old test, no end card), muted and looping; its source is set after first paint. Row E822: the picker
+         from the old test, no end card), muted and looping; its source is set after first paint. The picker
          after the video chooses the file and its poster once, at load: from 900 px the wide file (the caption strip
          over the chart), under 900 px the vertical file; a resize does not switch them. The poster is not in the
          markup, so a browser never fetches the other one. -->
@@ -190,8 +190,8 @@
       <script>(function(){var v=document.getElementById('hero-vid');if(!v)return;var w=window.matchMedia&&window.matchMedia('(min-width:900px)').matches;if(w){v.setAttribute('data-src',v.getAttribute('data-src-wide'));v.width=1388;v.height=662;}v.poster=v.getAttribute(w?'data-poster-wide':'data-poster');})();</script>
       <button type="button" class="bx-hero-play" id="hero-play" aria-controls="hero-vid" aria-label="Play video" hidden></button>
       <button type="button" class="bx-hero-snd" id="hero-snd" aria-controls="hero-vid" hidden>Tap for sound</button></div></div>
-    <p class="bx-lead">Futures strategies built on the All Fluence Trading method. Found nowhere else. Over 20 strategies, each with its own edge. Try any strategy with a 14-day free trial.</p>
-    <p class="bx-cta"><a class="btn bx-btn-red btn-lg" href="#plans">See the product plans</a><a class="btn btn-ghost btn-lg" href="strategies/">Open the Strategy Library</a></p>
+    <p class="bx-lead">Automated futures strategies for TradingView, built on the All Fluence method. <span id="hero-count">Strategies on six micro futures markets</span>, each with its full hypothetical backtest record on this site: every month and every day, losing days included. Try any monthly plan or released strategy free for <span data-trial-days>14</span> days.</p>
+    <p class="bx-cta"><a class="btn bx-btn-red btn-lg" href="#plans">See the plans</a><a class="btn btn-ghost btn-lg" href="strategies/">Open the Strategy Library</a></p>
     <p class="bx-hyp" id="bx-hyp">Hypothetical backtest replay. Not live trading.</p>
   </div>
 </section>
@@ -201,7 +201,7 @@
     <div class="bx-head">
       <h2>Choose your plan</h2>
       <p class="bx-sub">Each higher plan includes the ones below it, and every strategy is also sold on its own. Tap any strategy to open it right here. Your choice stays in the bar at the bottom.</p>
-      <!-- row E827: what a buyer needs from other companies, before a purchase with no refunds -->
+      <!-- what a buyer needs from other companies, before a purchase with no refunds -->
       <p class="bx-need">To trade your own account, a bot also needs a paid TradingView plan, CrossTrade and a Tradovate or prop firm account. <a href="#faq-need">What you need</a></p>
     </div>
 
@@ -286,9 +286,9 @@
     </div>
 
     <p class="bx-one"><a href="strategies/">Or buy one strategy at a time</a></p>
-    <!-- row E806: the plans' own Whop checkouts, the same links as bots-config.js, for a browser without JavaScript;
-         row E811: data-kind="purchase" keeps them out of the trial events (tracking.js) -->
-    <noscript><p class="bx-fine">Without JavaScript the cart does not open. Check out one plan on Whop: <a href="https://whop.com/checkout/plan_kPldynvOihuRy" data-ev="checkout" data-kind="purchase" data-name="bots-noscript-select">Select</a> · <a href="https://whop.com/checkout/plan_YE62Ksh1O6DTV" data-ev="checkout" data-kind="purchase" data-name="bots-noscript-supreme">Supreme</a> · <a href="https://whop.com/checkout/plan_5R6oGBr425hQF" data-ev="checkout" data-kind="purchase" data-name="bots-noscript-ultimate">Ultimate</a> · <a href="https://whop.com/checkout/plan_XqIUXNHPBERdw" data-ev="checkout" data-kind="purchase" data-name="bots-noscript-lifetime">Lifetime</a>.</p></noscript>
+    <!-- the plans' own Whop checkouts, the same links as bots-config.js, for a browser without JavaScript;
+         data-kind="purchase" keeps them out of the trial events (tracking.js) -->
+    <noscript><p class="bx-fine">Without JavaScript the cart does not open. Check out one plan on Whop: <a href="https://whop.com/checkout/plan_YE62Ksh1O6DTV" data-ev="checkout" data-kind="purchase" data-name="bots-noscript-supreme">Supreme</a> · <a href="https://whop.com/checkout/plan_5R6oGBr425hQF" data-ev="checkout" data-kind="purchase" data-name="bots-noscript-ultimate">Ultimate</a> · <a href="https://whop.com/checkout/plan_XqIUXNHPBERdw" data-ev="checkout" data-kind="purchase" data-name="bots-noscript-lifetime">Lifetime</a>.</p></noscript>
 
     <div class="bx-rule">
       <h3>What sets the plans apart</h3>
@@ -303,8 +303,10 @@
   <div class="wrap">
     <div class="bx-head">
       <h2>The strategies</h2>
-      <!-- row E827: bots.js writes the counts of live and coming-soon strategies in front of this from the catalog -->
+      <!-- bots.js writes the counts of released and coming-soon strategies in front of this from the catalog -->
       <p class="bx-sub" id="strat-sub">No release dates are promised.</p>
+      <!-- the full hypothetical-performance statement, beside the figures (the same block on every bots page) -->
+      <p class="bx-hypo-full" id="hypo">Hypothetical performance. These results are based on simulated or hypothetical performance results that have certain inherent limitations. Unlike the results shown in an actual performance record, these results do not represent actual trading. Also, because these trades have not actually been executed, these results may have under- or over-compensated for the impact, if any, of certain market factors, such as lack of liquidity. Simulated or hypothetical trading programs in general are also subject to the fact that they are designed with the benefit of hindsight. No representation is being made that any account will or is likely to achieve profits or losses similar to these being shown.</p>
     </div>
     <div class="bx-strat-grid" id="strat-grid"></div>
     <noscript><p class="bx-sub">Turn on JavaScript to list the strategies and open each one's record.</p></noscript>
@@ -355,7 +357,7 @@
     </ol>
     <p class="bx-guide" id="guide-line" hidden></p>
     <div class="bx-faq">
-      <!-- row E827: first, what a buyer needs from other companies (only what the set-up guide states) -->
+      <!-- first, what a buyer needs from other companies (only what the set-up guide states) -->
       <details id="faq-need">
         <summary>What do I need to run a bot on my own account?</summary>
         <p>Three things from other companies, separate from your plan and paid to those companies: a TradingView account on a paid plan with real-time futures data, a CrossTrade account, which carries the orders from TradingView to your account, and a Tradovate account or an account at a prop firm CrossTrade connects to (demo, prop or live). Some prop firms do not allow automated trading: check your firm's rules before you buy. The <a href="/trading-bots/setup/#get-these">set-up guide</a> lists each one with its link.</p>
@@ -364,7 +366,7 @@
         <summary>Can I buy one strategy on its own?</summary>
         <p>Yes. Every strategy is also sold on its own; see the <a href="strategies/">Strategy Library</a>. A plan bundles its strategies, and each higher plan includes the ones below it.</p>
       </details>
-      <!-- row E832: the trial, in BRAND-62's words -->
+      <!-- the trial -->
       <details>
         <summary>Is there a <span data-trial-days>14</span>-day free trial?</summary>
         <p>Yes, on Select, Supreme, Ultimate and every single strategy: <span data-trial-days>14</span>-day free trial. Cancel inside the <span data-trial-days>14</span> days and you're never charged. After that, the plan's or strategy's price a month until you cancel. No refunds once charged. The trial is once per plan or strategy: if you have used it before, Whop tells you at checkout and charges the first month that day. Lifetime has no free trial.</p>
@@ -390,8 +392,12 @@
         <p>Each strategy can run on its own as a TradingView strategy, and it can also send its orders to your Tradovate or prop firm account through CrossTrade, a third-party service you set up and control.</p>
       </details>
       <details>
-        <summary>Are the figures on this page real results?</summary>
-        <p>Yes. These are real strategy backtest results, taken from TradingView's Strategy Tester. They are not live trading results: a backtest is hypothetical and does not represent actual trading.</p>
+        <summary>Are these live trading results?</summary>
+        <p>No. Every strategy figure on the Trading Bots pages is a hypothetical backtest from TradingView's Strategy Tester, or worked out from its numbers (return on drawdown, average monthly profit, trade frequency): the strategy's rules run over past prices. No order was sent and no account was traded to produce them. Each strategy's record shows the test dates, starting balance, commission and slippage. A backtest does not represent actual trading, and live results will differ.</p>
+      </details>
+      <details>
+        <summary>Will my account trade exactly like the backtest?</summary>
+        <p>No. Fills, slippage and data differ on a real account, and an alert that stops or restarts can make an account trade differently from the chart. The <a href="/trading-bots/setup/#ts-mismatch">set-up guide's troubleshooting section</a> covers the common cases. Run a strategy on a demo account first.</p>
       </details>
     </div>
     <p class="bx-cta bx-cta-end"><a class="btn btn-ghost" href="/master-trader/" data-ev="content" data-name="bots-home">See the Master Traders</a></p>
@@ -403,7 +409,7 @@
 <footer class="site bx-foot">
   <div class="wrap">
     <p class="bx-foot-line">All Fluence Trading · AFT Trading Bots</p>
-    <p class="bx-foot-links"><a href="/">Front page</a> · <a href="/challenge/">AFT Challenge</a> · <a data-dest="discordInvite" data-ev="lead" data-name="bots-footer-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a> · <a href="/legal/">Disclaimer</a> · <a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a></p>
+    <p class="bx-foot-links"><a href="/">Front page</a> · <a href="/challenge/">AFT Challenge</a> · <a data-dest="discordInvite" data-ev="lead" data-name="bots-footer-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a> · <a href="/legal/">Terms and risk disclosure</a> · <a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a></p>
     <p>For education only. Trading futures involves substantial risk of loss and is not suitable for every investor. You can lose more than your initial investment. Automated strategies can lose money, and an order routed to a broker can fail, be delayed or fill at a different price. Strategy Tester results are hypothetical, have inherent limitations and do not represent actual trading. All Fluence Trading provides educational software and training only and is not a registered investment adviser, broker-dealer or commodity trading advisor. Nothing here is financial advice.</p>
   </div>
 </footer>
@@ -427,7 +433,7 @@
 <!-- The open strategy: a bottom sheet on phones, a full view on desktop. Filled from data/<slug>.json.
      First screen: the name, the chart, the four-figure bar and the monthly P&L. The rest scrolls below. -->
 <div class="bx-backdrop" id="backdrop" hidden></div>
-<!-- row E827: a modal view; its heading (#sheet-title) is added by bots.js while it is open, and named as its label then -->
+<!-- a modal view; its heading (#sheet-title) is added by bots.js while it is open, and named as its label then -->
 <aside class="bx-sheet" id="sheet" role="dialog" aria-modal="true" hidden>
   <div class="bx-sheet-head">
     <div class="bx-sheet-id">
@@ -440,11 +446,11 @@
 
 <script src="bots-config.js"></script>
 <script src="data/catalog.js"></script>
-<script src="bots.js?v=60"></script>
+<script src="bots.js?v=61"></script>
 <script>
-/* row E795: the hero video. Its source is set after first paint; it plays muted and looping while on screen. With reduced
+/* the hero video. Its source is set after first paint; it plays muted and looping while on screen. With reduced
    motion or Save-Data it shows the poster and a play button instead (nothing downloads until play is pressed).
-   Row E801: browsers allow autoplay only muted, so it starts muted and "Tap for sound" turns the sound on (then the
+   Browsers allow autoplay only muted, so it starts muted and "Tap for sound" turns the sound on (then the
    same control mutes it). A tap or click on the video, or Space or Enter while it has focus, pauses and plays it; while
    paused, a play button shows on it. A pause by the viewer holds: scrolling away and back does not restart it. */
 (function(){

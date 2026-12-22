@@ -62,7 +62,7 @@
   <div class="wrap">
     <p class="bx-kicker"><a href="../">AFT Trading Bots</a></p>
     <h1>Strategy Library</h1>
-    <p class="bx-s-lead">Search and filter the strategies published on TradingView and the ones coming soon. Buy a published one on its own, or take a plan that bundles them.</p>
+    <p class="bx-s-lead">Search and filter every strategy, released and coming soon. Buy a released one on its own, or take a plan that bundles them.</p>
     <p class="bx-s-note">Every figure here is a hypothetical backtest from TradingView's Strategy Tester. A backtest does not represent actual trading.</p>
   </div>
 </section>
@@ -75,7 +75,7 @@
       <p class="bx-count" id="count" aria-live="polite"></p>
     </div>
 
-    <!-- 2026-12-22 (Collin: a selection on the Strategy Library to turn on low drawdown mode, for prop firm traders):
+    <!-- 2026-12-22: the low drawdown mode switch.
          strategies.js shows this block when data/lowdd.js holds records, and swaps every figure for the low drawdown record -->
     <div class="bx-ld" id="ld-box" hidden>
       <p class="bx-ld-pitch"><strong>Trading a prop firm account?</strong> Check out low drawdown mode: each strategy's backtest with its setting “Run in low drawdown mode” on.</p>
@@ -96,7 +96,7 @@
     </div>
 
     <p class="bx-swipe" id="swipe">Scroll the table sideways to see every column.</p>
-    <!-- row E827: strategies.js writes the test dates and the last run date from the catalog's figures into the spans -->
+    <!-- strategies.js writes the test dates and the last run date from the catalog's figures into the spans -->
     <p class="bx-asof" id="as-of">Hypothetical backtests<span id="as-of-win"></span>. Each strategy's own dates are on its card.<span id="as-of-upd"></span></p>
     <div class="bx-tw" id="table-frame" role="region" aria-label="The strategies. The table scrolls sideways." tabindex="0">
       <table class="bx-table">
@@ -105,6 +105,8 @@
         <tbody id="rows"></tbody>
       </table>
     </div>
+    <!-- the full hypothetical-performance statement, beside the figures (the same block on every bots page) -->
+    <p class="bx-hypo-full" id="hypo">Hypothetical performance. These results are based on simulated or hypothetical performance results that have certain inherent limitations. Unlike the results shown in an actual performance record, these results do not represent actual trading. Also, because these trades have not actually been executed, these results may have under- or over-compensated for the impact, if any, of certain market factors, such as lack of liquidity. Simulated or hypothetical trading programs in general are also subject to the fact that they are designed with the benefit of hindsight. No representation is being made that any account will or is likely to achieve profits or losses similar to these being shown.</p>
     <div class="bx-t-notes" id="table-notes">
       <p id="hyp-note">Every figure in this table is a hypothetical backtest. A backtest does not represent actual trading. Each strategy's test dates and starting balance are on its card. Monthly profit is the total profit divided by the calendar months in the test, with the current month counted as a whole month.</p>
       <p id="freq-note"></p>
@@ -126,9 +128,9 @@
       <p class="bx-sub">A plan bundles its strategies, and each higher plan includes the ones below it. Your choice stays in the bar at the bottom.</p>
     </div>
     <div class="bx-plan-grid" id="plan-grid"></div>
-    <!-- row E806: the plans' own Whop checkouts, the same links as bots-config.js, for a browser without JavaScript;
-         row E811: data-kind="purchase" keeps them out of the trial events (tracking.js) -->
-    <noscript><p class="bx-fine">Without JavaScript the cart does not open. Check out one plan on Whop: <a href="https://whop.com/checkout/plan_kPldynvOihuRy" data-ev="checkout" data-kind="purchase" data-name="bots-noscript-select">Select</a> · <a href="https://whop.com/checkout/plan_YE62Ksh1O6DTV" data-ev="checkout" data-kind="purchase" data-name="bots-noscript-supreme">Supreme</a> · <a href="https://whop.com/checkout/plan_5R6oGBr425hQF" data-ev="checkout" data-kind="purchase" data-name="bots-noscript-ultimate">Ultimate</a> · <a href="https://whop.com/checkout/plan_XqIUXNHPBERdw" data-ev="checkout" data-kind="purchase" data-name="bots-noscript-lifetime">Lifetime</a>.</p></noscript>
+    <!-- the plans' own Whop checkouts, the same links as bots-config.js, for a browser without JavaScript;
+         data-kind="purchase" keeps them out of the trial events (tracking.js) -->
+    <noscript><p class="bx-fine">Without JavaScript the cart does not open. Check out one plan on Whop: <a href="https://whop.com/checkout/plan_YE62Ksh1O6DTV" data-ev="checkout" data-kind="purchase" data-name="bots-noscript-supreme">Supreme</a> · <a href="https://whop.com/checkout/plan_5R6oGBr425hQF" data-ev="checkout" data-kind="purchase" data-name="bots-noscript-ultimate">Ultimate</a> · <a href="https://whop.com/checkout/plan_XqIUXNHPBERdw" data-ev="checkout" data-kind="purchase" data-name="bots-noscript-lifetime">Lifetime</a>.</p></noscript>
     <p class="bx-fine">What each plan gives you, and how billing and cancelling work, is on the <a href="../#plans">AFT Trading Bots page</a>.</p>
   </div>
 </section>
@@ -138,7 +140,7 @@
 <footer class="site bx-foot">
   <div class="wrap">
     <p class="bx-foot-line">All Fluence Trading · AFT Trading Bots</p>
-    <p class="bx-foot-links"><a href="/">Front page</a> · <a href="../">AFT Trading Bots</a> · <a href="/challenge/">AFT Challenge</a> · <a data-dest="discordInvite" data-ev="lead" data-name="bots-strategies-footer-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a> · <a href="/legal/">Disclaimer</a> · <a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a></p>
+    <p class="bx-foot-links"><a href="/">Front page</a> · <a href="../">AFT Trading Bots</a> · <a href="/challenge/">AFT Challenge</a> · <a data-dest="discordInvite" data-ev="lead" data-name="bots-strategies-footer-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a> · <a href="/legal/">Terms and risk disclosure</a> · <a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a></p>
     <p>For education only. Trading futures involves substantial risk of loss and is not suitable for every investor. You can lose more than your initial investment. Automated strategies can lose money, and an order routed to a broker can fail, be delayed or fill at a different price. Strategy Tester results are hypothetical, have inherent limitations and do not represent actual trading. All Fluence Trading provides educational software and training only and is not a registered investment adviser, broker-dealer or commodity trading advisor. Nothing here is financial advice.</p>
   </div>
 </footer>
@@ -158,7 +160,7 @@
 </div>
 
 <div class="bx-backdrop" id="backdrop" hidden></div>
-<!-- row E827: a modal view; its heading (#sheet-title) is added by bots.js while it is open, and named as its label then -->
+<!-- a modal view; its heading (#sheet-title) is added by bots.js while it is open, and named as its label then -->
 <aside class="bx-sheet" id="sheet" role="dialog" aria-modal="true" hidden>
   <div class="bx-sheet-head">
     <div class="bx-sheet-id">

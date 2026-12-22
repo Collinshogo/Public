@@ -10,16 +10,16 @@
 // tier may also be null: the tier is not set yet. Such a strategy shows "Tier not set", belongs to no plan, and appears on no
 // tier card and in no plan's savings. The tier is set in the catalog: no figure and no rule sets it.
 // tv_url is the strategy's public TradingView script page. The Strategies page lists only the entries that have one.
-// price is what the strategy costs on its own, in US dollars a month. null = "Price at release". A price is set only by the owner.
-// tiers repeats each tier card of index.html, so the Strategies page can show the same tiers; aft_bots_publish.py refuses
+// price is what the strategy costs on its own, in US dollars a month. null = "Price at release".
+// tiers repeats each tier card of index.html, so the Strategies page can show the same tiers; the publisher refuses
 // to run if the two differ.
-// Each named strategy also needs its data file beside this one: data/<slug>.json, written by aft_bots_publish.py.
+// Each named strategy also needs its data file beside this one: data/<slug>.json, a generated file.
 // Three optional buying facts (2026-12-14), printed in the strategy's own view: contains is the list of slugs one script
 // holds (also_holds the names of its parts that are not listed on their own); inside is the slug, or the list of slugs, of the
 // scripts that already hold this strategy; tv_plan is the least TradingView plan it
 // needs ("Premium"), set only when that is above the lowest paid plan.
 // Nothing else on the page has to change to name a strategy, price it or move it to another tier.
-// coming_soon set to true marks a strategy that is not released yet (row E754, replacing E736). It is an entry like any other:
+// coming_soon set to true marks a strategy that is not released yet. It is an entry like any other:
 // it may carry a tier, a grade, a price and a data file with figures, in the same shape as a released one, and never a
 // tv_url. The pages list it in the same places as the others (the Library's table, the strategy cards, its tier's card
 // when it has a tier, the calculator when it has figures) with the tag "Coming soon" beside its name. It has no script
@@ -847,7 +847,7 @@ window.AFT_BOTS_CATALOG = {
     }
   ]
 };
-// ---- figures: written by aft_bots_publish.py from the data files; never edit by hand ----
+// ---- figures: generated from the data files; never edit by hand ----
 window.AFT_BOTS_CATALOG.figures = {
  "continuum": {
   "label": "Hypothetical backtest",

@@ -5,7 +5,7 @@
 .bx-s-head{padding:34px 0 24px;border-bottom:1px solid var(--line);background:var(--bg2)}
 .bx-s-head h1{max-width:900px;margin-bottom:12px;font-size:clamp(34px,5vw,54px)}
 .bx-s-head .bx-kicker a{color:inherit}
-/* Row E816: on phones the link above the title and the one in the closing line get a 30 px tap height from padding (the type is unchanged) */
+/* On phones the link above the title and the one in the closing line get a 30 px tap height from padding (the type is unchanged) */
 @media(max-width:559.98px){.bx-s-head .bx-kicker a,.bots[data-page="strategies"] .bx-fine a{padding-top:7px;padding-bottom:7px}}
 .bx-s-lead{max-width:760px;margin:0;color:var(--text);font-size:18px}
 .bx-s-note{max-width:760px;margin:12px 0 0;color:var(--dim);font-size:14.5px}
@@ -24,7 +24,7 @@
 .bx-f-n{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;margin-left:8px;padding:0 6px;border-radius:999px;background:var(--bright);color:#0e0f16;font-size:13px;font-weight:700}
 .bx-f-n[hidden]{display:none}
 .bx-count{grid-column:1/-1;margin:2px 0 0;color:var(--dim);font-size:14.5px}
-/* Row E827: the count keeps its one line before strategies.js writes it, so nothing under it moves when it does */
+/* The count keeps its one line before strategies.js writes it, so nothing under it moves when it does */
 .bx-count:empty::before{content:"\00a0"}
 
 /* the filters: a sheet on phones */
@@ -76,9 +76,9 @@
 .bx-arrow{white-space:nowrap}
 .bx-table .bx-h-inst,.bx-table .bx-h-tier,.bx-table .bx-c-inst,.bx-table .bx-c-tier{text-align:left}
 .bx-table thead .bx-h-fq small{white-space:nowrap}
-/* row E815: "Return on drawdown" stays on one line */
+/* "Return on drawdown" stays on one line */
 .bx-table thead .bx-h-rod .bx-h-t{white-space:nowrap}
-/* from 1180 px the frame stops growing and the whole table must fit in it: slightly narrower cell padding (row E815: 5 px,
+/* from 1180 px the frame stops growing and the whole table must fit in it: slightly narrower cell padding (5 px,
    was 7, so the one-line "Return on drawdown" head fits with any column sorted) */
 @media(min-width:1180px){
   .bx-table th,.bx-table td,.bx-table thead button{padding-left:5px;padding-right:5px}
@@ -102,7 +102,7 @@
 .bx-c-price b{font-family:var(--display);font-size:16px;font-weight:700}
 .bx-c-price small{color:var(--dim);font-size:12.5px}
 .bx-c-price .is-none{color:var(--dim);font-size:13.5px;font-weight:400}
-/* Row E832: a released strategy's free trial, read before its price ("14 days free, then $347 a month"), and over the
+/* A released strategy's free trial, read before its price ("14 days free, then $347 a month"), and over the
    button in its open card */
 .bx-c-price .bx-r-trial{display:block;margin:0 0 1px;color:var(--text);font-size:12px;font-weight:600}
 .bx-c-trial{margin:0;color:var(--bright);font-size:15px;font-weight:600;line-height:1.4}
@@ -131,10 +131,10 @@ span.bx-r-btn{color:var(--dim);cursor:default}
 
 /* the date line: on screen above the table at every width */
 .bx-asof{margin:12px 0 -4px;color:var(--text);font-size:14px;line-height:1.4}
-/* Row E827: until the table's heading and lines are drawn (strategies.js, with the catalog), its frame keeps a screen's
+/* Until the table's heading and lines are drawn (strategies.js, with the catalog), its frame keeps a screen's
    height, so what stands under it is out of view while they arrive and does not move into view (layout shift) */
 @media (scripting:enabled){.bx-tw:has(#t-head:empty){min-height:100vh}}
-/* Row E827: below 1180px the dates take one line more than the words before them; the line keeps that room until
+/* Below 1180px the dates take one line more than the words before them; the line keeps that room until
    strategies.js writes the dates */
 @media (scripting:enabled) and (max-width:1179.98px){.bx-asof:has(#as-of-upd:empty)::after{content:"\00a0";display:block}}
 
@@ -161,7 +161,7 @@ span.bx-r-btn{color:var(--dim);cursor:default}
 
 /* phones: instrument and tier stand under the name, so the first stat is on screen beside the frozen column */
 .bx-r-id{display:grid;gap:3px;min-width:0}
-/* Row E758: in the Library the tag goes under the name when both do not fit, so the name is never cut by it */
+/* In the Library the tag goes under the name when both do not fit, so the name is never cut by it */
 .bx-r-open .bx-nt{flex-wrap:wrap;row-gap:3px}
 .bx-r-sub,.bx-h-more{display:none}
 @media(max-width:767.98px){
@@ -172,7 +172,7 @@ span.bx-r-btn{color:var(--dim);cursor:default}
   .bx-table thead .bx-h-more button{width:auto;min-height:36px;padding:4px 6px;font-size:12px;white-space:nowrap}
   .bx-table thead th.is-on .bx-h-more button:not(.is-on){color:var(--dim)}
   .bx-table thead .bx-h-more button.is-on{color:var(--bright)}
-  /* Collin 2026-11-23 (his phone): the frozen Strategy column took two thirds of the frame, so the figures were off the
+  /* 2026-11-23: the frozen Strategy column took two thirds of the frame, so the figures were off the
      screen. On phones it is 136 px: the name one line in smaller type, the Coming soon tag on its own line under it,
      the sort buttons for instrument and plan on two lines if they need them; the figures start beside it. */
   .bx-table .bx-h-name,.bx-table .bx-c-name{width:136px;min-width:136px;max-width:136px}
@@ -185,7 +185,7 @@ span.bx-r-btn{color:var(--dim);cursor:default}
   .bx-r-chev{font-size:16px}
 }
 
-/* 2026-12-22: low drawdown mode (Collin: a selection on the Strategy Library, pitched to prop firm traders).
+/* 2026-12-22: low drawdown mode, a selection on the Strategy Library.
    The block sits between the search row and the filters; the switch swaps every figure for the low drawdown record. */
 .bx-ld{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:center;margin:14px 0 0;padding:12px 14px;border:1px solid var(--line2);border-radius:10px;background:var(--panel)}
 .bx-ld[hidden]{display:none}

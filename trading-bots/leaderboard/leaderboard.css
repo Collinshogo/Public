@@ -49,7 +49,6 @@
 .lb-bh h2{margin:0;font-size:23px;font-weight:700;line-height:1.1;letter-spacing:-.02em}
 .lb-state{margin:0;padding:3px 10px;border:1px solid var(--line2);border-radius:999px;color:var(--dim);font-size:12px;font-weight:600;line-height:1.4;white-space:nowrap}
 .lb-state[data-live]{border-color:rgba(225,25,30,.55);background:var(--red-tint);color:var(--red-soft)}
-.lb-state[data-live]::before{content:"";display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:var(--red-edge);vertical-align:1px}
 .lb-sub{flex:0 0 100%;margin:0;color:var(--dim);font-size:13.5px;line-height:1.4}
 .lb-dot{color:var(--faint)}
 
@@ -146,6 +145,8 @@
   .lb-board{display:block;padding:18px 16px 4px;scroll-snap-align:start}
   /* in one row the podiums stand on one floor: the same room for each, whatever its names need */
   .lb-pod{gap:8px;min-height:222px}
+  /* and the line over each podium keeps the room of two rows, so a board with a shorter line does not stand higher */
+  .lb-sub{min-height:2.8em}
   .bx-lbpage .lb-board[id]{scroll-margin-top:150px}
 }
 /* the narrowest rows: a little less of the next board showing and a little less padding, so a line keeps one row */

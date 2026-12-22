@@ -1,6 +1,6 @@
 /* AFT Trading Bots: the Strategies page's table. No tracking of its own and no network call beyond this site's own data files.
    Everything it shows comes from data/catalog.js: the strategies, their grades and prices, and the block of figures that
-   aft_bots_publish.py writes there from each strategy's data file. Figures are printed as the display strings give them.
+   the publishing tool writes there from each strategy's data file. Figures are printed as the display strings give them.
    A click on a column heading sorts the table, as in a spreadsheet; a click on a row opens that strategy's card under it.
    The search, the filters, the sort and the open card live in the address, so a link opens the same view.
    This page never uses the full-screen strategy view of bots.js: a link to #slug opens the card in the table instead. */
@@ -23,8 +23,8 @@
   function month(ym) { var p = ym.split('-'); return MON[Number(p[1]) - 1] + ' ' + p[0]; }
   function num(v) { return typeof v === 'number' && isFinite(v) ? v : null; }
 
-  // The words for Trade frequency (row E723). The number (trades per trading day) and the words shown ("3 per day",
-  // "4 per week") are worked out once, in trade_frequency() and frequency_words() in aft_strategy_export.py.
+  // The words for Trade frequency. The number (trades per trading day) and the words shown ("3 per day",
+  // "4 per week") are worked out once, when the record is published.
   var FREQ = {
     sub: 'average trades taken',
     filter: 'Trade frequency (trades per day)',
@@ -38,7 +38,7 @@
     { k: 'name', label: 'Strategy', first: 'asc' },
     { k: 'inst', label: 'Instrument', first: 'asc' },
     { k: 'tier', label: 'Plan', first: 'asc' },
-    { k: 'rod', label: 'Return on DD', first: 'desc', f: 'rodd_pct', d: 'rodd_pct' },   // row E815: net profit / max drawdown, a percentage
+    { k: 'rod', label: 'Return on DD', first: 'desc', f: 'rodd_pct', d: 'rodd_pct' },   // net profit / max drawdown, a percentage
     { k: 'np', label: 'Total profit', first: 'desc', f: 'net_profit_usd', d: 'net_profit' },
     { k: 'mp', label: 'Monthly profit', first: 'desc', f: 'monthly_profit_usd', d: 'monthly_profit', sub: 'average per month', note: 'hyp-note' },
     { k: 'pf', label: 'Profit factor', first: 'desc', f: 'profit_factor', d: 'profit_factor' },
@@ -58,7 +58,7 @@
 
   /* ---------- the rows' data ---------- */
   // A strategy whose tier is not set has no grade (g: null).
-  // Row E815: each row's figures gain its return on drawdown as a percentage (rodd_pct, and its printed form), worked out
+  // Each row's figures gain its return on drawdown as a percentage (rodd_pct, and its printed form), worked out
   // from the record's own net profit and max drawdown; the catalog's figures themselves are not changed.
   function withReturn(f) {
     if (!f) return null;
@@ -71,7 +71,7 @@
     return g;
   }
   var all = A.listed.map(function (s) {
-    return { s: s, fs: withReturn(FIG[s.slug]), fl: withReturn(LD[s.slug]), g: A.grade(s.tier), price: !A.isSoon(s) && num(s.price) !== null && s.price > 0 ? s.price : null };   // row E758: no price of its own for a coming-soon build
+    return { s: s, fs: withReturn(FIG[s.slug]), fl: withReturn(LD[s.slug]), g: A.grade(s.tier), price: !A.isSoon(s) && num(s.price) !== null && s.price > 0 ? s.price : null };   // no price of its own for a coming-soon build
   });
   // r.f is the record the view shows: the standard one, or the low drawdown one while the switch is on (setMode).
   function setMode() { all.forEach(function (r) { r.f = st.ld ? r.fl : r.fs; }); }
@@ -124,7 +124,7 @@
   function options(list) {
     return list.map(function (o) { return '<option value="' + esc(o[0]) + '">' + esc(o[1]) + '</option>'; }).join('');
   }
-  // Row E811: a grade is shown as the plan it comes in (grade 1 the top plan), never as "Tier n"
+  // A grade is shown as the plan it comes in (grade 1 the top plan), never as "Tier n"
   function planOf(g) { var p = A.ladder[A.ladder.length - g]; return p ? p.name : 'Plan not set'; }
   function field(id, label, list) {
     return '<label class="bx-fld"><span>' + esc(label) + '</span><select id="' + id + '">' + options(list) + '</select></label>';
@@ -151,7 +151,7 @@
   }
 
   /* ---------- which rows, in which order ---------- */
-  // The Trade frequency filter compares the number a buyer reads (row E726). A row shown "<n> per day" is that whole
+  // The Trade frequency filter compares the number a buyer reads. A row shown "<n> per day" is that whole
   // number, taken from the record's own words and not rounded again here. A row shown per week (under one a day) is
   // its quotient against a minimum, so a minimum of 1 leaves it out, and 0, the whole trades a day it reads, against a
   // maximum, so a maximum under 1 (or of 0) keeps only those rows. Sorting stays on the quotient.
@@ -196,7 +196,7 @@
   }
   function byName(a, b) { return a.s.name.localeCompare(b.s.name); }
   // The default order: by tier, and inside a tier by return on drawdown, highest first; rows with no figures follow in name order.
-  // (Row E815: the order is unchanged; it reads the catalog's return_on_drawdown, the same order as the percentage shown.)
+  // (the order is unchanged; it reads the catalog's return_on_drawdown, the same order as the percentage shown.)
   function rodOf(r) { return r.f ? num(r.f.return_on_drawdown) : null; }
   function order(a, b) {
     if (st.sort === 'tier') return rank(a.g, b.g, st.dir) || rank(rodOf(a), rodOf(b), 'desc') || byName(a, b);
@@ -206,17 +206,17 @@
   /* ---------- drawing the table ---------- */
   var NONE = '<span aria-hidden="true">–</span><span class="bx-vh">Not published yet</span>';
   function cell(r, c) {
-    var shown = c.k === 'pf' ? A.pf2(r.f) : r.f && r.f.display && r.f.display[c.d];   // row E827: profit factor with two decimals
+    var shown = c.k === 'pf' ? A.pf2(r.f) : r.f && r.f.display && r.f.display[c.d];   // profit factor with two decimals
     return '<td class="bx-c-' + c.k + (shown && (c.k === 'np' || c.k === 'mp') ? ' ' + A.tone(r.f[c.f]) : '') + '">' + (shown ? esc(shown) : NONE) + '</td>';
   }
-  // Row E827: a line that cart.js gives an "Add to cart" button keeps the button's room from the start (cart.css .crt-slot),
+  // A line that cart.js gives an "Add to cart" button keeps the button's room from the start (cart.css .crt-slot),
   // so the line does not grow when the button arrives. The test is cart.js's sellable(): a released, named strategy with a
   // price and its own Whop checkout link.
   function slot(r) {
     return r.s.named === true && !A.isSoon(r.s) && r.price !== null &&
       /^https:\/\/whop\.com\/checkout\/plan_[A-Za-z0-9]+\/?$/.test(String(LINKS[r.s.slug] || ''));
   }
-  // Row E832: a released strategy's free trial, read before its price: "14 days free, then $347 a month" (bots-config.js trialDays)
+  // A released strategy's free trial, read before its price: "14 days free, then $347 a month" (bots-config.js trialDays)
   function trialHead(r) { return A.trialDays && r.price !== null && !A.isSoon(r.s) ? '<span class="bx-r-trial">' + A.trialDays + ' days free, then</span> ' : ''; }
   function rowHtml(r) {
     var s = r.s;
@@ -234,8 +234,9 @@
       (c.k === 'name' ? '<span class="bx-h-more"><button type="button" data-sort="inst">Instrument<span class="bx-arrow" aria-hidden="true"></span></button><button type="button" data-sort="tier">Plan<span class="bx-arrow" aria-hidden="true"></span></button></span>' : '') + '</th>';
   }).join('') + '</tr>';
   $('#freq-note').textContent = FREQ.note;
-  // The date line above the table (row E827): the strategies' first days, their last days (a range where they differ) and
-  // the latest test run, all from the catalog's figures; the year is said once when every date shares it.
+  // The date line above the table: the strategies' first days, their last days and the latest test run, all from the
+  // catalog's figures; the year is said once when every date shares it. Where the last days differ the line says so in
+  // a sentence of its own ("End dates run from Nov 26 to Dec 18, 2026 by strategy"; bots.js endWords).
   // 2026-12-22: the dates of the records the view shows (the low drawdown ones while the switch is on)
   function isos(key) {
     var src = st.ld ? LD : FIG;
@@ -247,9 +248,13 @@
     $('#as-of-win').textContent = '';
     $('#as-of-upd').textContent = '';
     if (froms.length && tos.length) {
-      var wFrom = A.span(froms), wTo = A.span(tos);
-      if (wFrom.slice(-6) === wTo.slice(-6) && wFrom.indexOf('–') < 0) wFrom = wFrom.slice(0, -6);
-      $('#as-of-win').textContent = ', ' + wFrom + ' to ' + wTo;
+      var wFrom = A.span(froms), wTo = A.span(tos), ends = A.endWords ? A.endWords(tos) : '';
+      if (ends) {
+        $('#as-of-win').textContent = ' from ' + wFrom + '. End dates ' + (ends.indexOf(' or ') < 0 ? 'run from ' : 'are ') + ends + ' by strategy';
+      } else {
+        if (wFrom.slice(-6) === wTo.slice(-6) && wFrom.indexOf('–') < 0) wFrom = wFrom.slice(0, -6);
+        $('#as-of-win').textContent = ', ' + wFrom + ' to ' + wTo;
+      }
     }
     if (runs.length) $('#as-of-upd').textContent = ' Last test run ' + A.day(runs[runs.length - 1]) + '.';
   }
@@ -280,7 +285,7 @@
     $('#table-notes').hidden = !list.length;
     $('#empty').hidden = !!list.length;
     $('#dash-note').hidden = !list.some(function (r) { return !r.f || (r.price === null && !A.isSoon(r.s)); });
-    // Row E754: the count says how many are coming soon, so no number reads as strategies available today.
+    // The count says how many are coming soon, so no number reads as strategies available today.
     var pool = st.ld ? all.filter(function (r) { return r.fl; }) : all;
     var soonAll = pool.filter(function (r) { return A.isSoon(r.s); }).length, soonIn = list.filter(function (r) { return A.isSoon(r.s); }).length;
     function strats(n) { return n + (n === 1 ? ' strategy' : ' strategies'); }
@@ -310,7 +315,7 @@
     }).then(function (d) { docs[key] = d; return d; });
   }
   function buyHtml(r) {
-    if (A.isSoon(r.s)) return '';   // row E754: a coming-soon strategy has no buy button and no "Opening soon"
+    if (A.isSoon(r.s)) return '';   // a coming-soon strategy has no buy button and no "Opening soon"
     var link = LINKS[r.s.slug];
     return r.price !== null && typeof link === 'string' && /^https:\/\//.test(link)
       ? '<a class="btn bx-btn-red bx-r-btn" href="' + esc(link) + '" rel="noopener">Buy ' + esc(r.s.name) + '</a>'
@@ -326,7 +331,7 @@
   function cardHtml(r) {
     return (st.ld ? '<p class="bx-c-ld">' + esc(LD_LINE) + '</p>' : '') + '<div class="bx-c-rec">' + (r.f ? '<p class="bx-note">Loading…</p>' : '<p class="bx-c-none">No figures published yet</p>') + '</div>' +
       '<p class="bx-c-hyp">' + esc(HYPOTHETICAL) + '</p>' + factsHtml(r.s) +
-      (A.isSoon(r.s) ? '' : (A.trialWords && A.trialWords(r.price) ? '<p class="bx-c-trial">' + esc(A.trialWords(r.price)) + '</p>' : '') +   // row E832: its trial, over its button
+      (A.isSoon(r.s) ? '' : (A.trialWords && A.trialWords(r.price) ? '<p class="bx-c-trial">' + esc(A.trialWords(r.price)) + '</p>' : '') +   // its trial, over its button
         '<div class="bx-c-buy">' + buyHtml(r) + '</div>');
   }
   function kpi(label, val, cls) {
@@ -336,7 +341,7 @@
   function recordHtml(d) {
     var t = d.test, f = d.figures, show = f.display;
     var windowWords = A.day(t.window_from) + ' to ' + A.day(t.window_to);
-    // Low drawdown mode shows the figures without the equity curve (Collin 2026-12-22: "just show the stats, not the equity curve").
+    // Low drawdown mode shows the figures without the equity curve.
     var hasCurve = !st.ld && d.equity && d.equity.length, hasMonths = d.months && d.months.length;
     var kpiLen = Math.max(show.net_profit.length, show.max_drawdown_usd.length);
     var moWords = hasMonths ? d.months.map(function (m) { return A.usd(m.pnl_usd, true); }) : [];
@@ -345,7 +350,7 @@
     if (num(t.start_capital_usd) !== null) cap.push(A.usd(t.start_capital_usd, false, false) + ' start');
     if (t.commission && t.slippage) cap.push('after commission and slippage');
     else if (t.commission) cap.push('after commission');
-    // Under the Monthly P&L list: the two latest months by day, the latest on top (rows E732, E735), drawn by bots.js as in the open strategy view.
+    // Under the Monthly P&L list: the two latest months by day, the latest on top, drawn by bots.js as in the open strategy view.
     var cals = A.dailyCals(d, 'bxc-' + d.slug);
     var daily = cals ? '<div class="bx-daily"><h3 class="bx-mo-h">Daily P&amp;L</h3>' + cals +
       '<p class="bx-cap bx-daily-n">Each day is the total of the trades closed that day. K is thousands.</p></div>' : '';
@@ -365,7 +370,7 @@
         '<ul class="bx-months' + (moLen >= 12 ? ' is-long is-xlong' : (moLen >= 11 ? ' is-long' : '')) + '" aria-label="Monthly P&amp;L" style="--mo-n:' + Math.min(12, d.months.length) + '">' + d.months.map(function (m, i) {
           return A.monthItem(d, m, moWords[i], 'bxc-' + d.slug);
         }).join('') + '</ul></div>' : '') +
-      '</div>' + daily + A.calcLink(d);
+      '</div>' + (A.hypoFull || '') + daily + A.calcLink(d);
   }
   function closeCard() {
     var det = $('#rows .bx-det');
@@ -492,7 +497,7 @@
     toAddress();
   });
 
-  // A strategy picked in a tier card (row E724) opens bots.js's full-screen view in place, as on the AFT Trading Bots
+  // A strategy picked in a tier card opens bots.js's full-screen view in place, as on the AFT Trading Bots
   // page: the table, its filters, its sort and the page's scroll stay as they are. The open row's #slug is taken off the
   // address first (replaceState, no hashchange), so Close and Back return to an address with no strategy in it and
   // bots.js does not reopen that row's view; the #slug is written back once the view closes.
@@ -525,7 +530,7 @@
   // closed and the card opens in the table.
   function takeHash() {
     var slug = hashSlug(), sheet = $('#sheet');
-    if (fromTier(slug)) {   // the view stays open where he is; this history entry is marked so Forward does the same
+    if (fromTier(slug)) {   // the view stays open where the visitor is; this history entry is marked so Forward does the same
       if (!(history.state && history.state.bxTier === slug)) history.replaceState({ bxTier: slug }, '', location.href);
       return;
     }
@@ -562,7 +567,7 @@
   $('#f-done').addEventListener('click', closePanel);
   $('#f-x').addEventListener('click', closePanel);
   back.addEventListener('click', closePanel);
-  // Row E816: Escape closes the filter panel when it is open; otherwise it closes the open card and puts focus back on its
+  // Escape closes the filter panel when it is open; otherwise it closes the open card and puts focus back on its
   // row, unless the full-screen view is open over the table (bots.js closes that view, and only that, on the same key).
   var viewOpen = false;
   window.addEventListener('keydown', function (e) { if (e.key === 'Escape') viewOpen = !!sheetEl && !sheetEl.hidden; }, true);

@@ -50,7 +50,7 @@
   .wrap{max-width:760px;margin:0 auto;padding:28px 20px 56px}
   a{color:var(--bright);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
   a:hover{text-decoration-color:var(--bright)}
-  :where(.wrap a:not([class])){padding:6px 0}   /* row E817: every text link at least 30 px tall to tap; padding on an inline link moves no line */
+  :where(.wrap a:not([class])){padding:6px 0}   /* every text link at least 30 px tall to tap; padding on an inline link moves no line */
   strong{color:var(--bright)}
   .brand{display:block;width:max-content;margin-bottom:20px}
   .brand img{height:34px;width:auto;display:block}
@@ -65,7 +65,7 @@
   code{font-family:var(--mono);font-size:.88em;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--bright);overflow-wrap:anywhere}
   .fine{font-size:13.5px;color:var(--faint);margin:10px 0 0}
 
-  /* the section menu (row E734); the top bar is /trading-bots/nav.css (row E804) */
+  /* the section menu; the top bar is /trading-bots/nav.css */
   [id]{scroll-margin-top:82px}
   .su-sec{display:flex;gap:4px;margin:0 0 22px;border-bottom:1px solid var(--line)}
   .su-sec a{display:inline-block;padding:11px 12px 10px;min-height:44px;color:var(--dim);font-size:15.5px;font-weight:500;text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px}
@@ -100,7 +100,7 @@
   .start .jump a{display:inline-block;padding:13px 0}
   .alt{margin:0 0 12px;font-size:15.5px}
 
-  /* the checklist at the top of the page (row E786) */
+  /* the checklist at the top of the page */
   .start ul.get{list-style:none;padding:0;margin:0 0 4px}
   .start ul.get>li{margin:0;padding:10px 0;border-top:1px solid var(--line)}
   .start ul.get>li:first-child{border-top:0}
@@ -109,7 +109,7 @@
   .getgo:hover{text-decoration:underline;text-decoration-color:#0e0f16}
 
   /* Phones: each step shows its heading and its action lines; the rest folds behind one More detail button per step,
-     closed by default (row E786). The button is made by the script at the end of the page, so without JavaScript
+     closed by default. The button is made by the script at the end of the page, so without JavaScript
      nothing folds. From 768 px up nothing folds. */
   .more{display:none}
   @media (max-width:767.98px){
@@ -219,7 +219,7 @@
     .row{grid-template-columns:1fr}
     .months{grid-template-columns:repeat(6,1fr)}
   }
-  /* Phones below 700 px (row E828): before step 1 only the checklist, the two phone videos (open, side by side) and the
+  /* Phones below 700 px: before step 1 only the checklist, the two phone videos (open, side by side) and the
      eight steps show; everything else before step 1 folds behind one button, closed by default. The button is made by
      the script at the end of the page, so without JavaScript nothing folds. From 700 px up nothing moves. */
   @media (max-width:699.98px){
@@ -236,10 +236,10 @@
     .pp-row .player.pp{margin:8px 0 0}
     .pp-row .player.pp video{max-width:none}
     .pp-row .player.pp .chl{margin:8px 0 0}
-    .su-pre>h1{order:0}
+    .su-pre>h1,.su-pre>.su-note{order:0}
     .su-pre>.badge{align-self:flex-start}
     .su-pre.pre-shut #su-steps>hr,.su-pre.pre-shut #su-steps>.help{display:none}
-    .su-pre.pre-shut>:not(h1):not(#get-these):not(#su-steps):not(.su-more):not(.vfold),
+    .su-pre.pre-shut>:not(h1):not(.su-note):not(#get-these):not(#su-steps):not(.su-more):not(.vfold),
     .su-pre.pre-shut .vfold>:not(.phonevids),
     .su-pre.pre-shut .phonevids>:not(.su-ph),
     .su-pre.pre-shut .pp .chapters{display:none}
@@ -268,6 +268,7 @@
   <div class="su-pre" id="su-pre">
   <p class="badge">Setup guide</p>
   <h1>Set up your AFT trading bot</h1>
+  <p class="callout warn su-note"><strong>December 22, 2026: replace your alerts.</strong> Every strategy on sale has a new version. If you set a bot up before that date, <a href="#new-version">replace each alert</a>.</p>
   <p class="tagline">Eight steps. When you finish, your bot runs on your own TradingView chart and sends its orders to your own Tradovate account.</p>
 
   <div class="start" id="get-these">
@@ -286,6 +287,7 @@
     <ul>
       <li><b>Guides</b><span><a href="/trading-bots/setup/">Bot setup</a><a href="/trading-bots/setup/copy-trading/">Copy trading</a></span></li>
       <li><b>Videos</b><span><a href="/trading-bots/setup/#watch">The bot setup video (6:52)</a><a href="/trading-bots/setup/copy-trading/#watch">The trade copier video (2:42)</a><a href="/trading-bots/setup/copy-trading/#watch-monitor">The account monitor video (2:19)</a></span></li>
+      <li><b>Updates</b><span><a href="#new-version">December 22, 2026: replace your alerts</a></span></li>
     </ul>
   </nav>
 
@@ -532,7 +534,7 @@
   <h3 id="contract">How to work out your contract code</h3>
   <p>The chart uses a symbol that never expires (<code>MNQ1!</code>, <code>MES1!</code>, <code>MGC1!</code>, <code>MBT1!</code>, <code>MYM1!</code>, <code>M2K1!</code>). An order has to name one dated contract. The code is the root, then a month letter, then the last digit of the year:</p>
   <div class="panel">
-    <div class="row"><div class="name"><code>MNQZ6</code> (example)</div><div class="what">MNQ · Z = December · 6 = 2026</div></div>
+    <div class="row"><div class="name"><code>MNQH7</code> (example)</div><div class="what">MNQ · H = March · 7 = 2027</div></div>
     <div class="row"><div class="name"><code>MESH7</code> (example)</div><div class="what">MES · H = March · 7 = 2027</div></div>
     <div class="row"><div class="name"><code>MGCG7</code> (example)</div><div class="what">MGC · G = February · 7 = 2027</div></div>
     <div class="row"><div class="name"><code>MBTF7</code> (example)</div><div class="what">MBT · F = January · 7 = 2027</div></div>
@@ -553,7 +555,7 @@
         <li>MNQ, MES, MYM and M2K have four contracts a year: March (H), June (M), September (U) and December (Z).</li>
         <li>MGC trades mainly in February (G), April (J), June (M), August (Q) and December (Z).</li>
         <li>MBT has a contract every month.</li>
-        <li>TradingView's symbol search lists the same contracts with a four-digit year, for example MNQZ2026. Keep only the last digit of the year.</li>
+        <li>TradingView's symbol search lists the same contracts with a four-digit year, for example MNQH2027. Keep only the last digit of the year.</li>
       </ul>
       <p>When trading moves on to the next contract month, the code in your settings is out of date. Wait until the strategy is flat (it holds no trade; after 16:09 New York time is simplest), type the new code, then delete the alert and create it again (step 6).</p>
     </div>
@@ -665,7 +667,7 @@
     <div>
       <p>A futures contract ends, and trading moves on to the next contract month every few months (four times a year for MNQ), or every month for MBT. The code in your settings then points at the old contract.</p>
       <ol>
-        <li>Now and then, look up the front-month contract again (<a href="#contract">how to work it out</a>).</li>
+        <li>Check the front-month contract every week in a month your market changes (March, June, September and December for MNQ, MES, MYM and M2K; the month before February, April, June, August and December for MGC; every month for MBT), and whenever CrossTrade shows a red row that names the instrument (<a href="#contract">how to work it out</a>).</li>
         <li>When it has changed, wait until the bot holds no trade. Between 16:09 and 18:00 New York time is simplest.</li>
         <li>Type the new code in the contract box (step 5).</li>
         <li>Delete the alert and create it again (step 6).</li>
@@ -839,7 +841,7 @@
       for(var j=0;j<btns.length;j++){ btns[j].classList.toggle('cur',j===cur); }
     });
   });
-  /* Phones (below 768 px): a step's Watch this part link plays the phone video at that step (row E787). */
+  /* Phones (below 768 px): a step's Watch this part link plays the phone video at that step. */
   if(window.matchMedia&&window.matchMedia('(max-width:767.98px)').matches){
     Array.prototype.forEach.call(document.querySelectorAll('a.wl[data-pp]'),function(a){
       a.setAttribute('href','#'+a.getAttribute('data-pp')); a.setAttribute('data-p',a.getAttribute('data-pp'));
@@ -854,11 +856,11 @@
   });
 })();
 /* Phones (below 768 px, in the CSS): each .fold shows its heading and its action lines, and one button opens the rest.
-   Closed by default; the button is made here, so without JavaScript nothing folds (row E786). */
+   Closed by default; the button is made here, so without JavaScript nothing folds. */
 (function(){
   var narrow=window.matchMedia&&window.matchMedia('(max-width:699.98px)').matches;
   Array.prototype.forEach.call(document.querySelectorAll('.fold'),function(f){
-    if(narrow&&f.classList.contains('vfold')) return;   /* row E828: below 700 px the phone videos stay open */
+    if(narrow&&f.classList.contains('vfold')) return;   /* below 700 px the phone videos stay open */
     var h=null;
     for(var c=f.firstElementChild; c; c=c.nextElementSibling){ if(c.tagName==='H2'){ h=c; break; } }
     if(!h) return;
@@ -871,7 +873,7 @@
     set(false);
   });
 })();
-/* Phones below 700 px (row E828; the CSS says what shows): one button after the eight steps opens the rest of what
+/* Phones below 700 px (the CSS says what shows): one button after the eight steps opens the rest of what
    comes before step 1. Closed by default; the button is made here, so without JavaScript nothing folds. */
 (function(){
   var pre=document.getElementById('su-pre'), steps=document.getElementById('su-steps');

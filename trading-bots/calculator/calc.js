@@ -1,37 +1,37 @@
-/* AFT Trading Bots: the account rules calculator (row E737, corrected by rows E745 and E746).
+/* AFT Trading Bots: the account rules calculator.
    No tracking of its own, no library and no network call beyond this site's own data files (../data/<slug>.json).
    - It replays one strategy's published hypothetical results through the rules a visitor types: from every day of the
      test with a closed trade an account starts at 0, takes the days in order and ends when it reaches the profit target
      or hits the loss limit; a start the test ended first did not finish and is left out of the percentage passed.
-   - A daily loss limit and a consistency rule never end an account: each stops the day it reaches (row E745 ruling 1).
+   - A daily loss limit and a consistency rule never end an account: each stops the day it reaches.
    - The data: each record's "days" ([date, total]) and "day_paths" (for the same days, each day's running result from
-     its start as its turning points, ending at the day's total; row E746), written by aft_strategy_export.py. A record
+     its start as its turning points, ending at the day's total), written when the record is published. A record
      without them is not offered. The replay walks each day's path, so the floors and both stops are exact.
-   - The replay works in whole cents. aft_strategy_export.py carries the same replay and summary in Python (replay(),
+   - The replay works in whole cents. The publishing tool carries the same replay and summary in Python (replay(),
      summary()); the page's results were checked against them over a grid of rules for every record. Change one, change
      both.
    - What the visitor chose is kept in the address after # so a view can be reopened. A value there that is not usable is
      reset to its starting value, and the page says which.
-   - Row E768: the picker names each strategy's return on drawdown and max drawdown; a panel under the picker and the size
+   - The picker names each strategy's return on drawdown and max drawdown; a panel under the picker and the size
      control shows the record as tested and at the chosen multiple (the record's amounts times n, to the cent) and its max
      drawdown against the loss limit typed; the compare view shows each max drawdown at the multiple. The form is shorter:
      example accounts first, target and loss limit side by side, the kind as one switch, the other rules under "More
      rules". Every input, its meaning and its default are as before.
-   - Strategy names are lettered by the site's rule (bots.js, rows E728, E704 and E802): a grade sets the tier, and a name
-     wears its tier's lettering as on the bots page (row E833, the owner's scheme by plan): Select's names plain, Supreme's
+   - Strategy names are lettered by the site's rule (bots.js): a grade sets the tier, and a name
+     wears its tier's lettering as on the bots page (the scheme by plan): Select's names plain, Supreme's
      bold with the sheen, Ultimate's bold with the sheen and the lightning through
-     the letters; each name in its market's colours, as on the bots page (bots.js palette(), row E802). */
+     the letters; each name in its market's colours, as on the bots page (bots.js palette()). */
 (function () {
   'use strict';
 
   var CAT = window.AFT_BOTS_CATALOG || {};
   var DATA = document.body.dataset.dataBase || '../data/';
   var MINUS = '−', DASH = '–';
-  // Row E745 ruling 8 and row E746 ruling 13: the line every result stands beside, in both views.
+  // The line every result stands beside, in both views.
   var MUST = 'A replay of hypothetical test results. Not a forecast, and not a chance of passing any account.';
-  // Row E737: the multiples of the tested results. It was ruled on 2026-11-20 that the control stays (SCALES = [1] would remove it).
+  // The multiples of the tested results. The control stays (SCALES = [1] would remove it).
   var SCALES = [1, 2, 3, 4, 5];
-  // Row E745 ruling 9: his names, in his order. The ids (and the address keys) are those of row E737.
+  // The kinds of loss limit, by name and in order. The ids are also the address keys.
   var KINDS = [
     { id: 'fixed', name: 'Static', note: 'Never moves.' },
     { id: 'intraday', name: 'Trailing drawdown', note: 'Moves up with the highest point the account reaches, open trades included.' },
@@ -43,8 +43,8 @@
     { label: '150K account', t: 900000, l: 450000 }
   ];
   var OUT = ['target', 'limit', 'open'];   // how a start ended, by code 0 to 2
-  var WORDS = { target: 'Passed', limit: 'Blown', open: 'In progress' };   // row E783: a start's outcome, everywhere on the page
-  var COL = { target: '#34c27a', limit: '#ff6b6b', open: '#565d78', mid: '#ffffff', daily: '#f5c542', cons: '#4ea1ff' };   // daily, cons: row E779's calendar
+  var WORDS = { target: 'Passed', limit: 'Blown', open: 'In progress' };   // a start's outcome, everywhere on the page
+  var COL = { target: '#34c27a', limit: '#ff6b6b', open: '#565d78', mid: '#ffffff', daily: '#f5c542', cons: '#4ea1ff' };   // daily, cons: the calendar
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
   function still() { return !!(reduce && reduce.matches); }
 
@@ -71,12 +71,12 @@
   function daysWords(v) { return (v % 1 ? v.toFixed(1) : String(v)) + (v === 1 ? ' day' : ' days'); }
   function tenths(t) { return (t / 10).toFixed(1); }   // an average in tenths, "47.3"
   function rateText(t) { return t.rate === null ? DASH : t.rate + '%'; }
-  // Row E782: time to the target is counted in calendar days (start day to target day, both counted); days with trades second.
+  // Time to the target is counted in calendar days (start day to target day, both counted); days with trades second.
   function avgText(t) {
     return t.avgC === null ? 'Average time to the target: ' + DASH :
       'Average time to the target: about ' + plural(t.avgC, 'day', 'days') + ' (' + tenths(t.avgT) + ' days with trades)';
   }
-  // Row E748 rulings 2 and 3: the same replay on the harsher order's paths (best point first in every trade). It shows
+  // The same replay on the harsher order's paths (best point first in every trade). It shows
   // always under Trailing drawdown, and under the other kinds only when its percentage passed or its hit count differs.
   var HARSH = 'If each trade’s best point came before its worst: ';
   function harshShows(t, h, kind) { return kind === 'intraday' || h.rate !== t.rate || h.limit !== t.limit; }
@@ -84,11 +84,11 @@
     return HARSH + (h.target === t.target && h.limit === t.limit && h.open === t.open ? 'the same result.' :
       rateText(h) + ' (' + num(h.target) + ' passed, ' + num(h.limit) + ' blown, ' + num(h.open) + ' in progress).');
   }
-  function harshShort(h) { return 'if each trade’s best point came first: ' + rateText(h); }   // row E749 ruling 1: named neutrally; row E828: in words
+  function harshShort(h) { return 'if each trade’s best point came first: ' + rateText(h); }   // named neutrally; in words
   function notCounted(t) {
     return t.open ? num(t.open) + ' in progress when the test ended, left out of the rate.' : '';
   }
-  // Row E783: the ring shows every start; its words give the three counts and why in-progress starts are not in the rate.
+  // The ring shows every start; its words give the three counts and why in-progress starts are not in the rate.
   var LEFT_OUT = 'The percentage passed counts passed and blown accounts; accounts still in progress when the test ended are left out.';
   function ringWords(t) {
     return (t.fin ? t.rate + '% passed.' : 'No start finished under these rules in the tested range.') + ' Of all ' + plural(t.n, 'start', 'starts') + ': ' +
@@ -100,7 +100,7 @@
   var LAD = (CAT.tiers || []).slice().sort(function (a, b) { return a.rank - b.rank; });
   function tierOf(s) { return ([1, 2, 3, 4].indexOf(s.grade) >= 0 && LAD[LAD.length - s.grade]) ? LAD[LAD.length - s.grade].id : s.tier; }
   function rungOf(s) { var t = tierOf(s), i = -1; LAD.forEach(function (x, k) { if (x.id === t) i = k; }); return i; }
-  // Row E833: the bots page's lettering by plan (bots.js LET and BOLT, row E802): the lowest plan plain, the top plan and
+  // The bots page's lettering by plan (bots.js LET and BOLT): the lowest plan plain, the top plan and
   // the one under it the sheen, every plan between solid colour, and the top plan's names the lightning; no plan, plain.
   function nameFinish(s) {
     var i = rungOf(s), n = LAD.length;
@@ -108,8 +108,8 @@
   }
   function nameBolt(s) { var i = rungOf(s); return i >= 0 && i === LAD.length - 1; }
   function colour(c) { return /^#[0-9a-f]{3,8}$/i.test(String(c)); }
-  // Row E833 (the director's follow-up, 2026-11-22): a name's colours are its market's, as bots.js palette() has them
-  // (row E802; bots.css: --mnq, --mgc, --mes, each with its light and end stops, on .bots); only a strategy on another
+  // 2026-11-22: a name's colours are its market's, as bots.js palette() has them
+  // (bots.css: --mnq, --mgc, --mes, each with its light and end stops, on .bots); only a strategy on another
   // market keeps its own three colours from the catalog. marketCode() is bots.js's as it is.
   var MKT = { MNQ: 'mnq', MGC: 'mgc', MES: 'mes', MYM: 'mym', M2K: 'm2k', MCL: 'mcl', MBT: 'mbt' };
   function marketCode(s) { return s.chip || String(s.market_line || '').split(' \u00b7 ')[0]; }
@@ -119,8 +119,8 @@
     else if (g && g.length === 3 && g.every(colour)) out.push('--c0:' + g[0], '--c1:' + g[1], '--c2:' + g[2]);
     return out;
   }
-  // Row E833: bots.js's boltSpan() as it is (the calculator does not load bots.js), so a name gets the same bolt here.
-  // The lightning (row E810; bots.css): one bolt that strikes down through the name, drawn once in a box 64 by 96 units
+  // bots.js's boltSpan() as it is (the calculator does not load bots.js), so a name gets the same bolt here.
+  // The lightning (bots.css): one bolt that strikes down through the name, drawn once in a box 64 by 96 units
   // (1.6em by 2.4em, so it is never stretched) centred on the letters at a point along the name. The main channel walks
   // down in steps of uneven length, each turned off its course by a random angle, toward a foot a little to one side, so
   // its path is crisp and irregular rather than an even zigzag; one or two shorter, fainter forks leave it among the
@@ -170,10 +170,10 @@
     var sh = (fin === 'sheen' || fin === 'polished') ? '<span class="bx-sh" aria-hidden="true" data-t="' + esc(s.name) + '"></span>' : '';
     var bo = nameBolt(s) ? boltSpan(s.name) : '';
     var n = '<span class="bx-sname bx-wm" data-lvl="' + fin + '"' + (bo ? ' data-bolt=""' : '') + ' style="' + st.join(';') + '">' + esc(s.name) + sh + bo + '</span>';
-    // Row E754: a coming-soon strategy carries the tag "Coming soon" right after its name, read with it.
+    // A coming-soon strategy carries the tag "Coming soon" right after its name, read with it.
     return s.coming_soon === true ? '<span class="bx-nt">' + n + '<span class="bx-cs"><span class="bx-vh">, </span>Coming soon</span></span>' : n;
   }
-  // Row E833, as on the bots page (bots.js, rows E802 and E810): a name's lightning runs only while the name is on
+  // As on the bots page (bots.js): a name's lightning runs only while the name is on
   // screen, and each lit name that comes on screen takes the least-used of thirteen moments 0.6 s apart in the 7.8 s
   // strike loop (bots.css), so no two names on screen strike together. A name the page has drawn again is let go.
   if ('IntersectionObserver' in window && 'MutationObserver' in window) {
@@ -197,7 +197,7 @@
 
   /* ---------- the replay, in whole cents ---------- */
   function capOf(R) { return R.cp === null ? null : Math.floor(R.t * R.cp / 100); }   // the consistency cap, rounded down
-  // Row E746: one day's path walked alone against the two stop levels (cents, already scaled; D and C null when off).
+  // One day's path walked alone against the two stop levels (cents, already scaled; D and C null when off).
   // Returns 0 (not stopped), 1 (the daily loss limit) or 2 (the consistency rule): the first level the walk meets.
   function walkDay(p, D, C) {
     var x = 0;
@@ -214,8 +214,8 @@
     for (var i = 0; i < dp.length; i++) stop[i] = walkDay(dp[i], D, C);
     return { stop: stop };
   }
-  // R: kind, t (target), l (limit), lock (false from the page since row E828), dl (daily limit or null), cp (consistency per cent or null), md (minimum days).
-  // dp: each day's path of turning points (cents, already scaled), ending at the day's total. Row E746: within a day the
+  // R: kind, t (target), l (limit), lock (always false from the page), dl (daily limit or null), cp (consistency per cent or null), md (minimum days).
+  // dp: each day's path of turning points (cents, already scaled), ending at the day's total. Within a day the
   // running result x moves in straight steps from 0 through each point; the balance is b + x. The floor: Static -l;
   // End-of-day drawdown the highest end-of-day balance so far minus l, fixed during the day; Trailing drawdown the highest
   // balance reached so far minus l; with lock, the two trailing floors never above 0. On a step down the account
@@ -260,7 +260,7 @@
     return { code: code, len: len, days: stopDays(dp, R), paths: paths };
   }
   var DAY_MS = 864e5;
-  // Row E782: the calendar days a start ran, its start day and its end day both counted (len: its trading days).
+  // The calendar days a start ran, its start day and its end day both counted (len: its trading days).
   function calDays(dates, i, len) { return dayNo(dates[i + len - 1]) - dayNo(dates[i]) + 1; }
   function dayNo(iso) { return Math.round(Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10))) / DAY_MS); }
   // What a view shows: counts, the percentage of the finished starts that passed, the averages, the days stopped by each rule.
@@ -279,7 +279,7 @@
       avgT: m ? halfUp(10 * sumT, m) : null, avgC: m ? halfUp(sumC, m) : null, reach: reach, median: med, reachC: reachC, medianC: mid(reachC), sd: sd, sc: sc };
   }
   function cents(v) { return Math.round(v * 100); }
-  // The same replay with the reference's arguments (dollars), for the check against aft_strategy_export.py.
+  // The same replay with the reference's arguments (dollars), for the check against the publishing tool's replay.
   function argsC(paths, rules) {
     var k = Math.round(rules.size || 1);
     return {
@@ -293,7 +293,7 @@
     for (var i = 0; i < r.code.length; i++) out.push([OUT[r.code[i]], r.len[i]]);
     return out;
   }
-  function summary(days, paths, rules, alt) {   // row E748: with alt (the harsher order's paths), also .harsher
+  function summary(days, paths, rules, alt) {   // with alt (the harsher order's paths), also .harsher
     var a = argsC(paths, rules), t = tally(replayC(a.dp, a.R, false), days.map(function (d) { return d[0]; }));
     var o = { target: t.target, limit: t.limit, open: t.open, rate: t.rate, avg_trading_tenths: t.avgT, avg_calendar: t.avgC,
       stopped_daily: t.sd, stopped_cons: t.sc, n_days: t.n };
@@ -310,7 +310,7 @@
         cents(p[p.length - 1]) === cents(d.days[i][1]);
     });
   }
-  function usable(d) {   // row E748: both paths, the main one and the harsher order's
+  function usable(d) {   // both paths, the main one and the harsher order's
     if (!d || d.status !== 'figures' || !Array.isArray(d.days) || !d.days.length) return false;
     return pathsOk(d.day_paths, d) && pathsOk(d.day_paths_alt, d);
   }
@@ -325,20 +325,19 @@
   function runHarsh(rec, k, R) { return tally(replayC(scaled(rec, k).dp2, R, false), rec.dates); }
 
   /* ---------- the rules: inputs, checks and the address ---------- */
-  // Row E745 ruling 10 had the starting-balance switch off by default and row E793 turned it on. Row E828 (the owner,
-  // 2026-11-21, of that option: "No one's ever going to use that." and "It's always going to trail"): the switch is
-  // gone and the loss limit always trails as its kind says; a link that still carries lock= reads as without it.
+  // 2026-11-21: the starting-balance switch is gone and the loss limit always trails as its kind says; a link that
+  // still carries lock= reads as without it.
   var DEF = { s: '', w: '', k: 'eod', t: 300000, l: 200000, dlOn: false, dl: null, cpOn: false, cp: null, md: 0, x: 1, v: 'one' };
   var st = {};
   Object.keys(DEF).forEach(function (k) { st[k] = DEF[k]; });
-  // Row E780: the Live account mode keeps its own state (lv), so the Prop firm account mode and its address are exactly as
+  // The Live account mode keeps its own state (lv), so the Prop firm account mode and its address are exactly as
   // before; the address carries a=live and the live keys only in the Live account mode.
   var MKTS = ['MNQ', 'MES', 'MGC', 'MYM', 'M2K', 'MBT'];
   function perMkt(v) { var o = {}; MKTS.forEach(function (m) { o[m] = v; }); return o; }   // one value for every market
   var HAS = {};   // market -> a loaded record trades it (set in build()); a market with none shows no picker
   var lv = { on: false, s: perMkt(''), d: '', b: null, bSet: false,   // bSet: a starting balance was typed
-    x: perMkt(1), m: 20000, mSet: false };   // row E797: a multiplier per market; the margin per micro (mSet: typed)
-  var MPM = 20000;   // row E797: $200 of margin per micro contract by default (the owner, 2026-11-21), based on Tradovate's margins
+    x: perMkt(1), m: 20000, mSet: false };   // a multiplier per market; the margin per micro (mSet: typed)
+  var MPM = 20000;   // $200 of margin per micro contract by default (2026-11-21), based on Tradovate's margins
   var MAXC = 1000000000;   // $10,000,000
   // A box's text to whole cents: digits with at most two decimals, a $ and commas allowed. Anything else says why.
   function readMoney(text) {
@@ -448,7 +447,7 @@
     $('#kind-note').textContent = kd ? kd.name + ': ' + kd.note.charAt(0).toLowerCase() + kd.note.slice(1) : '';
     moreCount();
   }
-  // Row E768: the rules under "More rules" that are on, named on the closed control.
+  // The rules under "More rules" that are on, named on the closed control.
   function moreCount() {
     var on = [];
     if (st.dlOn) on.push('daily loss limit');
@@ -624,13 +623,13 @@
   }
 
   // The trading days in calendar order: weeks as rows, Monday to Friday as columns (and a weekend column when traded).
-  // Row E779: one square per tested trading day, coloured by what happened that day under the chosen rules: red where
+  // One square per tested trading day, coloured by what happened that day under the chosen rules: red where
   // accounts were blown (the account loss limit breached; the count is the starts whose end, start + length - 1, is that
   // day, so the red counts add up to the Blown total), yellow where the daily loss limit stopped trading and none was
   // blown (only while one is set; red wins), green for neither; a blue dot where the consistency cap stopped trading
   // (only while the rule is on; stop code 2). Nothing here names a daily loss limit while none is set.
   function calWords(R, cap) {
-    var w = 'Each coloured square is one trading day in the test, coloured by what happened that day: red, accounts were blown that day (the number in the square is how many); green, none was.';   // row E793 (E792 R5): 'coloured'; the plain squares are named last
+    var w = 'Each coloured square is one trading day in the test, coloured by what happened that day: red, accounts were blown that day (the number in the square is how many); green, none was.';   // 'coloured'; the plain squares are named last
     if (R.dl !== null) w += ' Yellow: the daily loss limit stopped trading that day and no account was blown.';
     if (cap !== null) w += ' A blue dot: the day\u2019s profit reached the consistency cap of ' + money(cap) + ', so trading stopped for the day.';
     return w + ' A plain square had no closed trade.';
@@ -658,7 +657,7 @@
         dly ? 'the daily loss limit stopped trading that day; no account blown' : 'no account blown');
       if (cm) words += '. ' + capWords;
       return '<td class="is-' + c + (cm ? ' has-cm' : '') + '" title="' + esc(words) + '"' + (b ? ' data-blown="' + b + '"' : '') + '><i aria-hidden="true">' + dt.getUTCDate() + '</i>' +
-        (b ? '<b class="cx-bn" aria-hidden="true">' + b + '</b>' : '') +   // row E790: the count, shown without hover
+        (b ? '<b class="cx-bn" aria-hidden="true">' + b + '</b>' : '') +   // the count, shown without hover
         (cm ? '<b class="cx-cm" aria-hidden="true"></b>' : '') + '<span class="bx-vh">' + esc(words) + '</span></td>';
     }
     while (y * 12 + mo <= Number(last.slice(0, 4)) * 12 + Number(last.slice(5, 7)) - 1) {
@@ -686,7 +685,7 @@
     return '<svg class="cx-bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="100" height="10" rx="0" class="cx-bar-bg"/>' +
       '<rect x="0" y="0" width="' + w.toFixed(2) + '" height="10" fill="' + c + '"/></svg>';
   }
-  // Row E745 ruling 6: the days a daily loss limit or a consistency rule stopped, shown only when one of them is on.
+  // The days a daily loss limit or a consistency rule stopped, shown only when one of them is on.
   function drawStops(tal, R) {
     var el = $('#stops'), pair = $('#pair');
     if (R.dl === null && R.cp === null) { el.hidden = true; el.innerHTML = ''; pair.classList.add('is-one'); return; }
@@ -748,8 +747,8 @@
     return cap.join(' · ');
   }
 
-  /* ---------- row E768: the record as tested and at the chosen multiple ---------- */
-  // Row E817: half() and retPct() are copied verbatim from bots.js (row E815), which this page does not load, so the return
+  /* ---------- the record as tested and at the chosen multiple ---------- */
+  // half() and retPct() are copied verbatim from bots.js, which this page does not load, so the return
   // on drawdown here is the same whole percentage the plan cards and the Strategy Library show ("5,319%"). Change both together.
   function half(n, d) { var k = Math.pow(10, d); return (Math.round((n + Number.EPSILON * Math.abs(n)) * k) / k).toFixed(d); }
   function retPct(net, cap) {
@@ -766,10 +765,10 @@
   function amt(c, signed) { return c === null ? DASH : moneyFull(c, signed); }
   function tone(c) { return c === null || c === 0 ? '' : (c > 0 ? 'bx-pos' : 'bx-neg'); }
   function atWords(k) { return 'At ' + k + '\u00d7'; }
-  // Row E781 (after E776): the closed picker shows the strategy's name only (and its Coming soon mark) as the select's own
-  // text; the open list keeps name, return on drawdown and max drawdown (optText). E776 laid a label over the select and hid the select's
+  // The closed picker shows the strategy's name only (and its Coming soon mark) as the select's own
+  // text; the open list keeps name, return on drawdown and max drawdown (optText). An earlier version laid a label over the select and hid the select's
   // text with -webkit-text-fill-color, which draws two offset copies wherever that is not honoured (forced colours, some
-  // engines). Row E791 (review E789 C1): E781 lengthened every option when the list opened and shortened the chosen one on
+  // engines). A later one lengthened every option when the list opened and shortened the chosen one on
   // change or blur; a list closed without a choice (Escape, a tap on the chosen option, a tap outside) fired neither, so the
   // closed box kept the long text, cut. Now the chosen option's own text is always the name, open or closed, and every other
   // option keeps name, return on drawdown and max drawdown; nothing depends on knowing when the list opens or closes. The chosen
@@ -789,7 +788,7 @@
     var g = recFig(rec), s = rec.s;
     return s.name + (s.coming_soon === true ? ' (Coming soon)' : '') + (g.rod ? ' \u00b7 Return on drawdown ' + g.rod : '') + (g.dd !== null ? ' \u00b7 Max drawdown ' + moneyFull(g.dd) : '');
   }
-  // Row E776 (review E774 C1): the two amounts only. The record's max drawdown is not measured the way the replay applies
+  // The two amounts only. The record's max drawdown is not measured the way the replay applies
   // the chosen kind of loss limit, so no verdict is drawn from it; the replay, which applies the kind, says how many accounts were blown.
   function limitLine(g, k) {
     var x = times(g.dd, k), lim = readMoney(F.limit.value);
@@ -815,21 +814,21 @@
       (ll ? '<p class="cx-mxl" id="mx-l">' + esc(ll) + '</p>' : '');
   }
   function mxShort(rec, k) {   // the same in one line, repeated by the result line on a phone; HTML, each figure kept whole
-    var g = recFig(rec);   // row E817: each label stays with its figure (cx-nw), so a narrow line breaks only at a dot
+    var g = recFig(rec);   // each label stays with its figure (cx-nw), so a narrow line breaks only at a dot
     function nw(t) { return '<span class="cx-nw">' + esc(t) + '</span>'; }
     return nw((k === 1 ? 'As tested' : atWords(k)) + ': total profit ' + amt(times(g.net, k), true)) + ' \u00b7 ' + nw('max drawdown ' + amt(times(g.dd, k))) +
       ' \u00b7 ' + nw('return on drawdown ' + (g.rod || DASH));
   }
 
   /* ---------- the compare view ---------- */
-  // Row E745 ruling 7: the percentage passed (of finished starts; row E828 heads it Passed), accounts blown (row E778's words), did not finish, average days.
+  // The percentage passed (of finished starts, headed Passed), accounts blown, did not finish, average days.
   var sortBy = { key: 'rate', dir: -1 };
   var COLS = [
     { key: 'rate', label: 'Passed' },
     { key: 'limit', label: 'Blown' },
     { key: 'open', label: 'In progress' },
     { key: 'avg', label: 'Average days' },
-    { key: 'dd', label: 'Max drawdown' }   // row E768: at the chosen multiple
+    { key: 'dd', label: 'Max drawdown' }   // at the chosen multiple
   ];
   function nullLast(x, y, dir) { return x === null && y === null ? 0 : x === null ? 1 : y === null ? -1 : dir * (x - y); }
   function drawCompare(R, k) {
@@ -866,7 +865,7 @@
     $('#cmp').insertAdjacentHTML('beforeend', html);
   }
 
-  /* ---------- row E780: the Live account mode ---------- */
+  /* ---------- the Live account mode ---------- */
   // One account holds at most one strategy per market (MKTS), each at its tested size times the page's multiple
   // (st.x, the Multiplier). Every amount is in whole cents.
   function mktOf(rec) { var m = /([A-Z0-9]{2,4})1!$/.exec(String((rec.d.test || {}).symbol || '')); return m && MKTS.indexOf(m[1]) >= 0 ? m[1] : ''; }
@@ -893,7 +892,7 @@
   // The combined account from a start date: each day's result is the sum of the picked records' results that day.
   // low is the worst case within the day: the balance before the day plus each record's own lowest point that day (never
   // above $0), as if they all came at the same moment; the records carry no trade times.
-  // Row E797: ks is one multiplier for every record, or one per record in the order of slugs. Each record's own figures
+  // ks is one multiplier for every record, or one per record in the order of slugs. Each record's own figures
   // from the start date are kept too: its net result, and its largest drop from a high on day closes (dd) and within the
   // day (ddL, its own lowest point that day), each at its own multiplier.
   function liveRun(slugs, ks, from) {
@@ -924,7 +923,7 @@
       own: per.map(function (p) { return p.own; }),
       per: per.map(function (p) { return { net: p.o, dd: p.dd, ddL: Math.max(p.dd, p.ddL), k: p.k }; }) };
   }
-  // Row E797: the margin the account needs: each record's most contracts open at once in its test (figures.max_contracts)
+  // The margin the account needs: each record's most contracts open at once in its test (figures.max_contracts)
   // times its multiplier, added up as if every record held its most at the same moment, times the margin per micro.
   function mcOf(rec) { var v = ((rec.d || {}).figures || {}).max_contracts; return typeof v === 'number' && isFinite(v) && v >= 0 ? v : null; }
   function liveMargin(slugs, ks, per) {
@@ -951,7 +950,7 @@
     }
     return { start: -minC, startL: -minL, dd: dd, ddL: Math.max(dd, ddL) };
   }
-  // The first day the balance reached the floor M (row E797: the margin needed; $0 when none is given): on a day close,
+  // The first day the balance reached the floor M (the margin needed; $0 when none is given): on a day close,
   // and within the day in the worst case.
   function liveZero(res, B, M) {
     var z = { close: null, low: null }, f = M || 0;
@@ -967,7 +966,7 @@
     return keys.map(function (k) { return { k: k, v: m[k] }; });
   }
   function monthWords(k) { return MONTH[Number(k.slice(5, 7)) - 1] + ' ' + k.slice(0, 4); }
-  // Row E793 (E792 R3): a month is a part month when the period leaves out some of its weekdays: the first month when the
+  // A month is a part month when the period leaves out some of its weekdays: the first month when the
   // start date leaves out an earlier tested day of that month or the test window starts after its first weekday; the last
   // month when the test window ends before its last weekday. The figures are unchanged; only the words mark it.
   function wkEdge(k, last) {
@@ -989,7 +988,7 @@
   }
   function monthPart(x) { return monthWords(x.k) + (x.p ? ' (part month)' : ''); }
   function sizeWords(k) { return k === 1 ? 'as tested' : k + '\u00d7 tested'; }
-  function sizesWords(ks) {   // row E797: one size for all, or each its own
+  function sizesWords(ks) {   // one size for all, or each its own
     return ks.every(function (k) { return k === ks[0]; }) ? sizeWords(ks[0]) : 'at its own multiplier';
   }
   var WDAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -1001,7 +1000,7 @@
   }
   function liveKs(slugs) { return slugs.map(function (s) { return lv.x[mktOf(recs[s])] || 1; }); }
 
-  /* ---------- Collin 2026-11-23: strategies on other markets traded with the chosen one, in one prop firm account ---------- */
+  /* ---------- 2026-11-23: strategies on other markets traded with the chosen one, in one prop firm account ---------- */
   // The picked records over the range they all cover (liveSpan), each as tested: each day's result is the sum of
   // their results that day. The records carry no trade times, so within a day each record's turning points are spread
   // evenly over the day and the account's running result is their sum at every one of those moments (each record's line
@@ -1099,8 +1098,8 @@
   var NUMW = ['', 'one', 'two', 'three', 'four', 'five', 'six'];
   function pickWords() { var n = MKTS.filter(function (m) { return HAS[m]; }).length; return 'Choose up to ' + (NUMW[n] || String(n)) + ' strategies, one per market'; }
   function leadLive() { return pickWords() + ', and see how one account holding them all would have gone from a start date.'; }
-  // Row E797: the start date is the browser's calendar, limited to the first and last tested days every chosen record
-  // covers (row E793's range). lv.d keeps the date as chosen (the address carries it); a date on which no chosen strategy
+  // The start date is the browser's calendar, limited to the first and last tested days every chosen record
+  // covers. lv.d keeps the date as chosen (the address carries it); a date on which no chosen strategy
   // traded starts on the next tested day, and the note under the box says so.
   function fillLiveDates(slugs) {
     var sp = slugs.length ? liveSpan(slugs) : { lo: '', hi: '', days: [] }, n = sp.days.length;
@@ -1123,7 +1122,7 @@
     sp.from = from;
     return sp;
   }
-  // As the prop picker (row E791): the chosen strategy's own text is its name; the others show name, return on drawdown and max drawdown.
+  // As the prop picker: the chosen strategy's own text is its name; the others show name, return on drawdown and max drawdown.
   function lpTexts(sel) { selTexts(sel); }
   function fillLive() {
     var grid = $('.cx-grid'), lead = $('.cx-head .bx-s-lead');
@@ -1136,7 +1135,7 @@
     var slugs = liveSlugs();
     fillLiveDates(slugs);
     F.lb.value = plain(lv.bSet && lv.b ? lv.b : liveDefB(slugs));
-    F.lm.value = plain(lv.mSet && lv.m ? lv.m : MPM);   // row E797
+    F.lm.value = plain(lv.mSet && lv.m ? lv.m : MPM);
     errShow('lb', '');
     errShow('lm', '');
   }
@@ -1144,13 +1143,13 @@
     var p = ['a=live', 'ls=' + liveSlugs().map(encodeURIComponent).join(',')];
     if (lv.d && liveCur && liveCur.res.span.days[0] !== lv.d) p.push('ld=' + lv.d);
     if (lv.bSet && lv.b) p.push('lb=' + plain(lv.b));
-    MKTS.forEach(function (m) { if (HAS[m] && lv.x[m] !== 1) p.push('x' + m + '=' + lv.x[m]); });   // row E797: a multiplier per market that has a picker
+    MKTS.forEach(function (m) { if (HAS[m] && lv.x[m] !== 1) p.push('x' + m + '=' + lv.x[m]); });   // a multiplier per market that has a picker
     if (lv.mSet && lv.m && lv.m !== MPM) p.push('mm=' + plain(lv.m));
     var h = '#' + p.join('&');
     if (location.hash !== h) { try { history.replaceState(null, '', h); } catch (e) { /* the view still works */ } }
   }
   // The address in the Live account mode: a=live, ls (the strategies), ld (the start date), lb (the starting balance),
-  // x plus a market's code, such as xMNQ (row E797: each market's multiplier; an older link's one x applies to every market) and mm (the
+  // x plus a market's code, such as xMNQ (each market's multiplier; an older link's one x applies to every market) and mm (the
   // margin per micro contract). Without a=live the page is the Prop firm account mode, exactly as before.
   function readLive() {
     var raw = location.hash.replace(/^#/, ''), q = {}, reset = [];
@@ -1171,12 +1170,12 @@
       });
       if (bad) reset.push('live account strategies');
     }
-    if ('ld' in q) {   // row E797: any date in the range every chosen record covers
+    if ('ld' in q) {   // any date in the range every chosen record covers
       var sl = liveSlugs(), sd = sl.length ? liveSpan(sl).days : [];
       if (sd.length && isDate(q.ld) && q.ld >= sd[0] && q.ld <= sd[sd.length - 1]) lv.d = q.ld; else reset.push('start date');
     }
     if ('lb' in q) { var b = readMoney(q.lb); if (b.err) reset.push('starting balance'); else { lv.b = b.c; lv.bSet = true; } }
-    // row E797: an older link's one multiplier applies to every market (one that is not usable is reset by readHash)
+    // an older link's one multiplier applies to every market (one that is not usable is reset by readHash)
     if ('x' in q && /^\d$/.test(q.x) && SCALES.indexOf(Number(q.x)) >= 0) MKTS.forEach(function (m) { lv.x[m] = Number(q.x); });
     MKTS.forEach(function (m) {
       if (!(('x' + m) in q)) return;
@@ -1210,7 +1209,7 @@
     }
     var b = readMoney(F.lb.value), mm = readMoney(F.lm.value), wait = [];
     errShow('lb', b.err);
-    errShow('lm', mm.err);   // row E797
+    errShow('lm', mm.err);
     if (b.err) wait.push('Starting balance');
     if (mm.err) wait.push('Margin per micro contract');
     if (wait.length) {
@@ -1236,11 +1235,11 @@
       stat('Average month', avg, 'over ' + plural(mo.length, 'month', 'months') + partWords(mo), true) +
       (best ? stat('Best month', best.v, monthPart(best), true) + stat('Worst month', worst.v, monthPart(worst), true) : '') + '</dl>';
     function cell(c, strong) { return '<td>' + (strong ? '<b>' + moneyFull(c) + '</b>' : moneyFull(c)) + '</td>'; }
-    // Row E797: the most the account fell, shown large; it follows every multiplier.
+    // The most the account fell, shown large; it follows every multiplier.
     $('#live-dd').innerHTML = '<h3 class="cx-h3">How much the account could have lost</h3>' +
       '<p class="cx-sub-l">The most the account fell from a high in this test, at the multipliers chosen.</p>' +
       '<dl class="cx-stats cx-ddc">' + stat('On day closes', nd.dd, '', false) + stat('Within the day, worst case', nd.ddL, '', false) + '</dl>';
-    // Row E797: the balance needed is the margin plus the most the account fell (within the day, worst case); the $0 line
+    // The balance needed is the margin plus the most the account fell (within the day, worst case); the $0 line
     // is now the margin needed.
     var mWords = mg.parts.map(function (p) { return p.micros === null ? DASH : num(p.micros); }).join(' + ') +
       (mg.parts.length > 1 ? ' = ' + plural(mg.micros, 'micro', 'micros') : (mg.micros === 1 ? ' micro' : ' micros')) + ', times ' + money(mg.per) + ' a micro';
@@ -1259,7 +1258,7 @@
       '<p class="cx-hint">The margin assumes every strategy holds its most micros at the same moment. The records carry no trade times. So the worst case adds up each strategy\u2019s own lowest point within that day, as if they all came at the same moment.</p>' +
       (mg.missing ? '<p class="cx-hint">A record without its most contracts open at once adds no margin.</p>' : '') +
       '<p class="cx-zero ' + (z.close || z.low ? 'bx-neg' : '') + '">' + esc(zw) + '</p>';
-    // Row E797: each strategy's own figures from the start date, at its own multiplier, in the stats style of the account.
+    // Each strategy's own figures from the start date, at its own multiplier, in the stats style of the account.
     $('#live-picks').innerHTML = '<h3 class="cx-h3">The strategies in the account</h3>' +
       '<p class="cx-sub-l">Each strategy on its own from the start date, at its own multiplier.</p><ul class="cx-lpl">' + slugs.map(function (s, i) {
       var r = recs[s], g = res.per[i], q = mg.parts[i], k = g.k;
@@ -1329,7 +1328,7 @@
       ', ends at ' + moneyFull(B + r.cum[n - 1]) + ', and its lowest day close is ' + moneyFull(B + mn) + '.');
   }
 
-  // Row E791 (review E789 R1; the owner for E779: "take away that whole daily loss limit thing"): the method note names the
+  // The method note names the
   // daily loss limit only while one is set, and the consistency rule only while it is on; with both on it reads as before.
   function howRules(R) {
     var w = 'The loss limit is Static, a Trailing drawdown or an End-of-day drawdown, as chosen above.';
@@ -1342,7 +1341,7 @@
   /* ---------- drawing everything ---------- */
   var drawn = 0;
   function render(animate) {
-    if (lv.on) { renderLive(); return; }   // row E780
+    if (lv.on) { renderLive(); return; }   // the Live account mode
     var t0 = (window.performance && performance.now) ? performance.now() : 0;
     var bad = readAll();
     var out = $('#out');
@@ -1406,7 +1405,7 @@
   function build() {
     F = { pick: $('#pick'), target: $('#target'), limit: $('#limit'), dlOn: $('#dl-on'), dl: $('#dl'), cpOn: $('#cp-on'), cp: $('#cp'), md: $('#md'), scale: null };
     F.pick.innerHTML = order.map(function (slug) { return '<option value="' + esc(slug) + '">' + esc(optText(recs[slug])) + '</option>'; }).join('');
-    pickTexts();   // row E791: the chosen option's text is the name; it follows every change
+    pickTexts();   // the chosen option's text is the name; it follows every change
     F.pick.addEventListener('change', function () { pickTexts(); });
     $('#kinds').innerHTML = KINDS.map(function (kd) {
       return '<label class="cx-sgo"><input type="radio" name="kind" value="' + kd.id + '" aria-describedby="kind-note"><span>' + esc(kd.name) + '</span></label>';
@@ -1414,11 +1413,11 @@
     $('#examples').innerHTML = EXAMPLES.map(function (e, i) {
       return '<button type="button" class="btn btn-ghost btn-sm" data-ex="' + i + '" aria-label="Example numbers, ' + esc(e.label) + ': target ' + money(e.t) + ', loss limit ' + money(e.l) + '">' + esc(e.label.replace(' account', '')) + '<small>' + money(e.t) + ' / ' + money(e.l) + '</small></button>';
     }).join('');
-    // row E780: the Account type choice and the Live account mode's boxes
+    // the Account type choice and the Live account mode's boxes
     F.acct = $('#acct'); F.ld = $('#ld'); F.lb = $('#lb'); F.lm = $('#lm');
     MKTS.forEach(function (m) { HAS[m] = order.some(function (s) { return mktOf(recs[s]) === m; }); });
     $('#live-pick legend').textContent = pickWords();
-    MKTS.forEach(function (m) {   // Collin 2026-11-23: the prop firm account's other markets
+    MKTS.forEach(function (m) {   // 2026-11-23: the prop firm account's other markets
       var sel = F['wp' + m] = $('#wp-' + m);
       sel.innerHTML = '<option value="">None</option>' + order.filter(function (s) { return mktOf(recs[s]) === m; }).map(function (s) {
         return '<option value="' + esc(s) + '">' + esc(optText(recs[s])) + '</option>';
@@ -1430,7 +1429,7 @@
       });
     });
     MKTS.forEach(function (m) {
-      var xs = F['lx' + m] = $('#lx-' + m);   // row E797: the market's own multiplier, the prop mode's choices
+      var xs = F['lx' + m] = $('#lx-' + m);   // the market's own multiplier, the prop mode's choices
       xs.innerHTML = SCALES.map(function (x) { return '<option value="' + x + '">' + (x === 1 ? 'As tested' : x + ' \u00d7 tested') + '</option>'; }).join('');
       xs.addEventListener('change', function () { lv.x[m] = Number(xs.value); render(true); });
       var sel = F['lp' + m] = $('#lp-' + m);
@@ -1442,7 +1441,7 @@
       sel.addEventListener('change', function () { lv.s[m] = sel.value; lpTexts(sel); if (!lv.bSet) F.lb.value = plain(liveDefB(liveSlugs())); render(true); });
     });
     F.acct.addEventListener('change', function () { setAcct(F.acct.value === 'live'); });
-    F.ld.addEventListener('change', function () {   // row E797: a date outside the range is set to its nearer end
+    F.ld.addEventListener('change', function () {   // a date outside the range is set to its nearer end
       var v = F.ld.value, a = F.ld.min, z = F.ld.max;
       if (v && a && v < a) { ldOut = v; v = a; } else if (v && z && v > z) { ldOut = v; v = z; }
       lv.d = v; render(true);
@@ -1519,7 +1518,7 @@
       v.focus({ preventScroll: true });
     });
     window.addEventListener('hashchange', function () { applyHash(); });
-    var lw = 0;   // row E780
+    var lw = 0;   // the Live account mode
     if (window.ResizeObserver) new ResizeObserver(function () {
       var w = $('#live-lines').clientWidth;
       if (w && w !== lw) { lw = w; if (lv.on) drawLiveChart(); }
@@ -1531,7 +1530,7 @@
     }).observe($('#lines'));
   }
   function applyHash() {
-    var reset = readHash().concat(readLive());   // row E780: readLive reads the Live account keys only
+    var reset = readHash().concat(readLive());   // readLive reads the Live account keys only
     if (!st.s || !recs[st.s]) st.s = order[0];
     fillControls();
     fillLive();
@@ -1542,7 +1541,7 @@
   }
 
   window.AFT_CALC = { replay: replay, summary: summary, version: 2 };
-  // Row E754: a coming-soon strategy is listed like the others once it has figures (its data file); without them none is fetched.
+  // A coming-soon strategy is listed like the others once it has figures (its data file); without them none is fetched.
   var FIGS = CAT.figures || {};
   var list = (CAT.strategies || []).filter(function (s) {
     return s && (s.coming_soon === true ? Object.prototype.hasOwnProperty.call(FIGS, s.slug) : s.named === true) && /^[a-z0-9-]+$/.test(String(s.slug)) && s.name;

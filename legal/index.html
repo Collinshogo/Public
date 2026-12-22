@@ -19,7 +19,21 @@
 <meta name="twitter:image" content="https://allfluencetrading.com/assets/og.png">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/style.css">
+<style>
+/* the section links land clear of the sticky top bar; the contents list under the date; the sub-headings' size */
+.legal h2[id],.legal h3[id]{scroll-margin-top:84px}
+.legal h3{font-size:19px;margin-top:28px}
+.legal-toc{margin:18px 0 0;padding:14px 18px;border:1px solid var(--line);border-radius:10px;background:var(--bg2)}
+.legal-toc p{margin:0 0 6px;color:var(--dim);font-size:14px;font-weight:600}
+.legal-toc ul{margin:0;padding:0;list-style:none}
+.legal-toc li{margin:0}
+.legal-toc a{display:inline-block;padding:5px 0;color:var(--bright);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+.legal-toc a:hover{text-decoration-color:var(--bright)}
+</style>
 <script src="/config.js"></script>
 <script src="/tracking.js" defer></script>
 </head>
@@ -28,29 +42,52 @@
 <main class="wrap narrow legal" style="padding:48px 20px 80px">
   <p class="kicker">Legal</p>
   <h1>Disclaimer, terms &amp; privacy</h1>
-  <p class="sub">Last updated December 20, 2026.</p>
+  <p class="sub">Last updated December 22, 2026.</p>
+  <nav class="legal-toc" aria-label="On this page">
+    <p>On this page</p>
+    <ul>
+      <li><a href="#risk">Risk disclosure</a></li>
+      <li><a href="#no-advice">Educational purpose; no advice</a></li>
+      <li><a href="#terms">Terms of use</a></li>
+      <li><a href="#bots-terms">AFT Trading Bots</a></li>
+      <li><a href="#bots-risk">Automated trading risks</a></li>
+      <li><a href="#privacy">Privacy</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
 
-  <h2>Risk disclosure</h2>
+  <h2 id="risk">Risk disclosure</h2>
   <p>Futures and futures options trading involves substantial risk of loss and is not suitable for every investor. You can lose more than your initial investment. Only risk capital should be used for trading, and only those with sufficient risk capital should consider trading. Past performance, whether actual or indicated by historical tests of strategies, is not indicative of future results.</p>
-  <p>Hypothetical or simulated performance results have inherent limitations. Unlike an actual performance record, simulated results do not represent actual trading. Because the trades have not been executed, the results may have under- or over-compensated for the impact, if any, of certain market factors such as lack of liquidity. Simulated trading programs in general are also subject to the fact that they are designed with the benefit of hindsight. No representation is being made that any account will or is likely to achieve profit or losses similar to those shown.</p>
+  <p>Hypothetical performance. These results are based on simulated or hypothetical performance results that have certain inherent limitations. Unlike the results shown in an actual performance record, these results do not represent actual trading. Also, because these trades have not actually been executed, these results may have under- or over-compensated for the impact, if any, of certain market factors, such as lack of liquidity. Simulated or hypothetical trading programs in general are also subject to the fact that they are designed with the benefit of hindsight. No representation is being made that any account will or is likely to achieve profits or losses similar to these being shown.</p>
 
-  <h2>Educational purpose; no advice</h2>
+  <h2 id="no-advice">Educational purpose; no advice</h2>
   <p>All Fluence Trading ("AFT", "we") provides educational software (TradingView indicators and automated TradingView strategies, the AFT Trading Bots), recorded training and a community. Nothing on this website, in the course, in the indicators or in the community is a recommendation to buy or sell any security or futures contract, and nothing is personalized investment, legal or tax advice. We are not registered as an investment adviser, commodity trading advisor or broker, and we do not manage money, hold accounts or trade for anyone. An AFT Trading Bot runs in the buyer's own TradingView account and sends orders only to an account the buyer connects and controls, through a third-party service the buyer sets up. The <a href="/trading-bots/setup/copy-trading/">copy-trading guide</a> describes a feature of that third-party service, which the buyer runs on the buyer's own accounts. Every trading decision is yours.</p>
   <p>Member reviews shown on this site are the opinions of individual purchasers about the product and the teaching. They are not claims about results you should expect. Your results depend on your own decisions, risk tolerance, capital and market conditions.</p>
-  <p>These are posts members chose to share. We don't track every member's trading, so we can't tell you what a typical result is, and many people who trade futures lose money. What you see here is the good end, not the average.</p>
+  <p>Member results shown on this site are posts members chose to share. We don't track every member's trading, so we can't tell you what a typical result is, and many people who trade futures lose money. What you see here is the good end, not the average.</p>
 
-  <h2>Terms of use</h2>
+  <h2 id="terms">Terms of use</h2>
   <ul>
-    <li>Membership, billing, trials, cancellations and refunds are handled by Whop under Whop's terms and the terms shown on the product page at checkout. The current terms: 14-day free trial. Cancel inside the 14 days and you're never charged. After that, $100 a month until you cancel. No refunds once charged. Whop emails you a reminder 7 days before the first charge. Cancelling stops future charges and access runs to the end of the paid period. The product page at checkout controls if it differs from this site.</li>
-    <li>Indicator access is granted to the TradingView username you submit in your Whop membership and is personal to you. Sharing access, reselling or attempting to copy the scripts ends your membership.</li>
+    <li>Indicator and strategy access is granted to the TradingView username you submit through Whop and is personal to you. Sharing access, reselling or attempting to copy the scripts ends your membership or plan.</li>
     <li>Community rules are posted in the Discord. We may remove anyone who harasses members, posts financial advice to others, or solicits.</li>
     <li>All content on this site and in the membership is © All Fluence Trading. TradingView, Whop and Discord are trademarks of their respective owners and are not affiliated with us.</li>
-    <li>The indicators, the course and the community come as they are. We don't promise they will be error-free, always available or profitable. You alone decide your trades and carry their results. To the extent the law allows, AFT is not liable for trading losses or for indirect or lost-profit damages, and our total liability to you is limited to what you paid us in the 3 months before the claim.</li>
+    <li>The indicators, the AFT Trading Bots, the course and the community come as they are. We don't promise they will be error-free, always available or profitable. You alone decide your trades and carry their results. To the extent the law allows, AFT is not liable for trading losses or for indirect or lost-profit damages, and our total liability to you is limited to what you paid us in the 3 months before the claim.</li>
   </ul>
-  <h3 style="font-size:19px;margin-top:28px">AFT Trading Bots</h3>
+  <h3>All Fluence membership</h3>
+  <ul>
+    <li>Membership, billing, trials, cancellations and refunds are handled by Whop under Whop's terms and the terms shown on the product page at checkout. The current terms: 14-day free trial. Cancel inside the 14 days and you're never charged. After that, $100 a month until you cancel. No refunds once charged. Whop emails you a reminder 7 days before the first charge. Cancelling stops future charges and access runs to the end of the paid period. The product page at checkout controls if it differs from this site.</li>
+  </ul>
+  <h3 id="bots-terms" style="font-size:19px;margin-top:28px">AFT Trading Bots</h3>
   <p>The bots are sold separately from the All Fluence membership. Select, Supreme and Ultimate are billed monthly through Whop, and single strategies are too. Each starts with 14 days free: the first charge comes when the 14 days end, unless you cancel before then. They then renew each month until you cancel in your Whop account; you keep access to the end of the period you paid for. Lifetime is one payment through Whop, by bank transfer or wire, with no free trial. "For life" means for as long as All Fluence Trading offers the bots. Access starts when Whop confirms the transfer. The transfer goes to the bank details Whop shows at checkout; AFT never sends bank details by email or Discord. No refunds once charged. Each strategy's record is a hypothetical backtest and does not represent actual trading.</p>
+  <h3 id="bots-risk">Automated trading risks</h3>
+  <ul>
+    <li>A strategy's alert can stop, expire or restart. If an alert stops, the bot is no longer managing your account. Any position or working orders left there are yours to manage by hand until the alert runs again.</li>
+    <li>TradingView, CrossTrade, your broker or your connection can fail or be delayed. An order can be rejected, arrive late or fill at a different price.</li>
+    <li>A live account can trade differently from the chart and from the backtest.</li>
+    <li>Some prop firms do not allow automated trading. Check your firm's rules before you buy.</li>
+    <li>You choose the size a strategy trades at and whether to connect a broker at all. The results are yours.</li>
+  </ul>
 
-  <h2>Privacy</h2>
+  <h2 id="privacy">Privacy</h2>
   <p>This website collects no names, emails or payment details. Checkout is Whop's, on Whop or in Whop's checkout window opened from the cart on this site, under Whop's privacy policy; card and bank details go to Whop, not to All Fluence Trading. This site uses the Meta Pixel (Meta Platforms, Inc.) and the Whop Pixel (Whop, Inc.) to measure which ads and pages lead to sign-ups; these set cookies in your browser and send page-view and click events, your IP address and browser information to those providers; the Whop Pixel also computes a device fingerprint (a signature of your browser, screen and graphics/audio hardware) so Whop can recognise the same device across visits without a cookie. We do not sell personal data. You can block these tools with your browser's tracking protection or an ad blocker; the site works without them, and you can adjust <a href="https://www.facebook.com/help/568137493302217" rel="noopener" target="_blank">Meta's ad settings</a> from your Facebook or Instagram account. To ask us anything about data, or to have a member-posted screenshot taken off this site, email <a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a>.</p>
   <p>Links to Whop on this site carry a referral code that credits the site owner inside Whop. It does not change the price you pay. Links to CrossTrade's plans in the trading bots setup guide carry a referral code: All Fluence Trading earns a commission if you subscribe through one. It does not change the price you pay.</p>
   <p>What we get from Whop: when you join, Whop shares your name, email, the TradingView and Discord usernames you gave, and your plan and billing status (not your card details). We use them to add the indicators, run the Discord roles and send reminders about your trial. Emails to support stay in our mailbox.</p>
@@ -59,7 +96,7 @@
   <p>Your choices: email support@allfluencetrading.com to ask what we hold about you or to delete it. We keep member records while you are a member and for up to 2 years after, for billing questions and our records.</p>
   <p>If we change this policy in a way that matters, we'll update the date at the top and say so in the Discord.</p>
 
-  <h2>Contact</h2>
+  <h2 id="contact">Contact</h2>
   <p>All Fluence Trading · <a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a>. Billing, trial and cancellation go through your Whop account, which also reaches Whop support.</p>
 </main>
 <footer class="site"><div class="wrap"><p>© <span id="y">2026</span> All Fluence Trading.</p></div></footer>

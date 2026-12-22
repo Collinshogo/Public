@@ -1,4 +1,4 @@
-/* AFT Trading Bots: the cart (row E806). One cart on every Trading Bots page, kept in localStorage, opened from the count
+/* AFT Trading Bots: the cart. One cart on every Trading Bots page, kept in localStorage, opened from the count
    in the top bar (nav.css's bar; the count is added here). It needs no server and holds no key: Whop's plan ids are public.
    - What can be added: each tier, Lifetime, and each released strategy with a price (never a coming-soon one). The prices,
      names and tiers come from data/catalog.js; each item's Whop checkout link from bots-config.js (checkout,
@@ -6,7 +6,8 @@
    - The rules: a tier takes out the single strategies it already includes, and says so; one tier at a time (a second
      replaces the first); Lifetime is checked out alone (adding it replaces the cart; adding anything to a Lifetime cart asks
      first); when the singles cost at least as much as the lowest tier that holds them all, one line says so with a button to
-     switch. With bots-config.js multiCart off, the cart holds one item and says why.
+     switch. With bots-config.js multiCart off, the cart holds one item and says why. A plan with no released strategy
+     (emptyTier) carries a warning in the cart, or with bots-config.js sellUnreleasedTiers off cannot be added at all.
    - Checkout: Whop's embedded checkout (cdn.whop.com elements, loaded only when Checkout is pressed) is mounted in the cart
      panel with every plan in the cart as one charge (items), returning to /trading-bots/thanks/. Items are fixed when it is
      made, so any change to the cart takes it down. If it does not load, each item links to its own Whop checkout.
@@ -16,7 +17,7 @@
   'use strict';
 
   var KEY = 'aft-bots-cart';
-  var PLACED = 'aft-bots-placed';   // row E827: the time a Lifetime order was placed, for the thanks page (used once there)
+  var PLACED = 'aft-bots-placed';   // the time a Lifetime order was placed, for the thanks page (used once there)
   var WHOP_JS = 'https://cdn.whop.com/elements/amber/elements.js';
   var THANKS = '/trading-bots/thanks/';
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -42,6 +43,7 @@
     return ready;
   }
   function link(it) {
+    if (it.t === 'tier' && closedTier(it.id)) return '';
     var c = cfg() || {}, m = it.t === 'strat' ? (c.strategyCheckout || {}) : (c.checkout || {});
     var u = m[it.t === 'life' ? 'lifetime' : it.id];
     return typeof u === 'string' && /^https:\/\/whop\.com\/checkout\/plan_[A-Za-z0-9]+\/?$/.test(u) ? u : '';
@@ -55,7 +57,7 @@
       .some(function (u) { return typeof u === 'string' && /^https:\/\/whop\.com\/checkout\/plan_[A-Za-z0-9]+\/?$/.test(u); });
   }
   function multi() { var c = cfg(); return !c || c.multiCart !== false; }
-  // Row E832: the free trial's length (bots-config.js trialDays; BRAND-62). Every monthly item starts with it; Lifetime has none.
+  // The free trial's length (bots-config.js trialDays). Every monthly item starts with it; Lifetime has none.
   function trialDays() { var c = cfg(), d = c && c.trialDays; return typeof d === 'number' && d > 0 ? Math.floor(d) : 0; }
   function tiers() { return ((cat() || {}).tiers || []).slice().sort(function (a, b) { return a.rank - b.rank; }); }
   function tierById(id) { return tiers().filter(function (t) { return t.id === id; })[0] || null; }
@@ -66,6 +68,19 @@
     if (s && [1, 2, 3, 4].indexOf(s.grade) >= 0 && ts[ts.length - s.grade]) return ts[ts.length - s.grade].id;
     return s && tierById(s.tier) ? s.tier : null;
   }
+  // A plan with no released strategy, its own or a lower plan's, as bots.js counts it (every one it holds is coming
+  // soon). bots-config.js sellUnreleasedTiers: true = it stays purchasable and the cart warns; false = it is closed:
+  // it has no link, cannot be added, and a saved one is dropped.
+  function emptyTier(id) {
+    var t = tierById(id);
+    if (!t) return false;
+    return !((cat() || {}).strategies || []).some(function (s) {
+      var st = s && s.coming_soon !== true ? tierById(tierOf(s)) : null;
+      return !!st && st.rank <= t.rank;
+    });
+  }
+  function sellEmpty() { var c = cfg(); return !c || c.sellUnreleasedTiers !== false; }
+  function closedTier(id) { return !sellEmpty() && emptyTier(id); }
   function sellable(s) { return !!s && s.named === true && s.coming_soon !== true && typeof s.price === 'number' && s.price > 0 && !!link({ t: 'strat', id: s.slug }); }
   function rankOf(it) {
     if (it.t === 'tier') { var t = tierById(it.id); return t ? t.rank : 0; }
@@ -90,7 +105,11 @@
   /* ---------- the cart itself ---------- */
   var cart = [];
   function read() {
-    try { var v = JSON.parse(localStorage.getItem(KEY) || 'null'); cart = v && Array.isArray(v.items) ? v.items.filter(valid).map(fresh) : []; }
+    try {
+      var v = JSON.parse(localStorage.getItem(KEY) || 'null'), items = v && Array.isArray(v.items) ? v.items : [];
+      cart = items.filter(valid).map(fresh);
+      if (items.some(function (x) { return x && x.t === 'tier' && closedTier(x.id); })) write();   // a closed plan saved earlier is dropped for good
+    }
     catch (e) { cart = cart.filter(valid).map(fresh); }   // private mode: the cart lives for this page only
   }
   function write() { try { localStorage.setItem(KEY, JSON.stringify({ v: 1, items: cart })); } catch (e) { /* ignore */ } }
@@ -118,6 +137,7 @@
   var note = '', ask = null;     // the one line about the last change; a pending question (Lifetime)
   function add(it, fromPanel) {
     it = fresh(it);
+    if (it.t === 'tier' && closedTier(it.id)) return;   // not open yet: nothing is added
     note = ''; ask = null;
     if (it.t === 'strat') {
       if (has('strat', it.id)) { open(); return; }
@@ -204,7 +224,7 @@
   window.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && !panel.hidden) { e.stopPropagation(); close(); }
   }, true);
-  // Row E816: while the cart is open, keyboard focus stays in it. Tab from its last control goes to its first and Shift+Tab
+  // While the cart is open, keyboard focus stays in it. Tab from its last control goes to its first and Shift+Tab
   // from its first (or its heading) to its last; focus that lands outside it (out of Whop's checkout frame, say) comes back
   // to its first control. Closing it returns focus to the control that opened it (close(), above).
   var STOPS = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),iframe,[tabindex]:not([tabindex="-1"])';
@@ -224,22 +244,26 @@
 
   function itemSub(x) {
     if (x.t === 'life') return 'Every strategy in every plan, paid once';
-    if (x.t === 'tier') return 'Monthly plan';   // row E811: the catalog's line named tiers
+    if (x.t === 'tier') return 'Monthly plan';   // the catalog's line named tiers
     var tr = tierById(tierOf(strat(x.id)));
-    return 'Strategy' + (tr ? ' · ' + tr.name : '');   // row E811: the plan it comes in; row E827: the plan alone
+    return 'Strategy' + (tr ? ' · ' + tr.name : '');   // the plan it comes in; the plan alone
   }
+  // The fine print by the checkout button is HTML: fixed words and the cart's own sum, with its two legal phrases linked to
+  // the bots terms and the risk disclosure on /legal/ (a new tab, so the cart and an open checkout stay as they are).
+  var NO_REFUNDS = '<a href="/legal/#bots-terms" target="_blank" rel="noopener">No refunds once charged</a>';
+  var RISK = '<a href="/legal/#risk" target="_blank" rel="noopener">substantial risk of loss</a>';
   var BILLING = {
-    month: 'Billed monthly through Whop. You can cancel any time in your Whop account. No refunds once charged. Every figure on these pages is a hypothetical backtest, and trading futures involves substantial risk of loss.',
-    life: 'Lifetime is one payment by bank transfer or wire through Whop (no card), with no monthly charge. No refunds once charged. Every figure on these pages is a hypothetical backtest, and trading futures involves substantial risk of loss.'
+    month: 'Billed monthly through Whop. You can cancel any time in your Whop account. ' + NO_REFUNDS + '. Every figure on these pages is a hypothetical backtest, and trading futures involves ' + RISK + '.',
+    life: 'Lifetime is one payment by bank transfer or wire through Whop (no card), with no monthly charge. ' + NO_REFUNDS + '. Every figure on these pages is a hypothetical backtest, and trading futures involves ' + RISK + '.'
   };
-  // Row E832: by the checkout button of a monthly cart, BRAND-62's full statement with the cart's own monthly sum; a Lifetime
+  // By the checkout button of a monthly cart, the full trial statement with the cart's own monthly sum; a Lifetime
   // cart keeps its own words (it has no trial)
   function terms() {
     if (lifeIn()) return BILLING.life;
     var d = trialDays();
     if (!d) return BILLING.month;
-    return d + '-day free trial. Cancel inside the ' + d + ' days and you\'re never charged. After that, ' + money(total()) + ' a month until you cancel. No refunds once charged. ' +
-      'You can cancel any time in your Whop account. Every figure on these pages is a hypothetical backtest, and trading futures involves substantial risk of loss.';
+    return d + '-day free trial. Cancel inside the ' + d + ' days and you\'re never charged. After that, ' + esc(money(total())) + ' a month until you cancel. ' + NO_REFUNDS + '. ' +
+      'You can cancel any time in your Whop account. Every figure on these pages is a hypothetical backtest, and trading futures involves ' + RISK + '.';
   }
   function fallback() {
     return '<div class="crt-fb" id="crt-fb" hidden><p>Checkout did not load here. Check out each item on Whop instead:</p><ul>' +
@@ -280,14 +304,20 @@
         '<button class="crt-btn" type="button" data-crt="switch" data-id="' + esc(c.id) + '">Switch to ' + esc(c.name) + '</button></div>';
     }
     var life = lifeIn(), td = life ? 0 : trialDays();
-    // row E832: a monthly cart starts with the free trial: $0 is due today, and the monthly sum is charged after the trial
+    // a plan with no released strategy that can still be bought (sellUnreleasedTiers): say what the buyer would pay for
+    cart.forEach(function (x) {
+      if (x.t !== 'tier' || !emptyTier(x.id)) return;
+      h += '<div class="crt-tip crt-warn" role="note"><p>' + esc(x.name + ' has no released strategy yet. ' + (td ? 'After the ' + td + ' days you' : 'You') +
+        ' would pay ' + money(x.price) + ' a month for strategies that are not available yet.') + '</p></div>';
+    });
+    // a monthly cart starts with the free trial: $0 is due today, and the monthly sum is charged after the trial
     h += (td ? '<p class="crt-total crt-today"><span>Due today</span><b>' + esc(money(0)) + '</b></p>' +
         '<p class="crt-total crt-after"><span>After the ' + td + ' days</span><b>' + esc(money(total())) + '<small> a month</small></b></p>'
       : '<p class="crt-total"><span>' + (life ? 'Total' : 'Monthly total') + '</span><b>' + esc(money(total())) + '<small>' + (life ? ' once' : ' a month') + '</small></b></p>') +
-      // row E827 item 14: every bots plan and Lifetime collects tax on top of its price (Whop, exclusive tax)
+      // every bots plan and Lifetime collects tax on top of its price (Whop, exclusive tax)
       '<p class="crt-sum">Prices do not include sales tax. Whop adds any tax that applies and shows the final amount before you pay.</p>' +
       '<a class="crt-btn crt-btn-red crt-go" href="' + esc(link(cart[0])) + '" data-ev="checkout" data-kind="purchase" data-name="bots-cart-checkout" data-value="' + total() + '" role="button">Checkout</a>' +
-      '<p class="crt-fine">' + esc(terms()) + '</p>';
+      '<p class="crt-fine">' + terms() + '</p>';
     body.innerHTML = h;
   }
 
@@ -329,25 +359,25 @@
     body.innerHTML = '<p class="crt-paybar"><button class="crt-back-b" type="button" data-crt="back">‹ Back to cart</button><span>' + cart.length + (cart.length === 1 ? ' item' : ' items') + ' · ' + esc(lifeIn() ? money(total()) + ' once' : (trialDays() ? trialDays() + ' days free, then ' : '') + money(total()) + ' a month') + '</span></p>' +
       '<p class="crt-load" id="crt-load">Loading Whop’s secure checkout…</p>' +
       '<div class="crt-embed" id="crt-embed"></div>' + fallback() +
-      '<p class="crt-fine">' + esc(terms()) + '</p>';
+      '<p class="crt-fine">' + terms() + '</p>';
     $('#crt-h').textContent = 'Checkout';
     failTimer = setTimeout(fail, 25000);
-    var life = lifeIn();   // row E815: fixed with the checkout's items
+    var life = lifeIn();   // fixed with the checkout's items
     whop().then(function (W) {
       if (mode !== 'checkout') return;
       handle = W({ appearance: { theme: { appearance: 'dark', accentColor: 'red' } } }).checkout.create({
         items: items,
-        // row E815 (E814 F2): Lifetime is paid by bank wire, so a finished Lifetime checkout has paid nothing yet: the thanks
+        // Lifetime is paid by bank wire, so a finished Lifetime checkout has paid nothing yet: the thanks
         // page is told the order is pending (its wire block); a monthly cart is paid.
         returnUrl: location.origin + THANKS + (life ? '?status=pending' : ''),
         onComplete: function (p) {
-          // row E832 (addendum A): Whop's docs name the results that stand when a checkout completes (payment,
+          // Whop's docs name the results that stand when a checkout completes (payment,
           // waitlist_entry, setup) and none for the start of a free trial, which takes no payment. So every completion
           // leaves the cart, whatever its result, unless that result is an error or a cancel (the docs fire onComplete
           // only for a result that stands; the guard is for a result they do not list).
           var res = p && p.result != null ? String(p.result) : '';
           if (/^(error|failed|cancel|canceled|cancelled)$/i.test(res)) return;
-          // row E827: a placed order leaves the cart either way, so a Lifetime order is not an unpaid item on a later visit.
+          // a placed order leaves the cart either way, so a Lifetime order is not an unpaid item on a later visit.
           // A Lifetime order also leaves its time (PLACED) for the thanks page, which shows the wire block from it once.
           // Whop calls this before it takes the tab to returnUrl (docs.whop.com, the embedded checkout's onComplete).
           if (life) { try { localStorage.setItem(PLACED, String(Date.now())); } catch (e) { /* ignore */ } }
@@ -454,7 +484,7 @@
   function decorateLibrary() {
     $$('#rows tr.bx-row[data-slug]').forEach(function (tr) {
       var td = $('.bx-c-price', tr), s = strat(tr.getAttribute('data-slug')), slot = td && $('.crt-slot', td);
-      if (slot) slot.parentNode.removeChild(slot);   // row E827: the room strategies.js kept for the button
+      if (slot) slot.parentNode.removeChild(slot);   // the room strategies.js kept for the button
       if (td && sellable(s) && !$('.crt-add', td)) td.insertAdjacentHTML('beforeend', addBtn(s, 'crt-add-sm'));
     });
     $$('#rows .bx-c-buy').forEach(function (box) {
@@ -511,7 +541,7 @@
   /* ---------- start ---------- */
   window.AFT_CART = { bar: bar, add: add, open: open, clear: clear };
   read();
-  // Row E832: the pages' own sentences carry the trial's length in <span data-trial-days>, set here from bots-config.js
+  // The pages' own sentences carry the trial's length in <span data-trial-days>, set here from bots-config.js
   function fillTrial() { var d = trialDays(); if (d) $$('[data-trial-days]').forEach(function (el) { if (el.textContent !== String(d)) el.textContent = String(d); }); }
   data().then(function () {
     fillTrial();

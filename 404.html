@@ -3,18 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Not found — All Fluence Trading</title>
+<title>Not found | All Fluence Trading</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/style.css">
+<style>
+  /* This file is served at any depth, so every address in it starts at the site root. */
+  .nf-links{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:10px;max-width:420px}
+  .nf-links .btn{width:100%;min-height:48px;justify-content:flex-start;white-space:normal}
+  .nf-help{color:var(--dim);font-size:16px;margin:26px 0 0}
+  .nf-help a{display:inline-block;padding:12px 0}
+  @media(max-width:559.98px){.nf-links{max-width:none}}
+</style>
 </head>
 <body>
-<main class="wrap narrow" style="padding:80px 20px">
-  <p class="kicker">404</p>
+<nav class="nav" aria-label="Main"><div class="wrap"><a class="brand" href="/" aria-label="All Fluence Trading home"><img src="/assets/aft-logo-nav.png" width="468" height="102" alt="AFT, All Fluence Trading" style="height:34px;width:auto;display:block"></a></div></nav>
+<main class="wrap narrow" style="padding:56px 20px 80px">
+  <p class="index">404</p>
   <h1>That page isn't here.</h1>
-  <p class="lead">The AFT Challenge moved to <a href="/challenge/">/challenge/</a>. Everything else is on the <a href="/">front page</a>.</p>
+  <p class="lead">That address does not exist. Try one of these:</p>
+  <ul class="nf-links">
+    <li><a class="btn btn-ghost" href="/trading-bots/">AFT Trading Bots</a></li>
+    <li><a class="btn btn-ghost" href="/trading-bots/strategies/">Strategy Library</a></li>
+    <li><a class="btn btn-ghost" href="/trading-bots/leaderboard/">Leaderboard</a></li>
+    <li><a class="btn btn-ghost" href="/trading-bots/calculator/">Risk calculator</a></li>
+    <li><a class="btn btn-ghost" href="/master-trader/">Course and indicators</a></li>
+    <li><a class="btn btn-ghost" href="/challenge/">The AFT Challenge</a></li>
+    <li><a class="btn btn-ghost" href="/">Front page</a></li>
+  </ul>
+  <p class="nf-help">Still stuck? <a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a></p>
 </main>
-<footer class="site"><div class="wrap"><p>© 2026 All Fluence Trading. · <a href="/legal/">Disclaimer, terms &amp; privacy</a></p></div></footer>
+<footer class="site"><div class="wrap"><p>© 2026 All Fluence Trading</p><p><a href="/legal/">Disclaimer, terms &amp; privacy</a></p></div></footer>
 </body>
 </html>

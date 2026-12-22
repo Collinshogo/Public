@@ -1,5 +1,5 @@
 // AFT Trading Bots: the low drawdown mode records (the checkbox "Run in low drawdown mode" on), second records beside
-// the standard ones in catalog.js. Written by make_lowdd.py from the trading seat's READY packages; do not edit by hand.
+// the standard ones in catalog.js. A generated file; do not edit by hand.
 window.AFT_BOTS_LOWDD = {
   figures: {
    "aftershock": {

@@ -3,10 +3,10 @@
    - What is on the page comes from two small files: bots-config.js (the Lifetime plan, the set-up guide link,
      each tier's checkout link) and data/catalog.js (which strategies are named, and in which tier).
      A strategy that is not named there is not on the page.
-   - Coming soon (row E754): an entry with coming_soon set to true is listed like any other, in the same lists, with the
+   - Coming soon: an entry with coming_soon set to true is listed like any other, in the same lists, with the
      tag "Coming soon" beside its name wherever the name shows. It never links to a script page, a checkout or a trial,
      it is in no savings sum, and with a strategy open the bar does not offer its tier.
-     Row E816: in a plan card its line has no tag; it stands under the released lines, in a box of the card's own headed
+     In a plan card its line has no tag; it stands under the released lines, in a box of the card's own headed
      "Coming soon" (the heading is the mark), and its line still says "Coming soon" to screen readers.
    - Tiers and the selection bar: one choice, kept in localStorage. Tiers are bundles: each higher tier
      includes the ones below it (data-rank on each tier card). A tier with no checkout link yet shows
@@ -15,15 +15,15 @@
      bots-config.js. Its look follows its place among the tiers, worked out here: the lettering of its title and
      of its strategies' names, the card's finish, the tier pill, the bar and the open strategy's tier line.
      A card with no data-price reads "Price to be set" wherever its price would stand.
-   - A tier's list (row E803): one line per named strategy, never two side by side: its name, its return on drawdown as a percentage (row E815)
+   - A tier's list: one line per named strategy, never two side by side: its name, its return on drawdown as a percentage
      and profit factor from the published figures, and its own monthly price; under the list one line says the figures are
-     a hypothetical backtest and over which dates. Every one is shown (row E752: no list is cut).
+     a hypothetical backtest and over which dates. Every one is shown (no list is cut).
    - The open strategy: every strategy name is a real link (#slug). The hash opens the view in place,
      Back or Close returns to the same spot, and the choice in the bar is never lost. While a strategy
      is open the bar also carries the button that chooses that strategy's tier, so one bar is pinned, not two.
    - The Strategies page (/trading-bots/strategies/) runs this same script: its tier cards are built here from the
      catalog, and strategies.js draws its list from what this script exposes as window.AFT_BOTS.
-   - Savings (row E803): a tier's price is shown after its strategies' one-by-one total, struck through, with the
+   - Savings: a tier's price is shown after its strategies' one-by-one total, struck through, with the
      monthly saving under it, worked out from the catalog's prices, only when every strategy the tier includes has
      a price and the tier costs less. Lifetime says what the top tier would cost over the same money.
    - Performance: drawn from data/<slug>.json (schema aft.strategy-performance/2, or /1 in an older file).
@@ -34,7 +34,7 @@
 
   var CFG = window.AFT_BOTS_CONFIG || {};
   var CAT = window.AFT_BOTS_CATALOG || {};
-  // Row E754 (2026-11-21): a coming-soon strategy is a catalog entry like any other that also carries
+  // 2026-11-21: a coming-soon strategy is a catalog entry like any other that also carries
   // coming_soon: true. It is in the regular lists with the tag "Coming soon" beside its name (soonTag), and in its
   // tier's card when it has a tier. Its figures come only from its own data file; without one it reads as "No figures
   // published yet". Its instrument, when the catalog gives none, is the first word of its market line.
@@ -61,7 +61,7 @@
   function day(iso) { var p = String(iso).split('-'); return MON[Number(p[1]) - 1] + ' ' + Number(p[2]) + ', ' + p[0]; }
   function month(ym) { var p = ym.split('-'); return MON[Number(p[1]) - 1] + ' ' + p[0]; }
 
-  /* ---------- daily P&L (row E732): shared by the open strategy view and the Strategy Library's open card ---------- */
+  /* ---------- daily P&L: shared by the open strategy view and the Strategy Library's open card ---------- */
   // The words in a day's cell: under 1,000 whole dollars with a sign, 1,000 to 9,999 in K with one decimal, 10,000 and over
   // in whole K; half rounds away from zero; exactly zero is "0". Worked in whole cents so no float edge decides a rounding.
   function dayWords(v) {
@@ -76,7 +76,7 @@
   var DOW = [['Su', 'Sunday'], ['Mo', 'Monday'], ['Tu', 'Tuesday'], ['We', 'Wednesday'], ['Th', 'Thursday'], ['Fr', 'Friday'], ['Sa', 'Saturday']];
   function hasDays(d) { return !!(d && d.days && d.days.length && d.months && d.months.length && d.test); }
   function calId(key, ym) { return key + '-cal-' + ym; }
-  var SHOWN = 2;   // months shown by day, the latest on top (2026-11-20, row E735)
+  var SHOWN = 2;   // months shown by day, the latest on top (2026-11-20)
   // One month of the Monthly P&L list. A record with days gets a button that shows that month's calendar; one without
   // draws exactly as before.
   function monthItem(d, m, words, key) {
@@ -129,7 +129,7 @@
     return '<div class="bx-cals">' + d.months.slice(cut).reverse().map(function (m) { return cal(m, false); }).join('') +
       d.months.slice(0, cut).map(function (m) { return cal(m, true); }).join('') + '</div>';
   }
-  // Row E737: an open record with day paths links to the account rules calculator with that strategy chosen.
+  // An open record with day paths links to the account rules calculator with that strategy chosen.
   function calcLink(d) {
     return d && Array.isArray(d.day_paths) && d.day_paths.length && /^[a-z0-9-]+$/.test(String(d.slug))
       ? '<p class="bx-calc-l"><a href="/trading-bots/calculator/#s=' + d.slug + '">Run it through your account\'s rules</a></p>' : '';
@@ -160,7 +160,7 @@
   // The lettering ladder (bots.css): the LEVEL is the finish of the strategy's tier, plain in the lower tiers (nameFinish(), below), the
   // PALETTE is the strategy's own three colours. The tier and the colours come from the catalog, so moving a
   // strategy to another tier there changes its lettering everywhere on the page with no style edit.
-  // Row E802: the colours are the strategy's market's (bots.css: --mnq, --mgc, --mes, each with its light and end stops);
+  // The colours are the strategy's market's (bots.css: --mnq, --mgc, --mes, each with its light and end stops);
   // only a strategy on another market keeps its own three colours from the catalog.
   var MKT = { MNQ: 'mnq', MGC: 'mgc', MES: 'mes', MYM: 'mym', M2K: 'm2k', MCL: 'mcl', MBT: 'mbt' };
   function palette(s) {          // [custom property, value] pairs for one name
@@ -181,7 +181,7 @@
   function sheenSpan(text) { return '<span class="bx-sh" aria-hidden="true" data-t="' + esc(text) + '"></span>'; }
   function lit(fin) { return fin === 'sheen' || fin === 'polished'; }
   function sheen(s) { return (lit(nameFinish(s.tier)) ? sheenSpan(s.name) : '') + (BOLT[s.tier] ? boltSpan(s.name) : ''); }
-  // The lightning (row E810; bots.css): one bolt that strikes down through the name, drawn once in a box 64 by 96 units
+  // The lightning (bots.css): one bolt that strikes down through the name, drawn once in a box 64 by 96 units
   // (1.6em by 2.4em, so it is never stretched) centred on the letters at a point along the name. The main channel walks
   // down in steps of uneven length, each turned off its course by a random angle, toward a foot a little to one side, so
   // its path is crisp and irregular rather than an even zigzag; one or two shorter, fainter forks leave it among the
@@ -244,7 +244,7 @@
   /* ---------- the page's switches ---------- */
   // The one-time plan: built here and added to the page only when the config switches it on,
   // so with the switch off nothing about it is in the page at all.
-  // Row E803: what Lifetime costs against the top tier's monthly price, both read from the page: the fewest whole months
+  // What Lifetime costs against the top tier's monthly price, both read from the page: the fewest whole months
   // of the top tier that cost more than Lifetime, and what they cost. No saving over a period is claimed.
   function lifeSum(top) {
     var tp = Number(top.dataset.price), life = 15000;
@@ -262,17 +262,17 @@
         '<div class="bx-life-main"><header><h3 class="bx-wm bx-tname">Lifetime</h3>' +
         '<p class="bx-plan-for">Pay once, with no monthly charge. Every strategy in every plan, and everything new the bots produce in future.</p>' +
         '<p class="bx-life-note">Yours for life, with every update pushed to you automatically and ' + esc(topCard.dataset.name) + '\'s support and access.</p>' +
-        // row E796 (the owner, 2026-11-21): Lifetime alone adds these two; no monthly tier offers a call or session (SD-158)
+        // 2026-11-21: Lifetime alone adds these two; no monthly tier offers a call or session
         '<ul class="bx-inc bx-life-adds"><li>Premium support</li>' +
         '<li>A one-on-one with the founder: help setting up your strategies and answers to your questions</li></ul></header>' +
-        // row E832: Lifetime's four terms, word for word (BRAND-62, DP-076), always shown: no tap opens them
+        // Lifetime's four terms, word for word, always shown: no tap opens them
         '<ul class="bx-life-terms"><li>"For life" means for as long as All Fluence Trading offers the bots.</li><li>Access starts when Whop confirms the transfer (a bank transfer can take a few business days).</li><li>The one-on-one is booked by email after purchase.</li><li>The transfer goes to the bank details Whop shows at checkout; AFT never sends bank details by email or Discord.</li></ul></div>' +
         '<div class="bx-life-buy"><p class="bx-price"><span class="bx-amt">$15,000</span><span class="bx-per">once</span></p>' + lifeSum(topCard) +
-        // row E827 item 15: how Lifetime is paid, under its price and above its button (the cart, the FAQ and the thanks
+        // how Lifetime is paid, under its price and above its button (the cart, the FAQ and the thanks
         // page say it in the same words)
-        '<p class="bx-life-pay">Paid by bank transfer or wire through Whop <span class="bx-nb">(no card)</span>. No free trial.</p>' +   // row E832: when access starts is its second term
+        '<p class="bx-life-pay">Paid by bank transfer or wire through Whop <span class="bx-nb">(no card)</span>. No free trial.</p>' +   // when access starts is its second term
         '<button class="btn btn-ghost bx-choose" type="button" data-choose="lifetime">Choose Lifetime</button>' +
-        // row E827 item 13: the sentence the plans' footnote, the FAQ, the cart and the legal page use
+        // the sentence the plans' footnote, the FAQ, the cart and the legal page use
         '<p class="bx-life-fine">No refunds once charged.</p></div>' +
         '</article>');
     }
@@ -292,15 +292,11 @@
     plans[el.dataset.plan] = { id: el.dataset.plan, name: el.dataset.name, price: el.hasAttribute('data-price') ? Number(el.dataset.price) : null,
       kind: el.dataset.kind, rank: Number(el.dataset.rank), el: el };
   });
-  // Row E832: the free trial (bots-config.js trialDays; BRAND-62). Every monthly plan and every released single strategy
+  // The free trial (bots-config.js trialDays). Every monthly plan and every released single strategy
   // starts with that many days free, and Lifetime has none. A plan card, a Library line and the open strategy say it in a
-  // BRAND-48 phrase with the price ("14 days free, then $497 a month"); with no trialDays nothing about a trial is shown.
+  // short phrase with the price ("14 days free, then $497 a month"); with no trialDays nothing about a trial is shown.
   var TRIAL = typeof CFG.trialDays === 'number' && CFG.trialDays > 0 ? Math.floor(CFG.trialDays) : 0;
   function trialWords(price) { return TRIAL && typeof price === 'number' && price > 0 ? TRIAL + ' days free, then ' + dollars(price) + ' a month' : ''; }
-  Object.keys(plans).forEach(function (id) {
-    var p = plans[id], w = p.kind === 'monthly' ? trialWords(p.price) : '', pr = $('.bx-price', p.el);
-    if (w && pr) pr.insertAdjacentHTML('afterend', '<p class="bx-trial">' + esc(w) + '</p>');
-  });
 
   // The ladder: the monthly tiers, lowest first. A tier's place on it is its finish (bots.css), and each step up
   // adds light: the lowest is plain, the top one is the mirror polish with the glow and the bright sheen, with four
@@ -309,7 +305,7 @@
   var ladder = Object.keys(plans).map(function (id) { return plans[id]; })
     .filter(function (p) { return p.kind === 'monthly'; }).sort(function (a, b) { return a.rank - b.rank; });
   var FIN = {}, LET = {}, BOLT = {};
-  // Row E802: the card keeps its tier's finish (FIN: its edge, its badge and its title's colours, bots.css); the title and
+  // The card keeps its tier's finish (FIN: its edge, its badge and its title's colours, bots.css); the title and
   // the tier's strategy names wear the lettering (LET): the lowest tier plain, the top tier the sheen and the lightning
   // (BOLT), the one under the top (with three or more tiers) the same sheen, every tier between solid colour.
   function wear(p, fin, lt, bolt) {   // a finish goes on the plan's card; the lettering on its title, with its sheen and lightning
@@ -329,28 +325,28 @@
     LET[p.id] = i === 0 ? 'plain' : (i === n - 1 || (n >= 3 && i === n - 2) ? 'sheen' : 'solid');
     BOLT[p.id] = i === n - 1;
     wear(p, FIN[p.id], LET[p.id], BOLT[p.id]);
-    // Row E811: the plan card's "Tier n" badge (row E766) is gone: a strategy's badge now names its plan, and the card
+    // The plan card's "Tier n" badge is gone: a strategy's badge now names its plan, and the card
     // already does in its title.
   });
   // The one-time plan is the top tier paid once. It has no finish of its own: its card and its title wear the
   // top tier's, so the top tier's own rules (bots.css) draw them, and it follows the top tier if the tiers change.
   if (plans.lifetime && ladder.length) { var topId = ladder[ladder.length - 1].id; wear(plans.lifetime, FIN[topId], LET[topId], BOLT[topId]); }
   function finish(tier) { return FIN[tier] || 'plain'; }
-  // A strategy's NAME wears its tier's finish only in the upper half of the monthly tiers (row E728; with four tiers,
+  // A strategy's NAME wears its tier's finish only in the upper half of the monthly tiers (with four tiers,
   // Tier 1 and Tier 2), so only those names stand out. A name in the lower half, or with no tier, is plain everywhere
   // it shows. The tier cards, the tier badges and the small cards' borders keep their tier's own finish (finish()).
-  // Row E802: every tier's names now wear its lettering (LET, above); a name with no tier is plain.
+  // Every tier's names now wear its lettering (LET, above); a name with no tier is plain.
   function nameFinish(tier) { return LET[tier] || 'plain'; }
   // A strategy's grade follows the tier it sits in: the lowest tier holds Tier 4, the top tier Tier 1. The words
   // name the grade and the tiers that include it, wherever a strategy's tier is shown.
   function grade(tier) { return plans[tier] ? ladder.length - ladder.indexOf(plans[tier]) : null; }
   function gradeWords(tier) {
-    if (!plans[tier]) return 'Plan not set';   // row E827: the plan's name alone (no "and up")
+    if (!plans[tier]) return 'Plan not set';   // the plan's name alone (no "and up")
     return plans[tier].name;
   }
-  // Row E766: wherever a strategy's tier is shown it is the card's badge, "Tier n" in its tier's finish; where the line
+  // Wherever a strategy's tier is shown it is the card's badge, "Tier n" in its tier's finish; where the line
   // also names what to buy, the tier card's name stands beside it.
-  // Row E811: the badge names the plan, in its finish. Row E827: the plan alone, with no "and up" beside it.
+  // The badge names the plan, in its finish. The plan alone, with no "and up" beside it.
   function tierBadge(tier) { return plans[tier] ? '<span class="bx-tier" data-lvl="' + finish(tier) + '">' + esc(plans[tier].name) + '</span>' : 'Plan not set'; }
   function tierWith(tier) { return tierBadge(tier); }
 
@@ -382,7 +378,7 @@
   function holds(p) {
     if (p.kind === 'lifetime') return 'Every strategy, for life';
     if (ladder.length > 1 && p === ladder[ladder.length - 1]) return 'Every strategy';
-    var gs = ladder.filter(function (q) { return q.rank <= p.rank; }).map(function (q) { return q.name; }).reverse();   // row E811: by plan name
+    var gs = ladder.filter(function (q) { return q.rank <= p.rank; }).map(function (q) { return q.name; }).reverse();   // by plan name
     if (gs.length > 1) return gs.slice(0, -1).join(', ') + ' and ' + gs[gs.length - 1] + ' strategies';
     return gs[0] + ' strategies';
   }
@@ -391,6 +387,27 @@
   // A grade that is set decides the strategy's tier: Tier 1 is the top tier, Tier 4 the lowest.
   (CAT.strategies || []).forEach(function (s) {
     if (s && [1, 2, 3, 4].indexOf(s.grade) >= 0 && ladder[ladder.length - s.grade]) s.tier = ladder[ladder.length - s.grade].id;
+  });
+  // A monthly plan with no released strategy, its own or a lower plan's (the same count as the savings line's list
+  // below), says so on its card, right above its button. The count comes from the catalog, so the note goes by itself
+  // the day one of its strategies is released. bots-config.js sellUnreleasedTiers: true = the plan can still be bought
+  // and the note warns; false = the plan is closed: no trial line, its button reads "Not open yet" and does nothing,
+  // and the cart refuses it (cart.js). Every other monthly plan gets its trial line here.
+  var SELL_EMPTY = CFG.sellUnreleasedTiers !== false, CLOSED = {};
+  function releasedIn(p) {
+    return (CAT.strategies || []).filter(function (s) { return s && !isSoon(s) && plans[s.tier] && plans[s.tier].kind === 'monthly' && plans[s.tier].rank <= p.rank; }).length;
+  }
+  ladder.forEach(function (p) {
+    var empty = releasedIn(p) === 0, btn = $('.bx-choose', p.el), pr = $('.bx-price', p.el), w = trialWords(p.price);
+    CLOSED[p.id] = empty && !SELL_EMPTY;
+    if (w && pr && !CLOSED[p.id]) pr.insertAdjacentHTML('afterend', '<p class="bx-trial">' + esc(w) + '</p>');
+    if (!empty) return;
+    p.el.classList.add('is-empty');
+    if (!btn) return;
+    btn.insertAdjacentHTML('beforebegin', '<p class="bx-empty-note">' + esc('No ' + p.name + ' strategy is released yet. ' + (SELL_EMPTY
+      ? 'Its strategies are coming soon, with no release date. Nothing in ' + p.name + ' can be run today' + (TRIAL ? ', and the ' + TRIAL + ' free days would pass with nothing to run.' : '.')
+      : p.name + ' opens when its first one is released.')) + '</p>');
+    if (CLOSED[p.id]) { btn.setAttribute('aria-disabled', 'true'); btn.textContent = 'Not open yet'; }
   });
   var names = {}, tiers = {}, slugs = [], soon = {};
   function onPage(s) { return s && (s.named === true || isSoon(s)) && /^[a-z0-9-]+$/.test(String(s.slug)) && s.name && !document.getElementById(s.slug); }
@@ -432,7 +449,7 @@
     var n = '<span class="bx-sname bx-wm"' + lettering(s) + '>' + esc(s.name) + sheen(s) + '</span>';
     return isSoon(s) ? '<span class="bx-nt">' + n + soonTag(s) + '</span>' : n;
   }
-  // Row E816: a plan card's line shows the name alone, so the line keeps to one row at every width. 2026-12-20, the owner's ask:
+  // A plan card's line shows the name alone, so the line keeps to one row at every width. 2026-12-20:
   // a coming-soon line carries an asterisk right after its name (inside the name, so it is never cut off) and reads
   // ", coming soon"; the card says once, under its list, what the asterisk means.
   function rowName(s) {
@@ -440,19 +457,19 @@
       (isSoon(s) ? '<span class="bx-star" aria-hidden="true">*</span><span class="bx-vh">, coming soon</span>' : '') + sheen(s) + '</span>';
   }
 
-  // Tier cards (row E803): one line per named strategy, in the catalog's order: its name, its return on drawdown (row E815:
+  // Tier cards: one line per named strategy, in the catalog's order: its name, its return on drawdown (
   // net profit / max drawdown, a whole percent), its profit factor (two decimals), both from the published figures, and its own
   // monthly price. A strategy with no published figures shows a dash for both; one with no price shows no price.
   // The whole line is the link that opens the strategy (bots.css lines the figures up in columns).
   function half(n, d) { var k = Math.pow(10, d); return (Math.round((n + Number.EPSILON * Math.abs(n)) * k) / k).toFixed(d); }
-  // Row E827: a profit factor is printed with two decimals wherever these pages show it, rounded half up from its number
+  // A profit factor is printed with two decimals wherever these pages show it, rounded half up from its number
   // (from the display string only when a record has no number); '' when there is neither.
   function pf2(fig) {
     var n = fig && typeof fig.profit_factor === 'number' ? fig.profit_factor : NaN;
     if (!isFinite(n) && fig && fig.display && fig.display.profit_factor) n = Number(String(fig.display.profit_factor).replace(/,/g, ''));
     return isFinite(n) ? half(n, 2) : '';
   }
-  // Row E815: one figure over another as a whole percent, rounded half up, with a thousands separator ("5,319%"); used
+  // One figure over another as a whole percent, rounded half up, with a thousands separator ("5,319%"); used
   // for return on drawdown (net profit / max drawdown). null without both figures. v is the unrounded percentage, for sorting.
   function retPct(net, cap) {
     if (typeof net !== 'number' || typeof cap !== 'number' || !(cap > 0)) return null;
@@ -463,7 +480,7 @@
     var f = FIGS[s.slug], dash = '<span aria-hidden="true">\u2014</span><span class="bx-vh">not published</span>';
     var ok = f && typeof f.net_profit_usd === 'number' && typeof f.max_drawdown_usd === 'number' && f.max_drawdown_usd > 0 && typeof f.profit_factor === 'number';
     var ret = ok ? retPct(f.net_profit_usd, f.max_drawdown_usd) : null, pf = ok ? half(f.profit_factor, 2) : '';
-    // row E832 (BRAND-62, DP-078 c): a coming-soon strategy shows no price until it can be bought; its line stands in the
+    // a coming-soon strategy shows no price until it can be bought; its line stands in the
     // card with an asterisk and reads ", coming soon" after its name
     var pr = !isSoon(s) && typeof s.price === 'number' && s.price > 0 ? s.price : null;
     return '<span class="bx-fg" data-fig="rod"' + (ret ? ' data-v="' + ret.t + '"' : '') + '><span class="bx-vh">, return on drawdown </span>' + (ret ? ret.t : dash) + '</span>' +
@@ -471,15 +488,15 @@
       '<span class="bx-fg bx-fg-p" data-fig="price"' + (pr ? ' data-v="' + pr + '"' : '') + '>' +
       (pr ? '<span class="bx-vh">, on its own </span>$' + pr.toLocaleString('en-US') + '<span class="bx-fg-u">/mo</span>' : '') + '</span>';
   }
-  // 2026-12-20, the owner's ask: a plan card lists its strategies by instrument. Each instrument the plan has a strategy on is a
+  // 2026-12-20: a plan card lists its strategies by instrument. Each instrument the plan has a strategy on is a
   // group headed by a small box with the instrument's code in its colour and its name beside it (from the catalog's
   // market_line); the instruments stand in one fixed order on every card, an instrument this list does not know after
   // them. Inside a group the released strategies come first, in the catalog's order, then the coming-soon ones, each
-  // with its asterisk (rowName). This replaces the "Coming soon" box of row E816.
+  // with its asterisk (rowName).
   var MARKET_ORDER = ['MNQ', 'MGC', 'MES', 'MBT', 'MYM', 'M2K', 'MCL'];
   function marketName(s) { var p = String(s.market_line || '').split(' \u00b7 '); return p.length > 1 ? p.slice(1).join(' \u00b7 ') : ''; }
   function marketPlace(m) { var i = MARKET_ORDER.indexOf(String(m).toUpperCase()); return i < 0 ? MARKET_ORDER.length : i; }
-  // 2026-12-20, the owner's ask: the lists are long on a phone, so the figures' column names stand under every
+  // 2026-12-20: the lists are long on a phone, so the figures' column names stand under every
   // instrument's head, not once over the whole list: whichever group is on screen says what its figures are.
   var FIG_HEAD = '<p class="bx-fh" aria-hidden="true"><span class="bx-fh-rod" title="Return on drawdown">Return on drawdown</span><span title="Profit factor">PF</span>' +
     '<span><span class="bx-fh-pw">Price</span><span class="bx-fh-pn">Price</span></span><span></span></p>';
@@ -510,7 +527,7 @@
     });
   });
 
-  // What a tier saves against buying its strategies one by one (row E803): the one-by-one total, struck through, before
+  // What a tier saves against buying its strategies one by one: the one-by-one total, struck through, before
   // the tier's price, and the monthly saving on its own line under them. Shown only when every strategy the tier
   // includes has a price and the tier costs less; never typed anywhere, so a new price changes it by itself.
   function dollars(n) {
@@ -528,8 +545,8 @@
     $('header', p.el).insertAdjacentHTML('afterend', '<p class="bx-save">Save ' + dollars(saved) + ' a month</p>');
   });
 
-  // Every named strategy's line shows in its tier card (row E752, 2026-11-20: every posted strategy on the page).
-  // Row E803: over the figures, their column names; under them, one line naming them a hypothetical backtest, with the
+  // Every named strategy's line shows in its tier card (2026-11-20: every posted strategy on the page).
+  // Over the figures, their column names; under them, one line naming them a hypothetical backtest, with the
   // dates the listed strategies' records cover (a range where their last days differ).
   function span(isos) {
     var u = isos.filter(function (v, i) { return isos.indexOf(v) === i; }).sort();
@@ -538,9 +555,19 @@
     if (a[0] === b[0] && a[1] === b[1]) return MON[Number(a[1]) - 1] + ' ' + Number(a[2]) + '\u2013' + Number(b[2]) + ', ' + a[0];
     return day(u[0]) + ' \u2013 ' + day(u[u.length - 1]);
   }
+  // The last days of several records, in words, for a line that also names their first day. One date: '' (the caller
+  // keeps its plain "from X to Y"). Two dates in one month: "Dec 17 or 18, 2026". Otherwise the first and the last:
+  // "Nov 26 to Dec 18, 2026", the year said once when both share it.
+  function endWords(isos) {
+    var u = isos.filter(function (v, i) { return isos.indexOf(v) === i; }).sort();
+    if (u.length < 2) return '';
+    var a = u[0].split('-'), b = u[u.length - 1].split('-');
+    if (u.length === 2 && a[0] === b[0] && a[1] === b[1]) return MON[Number(a[1]) - 1] + ' ' + Number(a[2]) + ' or ' + Number(b[2]) + ', ' + a[0];
+    return (a[0] === b[0] ? MON[Number(a[1]) - 1] + ' ' + Number(a[2]) : day(u[0])) + (u.length === 2 ? ' or ' : ' to ') + day(u[u.length - 1]);
+  }
   // The column names stand in every instrument group (FIG_HEAD) and the dates under the list; a card with a coming-soon strategy says under its list what
-  // the asterisk means (2026-12-20, the owner's ask), before the dates.
-  // In a narrow list the lines leave out their "/mo" (bots.css). Row E827 item 16: its price column's head reads "Price",
+  // the asterisk means (2026-12-20), before the dates.
+  // In a narrow list the lines leave out their "/mo" (bots.css). Its price column's head reads "Price",
   // as on desktop; "$/mo" beside the performance figures read as monthly profit.
   $$('[data-tier-list]').forEach(function (ul) {
     var links = $$('.bx-slink', ul);
@@ -553,14 +580,19 @@
     var last = ul;
     if ($('.bx-star', ul)) { ul.insertAdjacentHTML('afterend', '<p class="bx-starnote" aria-hidden="true"><span class="bx-star">*</span> Coming soon</p>'); last = ul.nextElementSibling; }
     if (!fs.length) return;
-    var from = span(fs.map(function (f) { return f.window_from; })), to = span(fs.map(function (f) { return f.window_to; }));
+    var tos = fs.map(function (f) { return f.window_to; });
+    var from = span(fs.map(function (f) { return f.window_from; })), to = span(tos), ends = endWords(tos);
+    if (ends) {   // the listed strategies stop on different days: the first day, then the days they end on
+      last.insertAdjacentHTML('afterend', '<p class="bx-hypo">Hypothetical backtests from ' + from + ', ending ' + ends + '.</p>');
+      return;
+    }
     if (from.slice(-6) === to.slice(-6) && from.indexOf('\u2013') < 0) from = from.slice(0, -6);   // one year: said once, at the end
     last.insertAdjacentHTML('afterend', '<p class="bx-hypo">Hypothetical backtest, ' + from + ' to ' + to + '</p>');
   });
-  // Row E816: a plan line's name takes the size at which its card's widest name fits beside the figures: --pr-k is that
+  // A plan line's name takes the size at which its card's widest name fits beside the figures: --pr-k is that
   // name's width per pixel of font, and bots.css works the size out from the list's width. The lists' letter spacing
   // changes with their width, so a list is measured again whenever its width changes.
-  // Row E827: the widest name takes 97% of its column, not all of it: an exact fit came out a few hundredths of a pixel
+  // The widest name takes 97% of its column, not all of it: an exact fit came out a few hundredths of a pixel
   // over after rounding, and the name was cut.
   function fitRows(lists) {
     lists.forEach(function (st) {
@@ -591,15 +623,15 @@
     });
     rowLists.forEach(function (st) { rowRO.observe(st); });
   }
-  // The strategy cards. Row E763 (2026-11-21; the example card): one title line (the name, the market
+  // The strategy cards (2026-11-21): one title line (the name, the market
   // code in a small chip, the badge "Tier n" at the right), one line of figures, the equity chart from the record's own
-  // turning points with the total profit written on it; the max drawdown and the profit factor bottom left (row E760).
+  // turning points with the total profit written on it; the max drawdown and the profit factor bottom left.
   // Every name on the grid takes one size, 16px or, where the widest name does not fit at 16px, the size at which it does
   // (fitNames). A coming-soon card's mark sits on its chart, top left, the same place on each; its title says it to screen
   // readers.
-  function tierNo(s) { return plans[s.tier] ? plans[s.tier].name : gradeWords(s.tier); }   // row E811: the plan's name
+  function tierNo(s) { return plans[s.tier] ? plans[s.tier].name : gradeWords(s.tier); }   // the plan's name
   function marketCode(s) { return s.chip || String(s.market_line || '').split(' \u00b7 ')[0]; }
-  // Row E761 (2026-11-21): the grid runs by tier, tier 1 first, and within a tier by return on drawdown, highest
+  // 2026-11-21: the grid runs by tier, tier 1 first, and within a tier by return on drawdown, highest
   // first; a coming-soon build sits in its tier by the same rule. A card with no tier or no figures comes after the ones
   // that have them; ties keep the catalog's order. Only this grid is ordered so: the Library keeps its own order.
   function byTier(list) {
@@ -611,7 +643,7 @@
       return (rb - ra) || (db - da) || (a.i - b.i);
     }).map(function (x) { return x.s; });
   }
-  // Row E827: under each card's chart, one line naming it a hypothetical backtest, with that strategy's own dates from the
+  // Under each card's chart, one line naming it a hypothetical backtest, with that strategy's own dates from the
   // catalog's figures (the year said once when both dates share it). A strategy with no dates there gets no line.
   function cardHypo(s) {
     var f = FIGS[s.slug], iso = /^\d{4}-\d{2}-\d{2}$/;
@@ -621,12 +653,19 @@
     return '<p class="bx-strat-hypo">Hypothetical backtest · ' + esc(from) + ' to ' + esc(to) + '</p>';
   }
   var stratGrid = $('#strat-grid');
-  // Row E827: the line over the cards counts the cards' released strategies and coming-soon ones (catalog, at load)
+  // The line over the cards counts the cards' released strategies and coming-soon ones (catalog, at load)
   var stratSub = $('#strat-sub');
   if (stratGrid && stratSub) {
     var nLive = carded.filter(function (s) { return !isSoon(s); }).length, nSoon = carded.length - nLive;
-    stratSub.textContent = nLive + (nLive === 1 ? ' strategy is' : ' strategies are') + ' live now.' + (nSoon ? ' The ' + nSoon + ' marked Coming soon ' +
+    stratSub.textContent = nLive + (nLive === 1 ? ' strategy is' : ' strategies are') + ' released and on sale.' + (nSoon ? ' The ' + nSoon + ' marked Coming soon ' +
       (nSoon === 1 ? 'joins its plan when it is' : 'join their plan when they are') + ' released.' : '') + ' No release dates are promised.';
+    // The hero's count (index.html, #hero-count; its own words stand when this does not run): the released strategies and
+    // how many markets they trade, from the same list.
+    var heroCount = $('#hero-count'), mkts = {}, WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+    carded.forEach(function (s) { if (!isSoon(s) && marketCode(s)) mkts[marketCode(s)] = 1; });
+    var nMk = Object.keys(mkts).length;
+    if (heroCount && nLive && nMk) heroCount.textContent = nLive + (nLive === 1 ? ' released strategy' : ' released strategies') + ' across ' + (WORDS[nMk] || nMk) +
+      (nMk === 1 ? ' micro futures market' : ' micro futures markets');
   }
   if (stratGrid) {
     stratGrid.innerHTML = byTier(carded).map(function (s) {
@@ -640,7 +679,7 @@
         '</a>';
     }).join('');
   }
-  // Row E763: the names' one size. Each name's width per pixel of font is measured (it scales with the font), and the grid
+  // The names' one size. Each name's width per pixel of font is measured (it scales with the font), and the grid
   // gets the ratio of the widest and the room the code and the badge take; bots.css sizes every name from the card's width.
   function fitNames() {
     if (!stratGrid) return;
@@ -665,14 +704,14 @@
   var bar = $('#bar'), barPlan = $('#bar-plan'), barDetail = $('#bar-detail'), barPrice = $('#bar-price'), barBtn = $('#bar-btn'), barAlt = $('#bar-alt');
   var sheet = $('#sheet'), backdrop = $('#backdrop'), sheetK = $('#sheet-k'), sheetTitle = $('#sheet-title');
   var sheetBody = $('#sheet-body');
-  // Row E827: the view's heading is in the page only while the view is open, so the closed view leaves no empty heading in
+  // The view's heading is in the page only while the view is open, so the closed view leaves no empty heading in
   // the outline; the dialog is named by it only then. (A page that still has it in its markup works the same way.)
   if (!sheetTitle) {
     sheetTitle = document.createElement('h2');
     sheetTitle.className = 'bx-wm'; sheetTitle.id = 'sheet-title'; sheetTitle.tabIndex = -1;
   }
   var sheetIdBox = sheetK ? sheetK.parentNode : null;
-  // Row E827: while the view is open the page behind it is inert (its top bar, main part and footer); the selection bar
+  // While the view is open the page behind it is inert (its top bar, main part and footer); the selection bar
   // at the bottom, and the cart it opens, stay usable.
   var behind = [$('header.tbn'), $('main'), $('footer')].filter(Boolean);
   function setBehind(on) { behind.forEach(function (el) { if (on) el.setAttribute('inert', ''); else el.removeAttribute('inert'); }); }
@@ -681,7 +720,7 @@
   function load() {
     try {
       var s = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (s && plans[s.plan]) sel.plan = s.plan;
+      if (s && plans[s.plan] && !CLOSED[s.plan]) sel.plan = s.plan;
     } catch (e) { /* private mode: the page works without it */ }
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(sel)); } catch (e) { /* ignore */ } }
@@ -716,6 +755,7 @@
     var p = plans[sel.plan];
     Object.keys(plans).forEach(function (id) {
       var on = sel.plan === id, btn = $('.bx-choose', plans[id].el);
+      if (CLOSED[id]) return;   // a closed plan's button keeps "Not open yet"
       plans[id].el.classList.toggle('is-chosen', on);
       btn.textContent = on ? plans[id].name + ' chosen' : 'Choose ' + plans[id].name;
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -727,7 +767,7 @@
     if (!p) {
       barPrice.hidden = true;
       if (own) {
-        barPlan.innerHTML = 'Plan: ' + tierWith(own.id);   // row E827: "Plan: Supreme"
+        barPlan.innerHTML = 'Plan: ' + tierWith(own.id);   // "Plan: Supreme"
         barDetail.textContent = priceWords(own);
         setBtn('choose', 'Choose ' + own.name, '', own.id);
       } else {
@@ -755,13 +795,13 @@
       }
     }
     document.body.classList.toggle('bx-bar-two', two);   // two buttons: the bar takes a second row on narrow screens
-    if (window.AFT_CART) window.AFT_CART.bar(openSlug);   // row E806: the cart (cart.js) redraws this bar and the tier buttons
+    if (window.AFT_CART) window.AFT_CART.bar(openSlug);   // the cart (cart.js) redraws this bar and the tier buttons
   }
 
   function choose(plan) { sel.plan = plan; chosenAt = Date.now(); save(); render(); }
 
   $$('.bx-choose').forEach(function (b) {
-    b.addEventListener('click', function () { choose(b.dataset.choose); });
+    b.addEventListener('click', function () { if (!CLOSED[b.dataset.choose]) choose(b.dataset.choose); });
   });
 
   barBtn.addEventListener('click', function (e) {
@@ -836,7 +876,7 @@
     sheet.removeAttribute('aria-labelledby');
     document.body.classList.remove('noscroll');
     render();
-    // focus goes back to what opened the view; a view opened straight from a link goes back to its strategy's card (row E827)
+    // focus goes back to what opened the view; a view opened straight from a link goes back to its strategy's card
     var back = lastTrigger && document.contains(lastTrigger) ? lastTrigger : $('#strat-grid .bx-strat[data-slug="' + was + '"]');
     if (back) back.focus({ preventScroll: true });
     lastTrigger = null;
@@ -863,7 +903,7 @@
     if (Object.prototype.hasOwnProperty.call(names, s)) { lastTrigger = a; if (!openSlug) cameFromPage = true; }
   });
   window.addEventListener('hashchange', route);
-  // Row E827: a link to an FAQ item (the plans' "What you need" goes to #faq-need) opens the item as it scrolls to it
+  // A link to an FAQ item (the plans' "What you need" goes to #faq-need) opens the item as it scrolls to it
   function openFaq(id) { var d = id && document.getElementById(id); if (d && d.tagName === 'DETAILS') d.open = true; }
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href^="#faq-"]');
@@ -875,7 +915,7 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && openSlug) closeSheet();
   });
-  // Row E827: while the view is open, Tab goes through the view's own controls and then the bar's, and from the bar's last
+  // While the view is open, Tab goes through the view's own controls and then the bar's, and from the bar's last
   // back to the view's first; Shift+Tab the other way. The open cart keeps focus inside itself (cart.js).
   var TABS = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),summary,iframe,[tabindex]:not([tabindex="-1"])';
   function viewStops() {
@@ -923,18 +963,25 @@
     return '<div class="bx-kpi"><dt>' + esc(label) + '</dt><dd class="' + (cls || '') + '">' + esc(value) + '</dd></div>';
   }
   function has(v) { return v !== undefined && v !== null && v !== ''; }
+  // The full hypothetical-performance statement, word for word as in each page's own block (.bx-hypo-full, #hypo). An open
+  // record carries it right after its first screen, here and in the Strategy Library's card (strategies.js).
+  var HYPO_FULL = '<p class="bx-hypo-full">Hypothetical performance. These results are based on simulated or hypothetical performance results that have certain inherent limitations. ' +
+    'Unlike the results shown in an actual performance record, these results do not represent actual trading. Also, because these trades have not actually been executed, ' +
+    'these results may have under- or over-compensated for the impact, if any, of certain market factors, such as lack of liquidity. Simulated or hypothetical trading ' +
+    'programs in general are also subject to the fact that they are designed with the benefit of hindsight. No representation is being made that any account will or is ' +
+    'likely to achieve profits or losses similar to these being shown.</p>';
 
   function renderPanel(d) {
     var w = d.what || {};
     var own = shown.filter(function (x) { return x.slug === d.slug; })[0] || {};
-    var ownPrice = typeof own.price === 'number' && own.price > 0 ? (trialWords(own.price) || dollars(own.price) + ' a month') : 'Price at release';   // row E832: with its trial
+    var ownPrice = typeof own.price === 'number' && own.price > 0 ? (trialWords(own.price) || dollars(own.price) + ' a month') : 'Price at release';   // with its trial
     var tvOk = function (u) { return typeof u === 'string' && /^https:\/\/([a-z]+\.)?tradingview\.com\//.test(u); };
-    var tvUrl = d.proof && has(d.proof.tradingview_url) ? d.proof.tradingview_url : own.tv_url;   // row E827
+    var tvUrl = d.proof && has(d.proof.tradingview_url) ? d.proof.tradingview_url : own.tv_url;
     sheetK.innerHTML = (w.market_line ? esc(w.market_line) + ' · ' : '') + tierBadge(tiers[d.slug]);
 
     var what = '<section class="bx-part"><h3>The strategy</h3>' +
       dl([['Market', has(w.market_line) && esc(w.market_line)], ['Chart', has(w.timeframe) && esc(w.timeframe)],
-        ['Plan', tierWith(tiers[d.slug])], ['On its own', isSoon(own) ? 'Coming soon' : esc(ownPrice)]].concat(facts(own).map(function (x) { return [x.k, esc(x.v)]; }))) + '</section>';   // rows E758, E832: a coming-soon build is not sold on its own: "Coming soon" in place of a price
+        ['Plan', tierWith(tiers[d.slug])], ['On its own', isSoon(own) ? 'Coming soon' : esc(ownPrice)]].concat(facts(own).map(function (x) { return [x.k, esc(x.v)]; }))) + '</section>';   // a coming-soon build is not sold on its own: "Coming soon" in place of a price
 
     if (d.status !== 'figures') {
       sheetBody.innerHTML = '<div class="bx-nofig">' +
@@ -974,7 +1021,7 @@
       }).join('') + '</ul></div>' : '') +
       '</div>';
 
-    // Under the Monthly P&L list: the two latest months by day, the latest on top (rows E732, E735). The first screen above keeps its height.
+    // Under the Monthly P&L list: the two latest months by day, the latest on top. The first screen above keeps its height.
     var cals = dailyCals(d, 'bxs');
     var daily = cals ? '<div class="bx-daily"><h3 class="bx-mo-h">Daily P&amp;L</h3>' + cals +
       '<p class="bx-cap bx-daily-n">Each day is the total of the trades closed that day. K is thousands.</p></div>' : '';
@@ -995,12 +1042,12 @@
         (wo && wo.note ? '<p class="bx-note">' + esc(wo.note) + '</p>' : '') + '</section>' +
       '<section class="bx-part"><h3>The proof</h3>' + dl([
         ['Test run', has(p.run_date) && esc(day(p.run_date))],
-        // row E827: the data file's link, else the catalog's tv_url; released strategies only, in a new tab
+        // the data file's link, else the catalog's tv_url; released strategies only, in a new tab
         ['TradingView page', !soon[d.slug] && tvOk(tvUrl) && '<a href="' + esc(tvUrl) + '" rel="noopener" target="_blank">Open the strategy on TradingView</a>']
       ]) + '</section>' +
       '</div>';
 
-    sheetBody.innerHTML = first + daily + calcLink(d) + more;
+    sheetBody.innerHTML = first + HYPO_FULL + daily + calcLink(d) + more;
     if (hasCurve) {
       var box = $('#bx-chart');
       drawChart(box, d.equity);
@@ -1079,20 +1126,20 @@
     box.dataset.w = w; box.dataset.h = hgt;
   }
 
-  // A card's quick highlights (2026-11-18, row E702): the record's own display figures, as the Strategy Library
+  // A card's quick highlights (2026-11-18): the record's own display figures, as the Strategy Library
   // table prints them, label over figure. The card carries no label words; the sheet and the Strategy Library keep them.
   function highlights(d) {
     if (d.status !== 'figures' || !d.figures || !d.figures.display) return '';
     var f = d.figures, show = f.display;
-    // Row E763: three figures in one line; the total profit is written on the chart (spark).
-    var ret = retPct(f.net_profit_usd, f.max_drawdown_usd);   // row E815: return on drawdown as a percentage
+    // Three figures in one line; the total profit is written on the chart (spark).
+    var ret = retPct(f.net_profit_usd, f.max_drawdown_usd);   // return on drawdown as a percentage
     return [['Return on drawdown', ret && ret.t, ''], ['Avg monthly profit', show.monthly_profit, tone(f.monthly_profit_usd)],
             ['Win rate', show.win_rate, '']].filter(function (h) { return h[1]; }).map(function (h) {
       return '<div class="bx-hl-i"><dt>' + esc(h[0]) + '</dt><dd' + (h[2] ? ' class="' + h[2] + '"' : '') + '>' + esc(h[1]) + '</dd></div>';
     }).join('');
   }
 
-  // Row E760: a card's bottom-left pair, labelled, as the record prints them; a strategy without figures shows none.
+  // A card's bottom-left pair, labelled, as the record prints them; a strategy without figures shows none.
   function risk(d) {
     if (d.status !== 'figures' || !d.figures || !d.figures.display) return '';
     var show = d.figures.display;
@@ -1101,7 +1148,7 @@
     }).join('');
   }
 
-  // Row E763: a card's equity chart, as the director's example card draws it. The line runs through every turning point
+  // A card's equity chart. The line runs through every turning point
   // inside every day (the record's day_paths, each day's path added to the close before it); where a record's paths do not
   // match its days, the daily closes alone. Faint dollar gridlines labelled on the right ($0 dashed), month names along the
   // bottom, a dot at the last point, a soft green fill. It is drawn at the box's own width and 230/600 of it high, so it is
@@ -1211,17 +1258,18 @@
   });
 
 
-  /* ---------- the page opens on results (2026-12-20, the owner's ask) ---------- */
+  /* ---------- the page opens on results (2026-12-20) ---------- */
   // Two boards from the catalog's leaders (data/catalog.js; the records tool writes them by the leaderboard's own rule):
   // the newest week in the records and the last full month, three lines each. A line is the strategy's name in its
   // lettering, its return on drawdown for the period (the period's profit over the record's max drawdown, printed as
   // the leaderboard prints it) and the period's profit; it opens the strategy. A week's line whose record stops before
-  // the week's Friday says so. The labels follow the calendar in New York: "This week" until the Sunday after the
-  // week's Friday, then "Latest week"; "Last month" while the board's month is the month before this one. Nothing is
-  // typed here; a board with no line is taken away, and with no board the section is.
-  // Under each name stands its instrument's code in small letters, in the instrument's colour (2026-12-20, the
-  // owner's ask); a week's line that stops early says so beside it.
-  // Each line also carries three figures of the strategy's full backtest (2026-12-20, the owner's ask): its max
+  // the week's Friday says so. Both labels begin with "Backtest", so neither board reads as a live feed: the week's is
+  // "Backtest · latest week"; the month's follows the calendar in New York, "Backtest · last month" while the board's
+  // month is the month before this one, else "Backtest · latest full month". Nothing is typed here; a board with no
+  // line is taken away, and with no board the section is.
+  // Under each name stands its instrument's code in small letters, in the instrument's colour (2026-12-20);
+  // a week's line that stops early says so beside it.
+  // Each line also carries three figures of the strategy's full backtest (2026-12-20): its max
   // drawdown, its win rate and its profit factor, as the strategy's own card prints them; a dash for one the record
   // does not hold. bots.css sets them by the board's width: a labelled line of their own on a narrow board, a column
   // each under the board's row of column labels (index.html, .bx-tb-c) on a wide one. The note under the boards says
@@ -1280,11 +1328,11 @@
       shown++;
       $('.bx-tb-l', el).innerHTML = html;
       if (kind === 'week') {
-        k.textContent = today && today >= addDays(b.from, -1) && today <= addDays(b.to, 2) ? 'This week' : 'Latest week';
+        k.textContent = 'Backtest \u00b7 latest week';
         d.textContent = daySpan(b.from, b.to);
       } else {
         var before = today ? addDays(today.slice(0, 8) + '01', -1).slice(0, 7) : '';
-        k.textContent = b.month === before ? 'Last month' : 'Latest full month';
+        k.textContent = b.month === before ? 'Backtest \u00b7 last month' : 'Backtest \u00b7 latest full month';
         d.textContent = MONTHS[Number(b.month.slice(5)) - 1] + ' ' + b.month.slice(0, 4);
       }
     });
@@ -1294,10 +1342,10 @@
 
 
   /* ---------- start ---------- */
-  // Row E802: a name's lightning runs only while the name is on screen; off screen it never strikes (bots.css, .is-off).
+  // A name's lightning runs only while the name is on screen; off screen it never strikes (bots.css, .is-off).
   // Names drawn later (the Strategy Library's list, the open strategy's title) are picked up as they arrive.
   if ('IntersectionObserver' in window && 'MutationObserver' in window) {
-    // Row E810: each lit name that comes on screen takes the least-used of thirteen moments 0.6 s apart in the 7.8 s strike
+    // Each lit name that comes on screen takes the least-used of thirteen moments 0.6 s apart in the 7.8 s strike
     // loop (bots.css), in a scattered order, set against the page clock; so no two names on screen strike together.
     var BOLT_AT = [0, 5, 10, 2, 7, 12, 4, 9, 1, 6, 11, 3, 8], boltUse = {};
     var boltIO = new IntersectionObserver(function (es) { es.forEach(function (e) {
@@ -1313,7 +1361,7 @@
     watchBolts();
     new MutationObserver(watchBolts).observe(document.body, { childList: true, subtree: true });
   }
-  // Option B (row E802, bots.css): with the class bx-ult-holo on the page root, the foil's rainbow edge shifts a little
+  // Option B (bots.css): with the class bx-ult-holo on the page root, the foil's rainbow edge shifts a little
   // with the pointer on a desktop. Off by default; nothing runs without the class, a fine pointer and motion allowed.
   (function () {
     var root = document.documentElement, fine = window.matchMedia && matchMedia('(pointer: fine)'), still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
@@ -1332,7 +1380,7 @@
   })();
   window.AFT_BOTS = { named: named, listed: listed, isSoon: isSoon, soonTag: soonTag, plans: plans, ladder: ladder, nameSpan: nameSpan, grade: grade, finish: finish, esc: esc,
     usd: usd, day: day, tone: tone, dollars: dollars, retPct: retPct, priceWords: priceWords, dayWords: dayWords, monthItem: monthItem, dailyCals: dailyCals,
-    calcLink: calcLink, span: span, pf2: pf2, trialDays: TRIAL, trialWords: trialWords, facts: facts };   // row E832: the trial (bots-config.js trialDays)
+    calcLink: calcLink, span: span, endWords: endWords, hypoFull: HYPO_FULL, pf2: pf2, trialDays: TRIAL, trialWords: trialWords, facts: facts };   // the trial (bots-config.js trialDays)
   load();
   render();
   if (stratGrid) slugs.forEach(function (slug) {
