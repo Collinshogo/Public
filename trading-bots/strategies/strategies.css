@@ -184,3 +184,21 @@ span.bx-r-btn{color:var(--dim);cursor:default}
   .bx-h-more{flex-wrap:wrap}
   .bx-r-chev{font-size:16px}
 }
+
+/* 2026-12-22: low drawdown mode (Collin: a selection on the Strategy Library, pitched to prop firm traders).
+   The block sits between the search row and the filters; the switch swaps every figure for the low drawdown record. */
+.bx-ld{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:center;margin:14px 0 0;padding:12px 14px;border:1px solid var(--line2);border-radius:10px;background:var(--panel)}
+.bx-ld[hidden]{display:none}
+.bx-ld-pitch{margin:0;color:var(--text);font-size:15px;line-height:1.45}
+.bx-ld-pitch strong{color:var(--bright)}
+.bx-ld-sw{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;color:var(--bright);font-size:16px;font-weight:600;justify-self:start}
+.bx-ld-sw input{position:absolute;opacity:0;width:1px;height:1px}
+.bx-ld-track{position:relative;flex:none;width:46px;height:26px;border-radius:999px;background:var(--line2);transition:background .15s}
+.bx-ld-track::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
+.bx-ld-sw input:checked+.bx-ld-track{background:#2fbf71}
+.bx-ld-sw input:checked+.bx-ld-track::after{transform:translateX(20px)}
+.bx-ld-sw input:focus-visible+.bx-ld-track{outline:2px solid var(--bright);outline-offset:2px}
+.bx-ld-on .bx-ld{border-color:#2fbf71}
+.bx-c-ld{margin:0 0 12px;padding:8px 10px;border-left:3px solid #2fbf71;background:rgba(47,191,113,.08);color:var(--text);font-size:14.5px}
+@media(prefers-reduced-motion:reduce){.bx-ld-track,.bx-ld-track::after{transition:none}}
+@media(min-width:900px){.bx-ld{grid-template-columns:minmax(0,1fr) auto;gap:18px}.bx-ld-sw{justify-self:end}}

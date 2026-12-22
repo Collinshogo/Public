@@ -10,6 +10,10 @@
   var A = window.AFT_BOTS;
   if (!A) return;
   var FIG = (window.AFT_BOTS_CATALOG || {}).figures || {};
+  // 2026-12-22: the low drawdown mode records (data/lowdd.js), second records beside the standard ones. With the switch on
+  // every figure, filter, sort and card reads them, and a strategy without one is not listed.
+  var LD = (window.AFT_BOTS_LOWDD || {}).figures || {};
+  var HAS_LD = Object.keys(LD).length > 0;
   var LINKS = (window.AFT_BOTS_CONFIG || {}).strategyCheckout || {};
   var DATA = document.body.dataset.dataBase || '../data/';
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -67,8 +71,10 @@
     return g;
   }
   var all = A.listed.map(function (s) {
-    return { s: s, f: withReturn(FIG[s.slug]), g: A.grade(s.tier), price: !A.isSoon(s) && num(s.price) !== null && s.price > 0 ? s.price : null };   // row E758: no price of its own for a coming-soon build
+    return { s: s, fs: withReturn(FIG[s.slug]), fl: withReturn(LD[s.slug]), g: A.grade(s.tier), price: !A.isSoon(s) && num(s.price) !== null && s.price > 0 ? s.price : null };   // row E758: no price of its own for a coming-soon build
   });
+  // r.f is the record the view shows: the standard one, or the low drawdown one while the switch is on (setMode).
+  function setMode() { all.forEach(function (r) { r.f = st.ld ? r.fl : r.fs; }); }
   var bySlug = {};
   all.forEach(function (r) { bySlug[r.s.slug] = r; });
   var NOT_SET = 'none';
@@ -76,7 +82,7 @@
   var markets = all.map(function (r) { return r.s.chip; }).filter(function (m, i, l) { return m && l.indexOf(m) === i; }).sort();
 
   /* ---------- the view: read from the address, written back to it ---------- */
-  var st = { q: '', market: '', grade: '', sort: 'tier', dir: 'asc', r: {}, open: '' };
+  var st = { q: '', market: '', grade: '', sort: 'tier', dir: 'asc', r: {}, open: '', ld: false };
   function hashSlug() {
     var h = '';
     try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { /* ignore */ }
@@ -85,6 +91,7 @@
   function fromAddress() {
     var u = new URLSearchParams(location.search);
     st.q = u.get('q') || '';
+    st.ld = HAS_LD && u.get('mode') === 'low';
     st.market = markets.indexOf(u.get('market')) >= 0 ? u.get('market') : '';
     var g = u.get('grade') || '';
     st.grade = (g === NOT_SET && anyUnset) || (/^[1-9]$/.test(g) && Number(g) <= A.ladder.length) ? g : '';
@@ -100,6 +107,7 @@
   // replaceState fires no hashchange, so bots.js does not react to the #slug written here.
   function toAddress() {
     var u = new URLSearchParams();
+    if (st.ld) u.set('mode', 'low');
     if (st.q) u.set('q', st.q);
     if (st.market) u.set('market', st.market);
     if (st.grade) u.set('grade', st.grade);
@@ -133,6 +141,7 @@
 
   function toPanel() {
     $('#q').value = st.q;
+    $('#ld').checked = st.ld;
     $('#f-market').value = st.market;
     $('#f-grade').value = st.grade;
     Object.keys(st.r).forEach(function (k) { $('#f-' + k).value = st.r[k]; });
@@ -156,6 +165,7 @@
     return [v, v];
   }
   function passes(r) {
+    if (st.ld && !r.fl) return false;
     if (st.q) {
       var hay = (r.s.name + ' ' + (r.s.chip || '') + ' ' + (r.s.market_line || '')).toLowerCase();
       if (hay.indexOf(st.q.trim().toLowerCase()) < 0) return false;
@@ -226,17 +236,23 @@
   $('#freq-note').textContent = FREQ.note;
   // The date line above the table (row E827): the strategies' first days, their last days (a range where they differ) and
   // the latest test run, all from the catalog's figures; the year is said once when every date shares it.
+  // 2026-12-22: the dates of the records the view shows (the low drawdown ones while the switch is on)
   function isos(key) {
-    return Object.keys(FIG).map(function (k) { return FIG[k] && FIG[k][key]; })
+    var src = st.ld ? LD : FIG;
+    return Object.keys(src).map(function (k) { return src[k] && src[k][key]; })
       .filter(function (d) { return typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d); });
   }
-  var froms = isos('window_from'), tos = isos('window_to'), runs = isos('run_date').sort();
-  if (froms.length && tos.length) {
-    var wFrom = A.span(froms), wTo = A.span(tos);
-    if (wFrom.slice(-6) === wTo.slice(-6) && wFrom.indexOf('–') < 0) wFrom = wFrom.slice(0, -6);
-    $('#as-of-win').textContent = ', ' + wFrom + ' to ' + wTo;
+  function asOf() {
+    var froms = isos('window_from'), tos = isos('window_to'), runs = isos('run_date').sort();
+    $('#as-of-win').textContent = '';
+    $('#as-of-upd').textContent = '';
+    if (froms.length && tos.length) {
+      var wFrom = A.span(froms), wTo = A.span(tos);
+      if (wFrom.slice(-6) === wTo.slice(-6) && wFrom.indexOf('–') < 0) wFrom = wFrom.slice(0, -6);
+      $('#as-of-win').textContent = ', ' + wFrom + ' to ' + wTo;
+    }
+    if (runs.length) $('#as-of-upd').textContent = ' Last test run ' + A.day(runs[runs.length - 1]) + '.';
   }
-  if (runs.length) $('#as-of-upd').textContent = ' Last test run ' + A.day(runs[runs.length - 1]) + '.';
   function headState() {
     $$('#t-head th').forEach(function (th) {
       var on = th.dataset.k === st.sort;
@@ -252,6 +268,10 @@
     });
   }
   function draw() {
+    setMode();
+    document.body.classList.toggle('bx-ld-on', st.ld);
+    $('#ld-note').hidden = !st.ld;
+    asOf();
     var list = all.filter(passes).sort(order);
     if (st.open && !list.some(function (r) { return r.s.slug === st.open; })) st.open = '';
     $('#rows').innerHTML = list.map(rowHtml).join('');
@@ -261,12 +281,14 @@
     $('#empty').hidden = !!list.length;
     $('#dash-note').hidden = !list.some(function (r) { return !r.f || (r.price === null && !A.isSoon(r.s)); });
     // Row E754: the count says how many are coming soon, so no number reads as strategies available today.
-    var soonAll = all.filter(function (r) { return A.isSoon(r.s); }).length, soonIn = list.filter(function (r) { return A.isSoon(r.s); }).length;
+    var pool = st.ld ? all.filter(function (r) { return r.fl; }) : all;
+    var soonAll = pool.filter(function (r) { return A.isSoon(r.s); }).length, soonIn = list.filter(function (r) { return A.isSoon(r.s); }).length;
     function strats(n) { return n + (n === 1 ? ' strategy' : ' strategies'); }
-    $('#count').textContent = !soonAll
-      ? (list.length === all.length ? strats(all.length) : 'Showing ' + list.length + ' of ' + strats(all.length))
-      : (list.length === all.length ? strats(all.length - soonAll) + ' and ' + soonAll + ' coming soon'
-        : 'Showing ' + list.length + ' of ' + all.length + ': ' + strats(list.length - soonIn) + ' and ' + soonIn + ' coming soon');
+    $('#count').textContent = (!soonAll
+      ? (list.length === pool.length ? strats(pool.length) : 'Showing ' + list.length + ' of ' + strats(pool.length))
+      : (list.length === pool.length ? strats(pool.length - soonAll) + ' and ' + soonAll + ' coming soon'
+        : 'Showing ' + list.length + ' of ' + pool.length + ': ' + strats(list.length - soonIn) + ' and ' + soonIn + ' coming soon')) +
+      (st.ld ? ' in low drawdown mode' : '');
     var n = active(), badge = $('#f-n');
     badge.hidden = !n;
     badge.textContent = n ? String(n) : '';
@@ -280,11 +302,12 @@
   var docs = {};
   var chartWatch = window.ResizeObserver ? new ResizeObserver(redraw) : null;
   function getDoc(slug) {
-    if (docs[slug]) return Promise.resolve(docs[slug]);
-    return fetch(DATA + slug + '.json').then(function (r) {
+    var key = (st.ld ? 'lowdd/' : '') + slug;
+    if (docs[key]) return Promise.resolve(docs[key]);
+    return fetch(DATA + key + '.json').then(function (r) {
       if (!r.ok) throw new Error('data file ' + r.status);
       return r.json();
-    }).then(function (d) { docs[slug] = d; return d; });
+    }).then(function (d) { docs[key] = d; return d; });
   }
   function buyHtml(r) {
     if (A.isSoon(r.s)) return '';   // row E754: a coming-soon strategy has no buy button and no "Opening soon"
@@ -299,8 +322,9 @@
     var f = A.facts ? A.facts(s) : [];
     return f.length ? '<ul class="bx-c-facts">' + f.map(function (x) { return '<li>' + esc(x.line) + '</li>'; }).join('') + '</ul>' : '';
   }
+  var LD_LINE = 'Low drawdown mode: this is the backtest with the setting \u201cRun in low drawdown mode\u201d on. Tick it at the top of the strategy\u2019s settings before you create the alert.';
   function cardHtml(r) {
-    return '<div class="bx-c-rec">' + (r.f ? '<p class="bx-note">Loading…</p>' : '<p class="bx-c-none">No figures published yet</p>') + '</div>' +
+    return (st.ld ? '<p class="bx-c-ld">' + esc(LD_LINE) + '</p>' : '') + '<div class="bx-c-rec">' + (r.f ? '<p class="bx-note">Loading…</p>' : '<p class="bx-c-none">No figures published yet</p>') + '</div>' +
       '<p class="bx-c-hyp">' + esc(HYPOTHETICAL) + '</p>' + factsHtml(r.s) +
       (A.isSoon(r.s) ? '' : (A.trialWords && A.trialWords(r.price) ? '<p class="bx-c-trial">' + esc(A.trialWords(r.price)) + '</p>' : '') +   // row E832: its trial, over its button
         '<div class="bx-c-buy">' + buyHtml(r) + '</div>');
@@ -312,7 +336,8 @@
   function recordHtml(d) {
     var t = d.test, f = d.figures, show = f.display;
     var windowWords = A.day(t.window_from) + ' to ' + A.day(t.window_to);
-    var hasCurve = d.equity && d.equity.length, hasMonths = d.months && d.months.length;
+    // Low drawdown mode shows the figures without the equity curve (Collin 2026-12-22: "just show the stats, not the equity curve").
+    var hasCurve = !st.ld && d.equity && d.equity.length, hasMonths = d.months && d.months.length;
     var kpiLen = Math.max(show.net_profit.length, show.max_drawdown_usd.length);
     var moWords = hasMonths ? d.months.map(function (m) { return A.usd(m.pnl_usd, true); }) : [];
     var moLen = moWords.reduce(function (a, s) { return Math.max(a, s.length); }, 0);
@@ -328,7 +353,7 @@
       ? '<p class="bx-cap">' + esc(f.trades.toLocaleString('en-US') + ' trades over ' + f.trading_days.toLocaleString('en-US') + ' trading days') + '</p>' : '';
     return '<div class="bx-first">' +
       (hasCurve ? '<div class="bx-chart"></div>'
-        : (d.overview_image ? '<div class="bx-chart is-image"><img src="' + esc(DATA) + esc(d.overview_image) + '" alt="The Strategy Tester overview for ' + esc(d.name) + ': a hypothetical backtest, ' + esc(windowWords) + '"></div>' : '')) +
+        : (d.overview_image && !st.ld ? '<div class="bx-chart is-image"><img src="' + esc(DATA) + esc(d.overview_image) + '" alt="The Strategy Tester overview for ' + esc(d.name) + ': a hypothetical backtest, ' + esc(windowWords) + '"></div>' : '')) +
       '<dl class="bx-kpis' + (kpiLen >= 15 ? ' is-long is-xlong' : (kpiLen >= 12 ? ' is-long' : '')) + '">' +
         kpi('Total profit', show.net_profit, A.tone(f.net_profit_usd)) +
         kpi('Win rate', show.win_rate) +
@@ -426,7 +451,7 @@
     box.dataset.w = w; box.dataset.h = hgt;
   }
   function redraw() {
-    var box = $('.bx-card .bx-chart:not(.is-image)'), d = docs[st.open];
+    var box = $('.bx-card .bx-chart:not(.is-image)'), d = docs[(st.ld ? 'lowdd/' : '') + st.open];
     if (!box || !d || !d.equity) return;
     if (Number(box.dataset.w) === Math.max(220, Math.round(box.clientWidth - 20)) && Number(box.dataset.h) === Math.max(120, Math.round(box.clientHeight - 12))) return;
     drawChart(box, d.equity);
@@ -439,6 +464,8 @@
     toPanel();
   }
   $('#q').addEventListener('input', function () { st.q = this.value; changed(); });
+  $('#ld-box').hidden = !HAS_LD;
+  $('#ld').addEventListener('change', function () { st.ld = this.checked; changed(); });
   $('#f-market').addEventListener('change', function () { st.market = this.value; changed(); });
   $('#f-grade').addEventListener('change', function () { st.grade = this.value; changed(); });
   fromAddress();
@@ -506,7 +533,7 @@
     tierPick = '';
     if (!slug) return;
     if (sheet && !sheet.hidden) $('#sheet-close').click();
-    if (!passes(bySlug[slug])) clearFilters();
+    if (!passes(bySlug[slug])) { clearFilters(); if (!passes(bySlug[slug])) { st.ld = false; toPanel(); } }
     st.open = slug;
     changed();
     var th = $('#rows tr[data-slug="' + slug + '"] .bx-c-name');
@@ -561,6 +588,7 @@
   }
 
   /* ---------- start ---------- */
+  setMode();
   toPanel();
   draw();
   takeHash();

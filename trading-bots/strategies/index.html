@@ -75,6 +75,13 @@
       <p class="bx-count" id="count" aria-live="polite"></p>
     </div>
 
+    <!-- 2026-12-22 (Collin: a selection on the Strategy Library to turn on low drawdown mode, for prop firm traders):
+         strategies.js shows this block when data/lowdd.js holds records, and swaps every figure for the low drawdown record -->
+    <div class="bx-ld" id="ld-box" hidden>
+      <p class="bx-ld-pitch"><strong>Trading a prop firm account?</strong> Check out low drawdown mode: each strategy's backtest with its setting “Run in low drawdown mode” on.</p>
+      <label class="bx-ld-sw"><input type="checkbox" id="ld" role="switch"><span class="bx-ld-track" aria-hidden="true"></span><span class="bx-ld-t">Low drawdown mode</span></label>
+    </div>
+
     <div class="bx-fback" id="f-back" hidden></div>
     <div class="bx-filters" id="filters" role="group" aria-labelledby="f-title">
       <div class="bx-f-head">
@@ -101,6 +108,7 @@
     <div class="bx-t-notes" id="table-notes">
       <p id="hyp-note">Every figure in this table is a hypothetical backtest. A backtest does not represent actual trading. Each strategy's test dates and starting balance are on its card. Monthly profit is the total profit divided by the calendar months in the test, with the current month counted as a whole month.</p>
       <p id="freq-note"></p>
+      <p id="ld-note" hidden>Low drawdown mode: each figure is the strategy's own backtest with the setting “Run in low drawdown mode” on, the same dates and costs as its standard record. A strategy without a low drawdown record is not listed in this mode.</p>
       <p id="dash-note" hidden>A dash means the figure is not published yet.</p>
     </div>
     <div class="bx-empty" id="empty" hidden>
@@ -162,6 +170,7 @@
 </aside>
 
 <script src="../bots-config.js"></script>
+<script src="../data/lowdd.js"></script>
 <script src="../data/catalog.js"></script>
 <script src="../bots.js"></script>
 <script src="strategies.js"></script>
