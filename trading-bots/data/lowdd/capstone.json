@@ -16,14 +16,14 @@
   "tester": "TradingView Strategy Tester",
   "window_from": "2026-01-01",
   "window_to": "2026-12-18",
-  "run_date": "2026-12-22",
+  "run_date": "2026-12-23",
   "symbol": "CME_MINI:MNQ1!",
   "timeframe": "1 minute",
   "start_capital_usd": 25000.0,
   "commission": "$0.75 per contract",
   "slippage": "2 ticks"
  },
- "record_line": "TradingView Strategy Tester · Jan 1, 2026 to Dec 18, 2026 · $25,000 start · commission $0.75 per contract · slippage 2 ticks · run Dec 22, 2026",
+ "record_line": "TradingView Strategy Tester · Jan 1, 2026 to Dec 18, 2026 · $25,000 start · commission $0.75 per contract · slippage 2 ticks · run Dec 23, 2026",
  "figures": {
   "net_profit_usd": 52343.5,
   "win_rate_pct": 63.72,
@@ -9866,12 +9866,12 @@
   ]
  ],
  "proof": {
-  "run_date": "2026-12-22",
+  "run_date": "2026-12-23",
   "tradingview_url": null
  },
  "source": {
   "generated_by": "aft_strategy_export.py",
-  "properties_sha256": "1525c3d2aeeb1d7dfffff28558246cd1bea8a4ed9ebe5c011c2099530ee18f3a",
+  "properties_sha256": "8c5184be59c01f1ec4a1380a5affc3cd25edf3f4a797f8dad950b968075ea5f4",
   "trade_list_sha256": "dd8ed18b1d7fe91544c4e6e9c541b0a9672b2874f264afa3ef34f429390c55be"
  },
  "mode": "low_drawdown"

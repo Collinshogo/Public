@@ -292,7 +292,7 @@ window.AFT_BOTS_CATALOG = {
       market_line: "MNQ · Micro Nasdaq",
       lettering: ["#eef7f3", "#6fd6b4", "#8ea0ff"],
       contains: ["slipstream", "lantern"],
-      also_holds: ["Bastion"]
+      also_holds: ["Bastion", "Spinnaker"]
     },
     {
       slug: "keystone",
@@ -305,7 +305,7 @@ window.AFT_BOTS_CATALOG = {
       chip: "MNQ",
       market_line: "MNQ · Micro Nasdaq",
       lettering: ["#f6f1e4", "#e2b866", "#8ea0ff"],
-      contains: ["meridian", "the-press", "slipstream", "aftershock"]
+      contains: ["meridian", "the-press", "aftershock", "slipstream", "beacon", "halyard"]
     },
     {
       slug: "sextant",
@@ -327,7 +327,8 @@ window.AFT_BOTS_CATALOG = {
       timeframe: "1-minute chart",
       tier: "supreme",
       grade: 2,
-      price: 697
+      price: 697,
+      inside: ["keystone"]
     },
     {
       slug: "beacon",
@@ -337,7 +338,8 @@ window.AFT_BOTS_CATALOG = {
       timeframe: "1-minute chart",
       tier: "supreme",
       grade: 2,
-      price: 697
+      price: 697,
+      inside: ["keystone"]
     },
     {
       slug: "outrigger",
@@ -1288,58 +1290,58 @@ window.AFT_BOTS_CATALOG.figures = {
   "label": "Hypothetical backtest",
   "window_from": "2026-01-01",
   "window_to": "2026-12-18",
-  "run_date": "2026-12-20",
+  "run_date": "2026-12-23",
   "start_capital_usd": 25000.0,
-  "net_profit_usd": 139810.0,
-  "profit_factor": 1.984,
-  "trades": 2157,
-  "win_rate_pct": 63.93,
-  "max_drawdown_usd": 1386.5,
-  "return_on_drawdown": 100.84,
-  "avg_trade_usd": 64.82,
-  "monthly_profit_usd": 11650.83,
+  "net_profit_usd": 203161.0,
+  "profit_factor": 1.99,
+  "trades": 3884,
+  "win_rate_pct": 64.03,
+  "max_drawdown_usd": 1592.25,
+  "return_on_drawdown": 127.59,
+  "avg_trade_usd": 52.31,
+  "monthly_profit_usd": 16930.08,
   "trading_days": 252,
-  "trade_frequency": 8.5595,
+  "trade_frequency": 15.4127,
   "display": {
-   "net_profit": "+$139,810.00",
-   "profit_factor": "1.984",
-   "trades": "2,157",
-   "win_rate": "63.93%",
-   "max_drawdown_usd": "$1,386.50",
-   "return_on_drawdown": "100.84",
-   "avg_trade": "+$64.82",
-   "monthly_profit": "+$11,650.83",
+   "net_profit": "+$203,161.00",
+   "profit_factor": "1.990",
+   "trades": "3,884",
+   "win_rate": "64.03%",
+   "max_drawdown_usd": "$1,592.25",
+   "return_on_drawdown": "127.59",
+   "avg_trade": "+$52.31",
+   "monthly_profit": "+$16,930.08",
    "trading_days": "252",
-   "trade_frequency": "9 per day"
+   "trade_frequency": "15 per day"
   }
  },
  "keystone": {
   "label": "Hypothetical backtest",
   "window_from": "2026-01-01",
   "window_to": "2026-12-18",
-  "run_date": "2026-12-20",
+  "run_date": "2026-12-23",
   "start_capital_usd": 25000.0,
-  "net_profit_usd": 152868.5,
-  "profit_factor": 2.532,
-  "trades": 1651,
-  "win_rate_pct": 62.63,
-  "max_drawdown_usd": 1407.25,
-  "return_on_drawdown": 108.63,
-  "avg_trade_usd": 92.59,
-  "monthly_profit_usd": 12739.04,
+  "net_profit_usd": 246006.0,
+  "profit_factor": 2.305,
+  "trades": 4466,
+  "win_rate_pct": 63.21,
+  "max_drawdown_usd": 1584.5,
+  "return_on_drawdown": 155.26,
+  "avg_trade_usd": 55.08,
+  "monthly_profit_usd": 20500.5,
   "trading_days": 252,
-  "trade_frequency": 6.5516,
+  "trade_frequency": 17.7222,
   "display": {
-   "net_profit": "+$152,868.50",
-   "profit_factor": "2.532",
-   "trades": "1,651",
-   "win_rate": "62.63%",
-   "max_drawdown_usd": "$1,407.25",
-   "return_on_drawdown": "108.63",
-   "avg_trade": "+$92.59",
-   "monthly_profit": "+$12,739.04",
+   "net_profit": "+$246,006.00",
+   "profit_factor": "2.305",
+   "trades": "4,466",
+   "win_rate": "63.21%",
+   "max_drawdown_usd": "$1,584.50",
+   "return_on_drawdown": "155.26",
+   "avg_trade": "+$55.08",
+   "monthly_profit": "+$20,500.50",
    "trading_days": "252",
-   "trade_frequency": "7 per day"
+   "trade_frequency": "18 per day"
   }
  },
  "sextant": {
@@ -2818,7 +2820,7 @@ window.AFT_BOTS_CATALOG.leaders = {
    },
    {
     "slug": "capstone",
-    "pnl_usd": 6542.0
+    "pnl_usd": 8301.5
    },
    {
     "slug": "causeway",
@@ -2846,6 +2848,11 @@ window.AFT_BOTS_CATALOG.leaders = {
     "trades": 291
    },
    {
+    "slug": "keystone",
+    "pnl_usd": 34264.5,
+    "trades": 422
+   },
+   {
     "slug": "moontide",
     "pnl_usd": 32373.75,
     "trades": 329
@@ -2854,11 +2861,6 @@ window.AFT_BOTS_CATALOG.leaders = {
     "slug": "night-watch",
     "pnl_usd": 29159.25,
     "trades": 276
-   },
-   {
-    "slug": "hemlock",
-    "pnl_usd": 25919.5,
-    "trades": 262
    }
   ]
  }

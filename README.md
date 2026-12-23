@@ -17,7 +17,7 @@ The bots' prices, trial length and FAQ are also stated in the JSON-LD in the `<h
 
 ## Cache token
 
-Every local stylesheet and script is linked with the same `?v=<n>` on every page (`?v=65` today), `/style.css`, `/config.js` and `/tracking.js` included, so a page read fresh never pairs a new file with an older cached one. On every push that changes a `.css` or `.js` file, or `trading-bots/data/catalog.js`, raise the number everywhere in one find-and-replace over the `.html` files, `?v=N` to `?v=N+1`, and where a script loads a file itself: the `V` constant at the top of `trading-bots/setup/guide-tools.js`, and the `V` constant beside `data()` in `trading-bots/cart.js`. The publisher does not raise it yet: after a publish that rewrites `catalog.js`, raise it by hand in the same commit.
+Every local stylesheet and script is linked with the same `?v=<n>` on every page (`?v=66` today), `/style.css`, `/config.js` and `/tracking.js` included, so a page read fresh never pairs a new file with an older cached one. On every push that changes a `.css` or `.js` file, or `trading-bots/data/catalog.js`, raise the number everywhere in one find-and-replace over the `.html` files, `?v=N` to `?v=N+1`, and where a script loads a file itself: the `V` constant at the top of `trading-bots/setup/guide-tools.js`, and the `V` constant beside `data()` in `trading-bots/cart.js`. The publisher does not raise it yet: after a publish that rewrites `catalog.js`, raise it by hand in the same commit.
 
 ## Shared footer and skip link
 
