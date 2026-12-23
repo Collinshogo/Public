@@ -24,8 +24,33 @@
 .tx-box ol{margin:8px 0 0;padding-left:22px}
 .tx-box li{margin:6px 0}
 .tx-cta{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0 0}
-/* The trial's terms under the steps, for a buyer whose 14 days just started */
-.tx-terms{margin:0 0 20px;color:var(--dim);font-size:15px;line-height:1.5}
+/* What the order was for, under the heading (the script prints it only when it is known) */
+.tx .tx-chose{margin:0 0 12px;color:var(--bright);font-size:17px;font-weight:500;overflow-wrap:anywhere}
+/* The steps: a number chip beside each, the chip of the bots page's "From checkout to your chart" cards. In #tx-ok each
+   step is a card of its own (chip, heading, text); in #tx-wire the four steps are lines in one box. */
+.tx-steps,.tx-box ol.tx-nums{list-style:none;margin:0;padding:0;counter-reset:tx}
+.tx-steps>li,.tx-nums>li{counter-increment:tx;display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px 14px;align-items:start}
+.tx-steps>li::before,.tx-nums>li::before{content:counter(tx);display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:rgba(225,25,30,.10);border:1px solid rgba(255,82,87,.4);color:#ff9a9d;font-family:var(--display);font-weight:600;font-size:15px}
+.tx-steps>li{margin:0 0 14px}
+.tx-steps>li>*{grid-column:2}
+.tx-steps>li>h2{align-self:center;margin:0}
+.tx-steps .tx-alt{font-size:15px}
+.tx-steps .tx-cta{margin-top:6px}
+.tx-box ol.tx-nums{margin-top:12px}
+.tx-nums>li{margin:10px 0}
+.tx-nums>li>span{padding-top:2px}
+.tx-box .tx-nums + .tx-cta{margin-top:16px}
+@media(max-width:559.98px){.tx-steps>li>p{grid-column:1/-1}}
+/* The one warning of a bank-transfer order, in amber */
+.callout.warn{border-left-color:var(--orange);background:rgba(245,158,11,.08);color:var(--bright)}
+.tx .callout.warn{margin:0 0 20px;padding:14px 18px;font-size:16px}
+/* The trial's own dates, on a return from a finished checkout; then the trial's terms, for a buyer whose 14 days just started */
+.tx-trial{margin:0 0 12px;color:var(--text);font-size:15px;line-height:1.5}
+.tx-terms{margin:0 0 12px;color:var(--dim);font-size:15px;line-height:1.5}
+.tx-links{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0 0 20px;font-size:15px}
+.tx-links a{padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+/* While a finished order shows, the top bar carries no cart (the script takes the class off for a checkout that did not go through) */
+body.tx-done .tbn .tbn-in.has-cart .tbn-cart{display:none}
 .tx-fine{margin:28px 0 0;color:var(--faint);font-size:14px}
 .tx [hidden]{display:none}
 @media(max-width:480px){.tx{padding-top:32px}.tx h1{font-size:32px}}
@@ -33,6 +58,7 @@
 @media(max-width:559.98px){.tx-box p a{padding-top:6px;padding-bottom:6px}}
 </style>
 <script src="/config.js"></script>
+<script src="/trading-bots/bots-config.js"></script>
 <script src="/tracking.js" defer></script>
 <link rel="stylesheet" href="/trading-bots/nav.css">
 <script src="/trading-bots/nav.js" defer></script>
@@ -61,32 +87,48 @@
 <main class="tx">
   <div id="tx-ok">
     <h1>You're in.</h1>
-    <p class="tx-lead">What you chose is in your Whop account. You claim TradingView access there, by entering your TradingView username in each strategy's TradingView app.</p>
-    <!-- The heading names what the steps do; the set-up guide is the button under them -->
-    <div class="tx-box">
-      <h2>Claim access to strategies through Whop</h2>
-      <ol>
-        <li>Open Whop and go to what you chose.</li>
-        <li>For each strategy, enter your TradingView username in its TradingView app. Each strategy is an invite-only script on TradingView, and its access goes to that username.</li>
-      </ol>
-      <p class="tx-cta"><a class="btn btn-primary" data-dest="whopHub" data-ev="content" data-name="bots-thanks-whop" href="https://whop.com/hub/" rel="noopener" target="_blank">Open Whop</a><a class="btn btn-ghost" href="/trading-bots/setup/" data-ev="content" data-name="bots-thanks-setup">Read the set-up guide</a></p>
-    </div>
-    <p class="tx-terms"><span data-trial-days>14</span>-day free trial. Cancel inside the <span data-trial-days>14</span> days and you're never charged. After that, the plan's or strategy's price a month until you cancel. No refunds once charged. The trial is once per plan or strategy: if you had used it before, Whop charged the first month today.</p>
+    <p class="tx-chose" id="tx-chose" hidden></p>
+    <p class="tx-lead">What you chose is in your Whop account. Each strategy is an invite-only script on TradingView, and access goes to the TradingView username you enter in Whop.</p>
+    <!-- Three steps: claim, check, set up. The second carries what to do when the strategy is not there. -->
+    <ol class="tx-steps">
+      <li class="tx-box">
+        <h2>Claim access through Whop</h2>
+        <p>Open what you chose in Whop. For each strategy, enter your TradingView username in its TradingView app (a box inside Whop, not TradingView's own app), exactly as TradingView shows it: not your email, not your Whop name. A plan has one entry per strategy.</p>
+        <p class="tx-cta"><a class="btn btn-primary" data-dest="whopHub" data-ev="content" data-name="bots-thanks-whop" href="https://whop.com/hub/" rel="noopener" target="_blank">Open Whop</a></p>
+      </li>
+      <li class="tx-box">
+        <h2>Find it in TradingView</h2>
+        <p>In TradingView click Indicators, then Invite-only, then Strategies: the strategy is listed there.</p>
+        <p class="tx-alt">Not there? Check the username you entered, reload TradingView, then <a class="tx-mail" href="mailto:support@allfluencetrading.com?subject=AFT%20Trading%20Bots%3A%20access&amp;body=What%20I%20chose%3A%20%0D%0AMy%20TradingView%20username%3A%20">email support</a> with your TradingView username.</p>
+      </li>
+      <li class="tx-box">
+        <h2>Set it up, on demo first</h2>
+        <p>Follow the <a href="/trading-bots/setup/">eight-step set-up guide</a>, or <a href="/trading-bots/setup/#watch">watch the set-up video</a>. To trade an account you also need a paid TradingView plan with real-time futures data, CrossTrade and a Tradovate or prop firm account. CrossTrade and TradingView are separate companies and bill you themselves; a Tradovate demo is free.</p>
+        <p class="tx-cta"><a class="btn btn-ghost" href="/trading-bots/setup/" data-ev="content" data-name="bots-thanks-setup">Open the set-up guide</a></p>
+      </li>
+    </ol>
+    <!-- Filled by the script on a return from a finished checkout only: the day the trial began and about when it ends -->
+    <p class="tx-trial" id="tx-trial" hidden></p>
+    <p class="tx-terms"><span data-trial-days>14</span>-day free trial. Cancel inside the <span data-trial-days>14</span> days and you're never charged. After that, the plan's or strategy's price a month until you cancel. No refunds once charged. The trial is once per plan or strategy: if you had used it before, Whop charged the first month at checkout.</p>
+    <p class="tx-links"><a href="/legal/#bots-terms">Terms and risk disclosure</a><a href="/trading-bots/setup/#cancel">How to stop or cancel</a></p>
   </div>
   <!-- Lifetime is paid by bank wire on Whop, so nothing is paid when the order is placed -->
   <div id="tx-wire" hidden>
     <h1>Your order is placed.</h1>
-    <p class="tx-lead">It is paid by bank transfer or wire through Whop, so nothing has been paid yet. The transfer goes to the bank details Whop shows at checkout; AFT never sends bank details by email or Discord.</p>
+    <p class="tx-chose" id="tx-chose-wire" hidden></p>
+    <p class="tx-lead">It is paid by bank transfer or wire through Whop, so nothing has been paid yet. The transfer goes to the bank details Whop shows at checkout.</p>
+    <p class="callout warn" role="note">AFT never sends bank details by email or Discord. The only bank details to use are the ones Whop shows you.</p>
     <div class="tx-box">
       <h2>What happens next</h2>
-      <ol>
-        <li>Send the transfer or wire with the details Whop shows you.</li>
-        <li>Access starts when Whop confirms the transfer (a bank transfer can take a few business days). Once it does, enter your TradingView username for each strategy in Whop.</li>
-        <li>Then follow the set-up guide to put the strategy on your chart.</li>
-        <li>The one-on-one is booked by email after purchase.</li>
+      <ol class="tx-nums">
+        <li><span>Send the transfer or wire with the details Whop shows you.</span></li>
+        <li><span>Access starts when Whop confirms the transfer (a bank transfer can take a few business days). Once it does, enter your TradingView username for each strategy in Whop.</span></li>
+        <li><span>Then follow the set-up guide to put the strategy on your chart.</span></li>
+        <li><span>The one-on-one is booked by email after purchase.</span></li>
       </ol>
       <p class="tx-cta"><a class="btn btn-primary" data-dest="whopHub" data-ev="content" data-name="bots-thanks-wire-whop" href="https://whop.com/hub/" rel="noopener" target="_blank">Open Whop</a><a class="btn btn-ghost" href="/trading-bots/setup/" data-ev="content" data-name="bots-thanks-wire-setup">Read the set-up guide</a></p>
     </div>
+    <p class="tx-links"><a href="/legal/#bots-terms">Terms and risk disclosure</a></p>
   </div>
   <div id="tx-no" hidden>
     <h1>The checkout did not go through.</h1>
@@ -95,7 +137,7 @@
   </div>
   <div class="tx-box">
     <h2>Need a hand?</h2>
-    <p>Email <a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a> and say what you chose. Billing, receipts and cancelling are in your Whop account.</p>
+    <p>Email <a class="tx-mail" href="mailto:support@allfluencetrading.com?subject=AFT%20Trading%20Bots%3A%20access&amp;body=What%20I%20chose%3A%20%0D%0AMy%20TradingView%20username%3A%20">support@allfluencetrading.com</a> with what you chose and your TradingView username. Never send your CrossTrade key, webhook URL, broker password or account number: nobody at All Fluence Trading will ask for them. Billing, receipts and cancelling are in your Whop account.</p>
   </div>
   <p class="tx-fine">For education only. Trading futures involves substantial risk of loss and is not suitable for every investor. Strategy Tester results are hypothetical, have inherent limitations and do not represent actual trading. Nothing here is financial advice.</p>
 </main>
@@ -104,10 +146,30 @@
 (function(){
 // Every status on the address. Whop adds its own status (succeeded, failed, canceled) and the payment id
 // (payment=pay_...) to the return address and keeps the address's other parameters (docs.whop.com, embedded checkout).
-var K='aft-bots-cart',q=null,sts=[],placed=0,c=null,items=[];
+var K='aft-bots-cart',L='aft-bots-last',O='aft-bots-order',q=null,sts=[],placed=0,c=null,items=[];
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function day(d){return MON[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear();}
+function named(a){return (Array.isArray(a)?a:[]).filter(function(x){return x&&typeof x.name==='string'&&x.name;});}
+// The note cart.js leaves when its checkout opens: what the cart held, names and types only. One older than two hours is
+// not this order.
+function last(){
+var v=null;
+try{v=JSON.parse(localStorage.getItem(L)||'null');}catch(e){}
+return v&&typeof v.ts==='number'&&Date.now()-v.ts<7200000?named(v.items):null;
+}
+// "You chose: Supreme, Midas." under the heading, and the same names in the support email's first line. Nothing is
+// printed when nothing is known.
+function chose(id,names){
+var el=document.getElementById(id);
+if(!el||!names.length)return;
+el.textContent='You chose: '+names.join(', ')+'.';el.hidden=false;
+var m=document.querySelectorAll('a.tx-mail'),i;
+for(i=0;i<m.length;i++)m[i].href='mailto:support@allfluencetrading.com?subject='+encodeURIComponent('AFT Trading Bots: access')+'&body='+encodeURIComponent('What I chose: '+names.join(', ')+'\r\nMy TradingView username: ');
+}
 try{q=new URLSearchParams(location.search);sts=q.getAll('status');}catch(e){}
 // the note cart.js leaves when a Lifetime order is placed: read once, then gone
 try{placed=+localStorage.getItem('aft-bots-placed')||0;localStorage.removeItem('aft-bots-placed');}catch(e){}
+// a checkout that did not go through: the cart is still there, so its count stays in the top bar
 if(sts.indexOf('failed')>=0||sts.indexOf('canceled')>=0){document.getElementById('tx-ok').hidden=true;document.getElementById('tx-no').hidden=false;document.title='Checkout not completed | All Fluence Trading';return;}
 // A Lifetime order (bank wire on Whop) is not paid on return: say so. It is read from this return
 // alone, never from an old cart: the note above (within the hour), a Lifetime still in the cart on a return from Whop
@@ -118,6 +180,12 @@ var lifeIn=items.some(function(x){return x&&x.t==='life';}),rest='';
 try{var r=new URLSearchParams(location.search);r.delete('payment');r.delete('setup');rest=decodeURIComponent(r.toString());}catch(e){}
 var wire=(placed>0&&Date.now()-placed<3600000)||sts.indexOf('pending')>=0||/bank|wire|pending/i.test(rest)||(lifeIn&&!!(q&&q.get('payment')));
 if(wire){
+document.body.classList.add('tx-done');
+// the order's name: the note's Lifetime, or the Lifetime still in the cart
+var isLife=function(x){return x.t==='life';},wn=(last()||[]).filter(isLife);
+if(!wn.length)wn=named(items).filter(isLife);
+chose('tx-chose-wire',wn.map(function(x){return x.name;}));
+try{localStorage.removeItem(L);}catch(e){}
 if(lifeIn){try{c.items=items.filter(function(x){return !(x&&x.t==='life');});localStorage.setItem(K,JSON.stringify(c));}catch(e){}}
 document.getElementById('tx-ok').hidden=true;document.getElementById('tx-wire').hidden=false;document.title='Order placed, to pay by bank transfer or wire | All Fluence Trading';return;}
 // a finished checkout empties the cart (cart.js reads it after this runs): Whop's status=succeeded on the return address,
@@ -126,8 +194,34 @@ document.getElementById('tx-ok').hidden=true;document.getElementById('tx-wire').
 // saved a payment method and charged nothing) and no failed or canceled status (those returned above): a buyer whose
 // 14-day trial has just started comes back to an empty cart. Whop's docs name no trial case. The setup id, like the
 // payment id, is left out of the bank or wire test above.
-var wid=!!(q&&(/^pay_/.test(q.get('payment')||'')||/^sint_/.test(q.get('setup')||'')));
-if(sts.indexOf('succeeded')>=0||wid){try{localStorage.removeItem(K);}catch(e){}}
+var pid=q?q.get('payment')||'':'',sid=q?q.get('setup')||'':'';
+var id=/^pay_/.test(pid)?pid:(/^sint_/.test(sid)?sid:''),wid=!!id;
+if(sts.indexOf('succeeded')>=0||wid){
+document.body.classList.add('tx-done');
+// This order's own record, kept under Whop's id: the time this page was first reached from the checkout and what the
+// order was for. A reload reads it back, so the trial's dates do not move and the names stay. A new return (another id,
+// or with no id a fresh note from the cart) starts a new record from the note, or from the cart about to be emptied.
+var rec=null,note=last(),names=[];
+try{rec=JSON.parse(localStorage.getItem(O)||'null');}catch(e){}
+if(!(rec&&typeof rec.ts==='number'&&rec.k===id&&(id||(!note&&Date.now()-rec.ts<7200000)))){
+rec={k:id,ts:Date.now(),names:(note||named(items)).map(function(x){return x.name;})};
+try{localStorage.setItem(O,JSON.stringify(rec));localStorage.removeItem(L);}catch(e){}
+}
+if(Array.isArray(rec.names))names=rec.names.filter(function(x){return typeof x==='string'&&x;});
+chose('tx-chose',names);
+// The trial's dates, from the record's time and bots-config.js trialDays, on the buyer's own calendar. Left out when the
+// trial's length is not known or its days have passed.
+var cf=window.AFT_BOTS_CONFIG,td=cf&&typeof cf.trialDays==='number'&&cf.trialDays>0?Math.floor(cf.trialDays):0,tr=document.getElementById('tx-trial');
+if(td&&tr){
+var from=new Date(rec.ts),to=new Date(rec.ts);
+to.setDate(to.getDate()+td);
+if(Date.now()<to.getTime()){
+tr.textContent='If this order started a free trial, it began '+(from.toDateString()===new Date().toDateString()?'today, ':'on ')+day(from)+', and its '+td+' days end around '+day(to)+'. Billing dates are in your Whop account.';
+tr.hidden=false;
+}
+}
+try{localStorage.removeItem(K);}catch(e){}
+}
 })();
 </script>
 </body>

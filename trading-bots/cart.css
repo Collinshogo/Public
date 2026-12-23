@@ -56,6 +56,12 @@ html.crt-lock{overflow:hidden}   /* the page under the panel stays put; the top 
 .crt-tip p{color:#fff;font-size:14.5px}
 /* the same box with an amber edge: a plan in the cart that has no released strategy yet (cart.js, emptyTier) */
 .crt-tip.crt-warn{border-color:rgba(245,158,11,.7);background:rgba(245,158,11,.08)}
+/* an overlap note (cart.js overlap()): two strategies in the cart that hold the same strategies. Its two buttons sit in
+   one row and wrap; a long list of names wraps inside the button */
+.crt-ov-b{display:flex;flex-wrap:wrap;gap:8px}
+.crt-ov .crt-btn{white-space:normal;text-align:center}
+.crt-ov .crt-btn-amber{background:#f59e0b;border-color:#f59e0b;color:#14110a}
+.crt-ov .crt-btn-amber:hover{background:#ffb02e;border-color:#ffb02e}
 .crt-total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:16px 0 2px !important;color:#d8dbe6;font-weight:600}
 .crt-total b{font:700 24px/1.2 "Archivo","Helvetica Neue",Arial,sans-serif;color:#fff;letter-spacing:-.02em;white-space:nowrap}
 .crt-total small{font:400 14px "IBM Plex Sans","Helvetica Neue",Arial,sans-serif;color:#9a9fb3;letter-spacing:0}
@@ -64,13 +70,25 @@ html.crt-lock{overflow:hidden}   /* the page under the panel stays put; the top 
 .crt-today{margin-bottom:0 !important}
 .crt-after{margin-top:6px !important}
 .crt-after b{font-size:20px}
+/* under "After the 14 days": about when that is, for a first trial */
+.crt-total .crt-when{display:block;font-size:13px;line-height:1.35}
+.crt .crt-after + .crt-sum{margin-top:6px}
 .crt-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin:0;padding:10px 16px;border:1px solid #2f3349;border-radius:8px;background:transparent;
   color:#fff;font:600 15px/1.2 "IBM Plex Sans","Helvetica Neue",Arial,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
 .crt-btn:hover{border-color:#9a9fb3;text-decoration:none}
 .crt-btn-red{background:#d4161b;border-color:#ff5257}
 .crt-btn-red:hover{background:#e61d23;border-color:#ff5257}
 .crt a.crt-go{display:flex;width:100%;min-height:52px;margin:16px 0 10px;font-size:17px;color:#fff}
+/* under the Checkout button: who takes the payment, the three lines of what comes after, what else a bot needs */
+.crt .crt-pay{margin:0 0 12px;color:#d8dbe6;font-size:13.5px}
+.crt-next{margin:0 0 12px;padding:11px 12px;border:1px solid #23263a;border-radius:8px;background:#171925}
+.crt-next-h{color:#fff;font-weight:600;font-size:14px}
+.crt-next ol{margin:6px 0 0;padding:0 0 0 20px;color:#d8dbe6;font-size:14px}
+.crt-next li{margin:3px 0}
+.crt .crt-next a{text-decoration:underline;text-underline-offset:2px}
+.crt .crt-also{margin:0 0 12px;color:#9a9fb3;font-size:13.5px}
 .crt-fine{color:#80859c;font-size:12.5px;line-height:1.45}
+.crt .crt-fine + .crt-fine{margin-top:8px}   /* the terms, then the risk */
 .crt .crt-fine a{color:#d8dbe6;text-decoration:underline;text-underline-offset:2px}   /* the links to the terms and the risk disclosure (/legal/) */
 .crt-paybar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px;margin:0 0 12px !important;color:#d8dbe6;font-weight:600;font-size:14.5px}
 .crt-back-b{min-height:40px;margin:0;padding:0;border:0;background:none;color:#fff;font:inherit;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}

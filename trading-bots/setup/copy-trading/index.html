@@ -17,15 +17,15 @@
 <meta property="og:title" content="All Fluence Trading — Copy trading for your AFT trading bot">
 <meta property="og:description" content="Copy trading for your AFT trading bot: your other Tradovate accounts copy the account your bot trades, through CrossTrade's trade copier. Optional: fixed rules on an account with a monitor.">
 <meta property="og:url" content="https://allfluencetrading.com/trading-bots/setup/copy-trading/">
-<meta property="og:image" content="https://allfluencetrading.com/assets/og-top5-2026-11-bfd75efd.png">
-<meta property="og:image:alt" content="Top 5 AFT Trading Bots strategies for November 2026 by return on drawdown: Polaris 2,174%, Continuum 2,167%, Moontide 2,131%, Night Watch 1,885%, Hemlock 1,779%. Hypothetical backtests.">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image" content="https://allfluencetrading.com/trading-bots/setup/media/aft-trade-copier-poster.jpg">
+<meta property="og:image:alt" content="Set up the CrossTrade trade copier for an AFT trading bot">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="All Fluence Trading — Copy trading for your AFT trading bot">
 <meta name="twitter:description" content="Copy trading for your AFT trading bot: your other Tradovate accounts copy the account your bot trades, through CrossTrade's trade copier. Optional: fixed rules on an account with a monitor.">
-<meta name="twitter:image" content="https://allfluencetrading.com/assets/og-top5-2026-11-bfd75efd.png">
-<meta name="twitter:image:alt" content="Top 5 AFT Trading Bots strategies for November 2026 by return on drawdown: Polaris 2,174%, Continuum 2,167%, Moontide 2,131%, Night Watch 1,885%, Hemlock 1,779%. Hypothetical backtests.">
+<meta name="twitter:image" content="https://allfluencetrading.com/trading-bots/setup/media/aft-trade-copier-poster.jpg">
+<meta name="twitter:image:alt" content="Set up the CrossTrade trade copier for an AFT trading bot">
 <script src="/config.js"></script>
 <script src="/tracking.js" defer></script>
 <link rel="stylesheet" href="/trading-bots/nav.css">
@@ -57,6 +57,7 @@
   .badge{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--green);border:1px solid var(--green);background:var(--green-tint);border-radius:999px;padding:4px 12px;margin:0 0 12px}
   h1{font-family:var(--display);font-size:clamp(30px,6vw,52px);line-height:1.05;margin:0 0 10px;color:var(--bright);font-weight:700;letter-spacing:-.03em}
   .tagline{color:var(--dim);margin:0 0 14px;font-size:17px}
+  .fine.chk{margin:-6px 0 14px}
   .kicker{font-size:15px;color:var(--green);margin:56px 0 6px;font-weight:600}
   h2{font-family:var(--display);font-size:clamp(26px,3.6vw,34px);color:var(--bright);margin:0 0 14px;font-weight:600;letter-spacing:-.02em;line-height:1.1;scroll-margin-top:18px}
   h3{font-family:var(--display);font-size:19px;color:var(--bright);margin:30px 0 8px;font-weight:600;letter-spacing:-.01em;scroll-margin-top:18px}
@@ -91,6 +92,24 @@
   .start .jump a{display:inline-block;padding:13px 0}
   .alt{margin:0 0 12px;font-size:15.5px}
 
+  /* Phones: each step shows its heading, its action lines, its checks and its warnings; the rest folds behind one
+     More detail button per step, closed by default. The button is made by the script at the end of the page, so
+     without JavaScript nothing folds. From 768 px up nothing folds. */
+  .more{display:none}
+  @media (max-width:767.98px){
+    .more{display:inline-flex;align-items:center;min-height:44px;gap:8px;font:inherit;font-size:14.5px;font-weight:600;color:var(--bright);background:transparent;border:1px solid var(--line2);border-radius:999px;padding:7px 14px;margin:0 0 4px;cursor:pointer}
+    .more::after{content:"";border-style:solid;border-width:6px 5px 0 5px;border-color:var(--green) transparent transparent transparent}
+    .more[aria-expanded="true"]::after{border-width:0 5px 6px 5px;border-color:transparent transparent var(--green) transparent}
+    .fold.shut>:not(.kicker):not(h2):not(h3):not(.do):not(.go):not(.act):not(.more):not(.see):not(.callout):not(.wlp){display:none}
+    .fold.shut .do>li>small{display:none}
+    .fold>.more{margin-right:8px}
+    .fold>.wlp{display:inline-block;margin:0}   /* the video link shares the button's row */
+    .fold>.wlp+.plain{margin-top:12px}
+    /* a check, a warning and a video link never fold; closed, a warning shows its heading and its first point */
+    .fold.shut .callout>:not(.label):not(:nth-child(2)){display:none}
+    .fold.shut .callout>ul>li:not(:first-child){display:none}
+  }
+
   /* callouts */
   .callout{border:1px solid var(--line);border-left:3px solid var(--green);background:var(--green-tint);padding:16px 18px;margin:22px 0;border-radius:10px}
   .callout.warn{border-left-color:var(--amber);background:var(--amber-tint)}
@@ -113,6 +132,8 @@
   .go a{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border:1px solid var(--line2);border-radius:8px;font-size:15px;font-weight:600;text-decoration:none;margin:0 8px 8px 0}
   .go a:hover{border-color:var(--bright)}
   .go a.primary{background:var(--bright);color:#0e0f16;border-color:var(--bright)}
+  .go button{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border:1px solid var(--line2);border-radius:8px;background:transparent;color:var(--bright);font:inherit;font-size:15px;font-weight:600;cursor:pointer;margin:0 8px 8px 0}
+  .go button:hover{border-color:var(--bright)}
 
   /* tables of settings */
   .panel{border:1px solid var(--line2);border-radius:10px;background:var(--panel);margin:16px 0;overflow:hidden}
@@ -137,6 +158,16 @@
   .plain{margin:0 0 12px;padding-left:20px}
   .plain li{margin:0 0 6px}
   .next{margin:26px 0 0;font-size:16px}
+
+  /* troubleshooting: the search box above the fold-outs, and the lines a support email should carry */
+  .tsq{margin:0 0 14px}
+  .tsq label{display:block;font-size:14px;font-weight:600;color:var(--dim);margin:0 0 6px}
+  .tsq input{display:block;width:100%;min-height:44px;font:inherit;font-size:16px;color:var(--bright);background:var(--panel);border:1px solid var(--line2);border-radius:8px;padding:9px 12px}
+  .tsq input::placeholder{color:var(--faint);opacity:1}
+  .tsq input:focus-visible{outline:2px solid var(--green);outline-offset:1px}
+  .tsq .n{font-size:14px;color:var(--dim);margin:6px 0 0}
+  .tsq .n:empty{display:none}
+  .tpl{font-family:var(--mono);font-size:14px;line-height:1.7;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:12px 0 0;white-space:pre-wrap}
 
   /* read or watch */
   .choose{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:18px 0 0}
@@ -212,13 +243,14 @@
   <h1>Copy trading</h1>
   <p class="alt">Want the bot on a different account, not on several at once? Use <a href="/trading-bots/setup/#move">Moving the bot to another account</a> in the setup guide instead.</p>
   <p class="tagline">When you finish, your other Tradovate accounts copy the account your bot trades, through CrossTrade's trade copier. Every account is your own, and you set the bot up once.</p>
+  <p class="fine chk">Screens last checked: November 2026.</p>
 
   <div class="start">
     <h2>What you need first</h2>
     <ul>
       <li><strong>Your bot already running</strong> (<a href="/trading-bots/setup/">setup guide</a>).</li>
       <li><strong>A second Tradovate account</strong>, or more.</li>
-      <li><strong>CrossTrade's Pro plan</strong> ($49 a month) or higher.</li>
+      <li><strong>CrossTrade's Pro plan</strong> (price on CrossTrade's plans page) or higher.</li>
       <li><strong>Every account in your own name.</strong></li>
     </ul>
     <p class="jump"><a href="#before">More on each one</a></p>
@@ -295,15 +327,15 @@
     </ul>
   </div>
   <p class="go"><a class="primary" data-ev="content" data-name="multi-crosstrade-plans" href="https://crosstrade.io/pricing?ref=AFT" rel="noopener" target="_blank">See CrossTrade's plans</a></p>
-  <p class="fine">Paid link</p>
+  <p class="fine">Referral link: AFT earns a commission if you subscribe. The price you pay is the same.</p>
   </section>
 
   <!-- ============================== COPIER 1 ============================== -->
-  <section id="copier-1">
+  <section id="copier-1" class="fold">
   <p class="kicker">Trade copier · step 1 of 3</p>
   <h2>Set up the copier</h2>
-  <p><a class="wl" href="#watch" data-ch="1">Watch this part (0:33)</a></p>
-  <p><strong>Before you click anything:</strong> check that your prop firm allows copying between accounts, and if your accounts sit under different logins, read <a href="#logins">the box above</a>.</p>
+  <p class="wlp"><a class="wl" href="#watch" data-ch="1">Watch this part (0:33)</a></p>
+  <p class="act"><strong>Before you click anything:</strong> check that your prop firm allows copying between accounts, and if your accounts sit under different logins, read <a href="#logins">the box above</a>.</p>
   <ul class="do">
     <li>Connect every account you want to use to CrossTrade: <span class="ui">My Account</span>, then <span class="ui">Brokers</span>, then <span class="ui">Link Demo</span> or <span class="ui">Link Live</span>.<small>It is the same as <a href="/trading-bots/setup/#step-2">step 2 of the bot setup guide</a>. Each Tradovate login is linked once, and all of its accounts then appear under it.</small></li>
     <li><strong>Wait until the bot holds no trade.</strong> Between 16:09 and 18:00 New York time (US Eastern time) is simplest.<small>To check, look at the leader account in Tradovate's web app: no position and no orders waiting. On a normal trading day the bot holds no trade between those two times.</small><small>A new copier copies what the leader does from then on. It does not pick up a trade that is already open.</small></li>
@@ -333,7 +365,7 @@
   <section id="copier-2">
   <p class="kicker">Trade copier · step 2 of 3</p>
   <h2>What Execution mode means for a follower</h2>
-  <p><a class="wl" href="#watch" data-ch="2">Watch this part (1:49)</a></p>
+  <p class="wlp"><a class="wl" href="#watch" data-ch="2">Watch this part (1:49)</a></p>
   <p><strong>Read this before the first copied trade.</strong> There is nothing to click here, but the first line can cost you money if you miss it.</p>
   <ul class="plain">
     <li><strong>Do not close a follower by hand in the middle of a trade.</strong> Auto-Sync can put it back to match the leader. To take a follower out, pause its copier first (switch it off in the list on the Tradovate Copier page), then close that account's position yourself in Tradovate.</li>
@@ -347,10 +379,10 @@
   </section>
 
   <!-- ============================== COPIER 3 ============================== -->
-  <section id="copier-3">
+  <section id="copier-3" class="fold">
   <p class="kicker">Trade copier · step 3 of 3</p>
   <h2>Check it is copying</h2>
-  <p><a class="wl" href="#watch" data-ch="3">Watch this part (2:09)</a></p>
+  <p class="wlp"><a class="wl" href="#watch" data-ch="3">Watch this part (2:09)</a></p>
   <ul class="do">
     <li>Wait for the bot's next trade. That can take hours, and there is nothing to see until then. You can close the browser: the copier runs on CrossTrade's servers. Come back when the leader is in a trade.</li>
     <li>In Tradovate's web app, look at each follower's position while the leader is in the trade.</li>
@@ -358,7 +390,7 @@
     <li>When the leader exits, check each follower again: it should hold no position.</li>
   </ul>
   <p class="see"><b>You should now see:</b> each follower holding the same position as the leader, at the size you set, and a row for each follower in the log.</p>
-  <p><strong>The test is passed when</strong> each follower took the same trade as the leader at the size you set, the log has a row for it with nothing skipped or rejected, and every account holds no position after the leader exits. If any of those fails, switch the copier off and see Troubleshooting.</p>
+  <p class="act"><strong>The test is passed when</strong> each follower took the same trade as the leader at the size you set, the log has a row for it with nothing skipped or rejected, and every account holds no position after the leader exits. If any of those fails, switch the copier off and see Troubleshooting.</p>
   <p>Read the log after every session for the first week. If you can, do this practice run on demo accounts before you use real ones.</p>
   <details id="move">
     <summary>Moving from the practice run to other accounts</summary>
@@ -394,11 +426,11 @@
   </div>
   </section>
 
-  <section id="monitor-1">
+  <section id="monitor-1" class="fold">
   <p class="kicker">Monitor · step 1 of 3</p>
   <h2>Add a monitor and set daily limits</h2>
-  <p><a class="wl" href="#watch-monitor" data-p="player-monitor" data-ch="1">Watch this part (0:25)</a></p>
-  <p>Steps 1 and 2 fill in one window. Nothing is saved until you click the button at the end of step 2, so do both in one go.</p>
+  <p class="wlp"><a class="wl" href="#watch-monitor" data-p="player-monitor" data-ch="1">Watch this part (0:25)</a></p>
+  <p class="act">Steps 1 and 2 fill in one window. Nothing is saved until you click the button at the end of step 2, so do both in one go.</p>
   <ul class="do">
     <li>In CrossTrade's sidebar, open <span class="ui">Tradovate Account Manager</span>.</li>
     <li>Click <span class="ui">Add Monitor</span>.</li>
@@ -410,12 +442,12 @@
   <p class="see"><b>You should now see:</b> your two amounts in the Daily P/L Thresholds boxes. The monitor is not saved yet. Keep the window open and go on to step 2.</p>
   </section>
 
-  <section id="monitor-2">
+  <section id="monitor-2" class="fold">
   <p class="kicker">Monitor · step 2 of 3</p>
   <h2>The optional rules</h2>
-  <p><a class="wl" href="#watch-monitor" data-p="player-monitor" data-ch="2">Watch this part (0:54)</a></p>
-  <p>Everything below the daily limits is optional. If you want none of it, skip the fold-out and click <span class="ui">Create Monitor &amp; Enable</span>, the blue button at the bottom of the window.</p>
-  <details>
+  <p class="wlp"><a class="wl" href="#watch-monitor" data-p="player-monitor" data-ch="2">Watch this part (0:54)</a></p>
+  <p class="act">Everything below the daily limits is optional. If you want none of it, skip the fold-out and click <span class="ui">Create Monitor &amp; Enable</span>, the blue button at the bottom of the window.</p>
+  <details class="act">
     <summary>What each optional rule does</summary>
     <div>
       <ul>
@@ -438,11 +470,11 @@
   <p class="fine">ACTIVE means switched on and watching the account. PAUSED means you switched it off. STOPPED means a limit was reached and the monitor stopped for the day.</p>
   </section>
 
-  <section id="monitor-3">
+  <section id="monitor-3" class="fold">
   <p class="kicker">Monitor · step 3 of 3</p>
   <h2>When a monitor stops an account</h2>
-  <p><a class="wl" href="#watch-monitor" data-p="player-monitor" data-ch="3">Watch this part (1:51)</a></p>
-  <ul class="plain">
+  <p class="wlp"><a class="wl" href="#watch-monitor" data-p="player-monitor" data-ch="3">Watch this part (1:51)</a></p>
+  <ul class="plain act">
     <li><strong>CrossTrade blocks the bot's orders for that account</strong> until you start the monitor again. CrossTrade's help says a stopped monitor resumes when you restart it, so do not count on it starting again by itself.</li>
     <li><strong>The bot on your chart does not know</strong>, and keeps running. For the rest of that day the chart and the account can differ. That is expected.</li>
     <li><strong>When a follower's monitor stops,</strong> that follower's position is closed and, with Tandem Mode on, it is skipped until its monitor is active again. The leader and the other followers carry on.</li>
@@ -456,13 +488,18 @@
     <li>On the <span class="ui">Tradovate Account Manager</span> page, change the limits if needed and restart the monitor.<small>The two small view buttons in the toolbar, beside <span class="ui">See Logs</span>, switch the page between a list and cards. In the card view, the stopped account's card has a restart button.</small></li>
   </ul>
   <p class="see"><b>You should now see:</b> the monitor reading <span class="ui">ACTIVE</span> again.</p>
-  <p>Test it on a demo account first: set a small limit, let it be reached, and see for yourself what the monitor does.</p>
+  <p class="act">Test it on a demo account first: set a small limit, let it be reached, and see for yourself what the monitor does.</p>
   </section>
 
   <!-- ============================== TROUBLESHOOTING ============================== -->
   <section id="troubleshooting">
   <p class="kicker">If something is wrong</p>
   <h2>Troubleshooting</h2>
+  <div class="tsq" id="ts-find" hidden>
+    <label for="ts-q">Search troubleshooting</label>
+    <input type="search" id="ts-q" autocomplete="off" spellcheck="false" placeholder="For example: twice, skipped, stopped">
+    <p class="n" id="ts-n" role="status"></p>
+  </div>
   <details id="ts-nocopy">
     <summary>The leader traded and a follower did nothing</summary>
     <div>
@@ -518,7 +555,14 @@
       <p>Unlinking any Tradovate login pauses all copiers and all monitors, and linking again does not turn them back on. Open <span class="ui">Tradovate Copier</span> and <span class="ui">Tradovate Account Manager</span>, review each one and enable it again, while the strategy is flat.</p>
     </div>
   </details>
-  <p class="next"><strong>Still stuck?</strong> Write to <a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a> or ask in the <a data-dest="discordInvite" data-name="multi-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a>. Say which bot, which step and what the screen shows. Cover your key, webhook URL, account names and the text after the alert's name in any screenshot. Questions about the copier or the monitor themselves go to CrossTrade's support, at <a href="https://crosstrade.io/contact" rel="noopener" target="_blank">crosstrade.io/contact</a>: we cannot see your CrossTrade account.</p>
+  <p class="next"><strong>Still stuck?</strong> Email support with these lines filled in, or ask in the <a data-dest="discordInvite" data-name="multi-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a>. Questions about the copier or the monitor themselves go to CrossTrade's support, at <a href="https://crosstrade.io/contact" rel="noopener" target="_blank">crosstrade.io/contact</a>: we cannot see your CrossTrade account.</p>
+  <pre class="tpl" id="ts-tpl">Strategy:
+Step I am on:
+What the screen shows:
+My TradingView username:</pre>
+  <p class="go"><a class="primary" href="mailto:support@allfluencetrading.com?subject=AFT%20Trading%20Bots%3A%20setup%20help&amp;body=Strategy%3A%0D%0AStep%20I%20am%20on%3A%0D%0AWhat%20the%20screen%20shows%3A%0D%0AMy%20TradingView%20username%3A%0D%0A">Email support</a><button type="button" id="ts-copy" hidden>Copy this template</button></p>
+  <p class="fine">The button opens your mail app with these lines in a new message. No mail app? Copy the lines and send them to support@allfluencetrading.com.</p>
+  <p class="callout warn"><strong>Cover your CrossTrade key, webhook URL, broker password and account number in any screenshot.</strong> Nobody at All Fluence Trading will ask for them. The text after the alert's name contains your key: cover that too.</p>
   <p class="go"><a href="https://crosstrade.io/docs/tradovate/trade-copier" rel="noopener" target="_blank">CrossTrade's help: trade copier</a><a href="https://crosstrade.io/docs/tradovate/account-manager" rel="noopener" target="_blank">CrossTrade's help: Account Manager</a></p>
   </section>
 
@@ -555,12 +599,30 @@
     });
   });
 })();
-/* A link to a fold-out opens it: on a click, and on a load or change of the address with a fragment. */
+/* Phones (below 768 px, in the CSS): each .fold shows its heading, its action lines, its checks and its warnings, and
+   one button opens the rest. Closed by default; the button is made here, so without JavaScript nothing folds. */
 (function(){
+  Array.prototype.forEach.call(document.querySelectorAll('.fold'),function(f){
+    var h=null;
+    for(var c=f.firstElementChild; c; c=c.nextElementSibling){ if(c.tagName==='H2'){ h=c; break; } }
+    if(!h) return;
+    var b=document.createElement('button'); b.type='button'; b.className='more';
+    function set(open){ f.classList.toggle('shut',!open); b.setAttribute('aria-expanded',open?'true':'false'); b.textContent=open?'Less detail':'More detail'; }
+    b.addEventListener('click',function(){ set(f.classList.contains('shut')); });
+    f.aftOpen=function(){ set(true); };
+    h.parentNode.insertBefore(b,h.nextSibling);
+    set(false);
+  });
+})();
+/* A link to a fold-out opens it: on a click, and on a load or change of the address with a fragment. A link into a
+   part folded on a phone opens that part, and a link to a warning shortened there opens it in full. */
+(function(){
+  var unfolded=false;
   function openAt(h){
     if(!h||h.length<2) return null;
     var el; try{ el=document.getElementById(decodeURIComponent(h.slice(1))); }catch(e){ return null; }
     for(var d=el; d; d=d.parentElement){ if(d.tagName==='DETAILS') d.open=true; }
+    if(el&&(!el.getClientRects().length||(el.classList.contains('callout')&&el.closest('.fold.shut')))){ for(var f=el; f; f=f.parentElement){ if(f.aftOpen){ f.aftOpen(); unfolded=true; } } }
     return el;
   }
   document.addEventListener('click',function(e){
@@ -568,7 +630,49 @@
     if(a&&a.pathname===location.pathname&&a.hash) openAt(a.hash);
   });
   window.addEventListener('hashchange',function(){ openAt(location.hash); });
-  var t=openAt(location.hash); if(t&&t.tagName==='DETAILS') t.scrollIntoView();
+  var t=openAt(location.hash); if(t&&(t.tagName==='DETAILS'||unfolded)) t.scrollIntoView();
+})();
+/* Troubleshooting. The search box shows only the fold-outs that contain every word typed, and opens them; emptied,
+   it puts each one back as it was. A link to a fold-out the search has hidden clears the search first. The copy
+   button puts the support lines on the clipboard. Both are switched on here, so without JavaScript neither shows. */
+(function(){
+  var wrap=document.getElementById('ts-find'), box=document.getElementById('ts-q'), out=document.getElementById('ts-n'), sec=document.getElementById('troubleshooting');
+  if(wrap&&box&&out&&sec){
+    var items=sec.querySelectorAll('details'), was=null;
+    var run=function(){
+      var words=box.value.toLowerCase().split(/\s+/).filter(function(w){ return w; }), n=0;
+      if(words.length&&!was) was=Array.prototype.map.call(items,function(d){ return d.open; });
+      Array.prototype.forEach.call(items,function(d,i){
+        if(!words.length){ d.hidden=false; if(was) d.open=was[i]; return; }
+        var text=d.textContent.toLowerCase(), hit=words.every(function(w){ return text.indexOf(w)>=0; });
+        d.hidden=!hit; d.open=hit; if(hit) n++;
+      });
+      if(!words.length) was=null;
+      out.textContent=!words.length?'':n===1?'1 match':n?n+' matches':'No match. Try one word, or email support with the button below.';
+    };
+    box.addEventListener('input',run);
+    document.addEventListener('click',function(e){
+      var a=e.target.closest&&e.target.closest('a[href*="#"]'), el;
+      if(!a||!box.value||a.pathname!==location.pathname||a.hash.length<2) return;
+      try{ el=document.getElementById(decodeURIComponent(a.hash.slice(1))); }catch(x){ return; }
+      if(el&&el.closest('details[hidden]')){ box.value=''; run(); }
+    },true);
+    wrap.hidden=false;
+  }
+  var btn=document.getElementById('ts-copy'), tpl=document.getElementById('ts-tpl');
+  if(btn&&tpl){
+    var done=function(ok){
+      if(!ok){ var r=document.createRange(); r.selectNodeContents(tpl); var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+      btn.textContent=ok?'Copied':'Selected: now copy it';
+      setTimeout(function(){ btn.textContent='Copy this template'; },2500);
+    };
+    btn.addEventListener('click',function(){
+      var text=tpl.textContent+'\n';
+      if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){ done(true); },function(){ done(false); });
+      else done(false);
+    });
+    btn.hidden=false;
+  }
 })();
 </script>
 </body>

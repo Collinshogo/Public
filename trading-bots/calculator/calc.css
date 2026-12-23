@@ -5,8 +5,9 @@
 .bx-calcpage section{padding:0}
 .cx-head{padding:30px 0 22px !important}
 .cx-head h1{margin-bottom:10px}
-/* the notice right under the title */
-.cx-notice{max-width:70ch;margin:0 0 14px;padding:8px 12px;border-left:3px solid var(--line2);color:var(--text);font-size:14px;line-height:1.45}
+/* what the tool does, right under the title, then the notice */
+.cx-head .bx-s-lead{max-width:70ch;margin:0 0 14px;color:var(--text);font-size:17px;line-height:1.5}
+.cx-notice{max-width:70ch;margin:0;padding:8px 12px;border-left:3px solid var(--line2);color:var(--text);font-size:14px;line-height:1.45}
 .cx-notice p{margin:0}
 .cx-notice p+p{margin-top:4px}
 .cx-notice p.bx-hypo-full{margin-top:10px}   /* the full hypothetical-performance statement (bots.css), the notice's last paragraph */
@@ -105,7 +106,22 @@
 .cx-dial.is-in .cx-seg{transform:rotate(-90deg) scale(.86);opacity:0;transition:none}
 .cx-dial-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
 .cx-big{font-family:var(--display);font-size:54px;font-weight:700;line-height:1;color:var(--bright);font-variant-numeric:tabular-nums;letter-spacing:-.03em;text-shadow:0 0 22px rgba(52,194,122,.35)}
-.cx-dial-mid span{margin-top:6px;color:var(--dim);font-size:13.5px}
+.cx-dial-mid span{margin-top:6px;max-width:150px;color:var(--dim);font-size:13.5px;line-height:1.3;text-align:center}
+/* No finished start was blown: the ring gives the count ("250 of 250"), not a percentage, in white and without the
+   green glow; the same in the three kinds and in the phone's summary line */
+.cx-big.is-cnt{font-size:29px;letter-spacing:-.02em;white-space:nowrap;text-shadow:none}
+.cx-dial.is-cnt .cx-glow{opacity:.22}
+.cx-mini-p.is-cnt{font-size:13px}
+.cx-msum.is-cnt{border-color:var(--line2);background:rgba(255,255,255,.03)}
+.cx-msum.is-cnt b{color:var(--bright)}
+.cx-msum.is-cnt .cx-msum-mx{border-bottom-color:var(--line)}
+/* under the ring: why no start was blown, what the starts are, and the search for the limit that is hit */
+.cx-why,.cx-win{margin:8px auto 0;max-width:34em;text-align:center;color:var(--text);font-size:13.5px;line-height:1.45;font-variant-numeric:tabular-nums}
+.cx-win{color:var(--dim)}
+.cx-failn{padding:6px 8px;border-radius:7px;background:rgba(142,160,255,.08);outline:0}
+.cx-failn:focus-visible{outline:2px solid #8ea0ff;outline-offset:1px}
+.cx-fail{margin:6px 0 0;text-align:center;font-size:14px;line-height:1.4}
+.cx-fail .cx-jump{min-height:30px;margin:0}
 .cx-legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;padding:0;list-style:none;color:var(--dim);font-size:13.5px;line-height:1.4}
 .cx-legend li{display:flex;align-items:center;gap:6px}
 .cx-legend i{width:10px;height:10px;border-radius:3px;flex:none}
@@ -188,6 +204,21 @@
 @media(min-width:640px){.cx-wl{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .cx-split{display:block;width:100%;height:14px;border-radius:7px;overflow:hidden;background:rgba(255,255,255,.07)}
 
+/* the next step for the strategy tested: one line and its two actions per strategy */
+.cx-next-card[hidden]{display:none}
+.cx-must-next{margin:0 0 10px;font-size:13px;line-height:1.4}
+.cx-next-i{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.cx-next-i:last-child{padding-bottom:0}
+.cx-next-l{margin:0;color:var(--bright);font-size:15.5px;font-weight:600;line-height:1.4;font-variant-numeric:tabular-nums}
+.cx-next-b{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.cx-next-b .btn{min-height:44px;white-space:normal;text-align:center}
+@media(min-width:560px){.cx-next-b{grid-template-columns:repeat(2,minmax(0,1fr))}.cx-next-b>:only-child{grid-column:1/-1}}
+@media(min-width:1180px){
+  .cx-next-i{grid-template-columns:minmax(0,1fr) auto}
+  .cx-next-b{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:max-content}
+  .cx-next-b .crt-add-open{width:auto;padding-left:16px;padding-right:16px}
+}
+
 /* how this is worked out */
 .cx-how{margin:22px 0 0;padding:16px 0 0;border-top:1px solid var(--line)}
 .cx-how p{margin:0 0 10px;color:var(--dim);font-size:14.5px;line-height:1.55;max-width:760px}
@@ -218,6 +249,7 @@
 .cx-cv small{display:block;margin:0 0 4px;color:var(--dim);font-size:11.5px;line-height:1.3}
 .cx-cv .cx-bar{height:6px}
 .cx-cv .is-t b{color:#5fd99a}
+.cx-cv .is-t.is-cnt b{color:var(--bright);font-size:15px;white-space:nowrap}
 
 /* The size control on one line, the record panel under it, and the shorter form */
 .cx-inl{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 10px;margin-bottom:10px}
@@ -291,8 +323,20 @@
 .cx-more summary small{color:var(--dim);font-size:13px;font-weight:500}
 .cx-more summary:focus-visible{outline:2px solid #8ea0ff;outline-offset:2px;border-radius:6px}
 .cx-more>.cx-sw{margin-top:6px}
+/* The other markets, folded (calc.js opens it from 900 px wide and when the address names one): the same control as
+   "More rules", closed by a line under it too; two pickers per row while the form is a full-width column */
+.cx-with{margin:0 0 12px;border-bottom:1px solid var(--line)}
+.cx-with[hidden]{display:none}
+.cx-with summary{padding:10px 30px 8px 2px}   /* the site's chevron is set at the right edge (style.css): room for it beside the count */
+.cx-with summary small{white-space:nowrap}
+.cx-with>.cx-lp{margin:2px 0 12px}
+@media(min-width:600px) and (max-width:999.98px){
+  .cx-with>.cx-lp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+  .cx-with>.cx-lp .cx-hint{grid-column:1/-1;margin-top:0}
+}
+.cx-rules>.cx-mxl{margin:-6px 0 14px}
+.cx-rules>.cx-mxl[hidden]{display:none}
 .cx-nw{white-space:nowrap}   /* a label and its figure on one line */
-.bx-kicker a{padding:7px 0}   /* 30 px to tap; padding on an inline link moves no line (the jump button's margin does the same) */
 .cx-msum-mx{display:block;margin:0 0 6px;padding:0 0 6px;border-bottom:1px solid rgba(52,194,122,.25);color:var(--text);font-size:13.5px;font-variant-numeric:tabular-nums}
 .cx-cv .is-d b{font-size:14.5px}
 @media(max-width:380px){.cx-mx{padding:8px}.cx-mxt th,.cx-mxt td{font-size:12px}.cx-mxt td,.cx-mxt thead th{padding-left:4px}.cx-mxt tbody th{width:30%}}
@@ -300,7 +344,7 @@
   .cx-cmp thead th:nth-child(1){width:23%}
   .cx-cmp thead th:nth-child(5){width:25%}
   .cx-cv td{padding:4px 2px 12px}
-  .cx-cv .is-d b{font-size:13px;letter-spacing:-.02em}
+  .cx-cv .is-d b,.cx-cv .is-t.is-cnt b{font-size:13px;letter-spacing:-.02em}
 }
 
 @media(max-width:420px){

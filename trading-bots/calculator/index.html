@@ -49,13 +49,12 @@
     <p class="bx-kicker"><a href="../">AFT Trading Bots</a></p>
     <p class="cx-label" id="label">Hypothetical backtest</p>
     <h1>Trading bot risk calculator</h1>
+    <p class="bx-s-lead">Enter your account's rules and replay a strategy's tested days through them, starting from every day it traded.</p>
     <div class="cx-notice" id="notice">
-      <p>Results are based on hypothetical backtests on historical data. They are not a guarantee of future performance, but can be used as a reference to gauge potential risk.</p>
-      <p>This calculator does not constitute financial advice. It is for information only.</p>
+      <p>A replay of hypothetical backtests on past prices: not a forecast, not a guarantee of future performance and not financial advice. A live account can draw down further than the max drawdown in a test.</p>
       <!-- the full hypothetical-performance statement, beside the figures (the same block on every bots page) -->
       <p class="bx-hypo-full" id="hypo">Hypothetical performance. These results are based on simulated or hypothetical performance results that have certain inherent limitations. Unlike the results shown in an actual performance record, these results do not represent actual trading. Also, because these trades have not actually been executed, these results may have under- or over-compensated for the impact, if any, of certain market factors, such as lack of liquidity. Simulated or hypothetical trading programs in general are also subject to the fact that they are designed with the benefit of hindsight. No representation is being made that any account will or is likely to achieve profits or losses similar to these being shown.</p>
     </div>
-    <p class="bx-s-lead">Type your account's rules and replay a strategy's tested days through them, starting from every day it traded.</p>
   </div>
 </section>
 
@@ -72,7 +71,7 @@
       </div>
 
       <fieldset class="cx-kind cx-lp cx-live" id="live-pick">
-        <legend>Choose up to three strategies, one per market</legend>
+        <legend>Choose up to six strategies, one per market</legend>
         <!-- Each market has its own multiplier, beside its picker; the shared Multiplier is the prop mode's only. -->
         <div class="cx-fld cx-inl"><label for="lp-MNQ">MNQ</label><div class="cx-lpr"><select id="lp-MNQ"></select><select id="lx-MNQ" class="cx-lx" aria-label="MNQ multiplier"></select></div></div>
         <div class="cx-fld cx-inl"><label for="lp-MES">MES</label><div class="cx-lpr"><select id="lp-MES"></select><select id="lx-MES" class="cx-lx" aria-label="MES multiplier"></select></div></div>
@@ -89,17 +88,47 @@
         <p class="cx-cap" id="pick-cap"></p>
       </div>
 
-      <!-- 2026-11-23: strategies on the other markets traded with it in the same prop firm account (calc.js comboRec). -->
-      <fieldset class="cx-kind cx-lp cx-prop" id="with-fld">
-        <legend>Trade other markets with it (optional)</legend>
-        <div class="cx-fld cx-inl"><label for="wp-MNQ">MNQ</label><select id="wp-MNQ"></select></div>
-        <div class="cx-fld cx-inl"><label for="wp-MES">MES</label><select id="wp-MES"></select></div>
-        <div class="cx-fld cx-inl"><label for="wp-MGC">MGC</label><select id="wp-MGC"></select></div>
-        <div class="cx-fld cx-inl" hidden><label for="wp-MYM">MYM</label><select id="wp-MYM"></select></div>
-        <div class="cx-fld cx-inl" hidden><label for="wp-M2K">M2K</label><select id="wp-M2K"></select></div>
-        <div class="cx-fld cx-inl" hidden><label for="wp-MBT">MBT</label><select id="wp-MBT"></select></div>
-        <p class="cx-hint">One account trades them all at once: every day counts all of their trades together, so the target, the loss limit and the drawdown apply to the combined balance.</p>
+      <div class="cx-ex cx-prop" role="group" aria-labelledby="ex-h">
+        <p class="cx-ex-h" id="ex-h">Example accounts. Type your own if they differ.</p>
+        <div class="cx-ex-b" id="examples"></div>
+      </div>
+
+      <div class="cx-two cx-prop">
+        <div class="cx-fld">
+          <label for="target">Profit target</label>
+          <div class="cx-money"><span aria-hidden="true">$</span><input id="target" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="target-err"></div>
+          <p class="cx-err" id="target-err" hidden></p>
+        </div>
+
+        <div class="cx-fld">
+          <label for="limit">Loss limit</label>
+          <div class="cx-money"><span aria-hidden="true">$</span><input id="limit" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="limit-err lim-line"></div>
+          <p class="cx-err" id="limit-err" hidden></p>
+        </div>
+      </div>
+      <!-- The chosen strategy's max drawdown beside the loss limit typed (calc.js limitLine); it stays with the loss limit box. -->
+      <p class="cx-mxl cx-prop" id="lim-line" hidden></p>
+
+      <fieldset class="cx-kind cx-prop">
+        <legend>How the loss limit moves</legend>
+        <div class="cx-segs" id="kinds"></div>
+        <p class="cx-hint" id="kind-note"></p>
       </fieldset>
+
+      <!-- 2026-11-23: strategies on the other markets traded with it in the same prop firm account (calc.js comboRec).
+           Folded: calc.js opens it from 900 px wide and whenever the address names another market. -->
+      <details class="cx-more cx-with cx-prop" id="with-det">
+        <summary><span><span id="with-sum">Trade other markets with it (optional)</span> <small id="with-n"></small></span></summary>
+        <div class="cx-kind cx-lp" id="with-fld" role="group" aria-labelledby="with-sum">
+          <div class="cx-fld cx-inl"><label for="wp-MNQ">MNQ</label><select id="wp-MNQ"></select></div>
+          <div class="cx-fld cx-inl"><label for="wp-MES">MES</label><select id="wp-MES"></select></div>
+          <div class="cx-fld cx-inl"><label for="wp-MGC">MGC</label><select id="wp-MGC"></select></div>
+          <div class="cx-fld cx-inl" hidden><label for="wp-MYM">MYM</label><select id="wp-MYM"></select></div>
+          <div class="cx-fld cx-inl" hidden><label for="wp-M2K">M2K</label><select id="wp-M2K"></select></div>
+          <div class="cx-fld cx-inl" hidden><label for="wp-MBT">MBT</label><select id="wp-MBT"></select></div>
+          <p class="cx-hint">One account trades them all at once: every day counts all of their trades together, so the target, the loss limit and the drawdown apply to the combined balance.</p>
+        </div>
+      </details>
 
       <div class="cx-fld cx-inl cx-prop" id="scale-fld" hidden>
         <label for="scale">Multiplier</label>
@@ -128,31 +157,6 @@
         <div class="cx-money"><span aria-hidden="true">$</span><input id="lb" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="lb-err"></div>
         <p class="cx-err" id="lb-err" hidden></p>
       </div>
-
-      <div class="cx-ex cx-prop" role="group" aria-labelledby="ex-h">
-        <p class="cx-ex-h" id="ex-h">Example accounts. Type your own if they differ.</p>
-        <div class="cx-ex-b" id="examples"></div>
-      </div>
-
-      <div class="cx-two cx-prop">
-        <div class="cx-fld">
-          <label for="target">Profit target</label>
-          <div class="cx-money"><span aria-hidden="true">$</span><input id="target" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="target-err"></div>
-          <p class="cx-err" id="target-err" hidden></p>
-        </div>
-
-        <div class="cx-fld">
-          <label for="limit">Loss limit</label>
-          <div class="cx-money"><span aria-hidden="true">$</span><input id="limit" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="limit-err"></div>
-          <p class="cx-err" id="limit-err" hidden></p>
-        </div>
-      </div>
-
-      <fieldset class="cx-kind cx-prop">
-        <legend>How the loss limit moves</legend>
-        <div class="cx-segs" id="kinds"></div>
-        <p class="cx-hint" id="kind-note"></p>
-      </fieldset>
 
       <details class="cx-more cx-prop" id="more">
         <summary><span>More rules</span> <small id="more-n"></small></summary>
@@ -203,6 +207,12 @@
           </div>
         </div>
 
+        <div class="cx-card cx-next-card" id="next-card" hidden>
+          <h3 class="cx-h3" id="next-h">Next step</h3>
+          <p class="cx-must cx-must-next">A replay of hypothetical test results. Not a forecast, and not a chance of passing any account.</p>
+          <div class="cx-next" id="cx-next"></div>
+        </div>
+
         <div class="cx-card cx-lines-card" id="lines-card">
           <h3 class="cx-h3">Every start, drawn</h3>
           <p class="cx-sub-l" id="lines-sub"></p>
@@ -228,7 +238,7 @@
           <h3 class="cx-h3">How this is worked out</h3>
           <p id="how-p">Every traded day is a start: the replay runs the strategy's tested days from each one, in order. Each day is replayed along its own ups and downs, from one turning point to the next. The test does not record whether a trade's best or worst point came first. The main result takes the worst point first in a trade that closed at a profit and the best point first in any other trade. The second result takes the best point first in every trade. Without a consistency rule, the second result is never the higher of the two. With a consistency rule on, it can be. Where trades overlap, they are taken one after another in the order they closed.</p>
           <p id="how-rules">The loss limit is Static, a Trailing drawdown or an End-of-day drawdown, as chosen above.</p>
-          <p>The percentage passed counts passed and blown accounts; accounts still in progress when the test ended are left out. The ring shows all three: green passed, red blown, grey in progress. Days to the target are calendar days, from the start day to the day the target was reached, both counted; the required-days rule and the lines chart count days with trades. The account's own fees are not counted; commission and slippage are as in the test. Rules differ from account to account, so type your own.</p>
+          <p>The percentage passed counts passed and blown accounts; accounts still in progress when the test ended are left out. The ring shows all three: green passed, red blown, grey in progress. When no finished account was blown, the ring gives the count in place of a percentage and is drawn in white. Days to the target are calendar days, from the start day to the day the target was reached, both counted; the required-days rule and the lines chart count days with trades. The account's own fees are not counted; commission and slippage are as in the test. Rules differ from account to account, so type your own.</p>
           <p class="cx-must">A replay of hypothetical test results. Not a forecast, and not a chance of passing any account.</p>
         </div>
       </div>
@@ -236,10 +246,10 @@
       <div class="cx-view cx-prop" id="view-cmp" role="tabpanel" aria-labelledby="tab-cmp" tabindex="-1" hidden>
         <h2 class="cx-name">Every strategy under these rules</h2>
         <p class="cx-must cx-must-top">A replay of hypothetical test results. Not a forecast, and not a chance of passing any account.</p>
-        <p class="cx-sub-l">The percentage passed counts passed and blown accounts, not those in progress. Choose a heading to sort; choose a strategy to open it.</p>
+        <p class="cx-sub-l">The percentage passed counts passed and blown accounts, not those in progress. Where no finished account was blown, the count is shown in place of a percentage. Choose a heading to sort; choose a strategy to open it.</p>
         <div class="cx-sort" id="cmp-sort"></div>
         <table class="cx-cmp" id="cmp">
-          <caption class="bx-vh">Every strategy with figures, replayed through the rules above. For each: the percentage passed (the share of the finished starts, passed or blown, that passed), the starts blown, the starts still in progress when the test ended, the average days to the target (calendar days), and the largest drawdown in its test at the chosen multiplier.</caption>
+          <caption class="bx-vh">Every strategy with figures, replayed through the rules above. For each: the percentage passed (the share of the finished starts, passed or blown, that passed; the count itself where none was blown), the starts blown, the starts still in progress when the test ended, the average days to the target (calendar days), and the max drawdown in its test at the chosen multiplier.</caption>
           <thead><tr id="cmp-head"></tr></thead>
         </table>
         <p class="cx-must">A replay of hypothetical test results. Not a forecast, and not a chance of passing any account.</p>
@@ -281,11 +291,12 @@
 <footer class="site bx-foot">
   <div class="wrap">
     <p class="bx-foot-line">All Fluence Trading · AFT Trading Bots</p>
-    <p class="bx-foot-links"><a href="/">Front page</a> · <a href="../">AFT Trading Bots</a> · <a href="../strategies/">Strategy Library</a> · <a href="/legal/">Terms and risk disclosure</a> · <a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a></p>
+    <p class="bx-foot-links"><a href="/">Front page</a> · <a href="../">AFT Trading Bots</a> · <a href="../strategies/">Strategy Library</a> · <a href="../#about">Who runs this</a> · <a href="/legal/">Terms and risk disclosure</a> · <a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a></p>
     <p>For education only. Trading futures involves substantial risk of loss and is not suitable for every investor. You can lose more than your initial investment. Automated strategies can lose money, and an order routed to a broker can fail, be delayed or fill at a different price. Strategy Tester results are hypothetical, have inherent limitations and do not represent actual trading. All Fluence Trading provides educational software and training only and is not a registered investment adviser, broker-dealer or commodity trading advisor. Nothing here is financial advice.</p>
   </div>
 </footer>
 
+<script src="../bots-config.js"></script>
 <script src="../data/catalog.js"></script>
 <script src="calc.js"></script>
 </body>

@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/style.css">
 <!-- ?v= names the push that last changed bots.css or bots.js: a page read fresh never runs an older cached copy of either -->
-<link rel="stylesheet" href="bots.css?v=61">
+<link rel="stylesheet" href="bots.css?v=62">
 <style>
 /* the hero. The video is the original vertical recording (720x1280) and plays like a background.
    Under 900 px it fills the hero edge to edge behind the title, lead and buttons, pinned to its top so the caption of
@@ -171,7 +171,7 @@
       <div class="bx-tb" data-board="week"><p class="bx-tb-h"><span class="bx-tb-k">Backtest · latest week</span><span class="bx-tb-d"></span></p><p class="bx-tb-c" aria-hidden="true"><span>Profit</span><span>RoDD</span><span>Max DD</span><span>Win rate</span><span>PF</span></p><ol class="bx-tb-l"></ol></div>
       <div class="bx-tb" data-board="month"><p class="bx-tb-h"><span class="bx-tb-k">Backtest · last month</span><span class="bx-tb-d"></span></p><p class="bx-tb-c" aria-hidden="true"><span>Profit</span><span>RoDD</span><span>Max DD</span><span>Win rate</span><span>PF</span></p><ol class="bx-tb-l"></ol></div>
     </div>
-    <p class="bx-top-note">Hypothetical backtest results, ranked by return on drawdown (RoDD). Not live trading. <a href="#hypo">Full statement</a>. <span class="bx-top-full">Max drawdown (Max DD), win rate and profit factor (PF): each strategy's full backtest.</span></p>
+    <p class="bx-top-note">Hypothetical backtest results, ranked by return on drawdown (RoDD). Not live trading. <a href="#hypo">Full statement</a>. <span class="bx-top-def">RoDD here is the week's or month's profit divided by the strategy's max drawdown over its whole backtest; it is not a return on an account balance.</span> <span class="bx-top-full">Max drawdown (Max DD), win rate and profit factor (PF): each strategy's full backtest.</span> <a class="bx-top-def" href="#limits">What a backtest cannot tell you</a></p>
   </div>
 </section>
 
@@ -200,9 +200,14 @@
   <div class="wrap">
     <div class="bx-head">
       <h2>Choose your plan</h2>
-      <p class="bx-sub">Each higher plan includes the ones below it, and every strategy is also sold on its own. Tap any strategy to open it right here. Your choice stays in the bar at the bottom.</p>
-      <!-- what a buyer needs from other companies, before a purchase with no refunds -->
-      <p class="bx-need">To trade your own account, a bot also needs a paid TradingView plan, CrossTrade and a Tradovate or prop firm account. <a href="#faq-need">What you need</a></p>
+      <p class="bx-sub">Each plan includes every strategy in the plans below it, and every released strategy is also sold on its own. Choose any strategy to open its full record.</p>
+      <!-- what a buyer needs from other companies, before a purchase with no refunds; the fold-out holds the words
+           of the FAQ's first answer (#faq-need) -->
+      <p class="bx-need">To trade your own account, a bot also needs a paid TradingView plan, CrossTrade and a Tradovate or prop firm account.</p>
+      <details class="bx-need-d">
+        <summary>What you need</summary>
+        <p>Three things from other companies, separate from your plan and paid to those companies: a TradingView account on a paid plan with real-time futures data, a CrossTrade account, which carries the orders from TradingView to your account, and a Tradovate account or an account at a prop firm CrossTrade connects to (demo, prop or live). Some prop firms do not allow automated trading: check your firm's rules before you buy. The <a href="/trading-bots/setup/#get-these">set-up guide</a> lists each one with its link.</p>
+      </details>
     </div>
 
     <!-- One article per plan, lowest first. An article is the whole definition of its plan: data-name, data-rank
@@ -290,58 +295,36 @@
          data-kind="purchase" keeps them out of the trial events (tracking.js) -->
     <noscript><p class="bx-fine">Without JavaScript the cart does not open. Check out one plan on Whop: <a href="https://whop.com/checkout/plan_YE62Ksh1O6DTV" data-ev="checkout" data-kind="purchase" data-name="bots-noscript-supreme">Supreme</a> · <a href="https://whop.com/checkout/plan_5R6oGBr425hQF" data-ev="checkout" data-kind="purchase" data-name="bots-noscript-ultimate">Ultimate</a> · <a href="https://whop.com/checkout/plan_XqIUXNHPBERdw" data-ev="checkout" data-kind="purchase" data-name="bots-noscript-lifetime">Lifetime</a>.</p></noscript>
 
+    <!-- who should not buy, and what running a bot costs beyond the plan (only what the set-up guide and the
+         records state; no other company's price is quoted) -->
+    <div class="bx-fit">
+      <div class="bx-fit-b">
+        <h3>Not for you if</h3>
+        <ul>
+          <li>You need this money. Futures can lose more than you put in.</li>
+          <li>You expect a live account to match a backtest.</li>
+          <li>Your prop firm does not allow automated trading. Check its rules first.</li>
+          <li>You will not watch it. Orders can fail, and stopping a strategy is your job.</li>
+        </ul>
+      </div>
+      <div class="bx-fit-b">
+        <h3>What it costs to run</h3>
+        <ul>
+          <li>Your AFT plan or strategy (price above)</li>
+          <li><a href="/trading-bots/setup/#need-tv">A paid TradingView plan</a> with real-time futures data</li>
+          <li><a href="/trading-bots/setup/#get-these">CrossTrade</a>, which carries the orders</li>
+          <li><a href="/trading-bots/setup/#need-broker">Your broker's or prop firm's fees</a>, and any commission above the test's $0.75 per contract</li>
+        </ul>
+        <p>The last three are paid to those companies at their prices. The backtests subtract only the commission and slippage stated on each record ($0.75 per contract and 2 ticks on almost all); none of the rest.</p>
+      </div>
+    </div>
+
     <div class="bx-rule">
-      <h3>What sets the plans apart</h3>
-      <p>All Fluence Trading places each strategy in one of the three plans. Select holds its own strategies, each plan above adds its own, and Ultimate holds every strategy. Each strategy's own record is on this page to read before you choose. A plan is not a forecast, and no plan is a promise of any result.</p>
+      <h3>How the plans fit together</h3>
+      <p>Every strategy sits in one plan. Supreme includes Select's strategies, and Ultimate includes all of them. Read each strategy's record before you choose: a plan is a bundle, not a forecast, and no plan promises a result.</p>
     </div>
 
     <p class="bx-fine">The bots are sold separately from the All Fluence membership. Select, Supreme, Ultimate and every single strategy are billed monthly, through Whop, on these terms: <span data-trial-days>14</span>-day free trial. Cancel inside the <span data-trial-days>14</span> days and you're never charged. After that, the plan's or strategy's price a month until you cancel. No refunds once charged. You can cancel any time in your Whop account: cancelling stops the next charge, and you keep access until the end of the month you paid for. Lifetime has no free trial: it is one payment of $15,000 through Whop, with no monthly charge, and it is yours for life. No refunds once charged. Prices do not include sales tax. Whop adds any tax that applies and shows the final amount before you pay.</p>
-  </div>
-</section>
-
-<section id="strategies" class="bx-strategies">
-  <div class="wrap">
-    <div class="bx-head">
-      <h2>The strategies</h2>
-      <!-- bots.js writes the counts of released and coming-soon strategies in front of this from the catalog -->
-      <p class="bx-sub" id="strat-sub">No release dates are promised.</p>
-      <!-- the full hypothetical-performance statement, beside the figures (the same block on every bots page) -->
-      <p class="bx-hypo-full" id="hypo">Hypothetical performance. These results are based on simulated or hypothetical performance results that have certain inherent limitations. Unlike the results shown in an actual performance record, these results do not represent actual trading. Also, because these trades have not actually been executed, these results may have under- or over-compensated for the impact, if any, of certain market factors, such as lack of liquidity. Simulated or hypothetical trading programs in general are also subject to the fact that they are designed with the benefit of hindsight. No representation is being made that any account will or is likely to achieve profits or losses similar to these being shown.</p>
-    </div>
-    <div class="bx-strat-grid" id="strat-grid"></div>
-    <noscript><p class="bx-sub">Turn on JavaScript to list the strategies and open each one's record.</p></noscript>
-  </div>
-</section>
-
-<section id="watch" class="bx-watch">
-  <div class="wrap">
-    <div class="bx-head">
-      <p class="bx-kicker">Watch it trade</p>
-      <h2>Continuum on the MNQ 1-minute chart: selected backtest trades</h2>
-    </div>
-    <figure class="bx-replay">
-      <video id="rv" controls playsinline muted preload="none" poster="/assets/video/continuum-backtest-poster-1080.jpg" width="1080" height="738" data-src="/assets/video/continuum-backtest-1080.mp4" data-src-small="/assets/video/continuum-backtest-720.mp4" aria-label="Backtest of the Continuum strategy on the MNQ 1-minute chart: selected trades, each from entry to exit with its result as the strategy prints it"></video>
-      <script>(function(){var v=document.getElementById('rv');if(!v)return;v.src=v.getAttribute(window.innerWidth<700?'data-src-small':'data-src');})();</script>
-      <figcaption>Continuum, an AFT strategy, on a TradingView backtest of the MNQ 1-minute chart. These are selected trades from the backtest, not all of its trades. Each is shown from entry to exit with its result as the strategy prints it, and the quiet stretches between trades are sped up. The recording shows the version before the December 19, 2026 update; the current version trades by new rules. Backtest results are hypothetical and do not represent actual trading.</figcaption>
-    </figure>
-  </div>
-</section>
-
-<section id="method" class="bx-method">
-  <div class="wrap">
-    <div class="bx-head">
-      <h2>Every strategy is shown the same way</h2>
-      <p class="bx-sub">The same parts in the same order, so you can put any two side by side.</p>
-    </div>
-    <ol class="bx-six">
-      <li><h3>The strategy</h3><p>The market, the timeframe and its plan.</p></li>
-      <li><h3>The label</h3><p>Each strategy's full record carries the words Hypothetical backtest. A backtest is not a trading result.</p></li>
-      <li><h3>The figures</h3><p>On its card: return on drawdown, average monthly profit, win rate, total profit, max drawdown and profit factor. In its full record: net profit, win rate, profit factor and max drawdown, exactly as TradingView's Strategy Tester reports them.</p></li>
-      <li><h3>The pictures</h3><p>The equity curve day by day and every month on a grid. Losing months show as plainly as winning ones.</p></li>
-      <li><h3>The test</h3><p>The window, the starting balance, and the commission and slippage assumed.</p></li>
-      <li><h3>The proof</h3><p>The date the test was run, so you can see how current the record is.</p></li>
-    </ol>
-    <p class="bx-fine">A strategy with no published record says so. No number is estimated, and none is carried over from another strategy.</p>
   </div>
 </section>
 
@@ -351,10 +334,17 @@
       <h2>From checkout to your chart</h2>
     </div>
     <ol class="bx-steps">
-      <li><h3>Access on TradingView</h3><p>Each strategy is an invite-only script on TradingView. Claim your access through Whop with your TradingView username (<a href="/trading-bots/setup/#need-bot">how</a>).</p></li>
+      <li><h3>Access on TradingView</h3><p>Each strategy is an invite-only script on TradingView. Claim access through Whop with your TradingView username (<a href="/trading-bots/setup/#need-bot">how</a>).</p></li>
       <li><h3>Read it before you run it</h3><p>Every strategy's TradingView page explains what it trades, when it trades, how it exits and what the Strategy Tester assumes for costs.</p></li>
-      <li><h3>Paper first, then your call</h3><p>Run it in TradingView's Strategy Tester or on a paper account first. You choose the contract size, and you decide whether to connect it to a broker at all.</p></li>
+      <li><h3>Connect it, on demo first</h3><p>Run it in TradingView's Strategy Tester or on a demo account first. You choose the size it trades at, and you decide whether to connect it to a broker at all. <a href="/trading-bots/setup/">Read the set-up guide</a>.</p></li>
     </ol>
+    <!-- four things a first-time buyer asks before paying, each as the set-up guide and the legal page state it -->
+    <ul class="bx-know">
+      <li><strong>Your computer can be off.</strong> The alert runs on TradingView's servers.</li>
+      <li><strong>Your accounts stay yours.</strong> All Fluence Trading never has access to your TradingView, CrossTrade or broker account, and Whop does not pass us your card details.</li>
+      <li><strong>Demo first.</strong> Tradovate's site offers a 14-day demo account and CrossTrade a free 7-day trial, so the first run can be on demo.</li>
+      <li><strong>Eight steps.</strong> The set-up guide walks through them in writing and in one video.</li>
+    </ul>
     <p class="bx-guide" id="guide-line" hidden></p>
     <div class="bx-faq">
       <!-- first, what a buyer needs from other companies (only what the set-up guide states) -->
@@ -363,8 +353,24 @@
         <p>Three things from other companies, separate from your plan and paid to those companies: a TradingView account on a paid plan with real-time futures data, a CrossTrade account, which carries the orders from TradingView to your account, and a Tradovate account or an account at a prop firm CrossTrade connects to (demo, prop or live). Some prop firms do not allow automated trading: check your firm's rules before you buy. The <a href="/trading-bots/setup/#get-these">set-up guide</a> lists each one with its link.</p>
       </details>
       <details>
+        <summary>Does my computer have to stay on?</summary>
+        <p>No. The strategy's alert runs on TradingView's servers, so your computer can be off.</p>
+      </details>
+      <details>
+        <summary>What does setup involve?</summary>
+        <p>Eight steps, written out in the <a href="/trading-bots/setup/">set-up guide</a> and shown in one video: accounts at TradingView, CrossTrade and Tradovate or your prop firm, then the strategy's settings and one alert.</p>
+      </details>
+      <details>
+        <summary>Can I test it without risking money?</summary>
+        <p>Yes, no trading money is at risk on a demo account. Run it in TradingView's Strategy Tester or on a demo account first. Tradovate's site offers a 14-day demo account and CrossTrade a free 7-day trial. The alert still needs a paid TradingView plan with real-time futures data.</p>
+      </details>
+      <details>
+        <summary>Does AFT ever touch my broker account or card?</summary>
+        <p>No. Every account is your own, and All Fluence Trading never has access to any of them. Payment is taken by Whop; Whop shares your plan and billing status with us, not your card details.</p>
+      </details>
+      <details>
         <summary>Can I buy one strategy on its own?</summary>
-        <p>Yes. Every strategy is also sold on its own; see the <a href="strategies/">Strategy Library</a>. A plan bundles its strategies, and each higher plan includes the ones below it.</p>
+        <p>Yes. Every released strategy is also sold on its own; see the <a href="strategies/">Strategy Library</a>. A plan bundles its strategies, and each higher plan includes the ones below it.</p>
       </details>
       <!-- the trial -->
       <details>
@@ -381,7 +387,7 @@
       </details>
       <details>
         <summary>What does Lifetime include?</summary>
-        <p>Lifetime is one payment of $15,000 through Whop, with no monthly charge and no free trial, and it is yours for life: every strategy in every plan, every new strategy and everything new the bots produce in future, every update pushed to you automatically, Ultimate's support and access, premium support, and a one-on-one with the founder of All Fluence Trading: help setting up your strategies and answers to your questions. "For life" means for as long as All Fluence Trading offers the bots. Access starts when Whop confirms the transfer (a bank transfer can take a few business days). The one-on-one is booked by email after purchase. The transfer goes to the bank details Whop shows at checkout; AFT never sends bank details by email or Discord. No refunds once charged.</p>
+        <p>Lifetime is one payment of $15,000 through Whop, with no monthly charge and no free trial, and it is yours for life: every strategy in every plan, every strategy and update released in future, every update pushed to you automatically, Ultimate's support and access, premium support, and a one-on-one with the founder of All Fluence Trading: help setting up your strategies and answers to your questions. "For life" means for as long as All Fluence Trading offers the bots. Access starts when Whop confirms the transfer (a bank transfer can take a few business days). The one-on-one is booked by email after purchase. The transfer goes to the bank details Whop shows at checkout; AFT never sends bank details by email or Discord. No refunds once charged.</p>
       </details>
       <details>
         <summary>Is this part of the All Fluence membership?</summary>
@@ -400,7 +406,107 @@
         <p>No. Fills, slippage and data differ on a real account, and an alert that stops or restarts can make an account trade differently from the chart. The <a href="/trading-bots/setup/#ts-mismatch">set-up guide's troubleshooting section</a> covers the common cases. Run a strategy on a demo account first.</p>
       </details>
     </div>
-    <p class="bx-cta bx-cta-end"><a class="btn btn-ghost" href="/master-trader/" data-ev="content" data-name="bots-home">See the Master Traders</a></p>
+  </div>
+</section>
+
+<section id="strategies" class="bx-strategies">
+  <div class="wrap">
+    <div class="bx-head">
+      <h2>The strategies</h2>
+      <!-- bots.js writes the counts of released and coming-soon strategies in front of this from the catalog -->
+      <p class="bx-sub" id="strat-sub">No release dates are promised.</p>
+      <!-- what the headline figure is, where it first appears on the cards; bots.js writes the worked example into the
+           span from the catalog's figures (the released strategy with the highest return on drawdown) -->
+      <p class="bx-rodd" id="rodd-line">Return on drawdown = net profit ÷ max drawdown in the backtest. <span id="rodd-eg"></span>It is not a return on an account balance.</p>
+      <!-- the full hypothetical-performance statement, beside the figures (the same block on every bots page) -->
+      <p class="bx-hypo-full" id="hypo">Hypothetical performance. These results are based on simulated or hypothetical performance results that have certain inherent limitations. Unlike the results shown in an actual performance record, these results do not represent actual trading. Also, because these trades have not actually been executed, these results may have under- or over-compensated for the impact, if any, of certain market factors, such as lack of liquidity. Simulated or hypothetical trading programs in general are also subject to the fact that they are designed with the benefit of hindsight. No representation is being made that any account will or is likely to achieve profits or losses similar to these being shown.</p>
+    </div>
+    <div class="bx-strat-grid" id="strat-grid"></div>
+    <noscript><p class="bx-sub">Turn on JavaScript to list the strategies and open each one's record.</p></noscript>
+  </div>
+</section>
+
+<section id="watch" class="bx-watch">
+  <div class="wrap">
+    <div class="bx-head">
+      <p class="bx-kicker">Watch it trade</p>
+      <h2>Continuum on the MNQ 1-minute chart: selected backtest trades</h2>
+    </div>
+    <figure class="bx-replay">
+      <video id="rv" controls playsinline muted preload="none" poster="/assets/video/continuum-backtest-poster-1080.jpg" width="1080" height="738" data-src="/assets/video/continuum-backtest-1080.mp4" data-src-small="/assets/video/continuum-backtest-720.mp4" aria-label="Backtest of the Continuum strategy on the MNQ 1-minute chart: selected trades, each from entry to exit with its result as the strategy prints it"></video>
+      <script>(function(){var v=document.getElementById('rv');if(!v)return;v.src=v.getAttribute(window.innerWidth<700?'data-src-small':'data-src');})();</script>
+      <figcaption>Continuum, an AFT strategy, on a TradingView backtest of the MNQ 1-minute chart. These are selected trades from the backtest, not all of its trades. Each is shown from entry to exit with its result as the strategy prints it, and the quiet stretches between trades are sped up. Recorded before Continuum's December 19, 2026 rules update. The current version follows different rules, so its trades will not match this recording. Backtest results are hypothetical and do not represent actual trading.</figcaption>
+    </figure>
+    <p class="bx-fine"><a href="#continuum">See every day of Continuum's test, losing days included</a></p>
+  </div>
+</section>
+
+<section id="method" class="bx-method">
+  <div class="wrap">
+    <div class="bx-head">
+      <h2>Every strategy is shown the same way</h2>
+      <p class="bx-sub">The same parts in the same order, so you can put any two side by side.</p>
+    </div>
+    <ol class="bx-six">
+      <li><h3>The strategy</h3><p>The market, the timeframe and its plan.</p></li>
+      <li><h3>The label</h3><p>Each strategy's full record carries the words Hypothetical backtest. A backtest is not a trading result.</p></li>
+      <li><h3>The figures</h3><p>Return on drawdown, net profit, average monthly profit, win rate, profit factor and max drawdown. Return on drawdown is the test's net profit divided by its max drawdown, shown as a percent: 10,000% means the profit was 100 times the max drawdown. It is not a return on an account balance and not a forecast. Profit factor is gross profit divided by gross loss.</p></li>
+      <li><h3>The pictures</h3><p>The equity curve day by day and every month on a grid. Losing months show as plainly as winning ones.</p></li>
+      <li><h3>The test</h3><p>The window, the starting balance, and the commission and slippage assumed.</p></li>
+      <li><h3>The proof</h3><p>The date the test was run, so you can see how current the record is.</p></li>
+    </ol>
+    <!-- the limits of every record, said once; bots.js writes the two months from the catalog's test dates (the
+         earliest first day and the latest last day); the words here stand when it does not run -->
+    <div class="bx-limits" id="limits">
+      <h3>What a backtest cannot tell you</h3>
+      <ul>
+        <li><strong>One period.</strong> Every figure on the AFT Trading Bots pages is a TradingView backtest of one year or less, <span id="lim-from">January</span> to <span id="lim-to">December 2026</span>, on the 1-minute chart: one stretch of market.</li>
+        <li><strong>Hindsight.</strong> Like any backtest, these were run after the fact, on prices that were already known.</li>
+        <li><strong>Assumed fills.</strong> The tester fills every order at the commission and slippage stated on each record ($0.75 per contract and 2 ticks on almost all). A real order can fill worse, late or not at all.</li>
+        <li><strong>Costs left out.</strong> Your plan, TradingView, CrossTrade and data fees are not subtracted from any figure.</li>
+        <li><strong>Almost every month in these tests is positive.</strong> Do not expect a live account to look like that.</li>
+      </ul>
+    </div>
+    <p class="bx-fine">A strategy with no published record says so. No number is estimated, and none is carried over from another strategy.</p>
+  </div>
+</section>
+
+<!-- who runs the site and what it never does; every line repeats a statement made elsewhere on the site -->
+<section id="about" class="bx-about">
+  <div class="wrap">
+    <div class="bx-about-grid">
+      <div>
+        <h2>Who runs this</h2>
+        <p>All Fluence Trading is run by shogotrades, who teaches the All Fluence method in free lessons on YouTube. The bots are built on that method.</p>
+        <p class="bx-about-h">Where to check</p>
+        <ul>
+          <li>Free lessons: <a data-dest="youtube" href="https://www.youtube.com/@shogotrades" rel="noopener" target="_blank">YouTube @shogotrades</a></li>
+          <li>Community: <a data-dest="discordInvite" data-ev="lead" data-name="bots-about-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">the free AFT Discord</a>, 700+ traders</li>
+          <li>Store and reviews: <a data-dest="whopStore" data-ev="content" data-name="bots-about-whop" href="https://whop.com/aft-official/" rel="noopener" target="_blank">AFT on Whop</a> (the reviews quoted on this site are of the membership, not the bots)</li>
+          <li>Every released strategy has its own public page on TradingView, linked from its record</li>
+          <li><a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>What we never do</h2>
+        <ul>
+          <li>We never hold your trading money, manage an account or trade for you. Every account is your own.</li>
+          <li>We never ask for your broker login, your CrossTrade key, your webhook URL or your account number. Anyone who asks is not us.</li>
+          <li>We never send bank details by email or Discord. You pay through Whop's checkout only.</li>
+          <li>We never promise a result.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- the page ends on the purchase: back to the plans, or to the Library -->
+<section class="cta-band bx-end">
+  <div class="wrap">
+    <h2>Start on a demo account. Decide after.</h2>
+    <p class="bx-cta"><a class="btn bx-btn-red btn-lg" href="#plans">Choose your plan</a><a class="btn btn-ghost btn-lg" href="strategies/">Open the Strategy Library</a></p>
+    <p class="bx-end-fine"><span data-trial-days>14</span> days free on monthly plans and single strategies. Every figure on this page is a hypothetical backtest, not live trading.</p>
+    <p class="bx-end-alt">Looking for the course and indicators? <a href="/master-trader/" data-ev="content" data-name="bots-home">See the Master Traders</a></p>
   </div>
 </section>
 
@@ -409,7 +515,7 @@
 <footer class="site bx-foot">
   <div class="wrap">
     <p class="bx-foot-line">All Fluence Trading · AFT Trading Bots</p>
-    <p class="bx-foot-links"><a href="/">Front page</a> · <a href="/challenge/">AFT Challenge</a> · <a data-dest="discordInvite" data-ev="lead" data-name="bots-footer-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a> · <a href="/legal/">Terms and risk disclosure</a> · <a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a></p>
+    <p class="bx-foot-links"><a href="/">Front page</a> · <a href="#about">Who runs this</a> · <a href="/challenge/">AFT Challenge</a> · <a data-dest="discordInvite" data-ev="lead" data-name="bots-footer-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a> · <a href="/legal/">Terms and risk disclosure</a> · <a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a></p>
     <p>For education only. Trading futures involves substantial risk of loss and is not suitable for every investor. You can lose more than your initial investment. Automated strategies can lose money, and an order routed to a broker can fail, be delayed or fill at a different price. Strategy Tester results are hypothetical, have inherent limitations and do not represent actual trading. All Fluence Trading provides educational software and training only and is not a registered investment adviser, broker-dealer or commodity trading advisor. Nothing here is financial advice.</p>
   </div>
 </footer>
@@ -446,7 +552,7 @@
 
 <script src="bots-config.js"></script>
 <script src="data/catalog.js"></script>
-<script src="bots.js?v=61"></script>
+<script src="bots.js?v=62"></script>
 <script>
 /* the hero video. Its source is set after first paint; it plays muted and looping while on screen. With reduced
    motion or Save-Data it shows the poster and a play button instead (nothing downloads until play is pressed).

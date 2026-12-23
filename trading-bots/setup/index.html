@@ -17,15 +17,15 @@
 <meta property="og:title" content="All Fluence Trading — Set up your AFT trading bot">
 <meta property="og:description" content="Eight steps, in writing and on video: a CrossTrade account, your Tradovate connection, the strategy on your TradingView chart and the one alert that sends its orders.">
 <meta property="og:url" content="https://allfluencetrading.com/trading-bots/setup/">
-<meta property="og:image" content="https://allfluencetrading.com/assets/og-top5-2026-11-bfd75efd.png">
-<meta property="og:image:alt" content="Top 5 AFT Trading Bots strategies for November 2026 by return on drawdown: Polaris 2,174%, Continuum 2,167%, Moontide 2,131%, Night Watch 1,885%, Hemlock 1,779%. Hypothetical backtests.">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image" content="https://allfluencetrading.com/trading-bots/setup/media/aft-bot-setup-poster.jpg">
+<meta property="og:image:alt" content="Set up your AFT trading bot: the eight-step guide">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="All Fluence Trading — Set up your AFT trading bot">
 <meta name="twitter:description" content="Eight steps, in writing and on video: a CrossTrade account, your Tradovate connection, the strategy on your TradingView chart and the one alert that sends its orders.">
-<meta name="twitter:image" content="https://allfluencetrading.com/assets/og-top5-2026-11-bfd75efd.png">
-<meta name="twitter:image:alt" content="Top 5 AFT Trading Bots strategies for November 2026 by return on drawdown: Polaris 2,174%, Continuum 2,167%, Moontide 2,131%, Night Watch 1,885%, Hemlock 1,779%. Hypothetical backtests.">
+<meta name="twitter:image" content="https://allfluencetrading.com/trading-bots/setup/media/aft-bot-setup-poster.jpg">
+<meta name="twitter:image:alt" content="Set up your AFT trading bot: the eight-step guide">
 <script src="/config.js"></script>
 <script src="/tracking.js" defer></script>
 <link rel="stylesheet" href="/trading-bots/nav.css">
@@ -57,6 +57,7 @@
   .badge{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--green);border:1px solid var(--green);background:var(--green-tint);border-radius:999px;padding:4px 12px;margin:0 0 12px}
   h1{font-family:var(--display);font-size:clamp(30px,6vw,52px);line-height:1.05;margin:0 0 10px;color:var(--bright);font-weight:700;letter-spacing:-.03em}
   .tagline{color:var(--dim);margin:0 0 14px;font-size:17px}
+  .fine.chk{margin:-6px 0 14px}
   .kicker{font-size:15px;color:var(--green);margin:56px 0 6px;font-weight:600}
   h2{font-family:var(--display);font-size:clamp(26px,3.6vw,34px);color:var(--bright);margin:0 0 14px;font-weight:600;letter-spacing:-.02em;line-height:1.1;scroll-margin-top:18px}
   h3{font-family:var(--display);font-size:19px;color:var(--bright);margin:30px 0 8px;font-weight:600;letter-spacing:-.01em;scroll-margin-top:18px}
@@ -116,8 +117,13 @@
     .more{display:inline-flex;align-items:center;min-height:44px;gap:8px;font:inherit;font-size:14.5px;font-weight:600;color:var(--bright);background:transparent;border:1px solid var(--line2);border-radius:999px;padding:7px 14px;margin:0 0 4px;cursor:pointer}
     .more::after{content:"";border-style:solid;border-width:6px 5px 0 5px;border-color:var(--green) transparent transparent transparent}
     .more[aria-expanded="true"]::after{border-width:0 5px 6px 5px;border-color:transparent transparent var(--green) transparent}
-    .fold.shut>:not(.kicker):not(h2):not(h3):not(.do):not(.go):not(.act):not(.more){display:none}
+    .fold.shut>:not(.kicker):not(h2):not(h3):not(.do):not(.go):not(.act):not(.more):not(.see):not(.callout):not(.wlp){display:none}
     .fold.shut .do>li>small{display:none}
+    .fold>.more{margin-right:8px}
+    .fold>.wlp{display:inline-block;margin:0}   /* the video link shares the button's row */
+    /* a check, a warning and a video link never fold; closed, a warning shows its heading and its first point */
+    .fold.shut .callout>:not(.label):not(:nth-child(2)){display:none}
+    .fold.shut .callout>ul>li:not(:first-child){display:none}
   }
 
   /* callouts */
@@ -142,6 +148,8 @@
   .go a{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border:1px solid var(--line2);border-radius:8px;font-size:15px;font-weight:600;text-decoration:none;margin:0 8px 8px 0}
   .go a:hover{border-color:var(--bright)}
   .go a.primary{background:var(--bright);color:#0e0f16;border-color:var(--bright)}
+  .go button{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border:1px solid var(--line2);border-radius:8px;background:transparent;color:var(--bright);font:inherit;font-size:15px;font-weight:600;cursor:pointer;margin:0 8px 8px 0}
+  .go button:hover{border-color:var(--bright)}
 
   /* tables of settings */
   .panel{border:1px solid var(--line2);border-radius:10px;background:var(--panel);margin:16px 0;overflow:hidden}
@@ -166,6 +174,17 @@
   .plain{margin:0 0 12px;padding-left:20px}
   .plain li{margin:0 0 6px}
   .next{margin:26px 0 0;font-size:16px}
+
+  /* troubleshooting: the search box above the fold-outs, and the lines a support email should carry */
+  .tsq{margin:0 0 14px}
+  .tsq label{display:block;font-size:14px;font-weight:600;color:var(--dim);margin:0 0 6px}
+  .tsq input{display:block;width:100%;min-height:44px;font:inherit;font-size:16px;color:var(--bright);background:var(--panel);border:1px solid var(--line2);border-radius:8px;padding:9px 12px}
+  .tsq input::placeholder{color:var(--faint);opacity:1}
+  .tsq input:focus-visible{outline:2px solid var(--green);outline-offset:1px}
+  .tsq .n{font-size:14px;color:var(--dim);margin:6px 0 0}
+  .tsq .n:empty{display:none}
+  .tsp{font-size:16px}
+  .tpl{font-family:var(--mono);font-size:14px;line-height:1.7;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:12px 0 0;white-space:pre-wrap}
 
   /* read or watch */
   .choose{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:18px 0 0}
@@ -236,13 +255,16 @@
     .pp-row .player.pp{margin:8px 0 0}
     .pp-row .player.pp video{max-width:none}
     .pp-row .player.pp .chl{margin:8px 0 0}
-    .su-pre>h1,.su-pre>.su-note{order:0}
+    .su-pre>h1,.su-pre>.su-note,.su-pre>.chk{order:0}
     .su-pre>.badge{align-self:flex-start}
-    .su-pre.pre-shut #su-steps>hr,.su-pre.pre-shut #su-steps>.help{display:none}
-    .su-pre.pre-shut>:not(h1):not(.su-note):not(#get-these):not(#su-steps):not(.su-more):not(.vfold),
+    .su-pre.pre-shut>:not(h1):not(.su-note):not(.chk):not(#get-these):not(#su-steps):not(.su-more):not(.vfold):not(#before),
+    .su-pre.pre-shut>#before>:not(.callout),
     .su-pre.pre-shut .vfold>:not(.phonevids),
     .su-pre.pre-shut .phonevids>:not(.su-ph),
     .su-pre.pre-shut .pp .chapters{display:none}
+    /* closed, the part before step 1 still shows its safety callout, under the button */
+    .su-pre.pre-shut>#before{display:contents}
+    .su-pre.pre-shut>#before>.callout{order:5;margin:16px 0 0}
   }
 </style>
 </head>
@@ -270,14 +292,15 @@
   <h1>Set up your AFT trading bot</h1>
   <p class="callout warn su-note"><strong>December 22, 2026: replace your alerts.</strong> Every strategy on sale has a new version. If you set a bot up before that date, <a href="#new-version">replace each alert</a>.</p>
   <p class="tagline">Eight steps. When you finish, your bot runs on your own TradingView chart and sends its orders to your own Tradovate account.</p>
+  <p class="fine chk">Screens last checked against TradingView and CrossTrade: November 2026.</p>
 
   <div class="start" id="get-these">
     <h2>Get these before you start</h2>
     <ul class="get">
-      <li><strong>A TradingView account</strong><a class="getgo" href="https://www.tradingview.com/pricing/" rel="noopener" target="_blank">Click here to create a TradingView account</a><small>The bot needs a paid plan with two-factor authentication on, and real-time futures data, a paid monthly add-on (<a href="#need-tv">how</a>).</small></li>
-      <li><strong>A CrossTrade account</strong><a class="getgo" data-ev="content" data-name="setup-step1-crosstrade" href="https://crosstrade.io/pricing?ref=AFT" rel="noopener" target="_blank">Click here to create your CrossTrade account</a><small>Paid link</small><small>Standard runs the bot. To copy trades to more accounts, choose Pro ($49 a month).</small></li>
-      <li><strong>A Tradovate or prop firm account</strong>: demo, prop or live (<a href="#need-broker">how</a>).</li>
       <li><strong>Your strategy access, claimed through Whop</strong> with your TradingView username (<a href="#need-bot">how</a>).</li>
+      <li><strong>A TradingView account</strong><a class="getgo" href="https://www.tradingview.com/pricing/" rel="noopener" target="_blank">Create a TradingView account</a><small>The bot needs a paid plan with two-factor authentication on, and real-time futures data, a paid monthly add-on (<a href="#need-tv">how</a>).</small></li>
+      <li><strong>A CrossTrade account</strong><a class="getgo" data-ev="content" data-name="setup-step1-crosstrade" href="https://crosstrade.io/pricing?ref=AFT" rel="noopener" target="_blank">Create a CrossTrade account</a><small>Referral link: AFT earns a commission if you subscribe. The price you pay is the same.</small><small>Standard runs the bot. To copy trades to more accounts, choose Pro (price on CrossTrade's plans page).</small></li>
+      <li><strong>A Tradovate or prop firm account</strong>: demo, prop or live (<a href="#need-broker">how</a>).</li>
     </ul>
     <p class="jump"><a href="#before">How to get each one ready</a></p>
   </div>
@@ -288,6 +311,7 @@
       <li><b>Guides</b><span><a href="/trading-bots/setup/">Bot setup</a><a href="/trading-bots/setup/copy-trading/">Copy trading</a></span></li>
       <li><b>Videos</b><span><a href="/trading-bots/setup/#watch">The bot setup video (6:52)</a><a href="/trading-bots/setup/copy-trading/#watch">The trade copier video (2:42)</a><a href="/trading-bots/setup/copy-trading/#watch-monitor">The account monitor video (2:19)</a></span></li>
       <li><b>Updates</b><span><a href="#new-version">December 22, 2026: replace your alerts</a></span></li>
+      <li><b>Stop</b><span><a href="#stop">Stopping the bot</a><a href="#cancel">Cancelling your plan or a strategy</a></span></li>
     </ul>
   </nav>
 
@@ -421,8 +445,22 @@
     <p>Orders sent by a connected bot are real orders. Start on a Tradovate demo account and watch it through at least one full trade. Move to the account you intend to trade only after that. <strong>A prop evaluation or funded account is not a practice account</strong>: trades there count against your firm's limits.</p>
   </div>
 
-  <h3 id="need-bot">Claim access to strategies through Whop</h3>
-  <p class="act">All strategy access is claimed through Whop. Type your TradingView username in your Whop membership and claim your access there.</p>
+  <h3 id="need-bot">Claim access through Whop</h3>
+  <ul class="do">
+    <li>Open Whop and go to what you chose.</li>
+    <li>Open each strategy there and submit your TradingView username where it asks for it.<small>Exactly as TradingView shows it. Not your email, not your Whop name. A plan has one entry per strategy.</small></li>
+    <li>In TradingView click <span class="ui">Indicators</span>, then <span class="ui">Invite-only</span>, then <span class="ui">Strategies</span>.</li>
+  </ul>
+  <p class="go"><a class="primary" data-dest="whopHub" data-name="setup-claim-whop" href="https://whop.com/hub/" rel="noopener" target="_blank">Open Whop</a></p>
+  <p class="see"><b>You should now see:</b> the strategy listed under <span class="ui">Invite-only</span>, <span class="ui">Strategies</span> in TradingView.</p>
+  <p class="act"><strong>Not there?</strong></p>
+  <ul class="plain act">
+    <li>Check the username you submitted, letter for letter.</li>
+    <li>Check you are signed in to TradingView with that same username.</li>
+    <li>Reload TradingView.</li>
+    <li>Still missing? Email <a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a> with the strategy and your TradingView username.</li>
+    <li>Changed your TradingView username? Email support with the old and the new one.</li>
+  </ul>
   </section>
   </div>
 
@@ -430,7 +468,7 @@
   <section id="step-1" class="fold">
   <p class="kicker">Step 1 of 8</p>
   <h2>Sign in to CrossTrade</h2>
-  <p><a class="wl" href="#watch" data-ch="1" data-pp="player-p1" data-pc="1" data-pt="0:04">Watch this part (0:48)</a></p>
+  <p class="wlp"><a class="wl" href="#watch" data-ch="1" data-pp="player-p1" data-pc="1" data-pt="0:04">Watch this part (0:48)</a></p>
   <ul class="do">
     <li>Sign in to CrossTrade with the button below, with the account you created from <a href="#get-these">the checklist at the top</a>.<small>No account yet? Open CrossTrade's plans page with the link in <a href="#get-these">that checklist</a>. Click <span class="ui">Sign Up</span>, at the top of the page. Start the free 7-day trial, or pick a plan. Any plan works for this guide. Copying trades to several accounts, or adding a loss-limit monitor, needs the Pro plan or higher. Create your account: your name, your email and a password.</small><small>Sending a TradingView bot's orders to Tradovate is part of every CrossTrade plan, and the trial includes every feature. The plans page shows each plan's price. CrossTrade says you can change plans or cancel before the trial ends without being charged.</small></li>
   </ul>
@@ -442,7 +480,7 @@
   <section id="step-2" class="fold">
   <p class="kicker">Step 2 of 8</p>
   <h2>Connect your Tradovate account</h2>
-  <p><a class="wl" href="#watch" data-ch="2" data-pp="player-p1" data-pc="2" data-pt="0:19">Watch this part (1:07)</a></p>
+  <p class="wlp"><a class="wl" href="#watch" data-ch="2" data-pp="player-p1" data-pc="2" data-pt="0:19">Watch this part (1:07)</a></p>
   <ul class="do">
     <li><strong>Link your demo account first.</strong> The first run is on a demo account, not on a prop firm or real-money account. No demo account yet? Get one before you go on: <a href="#need-broker">Before you start</a> says where.</li>
     <li>In CrossTrade, open <span class="ui">My Account</span> with the button below, then click <span class="ui">Brokers</span> in the menu on the left.</li>
@@ -461,7 +499,7 @@
   <section id="step-3" class="fold">
   <p class="kicker">Step 3 of 8</p>
   <h2>Copy your webhook URL and secret key</h2>
-  <p><a class="wl" href="#watch" data-ch="3" data-pp="player-p2" data-pc="1" data-pt="0:04">Watch this part (1:56)</a></p>
+  <p class="wlp"><a class="wl" href="#watch" data-ch="3" data-pp="player-p2" data-pc="1" data-pt="0:04">Watch this part (1:56)</a></p>
   <ul class="do">
     <li>Still in <span class="ui">My Account</span>, click <span class="ui">Security</span> in the menu on the left.</li>
     <li>Under <span class="ui">Webhook URL</span>, click <span class="ui">Copy</span>. Paste it somewhere private, such as a password manager or a note only you can open.<small>This is the address TradingView sends the bot's orders to. You need it in step 6.</small></li>
@@ -484,7 +522,7 @@
   <section id="step-4" class="fold">
   <p class="kicker">Step 4 of 8</p>
   <h2>Add the strategy to your chart</h2>
-  <p><a class="wl" href="#watch" data-ch="4" data-pp="player-p2" data-pc="2" data-pt="0:18">Watch this part (2:42)</a></p>
+  <p class="wlp"><a class="wl" href="#watch" data-ch="4" data-pp="player-p2" data-pc="2" data-pt="0:18">Watch this part (2:42)</a></p>
   <p>Each strategy runs on one market and one timeframe, and its TradingView page states both. The <a href="../strategies/">Strategy Library</a> links to every strategy's TradingView page.</p>
   <ul class="do">
     <li>Sign in to TradingView on your phone or computer. Open your strategy's TradingView page: find your strategy in the <a href="/trading-bots/strategies/">Strategy Library</a>, open it, and follow its TradingView link. Note the market and the timeframe the page states. Then open the chart for that market:
@@ -508,14 +546,14 @@
     <li>Click your strategy's name, once. Then close that window.</li>
   </ul>
   <p class="see"><b>You should now see:</b> the strategy's name at the top left of the chart.</p>
-  <p class="fine">Strategy not in the list? <a href="#need-bot">Claim your access through Whop</a>.</p>
+  <p class="fine act">Strategy not in the list? See <a href="#need-bot">Claim access through Whop</a>.</p>
   </section>
 
   <!-- ============================== STEP 5 ============================== -->
   <section id="step-5" class="fold">
   <p class="kicker">Step 5 of 8</p>
   <h2>Fill in the strategy's settings</h2>
-  <p><a class="wl" href="#watch" data-ch="5" data-pp="player-p2" data-pc="3" data-pt="0:41">Watch this part (3:21)</a></p>
+  <p class="wlp"><a class="wl" href="#watch" data-ch="5" data-pp="player-p2" data-pc="3" data-pt="0:41">Watch this part (3:21)</a></p>
   <p>Fill the boxes first. The bot sends nothing until the key, the account and the contract are all filled in.</p>
   <ul class="do">
     <li>Hover over the strategy's name at the top left of the chart, and click the gear icon (<span class="ui">Settings</span>).</li>
@@ -566,7 +604,7 @@
   <section id="step-6" class="fold">
   <p class="kicker">Step 6 of 8</p>
   <h2>Create the alert</h2>
-  <p><a class="wl" href="#watch" data-ch="6" data-pp="player-p2" data-pc="4" data-pt="1:13">Watch this part (4:11)</a></p>
+  <p class="wlp"><a class="wl" href="#watch" data-ch="6" data-pp="player-p2" data-pc="4" data-pt="1:13">Watch this part (4:11)</a></p>
   <p>The alert keeps the bot running on TradingView's servers and delivers its messages to CrossTrade, so your computer can be off.</p>
   <ul class="do">
     <li><strong>First check your account is flat in that contract:</strong> no position and no orders waiting.<small>In Tradovate's web app, the <span class="ui">Positions</span> and <span class="ui">Orders</span> windows show them. Open each from the <span class="ui">+</span> menu at the top left.</small></li>
@@ -599,7 +637,7 @@
   <section id="step-7" class="fold">
   <p class="kicker">Step 7 of 8</p>
   <h2>Check the alert says Active</h2>
-  <p><a class="wl" href="#watch" data-ch="7" data-pp="player-p2" data-pc="5" data-pt="1:58">Watch this part (5:13)</a></p>
+  <p class="wlp"><a class="wl" href="#watch" data-ch="7" data-pp="player-p2" data-pc="5" data-pt="1:58">Watch this part (5:13)</a></p>
   <ul class="do">
     <li>Click the clock icon on the right edge of TradingView. Your list of alerts opens.</li>
     <li>Find your alert in the list. It carries your strategy's name.</li>
@@ -613,7 +651,7 @@
   <section id="step-8" class="fold">
   <p class="kicker">Step 8 of 8</p>
   <h2>Check the connection in CrossTrade</h2>
-  <p><a class="wl" href="#watch" data-ch="8">Watch this part (5:38)</a></p>
+  <p class="wlp"><a class="wl" href="#watch" data-ch="8">Watch this part (5:38)</a></p>
   <p>You do not need to place a test trade. When the alert starts, the bot sends a few messages of its own that carry no trade, and you can see them arrive. Messages only go out while the market is open: Sunday 18:00 to Friday 17:00 New York time (US Eastern time), with a daily break from 17:00 to 18:00.</p>
   <ul class="do">
     <li>In CrossTrade, open <span class="ui">Alert History</span> with the button below.</li>
@@ -637,6 +675,15 @@
     <li>The alert in TradingView no longer says Active: see <a href="#ts-stopped">the alert stopped</a>.</li>
   </ul>
   <p>That is the whole setup. Watch the bot through at least one full trade on your demo account before you move to the account you intend to trade.</p>
+  <h3 id="first-trade">Check the first trade</h3>
+  <ul class="do">
+    <li>On the chart, open the <span class="ui">Strategy Tester</span> panel and its <span class="ui">List of Trades</span>. The newest row is the trade the strategy just took.</li>
+    <li>In CrossTrade's <span class="ui">Alert History</span>, find the green <span class="ui">Place Order</span> rows at the same time: the entry, the stop and the targets.</li>
+    <li>In Tradovate, open <span class="ui">Positions</span> and <span class="ui">Orders</span>: the same direction and the same contract, with a stop order working while the trade is open.</li>
+    <li>When the chart shows the trade closed, check Tradovate again: no position and no working orders in that contract.</li>
+  </ul>
+  <p class="see"><b>The test is passed when</b> the account took the same trade as the chart, held a stop while it was open, and is flat after the chart's exit. Fill prices differ from the chart by normal slippage, and the entry time can be later than the chart's if the alert started mid-trade. Those differences are expected.</p>
+  <p class="act">If the account and the chart disagree, stop the alert and see <a href="#ts-mismatch">The account does not match the chart</a>.</p>
   <details id="move">
     <summary>Moving the bot from your demo account to another account</summary>
     <div>
@@ -655,6 +702,32 @@
   <section id="running">
   <p class="kicker">After the setup</p>
   <h2>Running it day to day</h2>
+  <details id="stop">
+    <summary>Stopping the bot</summary>
+    <div>
+      <ul>
+        <li><strong>Pause it:</strong> click the clock icon on the right edge of TradingView, find the alert and stop it. Do it while the bot holds no trade; between 16:09 and 18:00 New York time is simplest.</li>
+        <li><strong>Stop it now, during a trade:</strong> stop the alert, then close the position and cancel the working orders yourself in Tradovate. Stopping the alert closes nothing. Whatever the account holds stays there, with nothing managing it.</li>
+        <li><strong>Block everything at CrossTrade:</strong> switch on <span class="ui">Kill Switch</span> in <span class="ui">Master Controls</span>. While it is on, CrossTrade refuses every alert. It closes nothing either: check Tradovate afterwards.</li>
+        <li><strong>Start again:</strong> if you switched on Kill Switch, switch it off. Restart the alert while the strategy on the chart is flat, then repeat steps 7 and 8. What a strategy does when its alert starts is under <a href="#new-version">When a strategy gets a new version</a>.</li>
+      </ul>
+      <p class="see"><b>You should now see:</b> the alert no longer says <span class="ui">Active</span>, and Tradovate shows no position and no working orders in that contract.</p>
+    </div>
+  </details>
+  <details id="cancel">
+    <summary>Cancelling your plan or a strategy</summary>
+    <div>
+      <ol>
+        <li>Wait until the bot holds no trade. Between 16:09 and 18:00 New York time is simplest.</li>
+        <li>Delete the strategy's alert in TradingView's alerts list. Do this before your access ends, not after.</li>
+        <li>In Tradovate, check that no position and no working orders are left in that contract.</li>
+        <li>Cancel in your Whop account. Cancelling stops the next charge, and you keep access until the end of the month you paid for. Inside the <span data-trial-days>14</span>-day trial, cancelling means you are never charged.</li>
+        <li>CrossTrade, your TradingView plan and the real-time futures data are billed by those companies. Cancel them there if you no longer need them.</li>
+        <li>If you ran a copier or a monitor, switch them off in CrossTrade.</li>
+      </ol>
+      <p class="go"><a data-dest="whopHub" data-name="setup-cancel-whop" href="https://whop.com/hub/" rel="noopener" target="_blank">Open Whop</a></p>
+    </div>
+  </details>
   <details id="daily-close">
     <summary>What the bot does at the end of each day</summary>
     <div>
@@ -736,6 +809,16 @@
   <section id="troubleshooting">
   <p class="kicker">If something is wrong</p>
   <h2>Troubleshooting</h2>
+  <div class="tsq" id="ts-find" hidden>
+    <label for="ts-q">Search troubleshooting</label>
+    <input type="search" id="ts-q" autocomplete="off" spellcheck="false" placeholder="For example: red row, expired, key">
+    <p class="n" id="ts-n" role="status"></p>
+  </div>
+  <ul class="plain tsp">
+    <li>Strategy not in the Invite-only list: see <a href="#need-bot">Claim access through Whop</a>.</li>
+    <li>A trade happened twice: see <a href="#dedicated">One alert, and only one</a>.</li>
+    <li>I shared a screenshot with my key in it: see <a href="#ts-key">I think my key was exposed</a>.</li>
+  </ul>
   <details id="ts-stopped">
     <summary>The alert stopped</summary>
     <div>
@@ -776,7 +859,7 @@
     </div>
   </details>
   <details id="ts-contract">
-    <summary>Wrong contract month, or the contract expired</summary>
+    <summary>Orders in the wrong contract month, or red rows naming the instrument</summary>
     <div>
       <p>Signs: red rows in Alert History that name the instrument, or orders landing in a contract month you did not mean to trade.</p>
       <ol>
@@ -812,7 +895,14 @@
       <p>Stop the alert first, then check Tradovate for positions and orders you did not expect. In CrossTrade open My Account, Security, and click <span class="ui">Regenerate Key</span>. Put the new key into the strategy's settings (step 5) and create a new alert (step 6). Do not send the old or the new key to anyone, us included.</p>
     </div>
   </details>
-  <p class="next"><strong>Still stuck?</strong> Write to <a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a> or ask in the <a data-dest="discordInvite" data-name="setup-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a>. Say which bot, which step and what the screen shows. Cover your key, webhook URL, account name and the text after the alert's name in any screenshot.</p>
+  <p class="next"><strong>Still stuck?</strong> Email support with these lines filled in, or ask in the <a data-dest="discordInvite" data-name="setup-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a>.</p>
+  <pre class="tpl" id="ts-tpl">Strategy:
+Step I am on:
+What the screen shows:
+My TradingView username:</pre>
+  <p class="go"><a class="primary" href="mailto:support@allfluencetrading.com?subject=AFT%20Trading%20Bots%3A%20setup%20help&amp;body=Strategy%3A%0D%0AStep%20I%20am%20on%3A%0D%0AWhat%20the%20screen%20shows%3A%0D%0AMy%20TradingView%20username%3A%0D%0A">Email support</a><button type="button" id="ts-copy" hidden>Copy this template</button></p>
+  <p class="fine">The button opens your mail app with these lines in a new message. No mail app? Copy the lines and send them to support@allfluencetrading.com.</p>
+  <p class="callout warn"><strong>Cover your CrossTrade key, webhook URL, broker password and account number in any screenshot.</strong> Nobody at All Fluence Trading will ask for them. The text after the alert's name contains your key: cover that too.</p>
   </section>
 
   <p class="cta"><a class="btn btn-primary" href="#step-1">Back to step 1</a><a class="btn btn-ghost" href="/trading-bots/setup/copy-trading/" data-ev="content" data-name="setup-copy-trading">Copy trading</a><a class="btn btn-ghost" href="/trading-bots/" data-ev="content" data-name="setup-bots">AFT Trading Bots</a></p>
@@ -886,14 +976,15 @@
   set(false);
 })();
 /* A link to a fold-out opens it: on a click, and on a load or change of the address with a fragment. A link into a
-   part folded on a phone opens that part; a link to the video opens the video. */
+   part folded on a phone opens that part, a link to a warning shortened there opens it in full, and a link to the
+   video opens the video. */
 (function(){
   var unfolded=false;
   function openAt(h){
     if(!h||h.length<2) return null;
     var el; try{ el=document.getElementById(decodeURIComponent(h.slice(1))); }catch(e){ return null; }
     for(var d=el; d; d=d.parentElement){ if(d.tagName==='DETAILS') d.open=true; }
-    if(el&&(el.id==='watch'||!el.getClientRects().length)){ for(var f=el; f; f=f.parentElement){ if(f.aftOpen){ f.aftOpen(); unfolded=true; } } }
+    if(el&&(el.id==='watch'||!el.getClientRects().length||(el.classList.contains('callout')&&el.closest('.fold.shut')))){ for(var f=el; f; f=f.parentElement){ if(f.aftOpen){ f.aftOpen(); unfolded=true; } } }
     return el;
   }
   document.addEventListener('click',function(e){
@@ -902,6 +993,48 @@
   });
   window.addEventListener('hashchange',function(){ openAt(location.hash); });
   var t=openAt(location.hash); if(t&&(t.tagName==='DETAILS'||unfolded)) t.scrollIntoView();
+})();
+/* Troubleshooting. The search box shows only the fold-outs that contain every word typed, and opens them; emptied,
+   it puts each one back as it was. A link to a fold-out the search has hidden clears the search first. The copy
+   button puts the support lines on the clipboard. Both are switched on here, so without JavaScript neither shows. */
+(function(){
+  var wrap=document.getElementById('ts-find'), box=document.getElementById('ts-q'), out=document.getElementById('ts-n'), sec=document.getElementById('troubleshooting');
+  if(wrap&&box&&out&&sec){
+    var items=sec.querySelectorAll('details'), was=null;
+    var run=function(){
+      var words=box.value.toLowerCase().split(/\s+/).filter(function(w){ return w; }), n=0;
+      if(words.length&&!was) was=Array.prototype.map.call(items,function(d){ return d.open; });
+      Array.prototype.forEach.call(items,function(d,i){
+        if(!words.length){ d.hidden=false; if(was) d.open=was[i]; return; }
+        var text=d.textContent.toLowerCase(), hit=words.every(function(w){ return text.indexOf(w)>=0; });
+        d.hidden=!hit; d.open=hit; if(hit) n++;
+      });
+      if(!words.length) was=null;
+      out.textContent=!words.length?'':n===1?'1 match':n?n+' matches':'No match. Try one word, or email support with the button below.';
+    };
+    box.addEventListener('input',run);
+    document.addEventListener('click',function(e){
+      var a=e.target.closest&&e.target.closest('a[href*="#"]'), el;
+      if(!a||!box.value||a.pathname!==location.pathname||a.hash.length<2) return;
+      try{ el=document.getElementById(decodeURIComponent(a.hash.slice(1))); }catch(x){ return; }
+      if(el&&el.closest('details[hidden]')){ box.value=''; run(); }
+    },true);
+    wrap.hidden=false;
+  }
+  var btn=document.getElementById('ts-copy'), tpl=document.getElementById('ts-tpl');
+  if(btn&&tpl){
+    var done=function(ok){
+      if(!ok){ var r=document.createRange(); r.selectNodeContents(tpl); var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+      btn.textContent=ok?'Copied':'Selected: now copy it';
+      setTimeout(function(){ btn.textContent='Copy this template'; },2500);
+    };
+    btn.addEventListener('click',function(){
+      var text=tpl.textContent+'\n';
+      if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){ done(true); },function(){ done(false); });
+      else done(false);
+    });
+    btn.hidden=false;
+  }
 })();
 </script>
 <script>

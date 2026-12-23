@@ -8,6 +8,8 @@
      first); when the singles cost at least as much as the lowest tier that holds them all, one line says so with a button to
      switch. With bots-config.js multiCart off, the cart holds one item and says why. A plan with no released strategy
      (emptyTier) carries a warning in the cart, or with bots-config.js sellUnreleasedTiers off cannot be added at all.
+     Two strategies in the cart that hold the same strategies (the catalog's contains, inside and also_holds) get an amber
+     note with a button to take the extra one out and one to keep both (overlap()); nothing is ever refused.
    - Checkout: Whop's embedded checkout (cdn.whop.com elements, loaded only when Checkout is pressed) is mounted in the cart
      panel with every plan in the cart as one charge (items), returning to /trading-bots/thanks/. Items are fixed when it is
      made, so any change to the cart takes it down. If it does not load, each item links to its own Whop checkout.
@@ -18,6 +20,8 @@
 
   var KEY = 'aft-bots-cart';
   var PLACED = 'aft-bots-placed';   // the time a Lifetime order was placed, for the thanks page (used once there)
+  var LAST = 'aft-bots-last';       // what the cart held when its checkout was opened (names and types only), for the thanks page
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var WHOP_JS = 'https://cdn.whop.com/elements/amber/elements.js';
   var THANKS = '/trading-bots/thanks/';
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -104,15 +108,23 @@
 
   /* ---------- the cart itself ---------- */
   var cart = [];
+  var kept = [];   // the overlaps the buyer chose to keep, as 'slug|slug' pairs, saved with the cart (overlap(), below)
   function read() {
     try {
       var v = JSON.parse(localStorage.getItem(KEY) || 'null'), items = v && Array.isArray(v.items) ? v.items : [];
       cart = items.filter(valid).map(fresh);
+      kept = v && Array.isArray(v.keep) ? v.keep.filter(function (k) { return typeof k === 'string'; }) : [];
       if (items.some(function (x) { return x && x.t === 'tier' && closedTier(x.id); })) write();   // a closed plan saved earlier is dropped for good
     }
     catch (e) { cart = cart.filter(valid).map(fresh); }   // private mode: the cart lives for this page only
   }
-  function write() { try { localStorage.setItem(KEY, JSON.stringify({ v: 1, items: cart })); } catch (e) { /* ignore */ } }
+  function write() {
+    // a kept pair lasts while both of its strategies are in the cart
+    kept = kept.filter(function (k) { return k.split('|').every(function (id) { return has('strat', id); }); });
+    var o = { v: 1, items: cart };
+    if (kept.length) o.keep = kept;
+    try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* ignore */ }
+  }
   function has(t, id) { return cart.some(function (x) { return x.t === t && (t === 'life' || x.id === id); }); }
   function tierIn() { return cart.filter(function (x) { return x.t === 'tier'; })[0] || null; }
   function lifeIn() { return has('life'); }
@@ -132,6 +144,35 @@
     var t = tiers().filter(function (x) { return x.rank === need; })[0];
     if (!t || !link({ t: 'tier', id: t.id }) || has('tier', t.id) || t.price > total()) return null;
     return t;
+  }
+  // Two strategies in the cart that would take the same trades twice, from the catalog's contains, inside and also_holds
+  // (names and relations only). 'contains': one script already holds the other (a lists b in contains, or b lists a in
+  // inside). 'twins': two scripts whose parts overlap, the rule bots.js facts() uses for "Shares strategies with". A pair
+  // the buyer chose to keep (kept) is left out. Read on every redraw, so a cart restored from localStorage is checked too.
+  function arr(a) { return Array.isArray(a) ? a : typeof a === 'string' ? [a] : []; }
+  function pairKey(a, b) { return [a, b].sort().join('|'); }
+  function overlap() {
+    var out = [], ss = cart.filter(function (x) { return x.t === 'strat'; }).map(function (x) { return strat(x.id); }).filter(Boolean);
+    var unkept = function (a, b) { return kept.indexOf(pairKey(a.slug, b.slug)) < 0; };
+    var holds = function (a, b) { return arr(a.contains).indexOf(b.slug) >= 0 || arr(b.inside).indexOf(a.slug) >= 0; };
+    var held = function (s) { return arr(s.contains).concat(arr(s.also_holds)); };
+    ss.forEach(function (a) {
+      var parts = ss.filter(function (b) { return b !== a && holds(a, b) && unkept(a, b); });
+      if (parts.length) out.push({ kind: 'contains', a: a, others: parts });
+    });
+    ss.forEach(function (a, i) {
+      ss.slice(i + 1).forEach(function (b) {   // b is the later-added of the two
+        if (holds(a, b) || holds(b, a) || !unkept(a, b)) return;
+        if (held(a).some(function (x) { return held(b).indexOf(x) >= 0; })) out.push({ kind: 'twins', a: a, others: [b] });
+      });
+    });
+    return out;
+  }
+  function overlapText(o) {
+    var names = o.others.map(function (s) { return s.name; });
+    return o.kind === 'contains'
+      ? o.a.name + ' already contains ' + list(names) + '. Run them on the same account and the same trades are taken twice.'
+      : o.a.name + ' and ' + names[0] + ' share strategies. Do not run both on the same account.';
   }
 
   var note = '', ask = null;     // the one line about the last change; a pending question (Lifetime)
@@ -166,12 +207,13 @@
     }
     write();
     draw();
-    announce(it.name + ' added to your cart.');
-    if (note || cheaper() || fromPanel) open();
+    var ov = overlap();   // adding is never refused: the cart opens with the note
+    announce(it.name + ' added to your cart.' + (ov.length ? ' ' + overlapText(ov[0]) : ''));
+    if (note || ov.length || cheaper() || fromPanel) open();
     else bump();
   }
   function remove(i) { note = ''; ask = null; cart.splice(i, 1); write(); draw(); }
-  function clear() { cart = []; note = ''; ask = null; write(); draw(); }
+  function clear() { cart = []; kept = []; note = ''; ask = null; write(); draw(); }
 
   /* ---------- the count in the top bar ---------- */
   var ICON = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M6 7h12l-1.2 12.2a1 1 0 0 1-1 .8H8.2a1 1 0 0 1-1-.8L6 7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 9V6a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
@@ -253,17 +295,35 @@
   var NO_REFUNDS = '<a href="/legal/#bots-terms" target="_blank" rel="noopener">No refunds once charged</a>';
   var RISK = '<a href="/legal/#risk" target="_blank" rel="noopener">substantial risk of loss</a>';
   var BILLING = {
-    month: 'Billed monthly through Whop. You can cancel any time in your Whop account. ' + NO_REFUNDS + '. Every figure on these pages is a hypothetical backtest, and trading futures involves ' + RISK + '.',
-    life: 'Lifetime is one payment by bank transfer or wire through Whop (no card), with no monthly charge. ' + NO_REFUNDS + '. Every figure on these pages is a hypothetical backtest, and trading futures involves ' + RISK + '.'
+    month: 'Billed monthly through Whop. You can cancel any time in your Whop account. ' + NO_REFUNDS + '.',
+    life: 'Lifetime is one payment by bank transfer or wire through Whop (no card), with no monthly charge. ' + NO_REFUNDS + '.',
+    risk: 'Every figure on these pages is a hypothetical backtest, and trading futures involves ' + RISK + '.'
   };
-  // By the checkout button of a monthly cart, the full trial statement with the cart's own monthly sum; a Lifetime
-  // cart keeps its own words (it has no trial)
+  // By the checkout button, two short paragraphs: the terms, then the risk. A monthly cart's terms are the full trial
+  // statement with the cart's own monthly sum; a Lifetime cart keeps its own words (it has no trial)
   function terms() {
-    if (lifeIn()) return BILLING.life;
-    var d = trialDays();
-    if (!d) return BILLING.month;
-    return d + '-day free trial. Cancel inside the ' + d + ' days and you\'re never charged. After that, ' + esc(money(total())) + ' a month until you cancel. ' + NO_REFUNDS + '. ' +
-      'You can cancel any time in your Whop account. Every figure on these pages is a hypothetical backtest, and trading futures involves ' + RISK + '.';
+    var d = trialDays(), t = lifeIn() ? BILLING.life : (!d ? BILLING.month
+      : d + '-day free trial. Cancel inside the ' + d + ' days and you\'re never charged. After that, ' + esc(money(total())) + ' a month until you cancel. ' + NO_REFUNDS + '. ' +
+        'You can cancel any time in your Whop account.');
+    return '<p class="crt-fine">' + t + '</p><p class="crt-fine">' + BILLING.risk + '</p>';
+  }
+  // About when a trial that starts today ends: today plus the trial's days, on the buyer's own calendar
+  function trialEnd(days) {
+    var d = new Date();
+    d.setDate(d.getDate() + days);
+    return MON[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
+  }
+  // Under the Checkout button: who takes the payment, what the buyer does after it, and what else a bot needs. Every
+  // sentence is one the pages already state (/legal/, the bots page's "What do I need", the set-up guide).
+  function after(life) {
+    var c = cfg() || {}, g = c.setupGuide !== false && typeof c.setupGuideUrl === 'string' && c.setupGuideUrl.charAt(0) === '/' ? c.setupGuideUrl : '';
+    var guide = g ? '<a href="' + esc(g) + '" target="_blank" rel="noopener">eight-step set-up guide</a>' : 'eight-step set-up guide';
+    return '<p class="crt-pay">Payment is taken by Whop. AFT does not receive your ' + (life ? 'bank' : 'card') + ' details.</p>' +
+      '<div class="crt-next"><p class="crt-next-h" id="crt-next-h">After checkout</p><ol aria-labelledby="crt-next-h">' +
+      '<li>' + (life ? 'When Whop confirms the transfer, enter your TradingView username in Whop to get access.' : 'Enter your TradingView username in Whop to get access.') + '</li>' +
+      '<li>Follow the ' + guide + ', on a demo account first.</li>' +
+      (life ? '' : '<li>Cancel any time in your Whop account.</li>') + '</ol></div>' +
+      '<p class="crt-also">Also needed, from other companies: a paid TradingView plan, CrossTrade, and a Tradovate or prop firm account.</p>';
   }
   function fallback() {
     return '<div class="crt-fb" id="crt-fb" hidden><p>Checkout did not load here. Check out each item on Whop instead:</p><ul>' +
@@ -297,7 +357,16 @@
         '<span class="crt-item-p">' + esc(money(x.price)) + '<small>' + esc(per(x)) + '</small></span>' +
         '<button class="crt-rm" type="button" data-crt="rm" data-i="' + i + '" aria-label="Remove ' + esc(x.name) + '">Remove</button></li>';
     }).join('') + '</ul>';
-    var c = cheaper();
+    // an overlap note: what already holds what, a button that takes the extra one out and one that keeps both. While one
+    // is open the plan tip below is not drawn (it would sell a dearer plan for strategies one item already holds).
+    var ov = overlap();
+    ov.forEach(function (o) {
+      var names = o.others.map(function (s) { return s.name; }), ids = o.others.map(function (s) { return s.slug; });
+      h += '<div class="crt-tip crt-warn crt-ov" role="note"><p>' + esc(overlapText(o)) + '</p><p class="crt-ov-b">' +
+        '<button class="crt-btn crt-btn-amber" type="button" data-crt="ov-rm" data-ids="' + esc(ids.join(',')) + '">Remove ' + esc(list(names)) + '</button>' +
+        '<button class="crt-btn" type="button" data-crt="ov-keep" data-pairs="' + esc(ids.map(function (id) { return pairKey(o.a.slug, id); }).join(',')) + '">' + (names.length > 1 ? 'Keep all' : 'Keep both') + '</button></p></div>';
+    });
+    var c = ov.length ? null : cheaper();
     if (c) {
       var saved = total() - c.price;
       h += '<div class="crt-tip"><p>' + esc(c.name) + ' includes ' + (n > 1 ? 'all of these' : 'it') + ' for ' + esc(money(c.price)) + ' a month' + (saved > 0 ? ', ' + esc(money(saved)) + ' less' : '') + '.</p>' +
@@ -312,12 +381,12 @@
     });
     // a monthly cart starts with the free trial: $0 is due today, and the monthly sum is charged after the trial
     h += (td ? '<p class="crt-total crt-today"><span>Due today</span><b>' + esc(money(0)) + '</b></p>' +
-        '<p class="crt-total crt-after"><span>After the ' + td + ' days</span><b>' + esc(money(total())) + '<small> a month</small></b></p>'
+        '<p class="crt-total crt-after"><span>After the ' + td + ' days<small class="crt-when">around ' + esc(trialEnd(td)) + ', if this is your first trial of ' + (n > 1 ? 'each' : 'it') + '</small></span><b>' + esc(money(total())) + '<small> a month</small></b></p>'
       : '<p class="crt-total"><span>' + (life ? 'Total' : 'Monthly total') + '</span><b>' + esc(money(total())) + '<small>' + (life ? ' once' : ' a month') + '</small></b></p>') +
       // every bots plan and Lifetime collects tax on top of its price (Whop, exclusive tax)
       '<p class="crt-sum">Prices do not include sales tax. Whop adds any tax that applies and shows the final amount before you pay.</p>' +
       '<a class="crt-btn crt-btn-red crt-go" href="' + esc(link(cart[0])) + '" data-ev="checkout" data-kind="purchase" data-name="bots-cart-checkout" data-value="' + total() + '" role="button">Checkout</a>' +
-      '<p class="crt-fine">' + terms() + '</p>';
+      after(life) + terms();
     body.innerHTML = h;
   }
 
@@ -354,12 +423,13 @@
     if (!cart.length) return;
     var items = cart.map(function (x) { return { plan: plan(x), quantity: 1 }; });
     if (items.some(function (x) { return !x.plan; })) return;
+    // what this checkout is for, so the thanks page can name it: names and types only, read once there
+    try { localStorage.setItem(LAST, JSON.stringify({ items: cart.map(function (x) { return { t: x.t, name: x.name }; }), ts: Date.now() })); } catch (e) { /* ignore */ }
     mode = 'checkout';
     panel.classList.add('is-pay');
     body.innerHTML = '<p class="crt-paybar"><button class="crt-back-b" type="button" data-crt="back">‹ Back to cart</button><span>' + cart.length + (cart.length === 1 ? ' item' : ' items') + ' · ' + esc(lifeIn() ? money(total()) + ' once' : (trialDays() ? trialDays() + ' days free, then ' : '') + money(total()) + ' a month') + '</span></p>' +
       '<p class="crt-load" id="crt-load">Loading Whop’s secure checkout…</p>' +
-      '<div class="crt-embed" id="crt-embed"></div>' + fallback() +
-      '<p class="crt-fine">' + terms() + '</p>';
+      '<div class="crt-embed" id="crt-embed"></div>' + fallback() + terms();
     $('#crt-h').textContent = 'Checkout';
     failTimer = setTimeout(fail, 25000);
     var life = lifeIn();   // fixed with the checkout's items
@@ -428,6 +498,17 @@
     else if (act === 'switch') { var st = tierById(b.getAttribute('data-id')); if (st) add({ t: 'tier', id: st.id, name: st.name, price: st.price }, true); }
     else if (act === 'replace') { var r = ask; ask = null; cart = []; if (r) add(r, true); }
     else if (act === 'keep') { ask = null; note = ''; draw(); }
+    else if (act === 'ov-rm') {
+      var ids = (b.getAttribute('data-ids') || '').split(','), gone = cart.filter(function (x) { return x.t === 'strat' && ids.indexOf(x.id) >= 0; });
+      cart = cart.filter(function (x) { return gone.indexOf(x) < 0; });
+      note = ''; write(); draw();
+      if (gone.length) announce(list(gone.map(function (x) { return x.name; })) + ' removed from your cart.');
+      $('#crt-h').focus({ preventScroll: true });
+    } else if (act === 'ov-keep') {
+      (b.getAttribute('data-pairs') || '').split(',').forEach(function (k) { if (k && kept.indexOf(k) < 0) kept.push(k); });
+      write(); draw();
+      $('#crt-h').focus({ preventScroll: true });
+    }
     else if (act === 'back') { takeDown(); draw(); $('#crt-h').focus({ preventScroll: true }); }
   }, true);
   // Checkout: the link opens the hosted checkout of the first item only if this script is not running; here it mounts the embed
@@ -539,7 +620,8 @@
   }
 
   /* ---------- start ---------- */
-  window.AFT_CART = { bar: bar, add: add, open: open, clear: clear };
+  // refresh: a page that adds an Add to cart button later (the calculator) calls it to have the button labelled
+  window.AFT_CART = { bar: bar, add: add, open: open, clear: clear, refresh: draw };
   read();
   // The pages' own sentences carry the trial's length in <span data-trial-days>, set here from bots-config.js
   function fillTrial() { var d = trialDays(); if (d) $$('[data-trial-days]').forEach(function (el) { if (el.textContent !== String(d)) el.textContent = String(d); }); }

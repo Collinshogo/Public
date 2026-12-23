@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>You're in — All Fluence Trading</title>
+<title>You're in | All Fluence Trading</title>
 <meta name="description" content="Your All Fluence Trading membership is set up. What happens next.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0e0f16">
@@ -13,36 +13,60 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/style.css">
+<style>
+/* The hand-off for a Trading Bots buyer who lands here: one small card above the page's own words */
+.wl-card{display:block;margin:0 0 28px;padding:12px 16px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel);color:var(--dim);font-size:15px;line-height:1.4}
+.wl-card:hover{border-color:var(--dim);text-decoration:none}
+.wl-card span{color:var(--blue)}
+/* The steps: one numbered list. The first carries its own lettered actions, a check and what to do if the check fails. */
+.wl-steps{margin:0;padding-left:26px}
+.wl-steps>li{margin:0 0 18px;padding-left:4px}
+.wl-steps>li::marker{color:var(--bright);font-weight:600}
+.wl-steps ol{margin:8px 0 0;padding-left:22px;list-style:lower-alpha}
+.wl-steps ol li{margin:4px 0}
+.wl-steps p{margin:8px 0 0}
+.wl-steps .wl-see{border:1px solid var(--line);border-left:3px solid var(--green);background:var(--green-tint);border-radius:10px;padding:12px 16px;margin:12px 0 0}
+.wl-see b{color:var(--bright);font-weight:600}
+.wl-steps .wl-alt{color:var(--dim);font-size:15px}
+</style>
 <script src="/config.js"></script>
 <script src="/tracking.js" defer></script>
 </head>
 <body>
 <nav class="nav" aria-label="Main"><div class="wrap"><a class="brand" href="/" aria-label="All Fluence Trading home"><img src="/assets/aft-logo-nav.png" width="468" height="102" alt="AFT, All Fluence Trading"></a><a class="btn btn-ghost" href="/">Back to the site</a></div></nav>
 <main class="wrap narrow legal" style="padding:48px 20px 80px">
-  <p style="margin:0 0 28px"><a href="/trading-bots/thanks/" style="display:block;padding:13px 16px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel);color:var(--bright);font-size:16px;line-height:1.4">Joined AFT Trading Bots? <span style="color:var(--blue)">Your next step is here.</span></a></p>
+  <a class="wl-card" href="/trading-bots/thanks/">Joined AFT Trading Bots instead? <span>Your next step is on the bots page.</span></a>
   <p class="kicker">Welcome</p>
   <h1>You're in.</h1>
   <p class="lead">Your membership is set up. On the standard plan: 14-day free trial. Cancel inside the 14 days and you're never charged. After that, $100 a month until you cancel. No refunds once charged. Whop emails you a reminder 7 days before the first charge. You can cancel any time in your Whop account.</p>
   <p class="btn-row"><a class="btn btn-primary" data-dest="whopHub" href="https://whop.com/hub/" rel="noopener" target="_blank">Open your membership on Whop</a></p>
 
   <h2>What happens now</h2>
-  <ul>
-    <li><strong>Do this first: submit your TradingView username.</strong> Open your membership on Whop. Open The All Fluence Indicator, type your TradingView username and submit it. Then open Master Trader Indicator Combos and submit it there too. Type the username exactly as TradingView shows it, not your email and not your Whop name. The MNQ Master Trader, MGC Master Trader and The All Fluence indicator are added to that username. Once added, they appear in TradingView under Indicators, in the Invite-only scripts tab.</li>
-    <li><strong>Whop.</strong> Your order confirmation is in the email Whop just sent; your membership is in your <a data-dest="whopHub" href="https://whop.com/hub/" rel="noopener" target="_blank">Whop hub</a>. The course and the Discord join button live on that membership page.</li>
-    <li><strong>Premium Discord.</strong> Link your Discord account from the membership page to get the member role and the premium channels.</li>
-  </ul>
-
-  <h2>Start here</h2>
-  <ol>
-    <li>Watch Chapter 1, Market Structure: its first two lessons cover structure and bias on all timeframes.</li>
+  <p>Your order confirmation is in the email Whop just sent; your membership is in your <a data-dest="whopHub" href="https://whop.com/hub/" rel="noopener" target="_blank">Whop hub</a>. The course and the Discord join button live on that membership page.</p>
+  <ol class="wl-steps">
+    <li><strong>Submit your TradingView username.</strong>
+      <ol>
+        <li>Open your membership on Whop.</li>
+        <li>Open The All Fluence Indicator, type your TradingView username and submit it.</li>
+        <li>Open Master Trader Indicator Combos and submit it there too.</li>
+      </ol>
+      <p>Exactly as TradingView shows it. Not your email, not your Whop name.</p>
+      <p class="wl-see"><b>You should now see:</b> the MNQ Master Trader, MGC Master Trader and The All Fluence indicator in TradingView under Indicators, in the Invite-only scripts tab.</p>
+      <p class="wl-alt">Not there? Check the username, reload TradingView, then <a href="mailto:support@allfluencetrading.com">email support</a> with the username you submitted.</p>
+    </li>
+    <li><strong>Join the premium Discord.</strong> Link your Discord account from the membership page to get the member role and the premium channels.</li>
+    <li><strong>Watch Chapter 1, Market Structure.</strong> Its first two lessons cover structure and bias on all timeframes.</li>
     <li>Put The All Fluence indicator on an MNQ 15-minute chart and the MNQ Master Trader on the 1-minute.</li>
     <li>Paper trade the setups for the first week. The <a href="/challenge/">AFT Challenge rules</a> are a good frame for it.</li>
   </ol>
 
+  <h2>Billing and cancelling</h2>
+  <p>The terms at the top of this page apply. To cancel, open your membership in your <a data-dest="whopHub" href="https://whop.com/hub/" rel="noopener" target="_blank">Whop account</a> and cancel there; cancelling stops future charges and access runs to the end of the paid period.</p>
+
   <p class="sub">Something missing? Email <a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a> with the TradingView username you submitted.</p>
   <p class="sub">Educational software and training only. Futures trading involves substantial risk of loss and is not suitable for every investor. <a href="/legal/">Risk disclosure</a>.</p>
 </main>
-<footer class="site"><div class="wrap"><p>© <span id="y">2026</span> All Fluence Trading. · <a href="/legal/">Disclaimer, terms &amp; privacy</a></p></div></footer>
+<footer class="site"><div class="wrap"><p>© <span id="y">2026</span> All Fluence Trading · <a href="/legal/">Disclaimer, terms &amp; privacy</a></p></div></footer>
 <script>document.getElementById('y').textContent=new Date().getFullYear();</script>
 </body>
 </html>

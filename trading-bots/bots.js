@@ -58,6 +58,7 @@
   }
   function tone(n) { return n < 0 ? 'bx-neg' : (n > 0 ? 'bx-pos' : ''); }
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   function day(iso) { var p = String(iso).split('-'); return MON[Number(p[1]) - 1] + ' ' + Number(p[2]) + ', ' + p[0]; }
   function month(ym) { var p = ym.split('-'); return MON[Number(p[1]) - 1] + ' ' + p[0]; }
 
@@ -260,7 +261,7 @@
       grid.insertAdjacentHTML('afterend',
         '<article class="bx-plan bx-life" data-plan="lifetime" data-name="Lifetime" data-price="15000" data-kind="lifetime" data-rank="' + esc(topCard.dataset.rank) + '">' +
         '<div class="bx-life-main"><header><h3 class="bx-wm bx-tname">Lifetime</h3>' +
-        '<p class="bx-plan-for">Pay once, with no monthly charge. Every strategy in every plan, and everything new the bots produce in future.</p>' +
+        '<p class="bx-plan-for">Pay once, with no monthly charge. Every strategy in every plan, and every strategy and update released in future.</p>' +
         '<p class="bx-life-note">Yours for life, with every update pushed to you automatically and ' + esc(topCard.dataset.name) + '\'s support and access.</p>' +
         // 2026-11-21: Lifetime alone adds these two; no monthly tier offers a call or session
         '<ul class="bx-inc bx-life-adds"><li>Premium support</li>' +
@@ -667,6 +668,34 @@
     if (heroCount && nLive && nMk) heroCount.textContent = nLive + (nLive === 1 ? ' released strategy' : ' released strategies') + ' across ' + (WORDS[nMk] || nMk) +
       (nMk === 1 ? ' micro futures market' : ' micro futures markets');
   }
+  // The return on drawdown line over the cards (index.html, #rodd-eg): a worked example from the catalog's figures, the
+  // released strategy with the highest return on drawdown, its net profit over its max drawdown and the result as the
+  // cards print it. Without one the line stands without an example.
+  var roddEg = $('#rodd-eg');
+  if (roddEg) {
+    var roddBest = null;
+    carded.forEach(function (s) {
+      var f = FIGS[s.slug], r = !isSoon(s) && f ? retPct(f.net_profit_usd, f.max_drawdown_usd) : null;
+      if (r && (!roddBest || r.v > roddBest.r.v)) roddBest = { s: s, f: f, r: r };
+    });
+    if (roddBest) roddEg.textContent = roddBest.s.name + ': ' + usd(roddBest.f.net_profit_usd) + ' \u00f7 ' + usd(roddBest.f.max_drawdown_usd) + ' = ' + roddBest.r.t + '. ';
+  }
+  // The limits block (index.html, #limits) names the months the records cover: the earliest first day and the latest
+  // last day in the catalog's figures, the year said once when both share it. Its own words stand when there are none.
+  var limFrom = $('#lim-from'), limTo = $('#lim-to');
+  if (limFrom && limTo) {
+    var isoDay = /^\d{4}-(0[1-9]|1[0-2])-\d{2}$/, lim0 = '', lim1 = '';
+    Object.keys(FIGS).forEach(function (k) {
+      var f = FIGS[k];
+      if (!f || !isoDay.test(f.window_from) || !isoDay.test(f.window_to)) return;
+      if (!lim0 || f.window_from < lim0) lim0 = f.window_from;
+      if (f.window_to > lim1) lim1 = f.window_to;
+    });
+    if (lim0 && lim1) {
+      limFrom.textContent = MONTHS[Number(lim0.slice(5, 7)) - 1] + (lim0.slice(0, 4) === lim1.slice(0, 4) ? '' : ' ' + lim0.slice(0, 4));
+      limTo.textContent = MONTHS[Number(lim1.slice(5, 7)) - 1] + ' ' + lim1.slice(0, 4);
+    }
+  }
   if (stratGrid) {
     stratGrid.innerHTML = byTier(carded).map(function (s) {
       return '<a class="bx-strat" href="#' + s.slug + '" data-slug="' + s.slug + '" data-tier="' + esc(s.tier == null ? '' : s.tier) + '" data-lvl="' + finish(s.tier) + '">' +
@@ -903,13 +932,26 @@
     if (Object.prototype.hasOwnProperty.call(names, s)) { lastTrigger = a; if (!openSlug) cameFromPage = true; }
   });
   window.addEventListener('hashchange', route);
-  // A link to an FAQ item (the plans' "What you need" goes to #faq-need) opens the item as it scrolls to it
+  // A link to an FAQ item (#faq-...) opens the item as it scrolls to it
   function openFaq(id) { var d = id && document.getElementById(id); if (d && d.tagName === 'DETAILS') d.open = true; }
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href^="#faq-"]');
     if (a) openFaq(a.getAttribute('href').slice(1));
   });
   try { if (/^#faq-/.test(location.hash)) openFaq(decodeURIComponent(location.hash.slice(1))); } catch (e) { /* ignore */ }
+  // The open record's link to the limits block (#limits, on the plans page): it closes the view and goes to the block.
+  // The view's own history entry becomes the block's, so Back returns to where the strategy was opened from.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[data-limits]'), box = document.getElementById('limits');
+    if (!a || !openSlug || !box) return;
+    e.preventDefault();
+    cameFromPage = false;
+    history.replaceState(null, '', location.pathname + location.search + '#limits');
+    hideSheet();
+    box.setAttribute('tabindex', '-1');
+    box.focus({ preventScroll: true });
+    box.scrollIntoView();
+  });
   $('#sheet-close').addEventListener('click', closeSheet);
   backdrop.addEventListener('click', closeSheet);
   document.addEventListener('keydown', function (e) {
@@ -1037,7 +1079,7 @@
         ['Starting balance', has(t.start_capital_usd) && esc(usd(t.start_capital_usd, false, false))],
         ['Commission', has(t.commission) && esc(t.commission)],
         ['Slippage', has(t.slippage) && esc(t.slippage)]
-      ]) + '</section>' +
+      ]) + '<p class="bx-lim-l"><a href="' + (document.getElementById('limits') ? '' : '/trading-bots/') + '#limits" data-limits>What this test cannot tell you</a></p></section>' +
       '<section class="bx-part"><h3>More figures</h3><div class="bx-tiles">' + tiles + '</div>' +
         (wo && wo.note ? '<p class="bx-note">' + esc(wo.note) + '</p>' : '') + '</section>' +
       '<section class="bx-part"><h3>The proof</h3>' + dl([
@@ -1214,7 +1256,7 @@
       grid + ticks + '<path d="' + area + '" fill="url(#' + id + ')"/>' +
       '<path d="' + line + '" fill="none" stroke="#3fd88a" stroke-width="1.6" stroke-linejoin="round"/>' +
       '<circle cx="' + ex + '" cy="' + ey + '" r="4" fill="#3fd88a"/><circle cx="' + ex + '" cy="' + ey + '" r="8" fill="#3fd88a" fill-opacity=".2"/></svg>' +
-      (net ? '<div class="bx-spark-tp"><span>Total profit</span><b class="' + tone(f.net_profit_usd) + '">' + esc(net) + '</b></div>' : '') + mark;
+      (net ? '<div class="bx-spark-tp"><span>Net profit</span><b class="' + tone(f.net_profit_usd) + '">' + esc(net) + '</b></div>' : '') + mark;
     el.classList.toggle('has-cs', !!isSoonCard);
     var tp = $('.bx-spark-tp', el);
     if (tp) placeTotal(el.querySelectorAll('svg path')[1], tp);
@@ -1279,7 +1321,6 @@
     if (!box) return;
     var bySlug = {};
     (CAT.strategies || []).forEach(function (s) { if (s && s.slug) bySlug[s.slug] = s; });
-    var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
     function isDay(d) { return /^\d{4}-\d{2}-\d{2}$/.test(String(d)); }
     function shortDay(d) { return MON[Number(d.slice(5, 7)) - 1] + ' ' + Number(d.slice(8)); }
     function daySpan(a, b) {        // "Dec 14–18, 2026", "Nov 30 – Dec 4, 2026"
@@ -1381,6 +1422,27 @@
   window.AFT_BOTS = { named: named, listed: listed, isSoon: isSoon, soonTag: soonTag, plans: plans, ladder: ladder, nameSpan: nameSpan, grade: grade, finish: finish, esc: esc,
     usd: usd, day: day, tone: tone, dollars: dollars, retPct: retPct, priceWords: priceWords, dayWords: dayWords, monthItem: monthItem, dailyCals: dailyCals,
     calcLink: calcLink, span: span, endWords: endWords, hypoFull: HYPO_FULL, pf2: pf2, trialDays: TRIAL, trialWords: trialWords, facts: facts };   // the trial (bots-config.js trialDays)
+  // A link from another page to a part of this page (#method, #limits, #about, #how) lands before the strategy cards
+  // have their charts; each card then grows and, on a wide screen, pushes that part down the page. Until the reader
+  // scrolls, taps or presses a key, the page is put back on that part as the cards fill (once a frame at most).
+  var landOn = null, landQueued = false;
+  try {
+    var landId = decodeURIComponent(location.hash.slice(1));
+    if (landId && !Object.prototype.hasOwnProperty.call(names, landId)) landOn = document.getElementById(landId);
+  } catch (e) { /* ignore */ }
+  function landStop() { landOn = null; }
+  function land() {
+    if (!landOn || landQueued) return;
+    landQueued = true;
+    requestAnimationFrame(function () {
+      landQueued = false;
+      if (landOn && !openSlug) landOn.scrollIntoView({ behavior: 'instant', block: 'start' });
+    });
+  }
+  if (landOn) {
+    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { window.addEventListener(ev, landStop, { passive: true }); });
+    window.addEventListener('hashchange', landStop);
+  }
   load();
   render();
   if (stratGrid) slugs.forEach(function (slug) {
@@ -1390,6 +1452,7 @@
       if (hl) hl.innerHTML = highlights(d);
       if (rk) rk.innerHTML = risk(d);
       if (sp) { spark(sp, d, !!soon[slug]); if (cardWatch) cardWatch.observe(sp); }
+      land();
     }, function () { /* the cards still read without their data */ });
   });
   route();

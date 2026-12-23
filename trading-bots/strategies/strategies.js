@@ -38,8 +38,8 @@
     { k: 'name', label: 'Strategy', first: 'asc' },
     { k: 'inst', label: 'Instrument', first: 'asc' },
     { k: 'tier', label: 'Plan', first: 'asc' },
-    { k: 'rod', label: 'Return on DD', first: 'desc', f: 'rodd_pct', d: 'rodd_pct' },   // net profit / max drawdown, a percentage
-    { k: 'np', label: 'Total profit', first: 'desc', f: 'net_profit_usd', d: 'net_profit' },
+    { k: 'rod', label: 'Return on drawdown', first: 'desc', f: 'rodd_pct', d: 'rodd_pct' },   // net profit / max drawdown, a percentage
+    { k: 'np', label: 'Net profit', first: 'desc', f: 'net_profit_usd', d: 'net_profit' },
     { k: 'mp', label: 'Monthly profit', first: 'desc', f: 'monthly_profit_usd', d: 'monthly_profit', sub: 'average per month', note: 'hyp-note' },
     { k: 'pf', label: 'Profit factor', first: 'desc', f: 'profit_factor', d: 'profit_factor' },
     { k: 'fq', label: 'Trade frequency', first: 'desc', f: 'trade_frequency', d: 'trade_frequency', sub: FREQ.sub, note: 'freq-note' },
@@ -52,7 +52,7 @@
     { k: 'fq', label: FREQ.filter, f: 'trade_frequency' },
     { k: 'dd', label: 'Max drawdown ($)', f: 'max_drawdown_usd' },
     { k: 'rod', label: 'Return on drawdown (%)', f: 'rodd_pct' },
-    { k: 'np', label: 'Total profit ($)', f: 'net_profit_usd' }
+    { k: 'np', label: 'Net profit ($)', f: 'net_profit_usd' }
   ];
   function col(k) { return COLS.filter(function (c) { return c.k === k; })[0]; }
 
@@ -360,7 +360,7 @@
       (hasCurve ? '<div class="bx-chart"></div>'
         : (d.overview_image && !st.ld ? '<div class="bx-chart is-image"><img src="' + esc(DATA) + esc(d.overview_image) + '" alt="The Strategy Tester overview for ' + esc(d.name) + ': a hypothetical backtest, ' + esc(windowWords) + '"></div>' : '')) +
       '<dl class="bx-kpis' + (kpiLen >= 15 ? ' is-long is-xlong' : (kpiLen >= 12 ? ' is-long' : '')) + '">' +
-        kpi('Total profit', show.net_profit, A.tone(f.net_profit_usd)) +
+        kpi('Net profit', show.net_profit, A.tone(f.net_profit_usd)) +
         kpi('Win rate', show.win_rate) +
         kpi('Profit factor', A.pf2(f)) +
         kpi('Max drawdown', show.max_drawdown_usd) +

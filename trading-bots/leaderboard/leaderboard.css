@@ -11,7 +11,6 @@
 /* the head, as the Strategy Library's */
 .bx-lbpage .lb-head{padding:34px 0 24px;border-bottom:1px solid var(--line);background:var(--bg2)}
 .lb-head h1{max-width:900px;margin-bottom:12px;font-size:clamp(30px,8.6vw,54px)}
-.lb-head .bx-kicker a{color:inherit;padding:7px 0}
 .lb-lead{max-width:760px;margin:0;color:var(--text);font-size:18px}
 .lb-note{max-width:760px;margin:12px 0 0;color:var(--dim);font-size:14.5px}
 @media(min-width:900px){.bx-lbpage .lb-head{padding:56px 0 36px}}
@@ -123,6 +122,9 @@
 .lb-read ul{margin:0;padding:0 0 0 20px;color:var(--text);font-size:15.5px;line-height:1.55}
 .lb-read li{margin:0 0 8px}
 .lb-read li[hidden]{display:none}
+.lb-lim{margin:6px 0 0;font-size:15.5px}
+.bots .lb-lim a{display:inline-block;padding:7px 0;color:var(--bright);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+.bots .lb-lim a:hover{text-decoration-color:var(--bright)}
 .lb-go{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 0}
 @media(max-width:559.98px){.lb-go .btn{flex:1 1 100%}}
 

@@ -108,10 +108,12 @@
     <!-- the full hypothetical-performance statement, beside the figures (the same block on every bots page) -->
     <p class="bx-hypo-full" id="hypo">Hypothetical performance. These results are based on simulated or hypothetical performance results that have certain inherent limitations. Unlike the results shown in an actual performance record, these results do not represent actual trading. Also, because these trades have not actually been executed, these results may have under- or over-compensated for the impact, if any, of certain market factors, such as lack of liquidity. Simulated or hypothetical trading programs in general are also subject to the fact that they are designed with the benefit of hindsight. No representation is being made that any account will or is likely to achieve profits or losses similar to these being shown.</p>
     <div class="bx-t-notes" id="table-notes">
-      <p id="hyp-note">Every figure in this table is a hypothetical backtest. A backtest does not represent actual trading. Each strategy's test dates and starting balance are on its card. Monthly profit is the total profit divided by the calendar months in the test, with the current month counted as a whole month.</p>
+      <p id="rodd-note">Return on drawdown is the test's net profit divided by its max drawdown, shown as a percent: 10,000% means the profit was 100 times the max drawdown. It is not a return on an account balance and not a forecast. For a week or a month, on the top boards and the Leaderboard, it is that period's profit over the same drawdown.</p>
+      <p id="hyp-note">Every figure in this table is a hypothetical backtest. A backtest does not represent actual trading. Each strategy's test dates and starting balance are on its card. Monthly profit is the net profit divided by the calendar months in the test, with the current month counted as a whole month.</p>
       <p id="freq-note"></p>
       <p id="ld-note" hidden>Low drawdown mode: each figure is the strategy's own backtest with the setting “Run in low drawdown mode” on, the same dates and costs as its standard record. A strategy without a low drawdown record is not listed in this mode.</p>
       <p id="dash-note" hidden>A dash means the figure is not published yet.</p>
+      <p><a href="../#limits">What a backtest cannot tell you</a></p>
     </div>
     <div class="bx-empty" id="empty" hidden>
       <p>No strategy matches these filters.</p>
@@ -140,7 +142,7 @@
 <footer class="site bx-foot">
   <div class="wrap">
     <p class="bx-foot-line">All Fluence Trading · AFT Trading Bots</p>
-    <p class="bx-foot-links"><a href="/">Front page</a> · <a href="../">AFT Trading Bots</a> · <a href="/challenge/">AFT Challenge</a> · <a data-dest="discordInvite" data-ev="lead" data-name="bots-strategies-footer-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a> · <a href="/legal/">Terms and risk disclosure</a> · <a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a></p>
+    <p class="bx-foot-links"><a href="/">Front page</a> · <a href="../">AFT Trading Bots</a> · <a href="../#about">Who runs this</a> · <a href="/challenge/">AFT Challenge</a> · <a data-dest="discordInvite" data-ev="lead" data-name="bots-strategies-footer-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a> · <a href="/legal/">Terms and risk disclosure</a> · <a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a></p>
     <p>For education only. Trading futures involves substantial risk of loss and is not suitable for every investor. You can lose more than your initial investment. Automated strategies can lose money, and an order routed to a broker can fail, be delayed or fill at a different price. Strategy Tester results are hypothetical, have inherent limitations and do not represent actual trading. All Fluence Trading provides educational software and training only and is not a registered investment adviser, broker-dealer or commodity trading advisor. Nothing here is financial advice.</p>
   </div>
 </footer>

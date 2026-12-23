@@ -4,9 +4,9 @@
 
 .bx-s-head{padding:34px 0 24px;border-bottom:1px solid var(--line);background:var(--bg2)}
 .bx-s-head h1{max-width:900px;margin-bottom:12px;font-size:clamp(34px,5vw,54px)}
-.bx-s-head .bx-kicker a{color:inherit}
-/* On phones the link above the title and the one in the closing line get a 30 px tap height from padding (the type is unchanged) */
-@media(max-width:559.98px){.bx-s-head .bx-kicker a,.bots[data-page="strategies"] .bx-fine a{padding-top:7px;padding-bottom:7px}}
+/* On phones the link in the closing line gets a 30 px tap height from padding (the type is unchanged); the link above
+   the title has it at every width (bots.css, .bx-kicker a) */
+@media(max-width:559.98px){.bots[data-page="strategies"] .bx-fine a{padding-top:7px;padding-bottom:7px}}
 .bx-s-lead{max-width:760px;margin:0;color:var(--text);font-size:18px}
 .bx-s-note{max-width:760px;margin:12px 0 0;color:var(--dim);font-size:14.5px}
 @media(min-width:900px){.bx-s-head{padding:56px 0 36px}}
@@ -76,10 +76,9 @@
 .bx-arrow{white-space:nowrap}
 .bx-table .bx-h-inst,.bx-table .bx-h-tier,.bx-table .bx-c-inst,.bx-table .bx-c-tier{text-align:left}
 .bx-table thead .bx-h-fq small{white-space:nowrap}
-/* "Return on drawdown" stays on one line */
-.bx-table thead .bx-h-rod .bx-h-t{white-space:nowrap}
-/* from 1180 px the frame stops growing and the whole table must fit in it: slightly narrower cell padding (5 px,
-   was 7, so the one-line "Return on drawdown" head fits with any column sorted) */
+/* "Return on drawdown" may take two lines, as the other long heads do.
+   From 1180 px the frame stops growing and the whole table must fit in it: slightly narrower cell padding (5 px,
+   was 7) */
 @media(min-width:1180px){
   .bx-table th,.bx-table td,.bx-table thead button{padding-left:5px;padding-right:5px}
   .bx-table .bx-h-name,.bx-table .bx-c-name{padding:0}
@@ -147,6 +146,8 @@ span.bx-r-btn{color:var(--dim);cursor:default}
 .bx-t-notes[hidden]{display:none}
 .bx-t-notes p{margin:0;color:var(--dim);font-size:13.5px;line-height:1.4}
 .bx-t-notes p[hidden]{display:none}
+.bots .bx-t-notes a{display:inline-block;padding:7px 0;color:var(--text);text-decoration:underline;text-underline-offset:3px}
+.bots .bx-t-notes a:hover{color:var(--bright)}
 .bx-empty{margin:16px 0 0;padding:26px 16px;border:1px dashed var(--line2);border-radius:10px;text-align:center}
 .bx-empty[hidden]{display:none}
 .bx-empty p{margin:0 0 12px;color:var(--text)}

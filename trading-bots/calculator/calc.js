@@ -7,6 +7,10 @@
    - The data: each record's "days" ([date, total]) and "day_paths" (for the same days, each day's running result from
      its start as its turning points, ending at the day's total), written when the record is published. A record
      without them is not offered. The replay walks each day's path, so the floors and both stops are exact.
+   - Loading: the pickers are filled from the catalog at once (names, markets and figures); only the chosen strategy's
+     record, and any the address names, is fetched before the first result is drawn. The others follow in the
+     background, four at a time; one that does not load or cannot be replayed is marked "(no record)" and cannot be
+     chosen. "Compare all" waits for them all.
    - The replay works in whole cents. The publishing tool carries the same replay and summary in Python (replay(),
      summary()); the page's results were checked against them over a grid of rules for every record. Change one, change
      both.
@@ -44,7 +48,7 @@
   ];
   var OUT = ['target', 'limit', 'open'];   // how a start ended, by code 0 to 2
   var WORDS = { target: 'Passed', limit: 'Blown', open: 'In progress' };   // a start's outcome, everywhere on the page
-  var COL = { target: '#34c27a', limit: '#ff6b6b', open: '#565d78', mid: '#ffffff', daily: '#f5c542', cons: '#4ea1ff' };   // daily, cons: the calendar
+  var COL = { target: '#34c27a', limit: '#ff6b6b', open: '#565d78', mid: '#ffffff', none: '#e8eaf2', daily: '#f5c542', cons: '#4ea1ff' };   // daily, cons: the calendar; none: the ring when no start was blown
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
   function still() { return !!(reduce && reduce.matches); }
 
@@ -70,7 +74,9 @@
   function plural(n, one, many) { return num(n) + ' ' + (n === 1 ? one : many); }
   function daysWords(v) { return (v % 1 ? v.toFixed(1) : String(v)) + (v === 1 ? ' day' : ' days'); }
   function tenths(t) { return (t / 10).toFixed(1); }   // an average in tenths, "47.3"
-  function rateText(t) { return t.rate === null ? DASH : t.rate + '%'; }
+  // The whole per cent as shown: never 100 while a start was blown, never 0 while one passed (the rounding would hide it).
+  function shownRate(t) { return t.rate === 100 && t.limit > 0 ? 99 : (t.rate === 0 && t.target > 0 ? 1 : t.rate); }
+  function rateText(t) { return t.rate === null ? DASH : shownRate(t) + '%'; }
   // Time to the target is counted in calendar days (start day to target day, both counted); days with trades second.
   function avgText(t) {
     return t.avgC === null ? 'Average time to the target: ' + DASH :
@@ -82,16 +88,23 @@
   function harshShows(t, h, kind) { return kind === 'intraday' || h.rate !== t.rate || h.limit !== t.limit; }
   function harshLine(t, h) {
     return HARSH + (h.target === t.target && h.limit === t.limit && h.open === t.open ? 'the same result.' :
-      rateText(h) + ' (' + num(h.target) + ' passed, ' + num(h.limit) + ' blown, ' + num(h.open) + ' in progress).');
+      shareText(h) + ' (' + num(h.target) + ' passed, ' + num(h.limit) + ' blown, ' + num(h.open) + ' in progress).');
   }
-  function harshShort(h) { return 'if each trade’s best point came first: ' + rateText(h); }   // named neutrally; in words
+  function harshShort(h) { return 'if each trade’s best point came first: ' + shareText(h); }   // named neutrally; in words
   function notCounted(t) {
     return t.open ? num(t.open) + ' in progress when the test ended, left out of the rate.' : '';
   }
   // The ring shows every start; its words give the three counts and why in-progress starts are not in the rate.
   var LEFT_OUT = 'The percentage passed counts passed and blown accounts; accounts still in progress when the test ended are left out.';
+  // When no finished start was blown the result is given as a count, not a percentage ("250 of 250"), and its
+  // ring is drawn in white, not green: the dial, the three kinds, the phone's summary line and the compare table.
+  function clean(t) { return t.fin > 0 && t.limit === 0; }
+  function cleanText(t) { return num(t.target) + ' of ' + num(t.fin); }
+  function shareText(t) { return clean(t) ? cleanText(t) + ' finished' : rateText(t); }
+  var CLEAN_L = 'finished replays reached the target';
+  function segsOf(t) { return [{ v: t.target, c: clean(t) ? COL.none : COL.target }, { v: t.limit, c: COL.limit }, { v: t.open, c: COL.open }]; }
   function ringWords(t) {
-    return (t.fin ? t.rate + '% passed.' : 'No start finished under these rules in the tested range.') + ' Of all ' + plural(t.n, 'start', 'starts') + ': ' +
+    return (clean(t) ? cleanText(t) + ' ' + CLEAN_L + '.' : t.fin ? shownRate(t) + '% passed.' : 'No start finished under these rules in the tested range.') + ' Of all ' + plural(t.n, 'start', 'starts') + ': ' +
       num(t.target) + ' passed, ' + num(t.limit) + ' blown, ' + num(t.open) + ' in progress.' + (t.open ? ' ' + LEFT_OUT : '');
   }
   function oc(c, n, w) { return '<span class="cx-oc"><i style="background:' + c + '" aria-hidden="true"></i>' + num(n) + ' ' + w + '</span>'; }
@@ -303,6 +316,12 @@
 
   /* ---------- the records ---------- */
   var recs = {}, order = [];   // slug -> {s (catalog entry), d (data file), tot, dp and dp2 (cents, as tested: the main paths and the harsher order's), dates}
+  // order is every listed strategy, in the catalog's order; recs holds the records that have arrived. Until its record
+  // arrives a strategy is known by its stub: the catalog's own entry and figures, enough for a picker's text and its
+  // market. gone marks a record that did not load or cannot be replayed; pend holds each record's request.
+  var stubs = {}, gone = {}, pend = {}, allIn = false;
+  function known(slug) { return recs[slug] || stubs[slug] || null; }
+  var LOADING = 'Loading this strategy\u2019s record\u2026', LOADING_ALL = 'Loading the other records\u2026';
   function pathsOk(ps, d) {
     if (!Array.isArray(ps) || d.days.length !== ps.length) return false;
     return ps.every(function (p, i) {
@@ -496,29 +515,77 @@
   var cur = null;   // the last result drawn: {rec, res, tal, rules, k}
   function legendItem(c, text, cls) { return '<li' + (cls ? ' class="' + cls + '"' : '') + '><i style="background:' + c + '" aria-hidden="true"></i>' + text + '</li>'; }
   function rateWords(t) {
-    return t.fin ? t.rate + '% passed: of ' + plural(t.fin, 'start that finished', 'starts that finished') + ', ' + num(t.target) + ' passed and ' +
+    if (clean(t)) return cleanText(t) + ' ' + CLEAN_L + '.';
+    return t.fin ? shownRate(t) + '% passed: of ' + plural(t.fin, 'start that finished', 'starts that finished') + ', ' + num(t.target) + ' passed and ' +
       num(t.limit) + (t.limit === 1 ? ' was' : ' were') + ' blown.' : 'No start finished under these rules in the tested range.';
   }
 
+  // Why no start was blown, in words. The record's max drawdown is named as the reason only where it can be one: one
+  // strategy alone, no daily loss limit and no consistency rule (each changes the days replayed), the max drawdown at
+  // the multiplier below the loss limit, and no start blown in the harsher order either. Otherwise the plain sentence.
+  function whyLine(rec, k, R, h) {
+    var dd = times(recFig(rec).dd, k);
+    if (!rec.parts && R.dl === null && R.cp === null && dd !== null && dd < R.l && h.limit === 0) {
+      return 'No replay hit the loss limit because the max drawdown in this test (' + moneyFull(dd) + ') is smaller than your limit (' + money(R.l) +
+        '). That describes the test, not your account.';
+    }
+    return 'No replay hit the loss limit in this test.';
+  }
+  // "See where it fails": the loss limit is lowered in whole $100, the kind and every other rule kept, to the first
+  // amount at which a start is blown. A lower limit is never harder to hit, so that amount is found by halving the
+  // range rather than by walking it. Nothing is added to the test: the same days, the same paths.
+  function ruleKey(rec, k, R) { return [(rec.parts || [rec.s.slug]).join('+'), k, R.kind, R.t, R.l, R.dl, R.cp, R.md].join('|'); }
+  var failNote = null;   // {key, text}: what the last search found, shown with the result it belongs to
+  function failAt(rec, k, R) {
+    function at(u) { return tally(run(rec, k, Object.assign({}, R, { l: u * 10000 }), false), rec.dates); }
+    var a = 1, b = Math.floor((R.l - 1) / 10000), best = b >= 1 ? at(1) : null;
+    if (!best || !best.limit) return null;
+    while (a < b) {
+      var m = Math.ceil((a + b) / 2), tm = at(m);
+      if (tm.limit) { a = m; best = tm; } else b = m - 1;
+    }
+    return { l: a * 10000, t: best };
+  }
+  function seeFail() {
+    if (!cur) return;
+    var f = failAt(cur.rec, cur.k, cur.rules);
+    if (f) {
+      failNote = { key: ruleKey(cur.rec, cur.k, Object.assign({}, cur.rules, { l: f.l })),
+        text: 'At a ' + money(f.l) + ' loss limit, ' + num(f.t.limit) + ' of ' + plural(f.t.fin, 'finished replay', 'finished replays') + ' hit the limit.' };
+      F.limit.value = plain(f.l);
+      render(false);
+    } else {
+      failNote = { key: ruleKey(cur.rec, cur.k, cur.rules), text: 'No replay hit the loss limit at any amount from ' + money(cur.rules.l) + ' down to $100.' };
+      drawDial(cur.tal, cur.tal2, cur.rules.kind);
+    }
+    var n = $('#fail-note');
+    if (n) n.focus();
+  }
+
   function drawDial(tal, h, kind) {
-    var hs = harshShows(tal, h, kind);
+    var hs = harshShows(tal, h, kind), cl = clean(tal), none = tal.limit === 0 && tal.n > 0;
     var alt = ringWords(tal) + ' ' + avgText(tal) + '.' + (hs ? ' ' + harshLine(tal, h) : '');
-    var segs = [{ v: tal.target, c: COL.target }, { v: tal.limit, c: COL.limit }, { v: tal.open, c: COL.open }];
+    var segs = segsOf(tal), key = ruleKey(cur.rec, cur.k, cur.rules);
+    if (failNote && failNote.key !== key) failNote = null;
     $('#dial').innerHTML =
-      '<div class="cx-dial"><svg viewBox="0 0 240 240" role="img" aria-label="' + esc(alt) + '"><defs><filter id="cx-glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter></defs>' +
+      '<div class="cx-dial' + (cl ? ' is-cnt' : '') + '"><svg viewBox="0 0 240 240" role="img" aria-label="' + esc(alt) + '"><defs><filter id="cx-glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter></defs>' +
       '<g class="cx-glow" filter="url(#cx-glow)">' + ring(240, 92, 14, segs, tal.n, false) + '</g>' +
       ring(240, 92, 14, segs, tal.n, true) + '</svg>' +
-      '<div class="cx-dial-mid" aria-hidden="true"><b class="cx-big" id="big">' + rateText(tal) + '</b><span>passed</span></div></div>' +
+      '<div class="cx-dial-mid" aria-hidden="true"><b class="cx-big' + (cl ? ' is-cnt' : '') + '" id="big">' + (cl ? cleanText(tal) : rateText(tal)) + '</b><span>' + (cl ? CLEAN_L : 'passed') + '</span></div></div>' +
+      '<p class="cx-must cx-must-dial">' + MUST + '</p>' +
+      (none ? '<p class="cx-why" id="dial-why">' + esc(whyLine(cur.rec, cur.k, cur.rules, h)) + '</p>' : '') +
+      (failNote ? '<p class="cx-why cx-failn" id="fail-note" tabindex="-1">' + esc(failNote.text) + '</p>' : '') +
+      (tal.n > 1 ? '<p class="cx-win" id="dial-win">These ' + num(tal.n) + ' starts are ' + num(tal.n) + ' windows of the same backtest days, not ' + num(tal.n) + ' independent tests.</p>' : '') +
+      (none && cur.rules.l > 10000 && !failNote ? '<p class="cx-fail"><button type="button" class="cx-jump" id="fail-btn">See where it fails</button></p>' : '') +
       '<ul class="cx-legend cx-dial-leg cx-out-leg" id="dial-leg" aria-hidden="true">' +
-        legendItem(COL.target, 'Passed <b data-n="target">' + num(tal.target) + '</b>') +
+        legendItem(cl ? COL.none : COL.target, 'Passed <b data-n="target">' + num(tal.target) + '</b>') +
         legendItem(COL.limit, 'Blown <b data-n="limit">' + num(tal.limit) + '</b>') +
         legendItem(COL.open, 'In progress <b data-n="open">' + num(tal.open) + '</b>') + '</ul>' +
       '<p class="cx-avg" id="dial-avg">' + esc(avgText(tal)) + '</p>' +
-      (hs ? '<p class="cx-harsh" id="dial-harsh">' + esc(harshLine(tal, h)) + '</p>' : '') +
-      '<p class="cx-must cx-must-dial">' + MUST + '</p>';
+      (hs ? '<p class="cx-harsh" id="dial-harsh">' + esc(harshLine(tal, h)) + '</p>' : '');
     var dial = $('#dial .cx-dial');
     if (!still() && tal.fin) { dial.classList.add('is-in'); requestAnimationFrame(function () { requestAnimationFrame(function () { dial.classList.remove('is-in'); }); }); }
-    countUp($('#big'), tal.rate, '%');
+    if (!cl) countUp($('#big'), shownRate(tal), '%');
   }
 
   function drawTrio(rec, k, rules) {
@@ -527,8 +594,9 @@
       var h = on && cur ? cur.tal2 : runHarsh(rec, k, Object.assign({}, rules, { kind: kd.id })), hs = harshShows(t, h, kd.id);
       var words = kd.name + ': ' + rateWords(t) + (t.open ? ' ' + notCounted(t) : '') + ' ' + avgText(t) + '.' + (hs ? ' ' + harshLine(t, h) : '');
       return '<button type="button" class="cx-mini' + (on ? ' is-on' : '') + '" data-kind="' + kd.id + '" aria-pressed="' + on + '" aria-label="' + esc(words) + '">' +
-        '<svg viewBox="0 0 120 120" aria-hidden="true">' + ring(120, 44, 9, [{ v: t.target, c: COL.target }, { v: t.limit, c: COL.limit }, { v: t.open, c: COL.open }], t.n, false) +
-        '<text x="60" y="66" text-anchor="middle" class="cx-mini-p">' + rateText(t) + '</text></svg>' +
+        '<svg viewBox="0 0 120 120" aria-hidden="true">' + ring(120, 44, 9, segsOf(t), t.n, false) +
+        (clean(t) ? '<text x="60" y="65" text-anchor="middle" class="cx-mini-p is-cnt">' + cleanText(t) + '</text></svg>' :
+          '<text x="60" y="66" text-anchor="middle" class="cx-mini-p">' + rateText(t) + '</text></svg>') +
         '<span class="cx-mini-k">' + esc(kd.name) + '</span>' +
         '<span class="cx-mini-n">' + (t.fin ? num(t.target) + ' passed of ' + num(t.fin) + ' finished' : 'none finished') + '</span>' +
         '<span class="cx-mini-n">' + (t.avgC === null ? 'Average ' + DASH : 'Average ' + plural(t.avgC, 'day', 'days')) + '</span>' +
@@ -777,10 +845,11 @@
   function selTexts(sel) {
     var o = sel.options;
     for (var i = 0; i < o.length; i++) {
-      var r = recs[o[i].value];
+      var v = o[i].value, r = known(v), off = gone[v] === true;
       if (!r) continue;
-      var t = i !== sel.selectedIndex ? optText(r) : pickName(r);
+      var t = off ? r.s.name + ' (no record)' : (i !== sel.selectedIndex ? optText(r) : pickName(r));
       if (o[i].text !== t) o[i].text = t;
+      if (o[i].disabled !== off) o[i].disabled = off;
     }
   }
   function pickTexts() { selTexts(F.pick); }
@@ -793,13 +862,19 @@
   function limitLine(g, k) {
     var x = times(g.dd, k), lim = readMoney(F.limit.value);
     if (x === null) return '';
-    return 'Largest drawdown in the test at ' + k + '\u00d7: ' + moneyFull(x) + '; your loss limit: ' + (lim.err ? DASH : money(lim.c)) +
+    return 'Max drawdown in the test at ' + k + '\u00d7: ' + moneyFull(x) + '; your loss limit: ' + (lim.err ? DASH : money(lim.c)) +
       '. The replay shows how many accounts were blown.';
   }
+  // The two amounts, under the Loss limit box they are about (index.html #lim-line); none in the compare view.
+  function drawLim() {
+    var el = $('#lim-line'), ll = st.v !== 'compare' && recs[st.s] ? limitLine(recFig(curRec()), st.x) : '';
+    el.hidden = !ll;
+    el.textContent = ll;
+  }
   function drawMx(rec, k) {
-    var g = recFig(rec), ll = limitLine(g, k);
+    var g = recFig(rec);
     var rows = [
-      ['Total profit', 'net', amt(g.net, true), amt(times(g.net, k), true), tone(g.net)],
+      ['Net profit', 'net', amt(g.net, true), amt(times(g.net, k), true), tone(g.net)],
       ['Max drawdown', 'dd', amt(g.dd), amt(times(g.dd, k)), ''],
       ['Avg per month', 'mon', amt(g.mon, true), amt(times(g.mon, k), true), tone(g.mon)],
       ['Return on drawdown', 'rod', g.rod || DASH, g.rod || DASH, '']
@@ -810,13 +885,12 @@
         return '<tr data-row="' + r[1] + '"><th scope="row">' + r[0] + '</th><td class="' + r[4] + '">' + r[2] + '</td><td class="' + r[4] + '">' + r[3] + '</td></tr>';
       }).join('') + '</tbody></table>' +
       '<p class="cx-mxn" id="mx-n">Hypothetical backtest results. ' + atWords(k) + ': every day times ' + k +
-        '. Return on drawdown is the total profit as a percentage of the max drawdown, and it is the same at any multiplier.</p>' +
-      (ll ? '<p class="cx-mxl" id="mx-l">' + esc(ll) + '</p>' : '');
+        '. Return on drawdown is the net profit as a percentage of the max drawdown, and it is the same at any multiplier.</p>';
   }
   function mxShort(rec, k) {   // the same in one line, repeated by the result line on a phone; HTML, each figure kept whole
     var g = recFig(rec);   // each label stays with its figure (cx-nw), so a narrow line breaks only at a dot
     function nw(t) { return '<span class="cx-nw">' + esc(t) + '</span>'; }
-    return nw((k === 1 ? 'As tested' : atWords(k)) + ': total profit ' + amt(times(g.net, k), true)) + ' \u00b7 ' + nw('max drawdown ' + amt(times(g.dd, k))) +
+    return nw((k === 1 ? 'As tested' : atWords(k)) + ': net profit ' + amt(times(g.net, k), true)) + ' \u00b7 ' + nw('max drawdown ' + amt(times(g.dd, k))) +
       ' \u00b7 ' + nw('return on drawdown ' + (g.rod || DASH));
   }
 
@@ -832,7 +906,7 @@
   ];
   function nullLast(x, y, dir) { return x === null && y === null ? 0 : x === null ? 1 : y === null ? -1 : dir * (x - y); }
   function drawCompare(R, k) {
-    var rows = order.map(function (slug) {
+    var rows = order.filter(function (slug) { return !!recs[slug]; }).map(function (slug) {
       var rec = recs[slug], t = tally(run(rec, k, R, false), rec.dates), h = runHarsh(rec, k, R);
       return { slug: slug, rec: rec, t: t, h: h, rate: t.rate, limit: t.fin ? t.limit / t.fin : null, open: t.open, avg: t.avgC, dd: times(recFig(rec).dd, k) };
     });
@@ -851,11 +925,11 @@
     var tb = document.querySelectorAll('#cmp tbody');
     Array.prototype.forEach.call(tb, function (x) { x.parentNode.removeChild(x); });
     var html = rows.map(function (r) {
-      var t = r.t, hs = harshShows(t, r.h, R.kind);
+      var t = r.t, hs = harshShows(t, r.h, R.kind), cl = clean(t);   // none blown: the count, in white, as on the ring
       return '<tbody data-slug="' + esc(r.slug) + '"><tr class="cx-cn"><th scope="rowgroup" colspan="5"><button type="button" class="cx-open" data-open="' + esc(r.slug) + '">' + nameSpan(r.rec.s) +
         '<span class="cx-cn-m">' + esc(r.rec.s.market_line || '') + ' · ' + plural(t.n, 'start day', 'start days') + '</span><span class="bx-vh">, open it in the one-strategy view</span></button></th></tr>' +
         '<tr class="cx-cv">' +
-        '<td class="is-t"><b>' + rateText(t) + '</b><small>' + (t.fin ? num(t.target) + ' passed of ' + num(t.fin) + ' finished' : 'none finished') + '</small>' + bar(t.target, t.fin, COL.target) +
+        '<td class="is-t' + (cl ? ' is-cnt' : '') + '"><b>' + (cl ? cleanText(t) : rateText(t)) + '</b><small>' + (cl ? CLEAN_L : t.fin ? num(t.target) + ' passed of ' + num(t.fin) + ' finished' : 'none finished') + '</small>' + bar(t.target, t.fin, cl ? COL.none : COL.target) +
           (hs ? '<small class="cx-harsh-s">' + esc(harshShort(r.h)) + '</small>' : '') + '</td>' +
         '<td class="is-l"><b>' + num(t.limit) + '</b><small>' + (t.fin ? pct(t.limit, t.fin) + '% of finished' : 'none finished') + '</small>' + bar(t.limit, t.fin, COL.limit) + '</td>' +
         '<td class="is-o"><b>' + num(t.open) + '</b><small>not counted</small></td>' +
@@ -868,7 +942,11 @@
   /* ---------- the Live account mode ---------- */
   // One account holds at most one strategy per market (MKTS), each at its tested size times the page's multiple
   // (st.x, the Multiplier). Every amount is in whole cents.
-  function mktOf(rec) { var m = /([A-Z0-9]{2,4})1!$/.exec(String((rec.d.test || {}).symbol || '')); return m && MKTS.indexOf(m[1]) >= 0 ? m[1] : ''; }
+  // A stub (the record has not arrived) takes the catalog's market code, which every record's symbol agrees with.
+  function mktOf(rec) {
+    var m = /([A-Z0-9]{2,4})1!$/.exec(String((rec.d.test || {}).symbol || '')), c = rec.stub ? String(marketCode(rec.s) || '').toUpperCase() : (m ? m[1] : '');
+    return c && MKTS.indexOf(c) >= 0 ? c : '';
+  }
   function capC(rec) { var v = (rec.d.test || {}).start_capital_usd; return typeof v === 'number' && isFinite(v) && v > 0 ? cents(v) : null; }
   function liveSlugs() { return MKTS.map(function (m) { return lv.s[m]; }).filter(function (s) { return s && recs[s]; }); }
   // The range every picked record covers: from the latest test start to the earliest test end. The start dates are the
@@ -1055,7 +1133,7 @@
       });
       dp2.push([hi, lo, t]);
     });
-    // its own figures: total profit, the largest drop from a high over every point of the merged paths, per month
+    // its own figures: net profit, the largest drop from a high over every point of the merged paths, per month
     var b = 0, pk = 0, dd = 0, mo = {};
     dp.forEach(function (p, i) {
       for (var z = 0; z < p.length; z++) { var v = b + p[z]; if (pk - v > dd) dd = pk - v; if (v > pk) pk = v; }
@@ -1088,6 +1166,7 @@
       selTexts(sel);
     });
     st.w = w.join(',');
+    if ($('#with-n')) $('#with-n').textContent = w.length ? '\u00b7 ' + w.length + ' chosen' : '';
   }
   window.AFT_CALC_LIVE = { run: function (slugs, ks, from) { return liveRun(slugs, ks, from); }, needs: liveNeeds, zero: liveZero, span: liveSpan,
     margin: liveMargin };
@@ -1328,6 +1407,37 @@
       ', ends at ' + moneyFull(B + r.cum[n - 1]) + ', and its lowest day close is ' + moneyFull(B + mn) + '.');
   }
 
+  /* ---------- the next step for the strategy just tested ---------- */
+  // Under the result block (index.html #cx-next), rewritten when the strategy changes: its name, its plan and its price
+  // from the catalog, the trial's length from bots-config.js (no trial words when it is 0), an Add to cart button that
+  // cart.js owns (data-crt) and a link to its record in the Strategy Library. A coming-soon strategy has no button. With
+  // other markets combined, one line and one button per strategy. cart.js labels its buttons when it redraws; the words
+  // written here are the same as its own for a strategy not in the cart, and AFT_CART.refresh, when cart.js offers it,
+  // sets them from the cart at once.
+  var nextKey = null;
+  function usd(n) { return '$' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+  function drawNext(rec) {
+    var el = $('#cx-next'), card = $('#next-card'), slugs = rec.parts || [rec.s.slug], key = slugs.join('+');
+    if (!el || !card || key === nextKey) return;
+    nextKey = key;
+    var cfg = window.AFT_BOTS_CONFIG || {}, links = cfg.strategyCheckout || {};
+    var td = typeof cfg.trialDays === 'number' && cfg.trialDays > 0 ? Math.floor(cfg.trialDays) : 0;
+    el.innerHTML = slugs.map(function (slug) {
+      var s = recs[slug].s, soon = s.coming_soon === true, tid = tierOf(s), tier = LAD.filter(function (x) { return x.id === tid; })[0];
+      var priced = typeof s.price === 'number' && s.price > 0, month = priced ? usd(s.price) + ' a month' : '';
+      var sell = !soon && s.named === true && priced && /^https:\/\/whop\.com\/checkout\/plan_[A-Za-z0-9]+\/?$/.test(String(links[slug] || ''));
+      var line = [s.name];
+      if (tier) line.push(tier.name);
+      if (soon) line.push('Coming soon, not for sale yet'); else if (priced) line.push((td ? td + ' days free, then ' : '') + month);
+      return '<div class="cx-next-i"><p class="cx-next-l">' + esc(line.join(' \u00b7 ')) + '</p><div class="cx-next-b">' +
+        (sell ? '<button class="crt-add crt-add-open" type="button" data-crt="add" data-crt-t="strat" data-crt-id="' + esc(slug) + '" aria-label="' +
+          esc('Add ' + s.name + ' to your cart, ' + month) + '">' + esc('Add to cart \u00b7 ' + month) + '</button>' : '') +
+        '<a class="btn btn-ghost btn-sm" href="../strategies/#' + esc(slug) + '">' + esc('Open ' + s.name + '\u2019s record') + '</a></div></div>';
+    }).join('');
+    card.hidden = false;
+    if (window.AFT_CART && typeof window.AFT_CART.refresh === 'function') window.AFT_CART.refresh();
+  }
+
   // The method note names the
   // daily loss limit only while one is set, and the consistency rule only while it is on; with both on it reads as before.
   function howRules(R) {
@@ -1350,6 +1460,7 @@
     pickTexts();
     syncWith();
     if (st.v !== 'compare' && recs[st.s]) drawMx(curRec(), st.x);
+    drawLim();
     if (bad.length) {
       out.classList.add('is-stale');
       $('#msum').classList.add('is-stale');
@@ -1362,7 +1473,7 @@
     var R = rulesC(), k = st.x;
     writeHash();
     if (st.v === 'compare') {
-      drawCompare(R, k);
+      if (allIn) drawCompare(R, k); else $('#status').textContent = LOADING_ALL;   // drawn when the last record arrives (loadRest)
     } else {
       var rec = curRec(), res = run(rec, k, R, true);
       cur = { rec: rec, res: res, tal: tally(res, rec.dates), tal2: runHarsh(rec, k, R), rules: R, k: k };
@@ -1376,9 +1487,11 @@
       drawStops(cur.tal, R);
       drawHist(cur.tal);
       drawWL(rec, k);
+      drawNext(rec);
       $('#how-rules').textContent = howRules(R);
-      var t = cur.tal;
-      $('#msum').innerHTML = '<span class="cx-msum-mx">' + mxShort(rec, k) + '</span><b>' + rateText(t) + '</b> passed · ' + oc(COL.target, t.target, 'passed') + ' · ' + oc(COL.limit, t.limit, 'blown') + ' · ' +
+      var t = cur.tal, cl = clean(t);
+      $('#msum').classList.toggle('is-cnt', cl);
+      $('#msum').innerHTML = '<span class="cx-msum-mx">' + mxShort(rec, k) + '</span><b>' + (cl ? cleanText(t) : rateText(t)) + '</b> ' + (cl ? CLEAN_L : 'passed') + ' · ' + oc(cl ? COL.none : COL.target, t.target, 'passed') + ' · ' + oc(COL.limit, t.limit, 'blown') + ' · ' +
         oc(COL.open, t.open, 'in progress') + ' · ' + (t.avgC === null ? 'no average time' : 'average ' + plural(t.avgC, 'day', 'days')) +
         (harshShows(t, cur.tal2, R.kind) ? ' · <span class="cx-harsh-s">' + esc(harshShort(cur.tal2)) + '</span>' : '') + '. <button type="button" class="cx-jump">See full results <span aria-hidden="true">\u2193</span></button>' +
         '<span class="cx-must cx-must-s">' + MUST + '</span>';
@@ -1395,7 +1508,7 @@
     $('#tab-cmp').setAttribute('aria-selected', String(!one)); $('#tab-cmp').tabIndex = one ? -1 : 0;
     $('#view-one').hidden = !one; $('#view-cmp').hidden = one;
     $('#pick-fld').hidden = !one;
-    $('#with-fld').hidden = !one;
+    if ($('#with-det')) $('#with-det').hidden = !one;
     $('#mx').hidden = !one;
     render(one);
     if (focus) (one ? $('#tab-one') : $('#tab-cmp')).focus();
@@ -1404,7 +1517,7 @@
   /* ---------- start ---------- */
   function build() {
     F = { pick: $('#pick'), target: $('#target'), limit: $('#limit'), dlOn: $('#dl-on'), dl: $('#dl'), cpOn: $('#cp-on'), cp: $('#cp'), md: $('#md'), scale: null };
-    F.pick.innerHTML = order.map(function (slug) { return '<option value="' + esc(slug) + '">' + esc(optText(recs[slug])) + '</option>'; }).join('');
+    F.pick.innerHTML = order.map(function (slug) { return '<option value="' + esc(slug) + '">' + esc(optText(known(slug))) + '</option>'; }).join('');
     pickTexts();   // the chosen option's text is the name; it follows every change
     F.pick.addEventListener('change', function () { pickTexts(); });
     $('#kinds').innerHTML = KINDS.map(function (kd) {
@@ -1415,17 +1528,23 @@
     }).join('');
     // the Account type choice and the Live account mode's boxes
     F.acct = $('#acct'); F.ld = $('#ld'); F.lb = $('#lb'); F.lm = $('#lm');
-    MKTS.forEach(function (m) { HAS[m] = order.some(function (s) { return mktOf(recs[s]) === m; }); });
+    MKTS.forEach(function (m) { HAS[m] = order.some(function (s) { return mktOf(known(s)) === m; }); });
     $('#live-pick legend').textContent = pickWords();
     MKTS.forEach(function (m) {   // 2026-11-23: the prop firm account's other markets
       var sel = F['wp' + m] = $('#wp-' + m);
-      sel.innerHTML = '<option value="">None</option>' + order.filter(function (s) { return mktOf(recs[s]) === m; }).map(function (s) {
-        return '<option value="' + esc(s) + '">' + esc(optText(recs[s])) + '</option>';
+      sel.innerHTML = '<option value="">None</option>' + order.filter(function (s) { return mktOf(known(s)) === m; }).map(function (s) {
+        return '<option value="' + esc(s) + '">' + esc(optText(known(s))) + '</option>';
       }).join('');
       sel.addEventListener('change', function () {
-        var w = withSlugs().filter(function (s) { return mktOf(recs[s]) !== m; });
-        if (sel.value) w.push(sel.value);
-        st.w = w.join(','); st.w = withSlugs().join(','); render(true);
+        var v = sel.value;
+        function go() {
+          var w = withSlugs().filter(function (s) { return mktOf(recs[s]) !== m; });
+          if (sel.value) w.push(sel.value);
+          st.w = w.join(','); st.w = withSlugs().join(','); render(true);
+        }
+        if (!v || recs[v]) { go(); return; }
+        waiting();   // its record has not arrived yet: it is fetched now, ahead of the rest
+        fetchRec(v).then(function (ok) { if (sel.value !== v) return; if (!ok) sel.value = ''; go(); });
       });
     });
     MKTS.forEach(function (m) {
@@ -1433,12 +1552,18 @@
       xs.innerHTML = SCALES.map(function (x) { return '<option value="' + x + '">' + (x === 1 ? 'As tested' : x + ' \u00d7 tested') + '</option>'; }).join('');
       xs.addEventListener('change', function () { lv.x[m] = Number(xs.value); render(true); });
       var sel = F['lp' + m] = $('#lp-' + m);
-      sel.innerHTML = '<option value="">None</option>' + order.filter(function (s) { return mktOf(recs[s]) === m; }).map(function (s) {
-        return '<option value="' + esc(s) + '">' + esc(optText(recs[s])) + '</option>';
+      sel.innerHTML = '<option value="">None</option>' + order.filter(function (s) { return mktOf(known(s)) === m; }).map(function (s) {
+        return '<option value="' + esc(s) + '">' + esc(optText(known(s))) + '</option>';
       }).join('');
       lpTexts(sel);
       sel.closest('.cx-inl').hidden = !HAS[m];
-      sel.addEventListener('change', function () { lv.s[m] = sel.value; lpTexts(sel); if (!lv.bSet) F.lb.value = plain(liveDefB(liveSlugs())); render(true); });
+      sel.addEventListener('change', function () {
+        var v = sel.value;
+        function go() { lv.s[m] = sel.value; lpTexts(sel); if (!lv.bSet) F.lb.value = plain(liveDefB(liveSlugs())); render(true); }
+        if (!v || recs[v]) { go(); return; }
+        waiting();
+        fetchRec(v).then(function (ok) { if (sel.value !== v) return; if (!ok) sel.value = lv.s[m] || ''; go(); });
+      });
     });
     F.acct.addEventListener('change', function () { setAcct(F.acct.value === 'live'); });
     F.ld.addEventListener('change', function () {   // a date outside the range is set to its nearer end
@@ -1461,7 +1586,17 @@
     });
     form.addEventListener('change', function (e) {
       var el = e.target;
-      if (el === F.pick) { st.s = el.value; render(true); return; }
+      if (el === F.pick) {
+        var v = el.value;
+        if (recs[v]) { st.s = v; render(true); return; }
+        waiting();   // its record has not arrived yet: it is fetched now, ahead of the rest
+        fetchRec(v).then(function (ok) {
+          if (F.pick.value !== v) return;   // another strategy was chosen meanwhile
+          if (ok) st.s = v; else F.pick.value = st.s;
+          render(true);
+        });
+        return;
+      }
       if (el.name === 'kind') { st.k = el.value; syncSwitches(); render(false); return; }
       if (el === F.dlOn) { st.dlOn = el.checked; syncSwitches(); render(false); if (el.checked) F.dl.focus(); return; }
       if (el === F.cpOn) { st.cpOn = el.checked; syncSwitches(); render(false); if (el.checked) F.cp.focus(); return; }
@@ -1511,6 +1646,7 @@
         setView(toCmp ? 'compare' : 'one', true);
       }
     });
+    $('#dial').addEventListener('click', function (e) { if (e.target.closest('#fail-btn')) seeFail(); });
     $('#msum').addEventListener('click', function (e) {
       if (!e.target.closest('.cx-jump')) return;
       var v = $('#view-one');
@@ -1529,15 +1665,79 @@
       if (w && w !== rw) { rw = w; if (cur && st.v !== 'compare') drawLines(false); }
     }).observe($('#lines'));
   }
-  function applyHash() {
+  // The strategies the address names (s, w and the Live account's ls), read before anything is checked: their
+  // records are fetched before the address is applied, so a link opens on its own strategies.
+  // Without a strategy of its own the address opens on the first listed one, so that record is asked for too.
+  function hashSlugs() {
+    var out = [], own = false;
+    location.hash.replace(/^#/, '').split('&').forEach(function (kv) {
+      var i = kv.indexOf('='), k = kv.slice(0, i), v;
+      if (i < 1 || (k !== 's' && k !== 'w' && k !== 'ls')) return;
+      try { v = decodeURIComponent(kv.slice(i + 1)); } catch (e) { return; }
+      if (k === 's' && stubs[v]) own = true;
+      v.split(',').forEach(function (x) { if (stubs[x] && out.indexOf(x) < 0) out.push(x); });
+    });
+    if (!own && out.indexOf(order[0]) < 0) out.unshift(order[0]);
+    return out;
+  }
+  function firstIn() { for (var i = 0; i < order.length; i++) if (recs[order[i]]) return order[i]; return ''; }
+  function applyNow(first) {
     var reset = readHash().concat(readLive());   // readLive reads the Live account keys only
-    if (!st.s || !recs[st.s]) st.s = order[0];
+    if (!st.s || !recs[st.s]) st.s = firstIn();
     fillControls();
     fillLive();
     var note = $('#addr-note');
     note.hidden = !reset.length;
     note.textContent = reset.length ? 'Some values in the address could not be used and were reset: ' + reset.join(', ') + '.' : '';
+    // The other markets fold: open from 900 px wide and whenever the address names one; closed otherwise.
+    var w = withSlugs().length > 0;
+    if ($('#with-det')) { if (first) $('#with-det').open = w || window.innerWidth >= 900; else if (w) $('#with-det').open = true; }
     setView(st.v, false);
+  }
+  function applyHash() { ensure(hashSlugs()).then(function () { applyNow(false); }); }
+
+  /* ---------- loading the records ---------- */
+  function take(s, d) {
+    if (!usable(d)) { gone[s.slug] = true; return false; }
+    recs[s.slug] = { s: s, d: d, tot: d.days.map(function (e) { return cents(e[1]); }), dates: d.days.map(function (e) { return e[0]; }),
+      dp: d.day_paths.map(function (p) { return p.map(cents); }), dp2: d.day_paths_alt.map(function (p) { return p.map(cents); }), k: null, sc: null };
+    return true;
+  }
+  // A record that did not load or cannot be replayed: its option reads "<name> (no record)" and cannot be chosen.
+  function markGone() {
+    if (!F.pick) return;
+    selTexts(F.pick);
+    MKTS.forEach(function (m) { selTexts(F['wp' + m]); selTexts(F['lp' + m]); });
+  }
+  function fetchRec(slug) {   // one request per record; resolves true when the record can be replayed
+    if (!pend[slug]) {
+      pend[slug] = fetch(DATA + slug + '.json', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { return take(stubs[slug].s, d); }, function () { gone[slug] = true; return false; })
+        .then(function (ok) { if (!ok) markGone(); return ok; });
+    }
+    return pend[slug];
+  }
+  function ensure(slugs) { return Promise.all(slugs.filter(function (s) { return !!stubs[s]; }).map(fetchRec)); }
+  function firstRec(i) {   // the first listed record that loads, tried in order
+    if (i >= order.length) return Promise.resolve(false);
+    return fetchRec(order[i]).then(function (ok) { return ok || firstRec(i + 1); });
+  }
+  function loadRest() {   // every other record, four at a time, in the catalog's order
+    var q = order.filter(function (s) { return !pend[s]; }), live = 0;
+    return new Promise(function (done) {
+      function next() {
+        if (!q.length) { if (!live) done(); return; }
+        live++;
+        fetchRec(q.shift()).then(function () { live--; next(); });
+      }
+      for (var i = 0; i < 4; i++) next();
+    });
+  }
+  // A strategy was chosen whose record has not arrived: the results on screen wait, and the page says why.
+  function waiting() {
+    $('#out').classList.add('is-stale');
+    $('#msum').classList.add('is-stale');
+    if (lv.on) { var m = $('#live-msg'); m.hidden = false; m.textContent = LOADING; } else $('#status').textContent = LOADING;
   }
 
   window.AFT_CALC = { replay: replay, summary: summary, version: 2 };
@@ -1546,19 +1746,29 @@
   var list = (CAT.strategies || []).filter(function (s) {
     return s && (s.coming_soon === true ? Object.prototype.hasOwnProperty.call(FIGS, s.slug) : s.named === true) && /^[a-z0-9-]+$/.test(String(s.slug)) && s.name;
   });
-  Promise.all(list.map(function (s) {
-    return fetch(DATA + s.slug + '.json', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; })
-      .then(function (d) { return { s: s, d: d }; }, function () { return { s: s, d: null }; });
-  })).then(function (all) {
-    all.forEach(function (x) {
-      if (!usable(x.d)) return;
-      recs[x.s.slug] = { s: x.s, d: x.d, tot: x.d.days.map(function (e) { return cents(e[1]); }), dates: x.d.days.map(function (e) { return e[0]; }),
-        dp: x.d.day_paths.map(function (p) { return p.map(cents); }), dp2: x.d.day_paths_alt.map(function (p) { return p.map(cents); }), k: null, sc: null };
-      order.push(x.s.slug);
-    });
-    if (!order.length) { $('#status').textContent = 'No strategy record could be loaded. Try again later.'; return; }
+  list.forEach(function (s) {
+    if (stubs[s.slug]) return;
+    stubs[s.slug] = { stub: true, s: s, d: { figures: FIGS[s.slug] || {} } };
+    order.push(s.slug);
+  });
+  function noRecord() { $('#status').textContent = 'No strategy record could be loaded. Try again later.'; }
+  if (!order.length) { noRecord(); return; }
+  // First the strategy the page opens on (the address's, or the first listed) and any other the address names.
+  ensure(hashSlugs()).then(function () {
+    return firstIn() ? true : firstRec(0);
+  }).then(function (ok) {
+    if (!ok) { noRecord(); return; }
     build();
-    applyHash();
+    markGone();
+    applyNow(true);
     document.body.setAttribute('data-ready', '1');
+    // The rest follow once the first result is on screen.
+    setTimeout(function () {
+      loadRest().then(function () {
+        allIn = true;
+        document.body.setAttribute('data-all', '1');
+        if (!lv.on && st.v === 'compare') render(false);
+      });
+    }, 0);
   });
 })();

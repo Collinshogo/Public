@@ -38,4 +38,10 @@ When a strategy loses `coming_soon` in the catalog:
 - The Select card's note, the cart's warning and the closed state come from the catalog and clear themselves when a Select strategy is released. `sellUnreleasedTiers` in `trading-bots/bots-config.js` is the switch: true = a plan with no released strategy stays purchasable and carries its warning; false = it cannot be added to the cart until one is released.
 - The first Select strategy to be released: delete the sentence "No Select strategy is released yet: its strategies are marked coming soon, with no release date." from `llms.txt`, `llms-full.txt` and `agents.md`.
 
+## Calculator records
+
+`trading-bots/calculator/calc.js` fills its pickers from `trading-bots/data/catalog.js` (names, markets and figures) and fetches only the chosen strategy's record, plus any the address names, before it draws the first result. The other records follow in the background, four at a time; "Compare all" waits for them. A record that does not load, or has no usable `day_paths` and `day_paths_alt`, is listed as "<name> (no record)" and cannot be chosen.
+
+Publisher follow-up, not done yet: each record carries two sets of day paths. `day_paths` is also read by the plans page's card charts and stays in the record. `day_paths_alt` is read by the calculator only (about 1.3 MB of the 6.4 MB in the 67 records on 2026-12-22). Moving it to `trading-bots/data/paths/<slug>.json` would halve the path bytes in every record. It needs both sides in one change: the publisher writes that file and drops `day_paths_alt` from the record, and `calc.js` requests the file for each strategy it replays (`fetchRec()`, `take()` and `usable()` read `day_paths_alt` from the record today). Done on one side only, the calculator marks every strategy "(no record)".
+
 For education only. Trading futures involves substantial risk of loss and is not suitable for every investor. Nothing here is financial advice.
