@@ -11,12 +11,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/style.css?v=64">
 <style>
 /* Where Whop's checkout returns a buyer from the bots cart (cart.js returnUrl). Whop adds status=succeeded,
    failed or canceled; anything but failed or canceled reads as the thank-you, except a Lifetime order (bank wire). */
 .tx{max-width:720px;margin:0 auto;padding:48px 20px 64px}
-.tx h1{margin:0 0 12px;font-family:var(--display);font-size:40px;line-height:1.1;color:var(--bright)}
+.tx h1{margin:0 0 12px;font-family:var(--display);font-size:var(--h1-doc);line-height:1.1;color:var(--bright)}
 .tx .tx-lead{margin:0 0 28px;font-size:19px;color:var(--text)}
 .tx-box{margin:0 0 20px;padding:18px 20px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 .tx-box h2{margin:0 0 8px;font-family:var(--display);font-size:20px;color:var(--bright)}
@@ -49,23 +49,25 @@
 .tx-terms{margin:0 0 12px;color:var(--dim);font-size:15px;line-height:1.5}
 .tx-links{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0 0 20px;font-size:15px}
 .tx-links a{padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+/* the support links carry a class for the script, so the site's rule for links in running text passes them by */
+.tx a.tx-mail{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
 /* While a finished order shows, the top bar carries no cart (the script takes the class off for a checkout that did not go through) */
 body.tx-done .tbn .tbn-in.has-cart .tbn-cart{display:none}
-.tx-fine{margin:28px 0 0;color:var(--faint);font-size:14px}
 .tx [hidden]{display:none}
-@media(max-width:480px){.tx{padding-top:32px}.tx h1{font-size:32px}}
-/* On phones the support link gets a 30 px tap height from padding (the type is unchanged) */
-@media(max-width:559.98px){.tx-box p a{padding-top:6px;padding-bottom:6px}}
+@media(max-width:480px){.tx{padding-top:32px}}
+/* On phones the support link gets a 30 px tap height from padding (the type is unchanged), and every button is 46 px tall */
+@media(max-width:559.98px){.tx-box p a{padding-top:6px;padding-bottom:6px}.tx .btn{min-height:46px}}
 </style>
-<script src="/config.js"></script>
-<script src="/trading-bots/bots-config.js"></script>
-<script src="/tracking.js" defer></script>
-<link rel="stylesheet" href="/trading-bots/nav.css">
-<script src="/trading-bots/nav.js" defer></script>
-<link rel="stylesheet" href="/trading-bots/cart.css">
-<script src="/trading-bots/cart.js" defer></script>
+<script src="/config.js?v=64"></script>
+<script src="/trading-bots/bots-config.js?v=64"></script>
+<script src="/tracking.js?v=64" defer></script>
+<link rel="stylesheet" href="/trading-bots/nav.css?v=64">
+<script src="/trading-bots/nav.js?v=64" defer></script>
+<link rel="stylesheet" href="/trading-bots/cart.css?v=64">
+<script src="/trading-bots/cart.js?v=64" defer></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
 <header class="tbn">
   <div class="tbn-in">
@@ -75,8 +77,8 @@ body.tx-done .tbn .tbn-in.has-cart .tbn-cart{display:none}
       <a href="/trading-bots/#plans">Plans</a>
       <a href="/trading-bots/strategies/">Strategy Library</a>
       <a class="tbn-lb" href="/trading-bots/leaderboard/">Leaderboard</a>
-      <a href="/trading-bots/#method">How results are shown</a>
       <a href="/trading-bots/#how">How it works</a>
+      <a href="/trading-bots/#method">How results are shown</a>
       <a href="/trading-bots/setup/">Setup</a>
       <a href="/trading-bots/calculator/">Calculator</a>
       <a data-dest="discordInvite" data-ev="lead" data-name="nav-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a>
@@ -84,7 +86,7 @@ body.tx-done .tbn .tbn-in.has-cart .tbn-cart{display:none}
   </div>
 </header>
 
-<main class="tx">
+<main class="tx" id="main">
   <div id="tx-ok">
     <h1>You're in.</h1>
     <p class="tx-chose" id="tx-chose" hidden></p>
@@ -103,8 +105,8 @@ body.tx-done .tbn .tbn-in.has-cart .tbn-cart{display:none}
       </li>
       <li class="tx-box">
         <h2>Set it up, on demo first</h2>
-        <p>Follow the <a href="/trading-bots/setup/">eight-step set-up guide</a>, or <a href="/trading-bots/setup/#watch">watch the set-up video</a>. To trade an account you also need a paid TradingView plan with real-time futures data, CrossTrade and a Tradovate or prop firm account. CrossTrade and TradingView are separate companies and bill you themselves; a Tradovate demo is free.</p>
-        <p class="tx-cta"><a class="btn btn-ghost" href="/trading-bots/setup/" data-ev="content" data-name="bots-thanks-setup">Open the set-up guide</a></p>
+        <p>Follow the <a href="/trading-bots/setup/">eight-step setup guide</a>, or <a href="/trading-bots/setup/#watch">watch the setup video</a>. To trade an account you also need a paid TradingView plan with real-time futures data, CrossTrade and a Tradovate or prop firm account. CrossTrade and TradingView are separate companies and bill you themselves; a Tradovate demo is free.</p>
+        <p class="tx-cta"><a class="btn btn-ghost" href="/trading-bots/setup/" data-ev="content" data-name="bots-thanks-setup">Open the setup guide</a></p>
       </li>
     </ol>
     <!-- Filled by the script on a return from a finished checkout only: the day the trial began and about when it ends -->
@@ -123,10 +125,10 @@ body.tx-done .tbn .tbn-in.has-cart .tbn-cart{display:none}
       <ol class="tx-nums">
         <li><span>Send the transfer or wire with the details Whop shows you.</span></li>
         <li><span>Access starts when Whop confirms the transfer (a bank transfer can take a few business days). Once it does, enter your TradingView username for each strategy in Whop.</span></li>
-        <li><span>Then follow the set-up guide to put the strategy on your chart.</span></li>
+        <li><span>Then follow the setup guide to put the strategy on your chart.</span></li>
         <li><span>The one-on-one is booked by email after purchase.</span></li>
       </ol>
-      <p class="tx-cta"><a class="btn btn-primary" data-dest="whopHub" data-ev="content" data-name="bots-thanks-wire-whop" href="https://whop.com/hub/" rel="noopener" target="_blank">Open Whop</a><a class="btn btn-ghost" href="/trading-bots/setup/" data-ev="content" data-name="bots-thanks-wire-setup">Read the set-up guide</a></p>
+      <p class="tx-cta"><a class="btn btn-primary" data-dest="whopHub" data-ev="content" data-name="bots-thanks-wire-whop" href="https://whop.com/hub/" rel="noopener" target="_blank">Open Whop</a><a class="btn btn-ghost" href="/trading-bots/setup/" data-ev="content" data-name="bots-thanks-wire-setup">Read the setup guide</a></p>
     </div>
     <p class="tx-links"><a href="/legal/#bots-terms">Terms and risk disclosure</a></p>
   </div>
@@ -137,10 +139,48 @@ body.tx-done .tbn .tbn-in.has-cart .tbn-cart{display:none}
   </div>
   <div class="tx-box">
     <h2>Need a hand?</h2>
-    <p>Email <a class="tx-mail" href="mailto:support@allfluencetrading.com?subject=AFT%20Trading%20Bots%3A%20access&amp;body=What%20I%20chose%3A%20%0D%0AMy%20TradingView%20username%3A%20">support@allfluencetrading.com</a> with what you chose and your TradingView username. Never send your CrossTrade key, webhook URL, broker password or account number: nobody at All Fluence Trading will ask for them. Billing, receipts and cancelling are in your Whop account.</p>
+    <p>Email <a class="tx-mail" href="mailto:support@allfluencetrading.com?subject=AFT%20Trading%20Bots%3A%20access&amp;body=What%20I%20chose%3A%20%0D%0AMy%20TradingView%20username%3A%20">support@allfluencetrading.com</a> with what you chose and your TradingView username. Never send your CrossTrade key, webhook URL, broker password or account number: nobody at All Fluence Trading will ask for them. Billing, receipts and canceling are in your Whop account.</p>
   </div>
-  <p class="tx-fine">For education only. Trading futures involves substantial risk of loss and is not suitable for every investor. Strategy Tester results are hypothetical, have inherent limitations and do not represent actual trading. Nothing here is financial advice.</p>
 </main>
+
+<footer class="sf">
+  <div class="sf-in">
+    <nav class="sf-cols" aria-label="Site">
+      <div>
+        <h2 class="sf-h">Trading Bots</h2>
+        <ul>
+          <li><a href="/trading-bots/#plans">Plans</a></li>
+          <li><a href="/trading-bots/strategies/">Strategy Library</a></li>
+          <li><a href="/trading-bots/leaderboard/">Leaderboard</a></li>
+          <li><a href="/trading-bots/calculator/">Risk calculator</a></li>
+          <li><a href="/trading-bots/setup/">Setup guide</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="sf-h">All Fluence Trading</h2>
+        <ul>
+          <li><a href="/trading-bots/#about">Who runs this</a></li>
+          <li><a href="/master-trader/">Course and indicators</a></li>
+          <li><a href="/challenge/">The AFT Challenge</a></li>
+          <li><a data-dest="discordInvite" data-ev="lead" data-name="bots-thanks-footer-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a></li>
+          <li><a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="sf-h">Legal</h2>
+        <ul>
+          <li><a href="/legal/#risk">Risk disclosure</a></li>
+          <li><a href="/legal/#terms">Terms</a></li>
+          <li><a href="/legal/#bots-terms">Bots terms, refunds and canceling</a></li>
+          <li><a href="/legal/#privacy">Privacy</a></li>
+        </ul>
+      </div>
+    </nav>
+    <p class="sf-risk">For education only. Trading futures involves substantial risk of loss and is not suitable for every investor. Strategy Tester results are hypothetical, have inherent limitations and do not represent actual trading. Nothing here is financial advice.</p>
+    <p class="sf-copy">© <span id="y">2026</span> All Fluence Trading</p>
+  </div>
+</footer>
+<script>document.getElementById('y').textContent=new Date().getFullYear();</script>
 
 <script>
 (function(){

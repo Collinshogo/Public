@@ -1,5 +1,6 @@
 /* AFT Trading Bots: the Strategies page. Loads after /style.css and ../bots.css and uses their tokens.
-   One table at every width: on a phone it scrolls sideways inside its own frame with the Strategy column frozen.
+   One table, drawn two ways: from 768 px the eleven columns (the frame scrolls sideways while the table is wider than
+   it, with the Strategy column frozen); under 768 px the same rows stacked, each a small card with three figures.
    The filters sit behind one button: a sheet on phones, a panel above the table from 900 px. */
 
 .bx-s-head{padding:34px 0 24px;border-bottom:1px solid var(--line);background:var(--bg2)}
@@ -10,22 +11,63 @@
 .bx-s-lead{max-width:760px;margin:0;color:var(--text);font-size:18px}
 .bx-s-note{max-width:760px;margin:12px 0 0;color:var(--dim);font-size:14.5px}
 @media(min-width:900px){.bx-s-head{padding:56px 0 36px}}
+/* Two wordings of one line: the full one, and under 560 px the short one, so the list starts on a phone's first screen */
+.bx-w-narrow{display:none}
+@media(max-width:559.98px){
+  .bx-w-wide{display:none}
+  .bx-w-narrow{display:inline}
+  .bx-s-head{padding:18px 0 14px}
+  .bx-s-head .bx-kicker{margin-bottom:6px}
+  .bx-s-head h1{margin-bottom:6px}
+  .bx-s-lead{font-size:16.5px}
+  .bx-s-note{margin-top:6px;font-size:13.5px;line-height:1.4}
+}
 
 .bx-list{padding:20px 0 44px}
 .bx-list .wrap{position:relative}
+@media(max-width:559.98px){.bx-list{padding-top:8px}}
 
-/* the search box, the Filter button, the count */
-.bx-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+/* The tools: the search box and the Filter button; the choice between every strategy, the released ones and the
+   coming-soon ones; the count; and under 1180 px a Sort list.
+   Under 768 px the first row (search and Filter, 56 px) stays pinned under the top bar while the list scrolls; for
+   that it must be a box of the list's own column, so .bx-tools itself makes no box there (display:contents). */
+.bx-tools{display:contents}
+.bx-tools-top{position:sticky;top:65px;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:0 -20px;padding:5px 20px;background:var(--bg)}
+.bx-ld-on .bx-tools-top{grid-template-columns:minmax(0,1fr) auto auto}
 .bx-search{display:block;min-width:0}
-.bx-search input,.bx-fld select,.bx-rng input{width:100%;min-height:46px;padding:0 12px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);
+.bx-search input,.bx-fld select,.bx-sort select,.bx-rng input{width:100%;min-height:46px;padding:0 12px;border:1px solid var(--line2);border-radius:8px;background-color:var(--panel);
   color:var(--bright);font:16px/1.2 var(--sans)}
 .bx-search input::placeholder,.bx-rng input::placeholder{color:var(--faint);opacity:1}
+/* the lists carry the calculator's chevron in place of the browser's own arrow */
+.bx-fld select,.bx-sort select{padding-right:38px;-webkit-appearance:none;appearance:none;cursor:pointer;text-overflow:ellipsis;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 6l4.5 4.5L12.5 6' fill='none' stroke='%23e8eaf2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;background-size:16px 16px}
 .bx-f-btn{min-height:46px;padding:0 14px;font-size:15px;white-space:nowrap}
 .bx-f-n{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;margin-left:8px;padding:0 6px;border-radius:999px;background:var(--bright);color:#0e0f16;font-size:13px;font-weight:700}
 .bx-f-n[hidden]{display:none}
-.bx-count{grid-column:1/-1;margin:2px 0 0;color:var(--dim);font-size:14.5px}
+/* While low drawdown mode is on, a green chip in the pinned row says so and goes back to the switch (phones only) */
+.bx-ld-chip{display:block;min-height:46px;margin:0;padding:0 10px;border:1px solid #2fbf71;border-radius:8px;background:rgba(47,191,113,.1);color:#7fe0ad;
+  font:600 12px/1.25 var(--sans);text-align:left;cursor:pointer}
+.bx-ld-chip span{display:block;white-space:nowrap}
+.bx-ld-chip[hidden]{display:none}
+.bx-ld-chip:focus-visible{outline:2px solid var(--bright);outline-offset:2px}
+/* All / Available now / Coming soon: one of three, the chosen one lit */
+.bx-seg{display:flex;gap:3px;margin:8px 0 0;padding:3px;border:1px solid var(--line2);border-radius:8px;background:var(--panel)}
+.bx-seg[hidden],.bx-seg:empty,.bx-sort:has(select:empty){display:none}   /* nothing to show until strategies.js fills them */
+.bx-seg button{flex:1 1 auto;min-width:0;min-height:44px;margin:0;padding:2px 6px;border:0;border-radius:6px;background:none;color:var(--text);
+  font:600 13px/1.15 var(--sans);text-align:center;cursor:pointer}
+.bx-seg button:hover{color:var(--bright)}
+.bx-seg button[aria-pressed="true"]{background:var(--line2);color:var(--bright)}
+.bx-seg button:focus-visible{outline:2px solid var(--bright);outline-offset:1px}
+/* the count and the Sort list share a row; on the narrowest phones the list goes under the count */
+.bx-tools-end{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 10px;margin:8px 0 0}
+.bx-count{flex:1 1 96px;min-width:0;margin:0;color:var(--dim);font-size:14.5px;line-height:1.3}
 /* The count keeps its one line before strategies.js writes it, so nothing under it moves when it does */
 .bx-count:empty::before{content:"\00a0"}
+.bx-sort{flex:none;display:flex;align-items:center;gap:8px;min-width:0;margin-left:auto}
+.bx-sort span{color:var(--dim);font-size:14px;font-weight:500}
+.bx-sort select{width:176px}
+@media(min-width:480px){.bx-sort select{width:auto;max-width:300px}}
 
 /* the filters: a sheet on phones */
 .bx-fback{position:fixed;inset:0;z-index:65;background:rgba(6,7,12,.72)}
@@ -38,25 +80,48 @@
 .bx-f-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px 16px;overflow-y:auto;overscroll-behavior:contain}
 .bx-f-foot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
 .bx-fld{display:block;min-width:0}
-.bx-fld span,.bx-rng legend{display:block;margin:0 0 5px;padding:0;color:var(--dim);font-size:14px;font-weight:500}
+.bx-fld:has(#f-type){grid-column:1/-1}
+.bx-fld span,.bx-rng legend,.bx-seg-box > span{display:block;margin:0 0 5px;padding:0;color:var(--dim);font-size:14px;font-weight:500}
+.bx-seg-box{grid-column:1/-1;min-width:0}
+.bx-seg-box[hidden]{display:none}
+.bx-seg-box .bx-seg{margin:0;background:var(--panel)}
 .bx-rng{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0;margin:0;padding:0;border:0}
 .bx-rng legend{float:left;grid-column:1/-1;width:100%}
 
+/* From 768 px the tools are one grid: search, Filter and the three-way choice on a row, the count and the Sort list
+   under them; nothing is pinned (the table's own heading row is, from 1320 px). */
+@media(min-width:768px){
+  .bx-tools{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center}
+  .bx-tools-top{display:contents}
+  .bx-ld-chip{display:none}
+  .bx-seg{grid-column:3;margin:0}
+  .bx-seg button{min-height:38px;padding:2px 12px;font-size:14px;white-space:nowrap}
+  .bx-tools-end{grid-column:1/-1;margin:0}
+}
 @media(min-width:900px){
-  .bx-tools{grid-template-columns:minmax(0,420px) auto minmax(0,1fr)}
   .bx-f-head,.bx-fback{display:none!important}
-  .bx-count{grid-column:auto;margin:0;text-align:right}
   .bx-filters{position:static;z-index:auto;max-height:none;margin-top:14px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
   .bx-filters.is-open{display:block}
-  .bx-f-body{grid-template-columns:repeat(20,minmax(0,1fr));padding:0;overflow:visible}
-  .bx-fld{grid-column:span 10}
-  .bx-rng{grid-column:span 4;align-content:start}
-  .bx-rng legend{min-height:36px}
-  .bx-search input,.bx-fld select,.bx-rng input{min-height:40px;background:var(--bg2);font-size:15px}
-  .bx-search input{background:var(--panel)}
+  /* the three-way choice is already on the row above the panel */
+  .bx-seg-box{display:none}
+  .bx-f-body{grid-template-columns:repeat(60,minmax(0,1fr));align-items:end;padding:0;overflow:visible}
+  .bx-fld,.bx-fld:has(#f-type){grid-column:span 20}
+  .bx-rng{grid-column:span 12}
+  .bx-search input,.bx-fld select,.bx-rng input{min-height:40px;background-color:var(--bg2);font-size:15px}
+  .bx-search input{background-color:var(--panel)}
   .bx-rng input{padding:0 8px}
+  .bx-f-btn{min-height:40px}
+  .bx-seg{padding:2px}
+  .bx-seg button{min-height:34px}
   .bx-f-foot{display:flex;justify-content:flex-end;padding:10px 0 0;border-top:0}
   .bx-f-clear,.bx-f-done{min-height:36px;padding:0 14px;font-size:14px}
+}
+/* From 1180 px the headings sort the table, so the Sort list goes and the count stands at the right of the one row */
+@media(min-width:1180px){
+  .bx-tools{grid-template-columns:minmax(0,300px) auto auto minmax(0,1fr)}
+  .bx-tools-end{grid-column:4;grid-row:1}
+  .bx-count{text-align:right}
+  .bx-sort{display:none}
 }
 
 /* the table: its own frame scrolls sideways; the page never does */
@@ -66,44 +131,52 @@
 .bx-table{width:100%;min-width:1090px;border-collapse:separate;border-spacing:0;font-size:14.5px;font-variant-numeric:tabular-nums}
 .bx-table th,.bx-table td{padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel);color:var(--bright);font-weight:500;text-align:right;white-space:nowrap;vertical-align:middle}
 .bx-table tbody tr:last-child > *{border-bottom:0}
+/* the first and the last cell keep 12 px from the frame's edge */
+.bx-table th:last-child,.bx-table td:last-child{padding-right:12px}
 
 /* the headings: real buttons that sort */
 .bx-table thead th{padding:0;background:var(--bg2);vertical-align:bottom}
 .bx-table thead button{display:block;width:100%;min-height:48px;padding:8px 10px;border:0;background:none;color:var(--dim);font:500 13px/1.25 var(--sans);text-align:inherit;white-space:normal;cursor:pointer}
+.bx-table thead th:first-child button{padding-left:12px}
+.bx-table thead th:last-child button{padding-right:12px}
 .bx-table thead button:hover,.bx-table thead th.is-on button{color:var(--bright)}
 .bx-table thead button:focus-visible{outline:2px solid var(--bright);outline-offset:-2px}
 .bx-table thead small{display:block;margin-top:2px;color:var(--faint);font-size:11.5px;font-weight:400;line-height:1.25}
 .bx-arrow{white-space:nowrap}
 .bx-table .bx-h-inst,.bx-table .bx-h-tier,.bx-table .bx-c-inst,.bx-table .bx-c-tier{text-align:left}
-.bx-table thead .bx-h-fq small{white-space:nowrap}
+/* the trial, said once under the Price heading, and the heading "Trades / day", keep to one line */
+.bx-table thead .bx-h-price small,.bx-table thead .bx-h-fq .bx-h-t{white-space:nowrap}
 /* "Return on drawdown" may take two lines, as the other long heads do.
-   From 1180 px the frame stops growing and the whole table must fit in it: slightly narrower cell padding (5 px,
-   was 7) */
+   From 1180 px the whole table should fit its frame: slightly narrower cell padding (5 px, was 10) */
 @media(min-width:1180px){
   .bx-table th,.bx-table td,.bx-table thead button{padding-left:5px;padding-right:5px}
   .bx-table .bx-h-name,.bx-table .bx-c-name{padding:0}
-  .bx-r-open{padding-left:8px;padding-right:8px}
+  .bx-table th:last-child,.bx-table td:last-child,.bx-table thead th:last-child button{padding-right:12px}
+  .bx-table thead th:first-child button{padding-left:12px}
 }
 
 /* the Strategy column stays in place while the rest scrolls */
 .bx-table .bx-h-name,.bx-table .bx-c-name{position:sticky;left:0;z-index:2;padding:0;text-align:left;box-shadow:1px 0 0 var(--line2);scroll-margin-top:84px}
-.bx-r-open{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:48px;padding:6px 10px;border:0;background:none;color:inherit;text-align:left;cursor:pointer}
+.bx-r-open{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:50px;padding:6px 10px 6px 12px;border:0;background:none;color:inherit;text-align:left;cursor:pointer}
 .bx-r-open:focus-visible{outline:2px solid var(--bright);outline-offset:-2px}
-.bx-r-open .bx-sname.bx-wm{font-size:12.5px;letter-spacing:.05em}
+.bx-r-open .bx-sname.bx-wm{font-size:14px;letter-spacing:.08em}
 .bx-r-chev{flex:none;color:var(--dim);font-size:18px;line-height:1;transition:transform .15s ease}
 .bx-row.is-open .bx-r-chev{transform:rotate(90deg)}
 @media(prefers-reduced-motion:reduce){.bx-r-chev{transition:none}}
-@media(min-width:640px){.bx-r-open .bx-sname.bx-wm{font-size:14px;letter-spacing:.08em}}
 
 .bx-row{cursor:pointer}
-.bx-row:hover > *,.bx-row.is-open > *{background:var(--bg2)}
+.bx-row:hover > *,.bx-row.is-open > *,.bx-row.is-hl > *{background:var(--bg2)}
+/* the row the arrow keys have reached from the search box */
+.bx-row.is-hl > .bx-c-name{box-shadow:inset 3px 0 0 var(--red-edge),1px 0 0 var(--line2)}
 .bx-row .bx-tier{font-size:12.5px}
+/* The price on one line: the price, then the small Add to cart button beside it (cart.js puts the button in; until it
+   does, .crt-slot keeps its room, so no row changes size). Every row is the same height. */
+.bx-c-price .bx-pr{vertical-align:middle}
 .bx-c-price b{font-family:var(--display);font-size:16px;font-weight:700}
 .bx-c-price small{color:var(--dim);font-size:12.5px}
 .bx-c-price .is-none{color:var(--dim);font-size:13.5px;font-weight:400}
-/* A released strategy's free trial, read before its price ("14 days free, then $347 a month"), and over the
-   button in its open card */
-.bx-c-price .bx-r-trial{display:block;margin:0 0 1px;color:var(--text);font-size:12px;font-weight:600}
+.bx-c-price .crt-add-sm,.bx-c-price .crt-slot{display:inline-flex;box-sizing:border-box;min-width:98px;height:34px;min-height:34px;margin:0 0 0 10px;vertical-align:middle}
+/* the open card's trial line, over its button */
 .bx-c-trial{margin:0;color:var(--bright);font-size:15px;font-weight:600;line-height:1.4}
 
 /* the card under a row: it keeps to the frame's width while the table under it is wider */
@@ -116,6 +189,9 @@
   .bx-card .bx-kpis,.bx-card .bx-kpis.is-long{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}
   .bx-card .bx-months{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+/* 2026-12-22: over the record, a combined script's chip, or the quiet line naming the scripts that also hold this strategy */
+.bx-c-kind{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0}
+.bx-c-in{color:var(--dim);font-size:13.5px;line-height:1.4}
 .bx-c-none{margin:0;padding:14px;border:1px dashed var(--line2);border-radius:10px;background:var(--panel);color:var(--dim);font-size:15.5px}
 .bx-c-rec .bx-note{margin:0}
 .bx-c-hyp{margin:0;color:var(--dim);font-size:13.5px;line-height:1.4}
@@ -133,18 +209,24 @@
 span.bx-r-btn{color:var(--dim);cursor:default}
 @media(min-width:640px){.bx-r-btn{width:220px}}
 
-/* the date line: on screen above the table at every width */
+/* The date line. Its first sentence stands above the table at every width; the rest follows it, and under 560 px
+   stands under the table as the first note instead (strategies.js writes the same words into both) */
 .bx-asof{margin:12px 0 -4px;color:var(--text);font-size:14px;line-height:1.4}
+.bx-asof-more{display:none}
+@media(max-width:559.98px){
+  .bx-asof-rest{display:none}
+  .bx-t-notes .bx-asof-more{display:block}
+}
 /* Until the table's heading and lines are drawn (strategies.js, with the catalog), its frame keeps a screen's
    height, so what stands under it is out of view while they arrive and does not move into view (layout shift) */
 @media (scripting:enabled){.bx-tw:has(#t-head:empty){min-height:100vh}}
-/* Below 1180px the dates take one line more than the words before them; the line keeps that room until
+/* From 560 to 1180 px the dates take one line more than the words before them; the line keeps that room until
    strategies.js writes the dates */
-@media (scripting:enabled) and (max-width:1179.98px){.bx-asof:has(#as-of-upd:empty)::after{content:"\00a0";display:block}}
+@media (scripting:enabled) and (min-width:560px) and (max-width:1179.98px){.bx-asof:has(#as-of-upd:empty)::after{content:"\00a0";display:block}}
 
-/* the hint while the table is wider than its frame */
+/* the hint while the table is wider than its frame (strategies.js shows it only then) */
 .bx-swipe{margin:12px 0 -6px;color:var(--dim);font-size:13.5px}
-@media(min-width:1180px){.bx-swipe{display:none}}
+.bx-swipe[hidden]{display:none}
 
 /* under the table */
 .bx-t-notes{display:grid;gap:4px;margin:10px 0 0}
@@ -155,45 +237,112 @@ span.bx-r-btn{color:var(--dim);cursor:default}
 .bots .bx-t-notes a:hover{color:var(--bright)}
 .bx-empty{margin:16px 0 0;padding:26px 16px;border:1px dashed var(--line2);border-radius:10px;text-align:center}
 .bx-empty[hidden]{display:none}
-.bx-empty p{margin:0 0 12px;color:var(--text)}
+.bx-empty p{margin:0 0 12px;color:var(--text);overflow-wrap:anywhere}
 
 /* the full-screen strategy view of bots.js is not used here: a strategy opens as a card in the table */
 .bots[data-page="strategies"] .bx-sheet,.bots[data-page="strategies"] .bx-backdrop{display:none!important}
-/* the pinned bar belongs to the tier cards and shows only while they are on screen */
+/* The pinned bar shows while the tier cards are on screen, while a card is open (it names that strategy and offers
+   its Add to cart) and while the cart holds something (strategies.js sets bx-bar-on). */
 .bots[data-page="strategies"] .bx-bar{display:none}
 .bots[data-page="strategies"].bx-bar-on .bx-bar{display:block}
+/* With two buttons the bar is 124 px on a narrow screen: the open card ends with that much more room, and anything
+   scrolled or tabbed into view stops clear of the taller bar */
+@media(max-width:899.98px){
+  .bots[data-page="strategies"].bx-bar-on.bx-bar-two .bx-card{padding-bottom:36px}
+  html:has(body.bx-bar-on.bx-bar-two[data-page="strategies"]){scroll-padding-bottom:140px}
+}
 
 .bots[data-page="strategies"] .bx-plans{border-top:1px solid var(--line)}
 
-/* phones: instrument and tier stand under the name, so the first stat is on screen beside the frozen column */
-.bx-r-id{display:grid;gap:3px;min-width:0}
-/* In the Library the tag goes under the name when both do not fit, so the name is never cut by it */
-.bx-r-open .bx-nt{flex-wrap:wrap;row-gap:3px}
-.bx-r-sub,.bx-h-more{display:none}
+/* The name cell. From 768 px: the name (its Coming soon tag beside it, never under it), and under it a combined
+   script's chip; the instrument and the plan have their own columns. The column is as wide as its longest line. */
+.bx-r-id{display:grid;gap:2px;min-width:0}
+.bx-r-open .bx-nt{flex-wrap:nowrap;max-width:none}
+/* the name is never cut here (bots.css lets a name give way in a plan's list): the column takes its full width */
+.bx-r-open .bx-nt>.bx-sname{flex:none;min-width:auto;overflow:visible}
+.bx-r-open .bx-nt>.bx-sname[data-bolt]{overflow:clip;overflow-clip-margin:.7em}
+/* the column is as wide as a name with its Coming soon tag: the tag never runs over the next column */
+@media(min-width:768px){.bx-r-id,.bx-r-open .bx-nt{min-width:max-content}}
+.bx-r-id .bx-cmb{justify-self:start;padding:0 6px;font-size:11px;line-height:1.35}
+.bx-r-sub{display:none}
+
+/* From 1180 px the table fits its frame, so nothing scrolls sideways there. Up to 1320 px, where the frame is
+   narrowest, the price cell leaves out "a month" (the Price heading says "then monthly") and the figures are a
+   little smaller. */
+@media(min-width:1180px) and (max-width:1319.98px){
+  .bx-c-price .bx-pr small{display:none}
+  .bx-table{font-size:13.5px}
+  .bx-r-open .bx-sname.bx-wm{font-size:12.5px;letter-spacing:.05em}
+  .bx-r-open .bx-nt{gap:6px}
+  .bx-r-open .bx-cs{padding:1px 5px;font-size:11px}
+  .bx-r-open{gap:4px;padding-right:6px}
+  .bx-c-price .crt-add-sm,.bx-c-price .crt-slot{margin-left:8px}
+}
+/* From 1320 px the frame reaches 60 px past the text column on each side, and the table's heading row stays under the
+   top bar while the rows scroll. Only while the table fits that frame: strategies.js marks a frame its table is wider
+   than (.is-wide), which keeps the sideways scroll and no pinned heading. */
+@media(min-width:1320px){
+  .bx-tw{margin-inline:-60px}
+  .bx-tw:not(.is-wide){overflow:visible}
+  .bx-tw:not(.is-wide) .bx-table thead th{position:sticky;top:65px;z-index:2}
+  .bx-tw:not(.is-wide) .bx-table thead .bx-h-name{top:65px;z-index:3}
+  .bx-tw:not(.is-wide) .bx-table .bx-c-name{scroll-margin-top:140px}
+  /* nothing clips the cells now, so the corner cells are rounded with the frame */
+  .bx-tw:not(.is-wide) .bx-table thead th:first-child{border-top-left-radius:9px}
+  .bx-tw:not(.is-wide) .bx-table thead th:last-child{border-top-right-radius:9px}
+  .bx-tw:not(.is-wide) .bx-table tbody tr:last-child > :first-child{border-bottom-left-radius:9px}
+  .bx-tw:not(.is-wide) .bx-table tbody tr:last-child > :last-child{border-bottom-right-radius:9px}
+}
+
+/* Under 768 px: stacked rows from the same table. Each row is a card. Line 1: the name, its instrument and plan, the
+   Coming soon tag, the chevron. Line 2: three figures, each under its own name (the cell's data-l): return on
+   drawdown, net profit, max drawdown; sorted by another figure, that one takes the third place and max drawdown the
+   second, so max drawdown is always on screen. Line 3, for a released strategy: its price and its Add to cart button.
+   The headings are hidden here (the Sort list sorts), and the roles strategies.js writes keep the table's meaning. */
 @media(max-width:767.98px){
-  .bx-table{width:max-content;min-width:100%}
-  .bx-table .bx-h-inst,.bx-table .bx-h-tier,.bx-table .bx-c-inst,.bx-table .bx-c-tier{display:none}
-  .bx-r-sub{display:block;color:var(--dim);font-size:12.5px;font-weight:400;white-space:nowrap}
-  .bx-h-more{display:flex;gap:2px;padding:0 4px 4px}
-  .bx-table thead .bx-h-more button{width:auto;min-height:36px;padding:4px 6px;font-size:12px;white-space:nowrap}
-  .bx-table thead th.is-on .bx-h-more button:not(.is-on){color:var(--dim)}
-  .bx-table thead .bx-h-more button.is-on{color:var(--bright)}
-  /* 2026-11-23: the frozen Strategy column took two thirds of the frame, so the figures were off the
-     screen. On phones it is 136 px: the name one line in smaller type, the Coming soon tag on its own line under it,
-     the sort buttons for instrument and plan on two lines if they need them; the figures start beside it. */
-  .bx-table .bx-h-name,.bx-table .bx-c-name{width:136px;min-width:136px;max-width:136px}
-  .bx-r-open{gap:4px;padding:6px 6px 6px 8px}
-  .bx-r-open .bx-sname.bx-wm{font-size:10.5px;letter-spacing:.02em}
-  .bx-r-open .bx-nt{flex-direction:column;align-items:flex-start}
-  .bx-r-open .bx-cs{font-size:11px;padding-top:1px;padding-bottom:1px}
-  .bx-r-sub{font-size:12px}
-  .bx-h-more{flex-wrap:wrap}
-  .bx-r-chev{font-size:16px}
+  .bx-swipe{display:none}
+  .bx-asof{margin:10px 0 0}
+  .bx-tw{margin-top:8px;border:0;border-radius:0;background:none;overflow:visible}
+  .bx-table{display:block;width:100%;min-width:0}
+  .bx-table thead{display:none}
+  .bx-table tbody{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+  .bx-table .bx-row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.12fr) minmax(0,1fr);gap:8px;align-items:end;box-sizing:border-box;min-height:76px;
+    padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);scroll-margin-top:130px}
+  .bx-table .bx-row > *{display:none;order:2;min-width:0;padding:0;border:0;background:none;text-align:left;white-space:normal}
+  .bx-table .bx-row.is-open{border-color:var(--line2);border-radius:10px 10px 0 0;background:var(--bg2)}
+  .bx-table .bx-row.is-hl{border-color:var(--bright)}
+  /* line 1 */
+  .bx-table .bx-row > .bx-c-name{display:block;order:0;grid-column:1/-1;position:static;box-shadow:none;scroll-margin-top:140px}
+  .bx-r-open{align-items:flex-start;min-height:26px;padding:0}
+  .bx-r-id{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px}
+  .bx-r-open .bx-nt,.bx-r-sub{display:contents}
+  .bx-r-open .bx-sname.bx-wm{font-size:14px;letter-spacing:.06em;line-height:26px}
+  .bx-r-inst{order:1;padding:1px 6px;border:1px solid var(--line2);border-radius:5px;color:var(--text);font-size:12px;font-weight:600;line-height:1.5;letter-spacing:.06em}
+  .bx-r-sub .bx-tier{order:2;font-size:12px;line-height:1.5}
+  .bx-r-open .bx-cs{order:3;font-size:12px}
+  .bx-r-id .bx-cmb{display:none}
+  .bx-r-chev{font-size:20px;line-height:26px}
+  /* line 2 */
+  .bx-table .bx-row > .bx-c-rod,.bx-table .bx-row > .bx-c-np,.bx-table .bx-row > .bx-c-dd,.bx-table .bx-row > td.is-sort{display:flex;flex-direction:column;gap:1px;
+    font-size:clamp(13.5px,3.9vw,15px);font-weight:600;line-height:1.3;white-space:nowrap}
+  .bx-table .bx-row > td[data-l]::before{content:attr(data-l);color:var(--dim);font-size:12px;font-weight:400;line-height:1.25;white-space:normal}
+  .bx-table .bx-row > td.is-sort::before{color:var(--text)}
+  .bx-table .bx-row > .bx-c-rod{order:1}
+  .bx-table.has-extra .bx-row > .bx-c-np{display:none}
+  .bx-table.has-extra .bx-row > td.is-sort{order:3}
+  /* line 3 */
+  .bx-table .bx-row > .bx-c-price{display:flex;order:4;grid-column:1/-1;align-items:center;justify-content:space-between;gap:10px}
+  .bx-table .bx-row > .bx-c-price.is-soon{display:none}
+  .bx-c-price .crt-add-sm,.bx-c-price .crt-slot{min-width:136px;height:44px;min-height:44px;margin:0;font-size:14px}
+  /* the open card, joined to its row */
+  .bx-table .bx-det{display:block;margin-top:-8px;border:1px solid var(--line2);border-top:0;border-radius:0 0 10px 10px;background:var(--bg2);overflow:hidden}
+  .bx-table .bx-det > td{display:block}
+  .bx-card{position:static;width:auto}
 }
 
 /* 2026-12-22: low drawdown mode, a selection on the Strategy Library.
-   The block sits between the search row and the filters; the switch swaps every figure for the low drawdown record. */
-.bx-ld{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:center;margin:14px 0 0;padding:12px 14px;border:1px solid var(--line2);border-radius:10px;background:var(--panel)}
+   The block sits between the tools and the filters; the switch swaps every figure for the low drawdown record. */
+.bx-ld{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:center;margin:14px 0 0;padding:12px 14px;border:1px solid var(--line2);border-radius:10px;background:var(--panel);scroll-margin-top:130px}
 .bx-ld[hidden]{display:none}
 .bx-ld-pitch{margin:0;color:var(--text);font-size:15px;line-height:1.45}
 .bx-ld-pitch strong{color:var(--bright)}
@@ -207,4 +356,19 @@ span.bx-r-btn{color:var(--dim);cursor:default}
 .bx-ld-on .bx-ld{border-color:#2fbf71}
 .bx-c-ld{margin:0 0 12px;padding:8px 10px;border-left:3px solid #2fbf71;background:rgba(47,191,113,.08);color:var(--text);font-size:14.5px}
 @media(prefers-reduced-motion:reduce){.bx-ld-track,.bx-ld-track::after{transition:none}}
+/* Under 560 px the pitch is one sentence and the switch stands beside it on the same row; the switch's words are
+   kept for screen readers (the chip in the pinned row says the mode while it is on) */
+@media(max-width:559.98px){
+  .bx-ld{grid-template-columns:minmax(0,1fr) auto;gap:12px;margin-top:8px;padding:8px 12px}
+  .bx-ld-pitch{font-size:14px;line-height:1.4}
+  .bx-ld-sw{justify-self:end}
+  .bx-ld-t{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+}
 @media(min-width:900px){.bx-ld{grid-template-columns:minmax(0,1fr) auto;gap:18px}.bx-ld-sw{justify-self:end}}
+/* the narrowest phones: three figures still clear each other, and the price stays on one line */
+@media(max-width:359.98px){
+  .bx-table .bx-row{grid-template-columns:auto auto auto;justify-content:space-between;column-gap:6px}
+  .bx-table .bx-row > .bx-c-rod,.bx-table .bx-row > .bx-c-np,.bx-table .bx-row > .bx-c-dd,.bx-table .bx-row > td.is-sort{font-size:12px;letter-spacing:-.01em}
+  .bx-c-price .bx-pr{white-space:nowrap}
+  .bx-c-price .crt-add-sm,.bx-c-price .crt-slot{min-width:116px}
+}

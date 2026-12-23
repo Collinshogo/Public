@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/style.css?v=64">
 <style>
 /* The hand-off for a Trading Bots buyer who lands here: one small card above the page's own words */
 .wl-card{display:block;margin:0 0 28px;padding:12px 16px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel);color:var(--dim);font-size:15px;line-height:1.4}
@@ -29,12 +29,13 @@
 .wl-see b{color:var(--bright);font-weight:600}
 .wl-steps .wl-alt{color:var(--dim);font-size:15px}
 </style>
-<script src="/config.js"></script>
-<script src="/tracking.js" defer></script>
+<script src="/config.js?v=64"></script>
+<script src="/tracking.js?v=64" defer></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <nav class="nav" aria-label="Main"><div class="wrap"><a class="brand" href="/" aria-label="All Fluence Trading home"><img src="/assets/aft-logo-nav.png" width="468" height="102" alt="AFT, All Fluence Trading"></a><a class="btn btn-ghost" href="/">Back to the site</a></div></nav>
-<main class="wrap narrow legal" style="padding:48px 20px 80px">
+<main class="wrap narrow legal" id="main" style="padding:48px 20px 80px">
   <a class="wl-card" href="/trading-bots/thanks/">Joined AFT Trading Bots instead? <span>Your next step is on the bots page.</span></a>
   <p class="kicker">Welcome</p>
   <h1>You're in.</h1>
@@ -60,13 +61,48 @@
     <li>Paper trade the setups for the first week. The <a href="/challenge/">AFT Challenge rules</a> are a good frame for it.</li>
   </ol>
 
-  <h2>Billing and cancelling</h2>
-  <p>The terms at the top of this page apply. To cancel, open your membership in your <a data-dest="whopHub" href="https://whop.com/hub/" rel="noopener" target="_blank">Whop account</a> and cancel there; cancelling stops future charges and access runs to the end of the paid period.</p>
+  <h2>Billing and canceling</h2>
+  <p>The terms at the top of this page apply. To cancel, open your membership in your <a data-dest="whopHub" href="https://whop.com/hub/" rel="noopener" target="_blank">Whop account</a> and cancel there; canceling stops future charges and access runs to the end of the paid period.</p>
 
   <p class="sub">Something missing? Email <a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a> with the TradingView username you submitted.</p>
-  <p class="sub">Educational software and training only. Futures trading involves substantial risk of loss and is not suitable for every investor. <a href="/legal/">Risk disclosure</a>.</p>
 </main>
-<footer class="site"><div class="wrap"><p>© <span id="y">2026</span> All Fluence Trading · <a href="/legal/">Disclaimer, terms &amp; privacy</a></p></div></footer>
+<footer class="sf">
+  <div class="sf-in">
+    <nav class="sf-cols" aria-label="Site">
+      <div>
+        <h2 class="sf-h">Trading Bots</h2>
+        <ul>
+          <li><a href="/trading-bots/#plans">Plans</a></li>
+          <li><a href="/trading-bots/strategies/">Strategy Library</a></li>
+          <li><a href="/trading-bots/leaderboard/">Leaderboard</a></li>
+          <li><a href="/trading-bots/calculator/">Risk calculator</a></li>
+          <li><a href="/trading-bots/setup/">Setup guide</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="sf-h">All Fluence Trading</h2>
+        <ul>
+          <li><a href="/trading-bots/#about">Who runs this</a></li>
+          <li><a href="/master-trader/">Course and indicators</a></li>
+          <li><a href="/challenge/">The AFT Challenge</a></li>
+          <li><a data-dest="discordInvite" data-ev="lead" data-name="welcome-footer-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a></li>
+          <li><a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="sf-h">Legal</h2>
+        <ul>
+          <li><a href="/legal/#risk">Risk disclosure</a></li>
+          <li><a href="/legal/#terms">Terms</a></li>
+          <li><a href="/legal/#bots-terms">Bots terms, refunds and canceling</a></li>
+          <li><a href="/legal/#privacy">Privacy</a></li>
+        </ul>
+      </div>
+    </nav>
+    <p class="sf-risk">Educational software and training only. Futures trading involves substantial risk of loss and is not suitable for every investor. <a href="/legal/#risk">Risk disclosure</a>.</p>
+    <p class="sf-copy">© <span id="y">2026</span> All Fluence Trading</p>
+  </div>
+</footer>
 <script>document.getElementById('y').textContent=new Date().getFullYear();</script>
 </body>
 </html>

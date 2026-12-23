@@ -12,9 +12,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/style.css">
-<!-- ?v= names the push that last changed bots.css or bots.js: a page read fresh never runs an older cached copy of either -->
-<link rel="stylesheet" href="bots.css?v=63">
+<link rel="stylesheet" href="/style.css?v=64">
+<!-- ?v= is the site's one cache token: the same value on every local stylesheet and script of every page, raised on
+     every push that changes any of them (README.md, "Cache token"), so a page read fresh never runs an older cached copy -->
+<link rel="stylesheet" href="bots.css?v=64">
 <style>
 /* the hero. The video is the original vertical recording (720x1280) and plays like a background.
    Under 900 px it fills the hero edge to edge behind the title, lead and buttons, pinned to its top so the caption of
@@ -31,9 +32,9 @@
 .bx-hero-vid{position:relative;overflow:hidden;background:#000}
 .bx-hero-vid video{display:block;width:100%;height:100%;object-fit:cover;cursor:pointer}
 .bx-hero-vid video:focus-visible{outline:2px solid var(--blue);outline-offset:-4px}
-/* "Tap for sound" on the video, and a play button on it while it is paused (on a phone both sit at the top,
+/* "Tap for sound" on the video ("Click for sound" from 900 px), and a play button on it while it is paused (on a phone both sit at the top,
    clear of the scrim; the scrim lets taps through to the video) */
-.bx-hero-snd{position:absolute;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 14px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(10,12,20,.78);color:#fff;font:600 14px/1 var(--sans);cursor:pointer}
+.bx-hero-snd{position:absolute;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(10,12,20,.78);color:#fff;font:600 14px/1 var(--sans);cursor:pointer}
 .bx-hero-snd::before{content:"";width:14px;height:14px;background:currentColor;clip-path:polygon(0 30%,35% 30%,75% 0,75% 100%,35% 70%,0 70%)}
 .bx-hero-play{position:absolute;border:1px solid rgba(255,255,255,.5);border-radius:50%;background:rgba(10,12,20,.78);cursor:pointer}
 .bx-hero-play::before{content:"";position:absolute;left:50%;top:50%;width:22px;height:26px;margin:-13px 0 0 -9px;background:#fff;clip-path:polygon(0 0,100% 50%,0 100%)}
@@ -59,7 +60,7 @@
 }
 @media(min-width:900px){
   /* the recording fills the hero edge to edge and top to bottom, behind the words, as
-     the front page's .half-vid: the box at inset 0, the video object-fit cover, pinned to its top (object-position
+     the home page's .half-vid: the box at inset 0, the video object-fit cover, pinned to its top (object-position
      85% 0), so the caption strip at the top of the file always shows whole. The file (1388x662) is a 128-row strip with
      each trade's caption at its right over the recap's chart at its own size (no tables, widget, price or time axis,
      branding or mouse pointer in any frame). The hero is as tall as the file at the hero's width (--bx-h), held to the
@@ -91,7 +92,7 @@
   .bx-hero-vid{height:100%;background:#000209}
   .bx-hero-vid video{object-fit:cover;object-position:85% 0}
   .bx-hero-snd,.bx-hero-play{z-index:2}
-  .bx-hero-snd{left:auto;right:16px;top:calc(var(--bx-s) * 128 + 16px);min-height:44px}
+  .bx-hero-snd{left:auto;right:16px;top:calc(var(--bx-s) * 128 + 16px)}
   .bx-hero-play{left:72%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px}
 }
 @media(min-width:1800px){
@@ -114,7 +115,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="All Fluence Trading">
 <meta property="og:title" content="All Fluence Trading — AFT Trading Bots">
-<meta property="og:description" content="Automated futures strategies for TradingView, built on the All Fluence method. Sold in three monthly plans.">
+<meta property="og:description" content="Automated futures strategies for TradingView, built on the All Fluence method. Sold in monthly plans, one strategy at a time, or one Lifetime payment.">
 <meta property="og:url" content="https://allfluencetrading.com/trading-bots/">
 <meta property="og:image" content="https://allfluencetrading.com/assets/og-top5-2026-11-bfd75efd.png">
 <meta property="og:image:alt" content="Top 5 AFT Trading Bots strategies for November 2026 by return on drawdown: Polaris 2,174%, Continuum 2,167%, Moontide 2,131%, Night Watch 1,885%, Hemlock 1,779%. Hypothetical backtests.">
@@ -122,18 +123,68 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="All Fluence Trading — AFT Trading Bots">
-<meta name="twitter:description" content="Automated futures strategies for TradingView, built on the All Fluence method. Sold in three monthly plans.">
+<meta name="twitter:description" content="Automated futures strategies for TradingView, built on the All Fluence method. Sold in monthly plans, one strategy at a time, or one Lifetime payment.">
 <meta name="twitter:image" content="https://allfluencetrading.com/assets/og-top5-2026-11-bfd75efd.png">
 <meta name="twitter:image:alt" content="Top 5 AFT Trading Bots strategies for November 2026 by return on drawdown: Polaris 2,174%, Continuum 2,167%, Moontide 2,131%, Night Watch 1,885%, Hemlock 1,779%. Hypothetical backtests.">
-<script src="/config.js"></script>
-<script src="/tracking.js" defer></script>
-<link rel="stylesheet" href="/trading-bots/nav.css">
-<script src="/trading-bots/nav.js" defer></script>
-<link rel="stylesheet" href="/trading-bots/cart.css">
-<script src="/trading-bots/cart.js" defer></script>
-<meta name="description" content="AFT Trading Bots: automated MNQ, MGC, MES, MBT, MYM and M2K futures strategies for TradingView, built on the All Fluence method and sold in three monthly plans.">
+<script src="/config.js?v=64"></script>
+<script src="/tracking.js?v=64" defer></script>
+<link rel="stylesheet" href="/trading-bots/nav.css?v=64">
+<script src="/trading-bots/nav.js?v=64" defer></script>
+<link rel="stylesheet" href="/trading-bots/cart.css?v=64">
+<script src="/trading-bots/cart.js?v=64" defer></script>
+<meta name="description" content="AFT Trading Bots: automated MNQ, MGC, MES, MBT, MYM and M2K futures strategies for TradingView, built on the All Fluence method and sold in monthly plans, one strategy at a time, or one Lifetime payment.">
+<!-- structured data: the breadcrumb, the product with the three offers whose prices this page prints, and the FAQ.
+     The FAQ pairs are the text of the <details> in .bx-faq, word for word, with the trial's days as a number: change them
+     together (README.md). No rating or review, and no backtest figure, is ever added here. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://allfluencetrading.com/"},
+        {"@type": "ListItem", "position": 2, "name": "AFT Trading Bots", "item": "https://allfluencetrading.com/trading-bots/"}
+      ]
+    },
+    {
+      "@type": "Product",
+      "@id": "https://allfluencetrading.com/trading-bots/#bots",
+      "name": "AFT Trading Bots",
+      "url": "https://allfluencetrading.com/trading-bots/",
+      "description": "Automated futures strategies for TradingView (invite-only scripts) on MNQ, MES, MGC, MBT, MYM and M2K. Results shown are hypothetical TradingView backtests, not live trading. Educational software; not investment advice.",
+      "brand": {"@type": "Organization", "@id": "https://allfluencetrading.com/#org", "name": "All Fluence Trading"},
+      "offers": [
+        {"@type": "Offer", "name": "Supreme, monthly", "price": "997", "priceCurrency": "USD", "url": "https://allfluencetrading.com/trading-bots/#plans", "description": "14-day free trial, then $997 a month until you cancel. No refunds once charged. The price does not include sales tax."},
+        {"@type": "Offer", "name": "Ultimate, monthly", "price": "1447", "priceCurrency": "USD", "url": "https://allfluencetrading.com/trading-bots/#plans", "description": "14-day free trial, then $1,447 a month until you cancel. No refunds once charged. The price does not include sales tax."},
+        {"@type": "Offer", "name": "Lifetime, one payment", "price": "15000", "priceCurrency": "USD", "url": "https://allfluencetrading.com/trading-bots/#plans", "description": "One payment of $15,000 by bank transfer or wire through Whop. No free trial and no monthly charge. No refunds once charged. The price does not include sales tax."}
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {"@type": "Question", "name": "What do I need to run a bot on my own account?", "acceptedAnswer": {"@type": "Answer", "text": "Three things from other companies, separate from your plan and paid to those companies: a TradingView account on a paid plan with real-time futures data, a CrossTrade account, which carries the orders from TradingView to your account, and a Tradovate account or an account at a prop firm CrossTrade connects to (demo, prop or live). Some prop firms do not allow automated trading: check your firm's rules before you buy. The setup guide lists each one with its link."}},
+        {"@type": "Question", "name": "Does my computer have to stay on?", "acceptedAnswer": {"@type": "Answer", "text": "No. The strategy's alert runs on TradingView's servers, so your computer can be off."}},
+        {"@type": "Question", "name": "What does setup involve?", "acceptedAnswer": {"@type": "Answer", "text": "Eight steps, written out in the setup guide and shown in one video: accounts at TradingView, CrossTrade and Tradovate or your prop firm, then the strategy's settings and one alert."}},
+        {"@type": "Question", "name": "Can I test it without risking money?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, no trading money is at risk on a demo account. Run it in TradingView's Strategy Tester or on a demo account first. Tradovate's site offers a 14-day demo account and CrossTrade a free 7-day trial. The alert still needs a paid TradingView plan with real-time futures data."}},
+        {"@type": "Question", "name": "Does AFT ever touch my broker account or card?", "acceptedAnswer": {"@type": "Answer", "text": "No. Every account is your own, and All Fluence Trading never has access to any of them. Payment is taken by Whop; Whop shares your plan and billing status with us, not your card details."}},
+        {"@type": "Question", "name": "Can I buy one strategy on its own?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Every released strategy is also sold on its own; see the Strategy Library. A plan bundles its strategies, and each higher plan includes the ones below it."}},
+        {"@type": "Question", "name": "Is there a 14-day free trial?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, on Select, Supreme, Ultimate and every single strategy: 14-day free trial. Cancel inside the 14 days and you're never charged. After that, the plan's or strategy's price a month until you cancel. No refunds once charged. The trial is once per plan or strategy: if you have used it before, Whop tells you at checkout and charges the first month that day. Lifetime has no free trial."}},
+        {"@type": "Question", "name": "How do I pay?", "acceptedAnswer": {"@type": "Answer", "text": "Add a plan or strategies to the cart and check out on this page, through Whop. The monthly plans and strategies start with 14 days free, then renew each month until you cancel in your Whop account. Lifetime is one payment by bank transfer or wire through Whop (no card), has no free trial and checks out on its own."}},
+        {"@type": "Question", "name": "Can I cancel? Is there a refund?", "acceptedAnswer": {"@type": "Answer", "text": "Select, Supreme, Ultimate and every single strategy are billed monthly, through Whop, after a 14-day free trial. Cancel inside the 14 days and you're never charged. You can cancel any time in your Whop account: canceling stops the next charge, and you keep access until the end of the month you paid for, then access to the strategies ends. Lifetime is one payment, with no monthly charge to cancel and no free trial. No refunds once charged."}},
+        {"@type": "Question", "name": "What does Lifetime include?", "acceptedAnswer": {"@type": "Answer", "text": "Lifetime is one payment of $15,000 through Whop, with no monthly charge and no free trial, and it is yours for life: every strategy in every plan, every strategy and update released in future, every update pushed to you automatically, Ultimate's support and access, premium support, and a one-on-one with the founder of All Fluence Trading: help setting up your strategies and answers to your questions. \"For life\" means for as long as All Fluence Trading offers the bots. Access starts when Whop confirms the transfer (a bank transfer can take a few business days). The one-on-one is booked by email after purchase. The transfer goes to the bank details Whop shows at checkout; AFT never sends bank details by email or Discord. No refunds once charged."}},
+        {"@type": "Question", "name": "Is this part of the All Fluence membership?", "acceptedAnswer": {"@type": "Answer", "text": "No. The trading bots are sold separately from the membership."}},
+        {"@type": "Question", "name": "Does a strategy place trades at my broker?", "acceptedAnswer": {"@type": "Answer", "text": "Each strategy can run on its own as a TradingView strategy, and it can also send its orders to your Tradovate or prop firm account through CrossTrade, a third-party service you set up and control."}},
+        {"@type": "Question", "name": "Are these live trading results?", "acceptedAnswer": {"@type": "Answer", "text": "No. Every strategy figure on the Trading Bots pages is a hypothetical backtest from TradingView's Strategy Tester, or worked out from its numbers (return on drawdown, average monthly profit, trade frequency): the strategy's rules run over past prices. No order was sent and no account was traded to produce them. Each strategy's record shows the test dates, starting balance, commission and slippage. A backtest does not represent actual trading, and live results will differ."}},
+        {"@type": "Question", "name": "Will my account trade exactly like the backtest?", "acceptedAnswer": {"@type": "Answer", "text": "No. Fills, slippage and data differ on a real account, and an alert that stops or restarts can make an account trade differently from the chart. The setup guide's troubleshooting section covers the common cases. Run a strategy on a demo account first."}}
+      ]
+    }
+  ]
+}
+</script>
 </head>
 <body class="bots">
+<a class="skip" href="#main">Skip to content</a>
 
 <header class="tbn">
   <div class="tbn-in">
@@ -143,8 +194,8 @@
       <a href="/trading-bots/#plans">Plans</a>
       <a href="/trading-bots/strategies/">Strategy Library</a>
       <a class="tbn-lb" href="/trading-bots/leaderboard/">Leaderboard</a>
-      <a href="/trading-bots/#method">How results are shown</a>
       <a href="/trading-bots/#how">How it works</a>
+      <a href="/trading-bots/#method">How results are shown</a>
       <a href="/trading-bots/setup/">Setup</a>
       <a href="/trading-bots/calculator/">Calculator</a>
       <a data-dest="discordInvite" data-ev="lead" data-name="nav-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a>
@@ -152,7 +203,7 @@
   </div>
 </header>
 
-<main>
+<main id="main">
 
 <!-- 2026-12-20: the page opens on results. Two boards from the catalog's leaders (data/catalog.js, written by the
      records tool by the leaderboard's own rule): the newest week in the records and the last full month, three lines
@@ -190,7 +241,7 @@
       <script>(function(){var v=document.getElementById('hero-vid');if(!v)return;var w=window.matchMedia&&window.matchMedia('(min-width:900px)').matches;if(w){v.setAttribute('data-src',v.getAttribute('data-src-wide'));v.width=1388;v.height=662;}v.poster=v.getAttribute(w?'data-poster-wide':'data-poster');})();</script>
       <button type="button" class="bx-hero-play" id="hero-play" aria-controls="hero-vid" aria-label="Play video" hidden></button>
       <button type="button" class="bx-hero-snd" id="hero-snd" aria-controls="hero-vid" hidden>Tap for sound</button></div></div>
-    <p class="bx-lead">Automated futures strategies for TradingView, built on the All Fluence method. <span id="hero-count">Strategies on six micro futures markets</span>, each with its full hypothetical backtest record on this site: every month and every day, losing days included. Try any monthly plan or released strategy free for <span data-trial-days>14</span> days.</p>
+    <p class="bx-lead">Automated futures strategies for TradingView, built on the All Fluence method. <span id="hero-count">Strategies on six micro futures markets</span>, each with its full hypothetical backtest record on this site: every month and every day, losing days included. Try any open monthly plan or released strategy free for <span data-trial-days>14</span> days.</p>
     <p class="bx-cta"><a class="btn bx-btn-red btn-lg" href="#plans">See the plans</a><a class="btn btn-ghost btn-lg" href="strategies/">Open the Strategy Library</a></p>
     <p class="bx-hyp" id="bx-hyp">Hypothetical backtest replay. Not live trading.</p>
   </div>
@@ -206,7 +257,7 @@
       <p class="bx-need">To trade your own account, a bot also needs a paid TradingView plan, CrossTrade and a Tradovate or prop firm account.</p>
       <details class="bx-need-d">
         <summary>What you need</summary>
-        <p>Three things from other companies, separate from your plan and paid to those companies: a TradingView account on a paid plan with real-time futures data, a CrossTrade account, which carries the orders from TradingView to your account, and a Tradovate account or an account at a prop firm CrossTrade connects to (demo, prop or live). Some prop firms do not allow automated trading: check your firm's rules before you buy. The <a href="/trading-bots/setup/#get-these">set-up guide</a> lists each one with its link.</p>
+        <p>Three things from other companies, separate from your plan and paid to those companies: a TradingView account on a paid plan with real-time futures data, a CrossTrade account, which carries the orders from TradingView to your account, and a Tradovate account or an account at a prop firm CrossTrade connects to (demo, prop or live). Some prop firms do not allow automated trading: check your firm's rules before you buy. The <a href="/trading-bots/setup/#get-these">setup guide</a> lists each one with its link.</p>
       </details>
     </div>
 
@@ -295,7 +346,7 @@
          data-kind="purchase" keeps them out of the trial events (tracking.js) -->
     <noscript><p class="bx-fine">Without JavaScript the cart does not open. Check out one plan on Whop: <a href="https://whop.com/checkout/plan_YE62Ksh1O6DTV" data-ev="checkout" data-kind="purchase" data-name="bots-noscript-supreme">Supreme</a> · <a href="https://whop.com/checkout/plan_5R6oGBr425hQF" data-ev="checkout" data-kind="purchase" data-name="bots-noscript-ultimate">Ultimate</a> · <a href="https://whop.com/checkout/plan_XqIUXNHPBERdw" data-ev="checkout" data-kind="purchase" data-name="bots-noscript-lifetime">Lifetime</a>.</p></noscript>
 
-    <!-- who should not buy, and what running a bot costs beyond the plan (only what the set-up guide and the
+    <!-- who should not buy, and what running a bot costs beyond the plan (only what the setup guide and the
          records state; no other company's price is quoted) -->
     <div class="bx-fit">
       <div class="bx-fit-b">
@@ -324,7 +375,7 @@
       <p>Every strategy sits in one plan. Supreme includes Select's strategies, and Ultimate includes all of them. Read each strategy's record before you choose: a plan is a bundle, not a forecast, and no plan promises a result.</p>
     </div>
 
-    <p class="bx-fine">The bots are sold separately from the All Fluence membership. Select, Supreme, Ultimate and every single strategy are billed monthly, through Whop, on these terms: <span data-trial-days>14</span>-day free trial. Cancel inside the <span data-trial-days>14</span> days and you're never charged. After that, the plan's or strategy's price a month until you cancel. No refunds once charged. You can cancel any time in your Whop account: cancelling stops the next charge, and you keep access until the end of the month you paid for. Lifetime has no free trial: it is one payment of $15,000 through Whop, with no monthly charge, and it is yours for life. No refunds once charged. Prices do not include sales tax. Whop adds any tax that applies and shows the final amount before you pay.</p>
+    <p class="bx-fine">The bots are sold separately from the All Fluence membership. Select, Supreme, Ultimate and every single strategy are billed monthly, through Whop, on these terms: <span data-trial-days>14</span>-day free trial. Cancel inside the <span data-trial-days>14</span> days and you're never charged. After that, the plan's or strategy's price a month until you cancel. No refunds once charged. You can cancel any time in your Whop account: canceling stops the next charge, and you keep access until the end of the month you paid for. Lifetime has no free trial: it is one payment of $15,000 through Whop, with no monthly charge, and it is yours for life. No refunds once charged. Prices do not include sales tax. Whop adds any tax that applies and shows the final amount before you pay.</p>
   </div>
 </section>
 
@@ -336,21 +387,21 @@
     <ol class="bx-steps">
       <li><h3>Access on TradingView</h3><p>Each strategy is an invite-only script on TradingView. Claim access through Whop with your TradingView username (<a href="/trading-bots/setup/#need-bot">how</a>).</p></li>
       <li><h3>Read it before you run it</h3><p>Every strategy's TradingView page explains what it trades, when it trades, how it exits and what the Strategy Tester assumes for costs.</p></li>
-      <li><h3>Connect it, on demo first</h3><p>Run it in TradingView's Strategy Tester or on a demo account first. You choose the size it trades at, and you decide whether to connect it to a broker at all. <a href="/trading-bots/setup/">Read the set-up guide</a>.</p></li>
+      <li><h3>Connect it, on demo first</h3><p>Run it in TradingView's Strategy Tester or on a demo account first. You choose the size it trades at, and you decide whether to connect it to a broker at all. <a href="/trading-bots/setup/">Read the setup guide</a>.</p></li>
     </ol>
-    <!-- four things a first-time buyer asks before paying, each as the set-up guide and the legal page state it -->
+    <!-- four things a first-time buyer asks before paying, each as the setup guide and the legal page state it -->
     <ul class="bx-know">
       <li><strong>Your computer can be off.</strong> The alert runs on TradingView's servers.</li>
       <li><strong>Your accounts stay yours.</strong> All Fluence Trading never has access to your TradingView, CrossTrade or broker account, and Whop does not pass us your card details.</li>
       <li><strong>Demo first.</strong> Tradovate's site offers a 14-day demo account and CrossTrade a free 7-day trial, so the first run can be on demo.</li>
-      <li><strong>Eight steps.</strong> The set-up guide walks through them in writing and in one video.</li>
+      <li><strong>Eight steps.</strong> The setup guide walks through them in writing and in one video.</li>
     </ul>
     <p class="bx-guide" id="guide-line" hidden></p>
     <div class="bx-faq">
-      <!-- first, what a buyer needs from other companies (only what the set-up guide states) -->
+      <!-- first, what a buyer needs from other companies (only what the setup guide states) -->
       <details id="faq-need">
         <summary>What do I need to run a bot on my own account?</summary>
-        <p>Three things from other companies, separate from your plan and paid to those companies: a TradingView account on a paid plan with real-time futures data, a CrossTrade account, which carries the orders from TradingView to your account, and a Tradovate account or an account at a prop firm CrossTrade connects to (demo, prop or live). Some prop firms do not allow automated trading: check your firm's rules before you buy. The <a href="/trading-bots/setup/#get-these">set-up guide</a> lists each one with its link.</p>
+        <p>Three things from other companies, separate from your plan and paid to those companies: a TradingView account on a paid plan with real-time futures data, a CrossTrade account, which carries the orders from TradingView to your account, and a Tradovate account or an account at a prop firm CrossTrade connects to (demo, prop or live). Some prop firms do not allow automated trading: check your firm's rules before you buy. The <a href="/trading-bots/setup/#get-these">setup guide</a> lists each one with its link.</p>
       </details>
       <details>
         <summary>Does my computer have to stay on?</summary>
@@ -358,7 +409,7 @@
       </details>
       <details>
         <summary>What does setup involve?</summary>
-        <p>Eight steps, written out in the <a href="/trading-bots/setup/">set-up guide</a> and shown in one video: accounts at TradingView, CrossTrade and Tradovate or your prop firm, then the strategy's settings and one alert.</p>
+        <p>Eight steps, written out in the <a href="/trading-bots/setup/">setup guide</a> and shown in one video: accounts at TradingView, CrossTrade and Tradovate or your prop firm, then the strategy's settings and one alert.</p>
       </details>
       <details>
         <summary>Can I test it without risking money?</summary>
@@ -383,7 +434,7 @@
       </details>
       <details>
         <summary>Can I cancel? Is there a refund?</summary>
-        <p>Select, Supreme, Ultimate and every single strategy are billed monthly, through Whop, after a <span data-trial-days>14</span>-day free trial. Cancel inside the <span data-trial-days>14</span> days and you're never charged. You can cancel any time in your Whop account: cancelling stops the next charge, and you keep access until the end of the month you paid for, then access to the strategies ends. Lifetime is one payment, with no monthly charge to cancel and no free trial. No refunds once charged.</p>
+        <p>Select, Supreme, Ultimate and every single strategy are billed monthly, through Whop, after a <span data-trial-days>14</span>-day free trial. Cancel inside the <span data-trial-days>14</span> days and you're never charged. You can cancel any time in your Whop account: canceling stops the next charge, and you keep access until the end of the month you paid for, then access to the strategies ends. Lifetime is one payment, with no monthly charge to cancel and no free trial. No refunds once charged.</p>
       </details>
       <details>
         <summary>What does Lifetime include?</summary>
@@ -403,7 +454,7 @@
       </details>
       <details>
         <summary>Will my account trade exactly like the backtest?</summary>
-        <p>No. Fills, slippage and data differ on a real account, and an alert that stops or restarts can make an account trade differently from the chart. The <a href="/trading-bots/setup/#ts-mismatch">set-up guide's troubleshooting section</a> covers the common cases. Run a strategy on a demo account first.</p>
+        <p>No. Fills, slippage and data differ on a real account, and an alert that stops or restarts can make an account trade differently from the chart. The <a href="/trading-bots/setup/#ts-mismatch">setup guide's troubleshooting section</a> covers the common cases. Run a strategy on a demo account first.</p>
       </details>
     </div>
   </div>
@@ -512,13 +563,45 @@
 
 </main>
 
-<footer class="site bx-foot">
-  <div class="wrap">
-    <p class="bx-foot-line">All Fluence Trading · AFT Trading Bots</p>
-    <p class="bx-foot-links"><a href="/">Front page</a> · <a href="#about">Who runs this</a> · <a href="/challenge/">AFT Challenge</a> · <a data-dest="discordInvite" data-ev="lead" data-name="bots-footer-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a> · <a href="/legal/">Terms and risk disclosure</a> · <a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a></p>
-    <p>For education only. Trading futures involves substantial risk of loss and is not suitable for every investor. You can lose more than your initial investment. Automated strategies can lose money, and an order routed to a broker can fail, be delayed or fill at a different price. Strategy Tester results are hypothetical, have inherent limitations and do not represent actual trading. All Fluence Trading provides educational software and training only and is not a registered investment adviser, broker-dealer or commodity trading advisor. Nothing here is financial advice.</p>
+<footer class="sf">
+  <div class="sf-in">
+    <nav class="sf-cols" aria-label="Site">
+      <div>
+        <h2 class="sf-h">Trading Bots</h2>
+        <ul>
+          <li><a href="/trading-bots/#plans">Plans</a></li>
+          <li><a href="/trading-bots/strategies/">Strategy Library</a></li>
+          <li><a href="/trading-bots/leaderboard/">Leaderboard</a></li>
+          <li><a href="/trading-bots/calculator/">Risk calculator</a></li>
+          <li><a href="/trading-bots/setup/">Setup guide</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="sf-h">All Fluence Trading</h2>
+        <ul>
+          <li><a href="/trading-bots/#about">Who runs this</a></li>
+          <li><a href="/master-trader/">Course and indicators</a></li>
+          <li><a href="/challenge/">The AFT Challenge</a></li>
+          <li><a data-dest="youtube" href="https://www.youtube.com/@shogotrades" rel="noopener" target="_blank">YouTube</a></li>
+          <li><a data-dest="discordInvite" data-ev="lead" data-name="bots-footer-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a></li>
+          <li><a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="sf-h">Legal</h2>
+        <ul>
+          <li><a href="/legal/#risk">Risk disclosure</a></li>
+          <li><a href="/legal/#terms">Terms</a></li>
+          <li><a href="/legal/#bots-terms">Bots terms, refunds and canceling</a></li>
+          <li><a href="/legal/#privacy">Privacy</a></li>
+        </ul>
+      </div>
+    </nav>
+    <p class="sf-risk">For education only. Trading futures involves substantial risk of loss and is not suitable for every investor. You can lose more than your initial investment. Automated strategies can lose money, and an order routed to a broker can fail, be delayed or fill at a different price. Strategy Tester results are hypothetical, have inherent limitations and do not represent actual trading. All Fluence Trading provides educational software and training only and is not a registered investment adviser, broker-dealer or commodity trading advisor. Nothing here is financial advice.</p>
+    <p class="sf-copy">© <span id="y">2026</span> All Fluence Trading</p>
   </div>
 </footer>
+<script>document.getElementById('y').textContent=new Date().getFullYear();</script>
 
 <!-- The selection bar: the buyer's one "cart" line. It stays on screen, under the open strategy too,
      where it also carries the button that chooses the open strategy's plan. -->
@@ -550,13 +633,13 @@
   <div class="bx-sheet-body" id="sheet-body"></div>
 </aside>
 
-<script src="bots-config.js"></script>
-<script src="data/catalog.js"></script>
-<script src="bots.js?v=63"></script>
+<script src="bots-config.js?v=64"></script>
+<script src="data/catalog.js?v=64"></script>
+<script src="bots.js?v=64"></script>
 <script>
 /* the hero video. Its source is set after first paint; it plays muted and looping while on screen. With reduced
    motion or Save-Data it shows the poster and a play button instead (nothing downloads until play is pressed).
-   Browsers allow autoplay only muted, so it starts muted and "Tap for sound" turns the sound on (then the
+   Browsers allow autoplay only muted, so it starts muted and "Tap for sound" ("Click for sound" from 900 px) turns the sound on (then the
    same control mutes it). A tap or click on the video, or Space or Enter while it has focus, pauses and plays it; while
    paused, a play button shows on it. A pause by the viewer holds: scrolling away and back does not restart it. */
 (function(){
@@ -565,10 +648,12 @@ var still=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)
 var snd=document.getElementById('hero-snd'),pb=document.getElementById('hero-play'),held=false;
 function src(){if(!v.getAttribute('src'))v.src=v.getAttribute('data-src');}
 function play(){var p=v.play();if(p&&p.catch)p.catch(function(){show();});}
-function show(){if(pb)pb.hidden=!v.paused;if(snd)snd.textContent=v.muted?'Tap for sound':'Mute';}
+var wide=window.matchMedia&&window.matchMedia('(min-width:900px)');
+function show(){if(pb)pb.hidden=!v.paused;if(snd)snd.textContent=v.muted?(wide&&wide.matches?'Click for sound':'Tap for sound'):'Mute';}
 function go(){held=false;src();play();}
 function toggle(){if(v.paused)go();else{held=true;v.pause();}}
 v.addEventListener('play',show);v.addEventListener('pause',show);v.addEventListener('volumechange',show);
+if(wide){if(wide.addEventListener)wide.addEventListener('change',show);else if(wide.addListener)wide.addListener(show);}
 v.addEventListener('click',toggle);
 v.addEventListener('keydown',function(e){if(e.key===' '||e.key==='Enter'||e.key==='Spacebar'){e.preventDefault();toggle();}});
 if(pb)pb.addEventListener('click',function(e){e.stopPropagation();go();});

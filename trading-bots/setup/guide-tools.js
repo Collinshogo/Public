@@ -11,6 +11,7 @@
 (function () {
   'use strict';
   var d = document;
+  var V = '?v=64';   // the site's cache token (README.md, "Cache token"), for the one file this script may load itself
   function $(s, r) { return (r || d).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)); }
   function el(tag, cls, text) { var e = d.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -159,7 +160,7 @@
       go();
       if (done) return;
       var s = $('script[src*="/trading-bots/data/catalog.js"]');   // cart.js loads it on every Trading Bots page
-      if (!s) { s = d.createElement('script'); s.src = '/trading-bots/data/catalog.js'; d.head.appendChild(s); }
+      if (!s) { s = d.createElement('script'); s.src = '/trading-bots/data/catalog.js' + V; d.head.appendChild(s); }
       s.addEventListener('load', go);
     }
     catalog(function (cat) {

@@ -201,8 +201,16 @@
       b.classList.toggle('is-off', !e.isIntersecting);
       if (!b.isConnected) boltIO.unobserve(b);
     }); });
+    // The sheen over a lit name (bots.css) also runs only while the name is on screen: a name starts still (is-still
+    // pauses the sheen's two animations) and runs while it intersects. Names drawn later are taken up by watchBolts too.
+    var sheenIO = new IntersectionObserver(function (es) { es.forEach(function (e) {
+      var n = e.target;
+      n.classList.toggle('is-still', !e.isIntersecting);
+      if (!n.isConnected) sheenIO.unobserve(n);
+    }); });
     var watchBolts = function () {
       Array.prototype.forEach.call(document.querySelectorAll('.bx-bolt:not([data-w])'), function (b) { b.setAttribute('data-w', ''); b.classList.add('is-off'); boltIO.observe(b); });
+      Array.prototype.forEach.call(document.querySelectorAll('.bx-wm[data-lvl="polished"]:not([data-sw]),.bx-wm[data-lvl="sheen"]:not([data-sw])'), function (n) { n.setAttribute('data-sw', ''); n.classList.add('is-still'); sheenIO.observe(n); });
     };
     watchBolts();
     new MutationObserver(watchBolts).observe(document.body, { childList: true, subtree: true });

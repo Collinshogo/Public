@@ -4,7 +4,7 @@
 .bx-calcpage{padding-bottom:0;--cx-glass:rgba(23,25,37,.78);--cx-edge:rgba(120,140,255,.16)}
 .bx-calcpage section{padding:0}
 .cx-head{padding:30px 0 22px !important}
-.cx-head h1{margin-bottom:10px}
+.cx-head h1{margin-bottom:10px;font-size:var(--h1-page)}
 /* what the tool does, right under the title, then the notice */
 .cx-head .bx-s-lead{max-width:70ch;margin:0 0 14px;color:var(--text);font-size:17px;line-height:1.5}
 .cx-notice{max-width:70ch;margin:0;padding:8px 12px;border-left:3px solid var(--line2);color:var(--text);font-size:14px;line-height:1.45}
@@ -375,4 +375,16 @@
 @media(prefers-reduced-motion:reduce){
   .cx-dial .cx-seg,.cx-seg{transition:none}
   .cx-dial.is-in .cx-seg{transform:none;opacity:1}
+}
+
+/* phones: every control at least 44 px to tap, and no text under 12 px (the calendars' weekday letters and day
+   numbers, the small lines on the example buttons and in the compare table). The jump link keeps its line's height:
+   its tap area grows by padding that a negative margin takes back. */
+@media(max-width:559.98px){
+  .cx-rules .cx-inl select{min-height:46px}
+  label.cx-check{min-height:44px;align-items:center}
+  .cx-jump{padding:13px 0;margin:-13px 0}
+  .cx-fail .cx-jump{min-height:44px;padding:5px 0;margin:0}
+  .cx-cal th,.cx-cal td i{font-size:12px}
+  .cx-ex-b .btn small,.cx-cv small{font-size:12px}
 }

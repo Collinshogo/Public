@@ -201,8 +201,16 @@
       b.classList.toggle('is-off', !e.isIntersecting);
       if (!b.isConnected) boltIO.unobserve(b);
     }); });
+    // The sheen over a lit name (bots.css) also runs only while the name is on screen: a name starts still (is-still
+    // pauses the sheen's two animations) and runs while it intersects. Names drawn later are taken up by watchBolts too.
+    var sheenIO = new IntersectionObserver(function (es) { es.forEach(function (e) {
+      var n = e.target;
+      n.classList.toggle('is-still', !e.isIntersecting);
+      if (!n.isConnected) sheenIO.unobserve(n);
+    }); });
     var watchBolts = function () {
       Array.prototype.forEach.call(document.querySelectorAll('.bx-bolt:not([data-w])'), function (b) { b.setAttribute('data-w', ''); b.classList.add('is-off'); boltIO.observe(b); });
+      Array.prototype.forEach.call(document.querySelectorAll('.bx-wm[data-lvl="polished"]:not([data-sw]),.bx-wm[data-lvl="sheen"]:not([data-sw])'), function (n) { n.setAttribute('data-sw', ''); n.classList.add('is-still'); sheenIO.observe(n); });
     };
     watchBolts();
     new MutationObserver(watchBolts).observe(document.body, { childList: true, subtree: true });
@@ -697,7 +705,7 @@
   // blown (only while one is set; red wins), green for neither; a blue dot where the consistency cap stopped trading
   // (only while the rule is on; stop code 2). Nothing here names a daily loss limit while none is set.
   function calWords(R, cap) {
-    var w = 'Each coloured square is one trading day in the test, coloured by what happened that day: red, accounts were blown that day (the number in the square is how many); green, none was.';   // 'coloured'; the plain squares are named last
+    var w = 'Each colored square is one trading day in the test, colored by what happened that day: red, accounts were blown that day (the number in the square is how many); green, none was.';   // 'colored'; the plain squares are named last
     if (R.dl !== null) w += ' Yellow: the daily loss limit stopped trading that day and no account was blown.';
     if (cap !== null) w += ' A blue dot: the day\u2019s profit reached the consistency cap of ' + money(cap) + ', so trading stopped for the day.';
     return w + ' A plain square had no closed trade.';
@@ -1653,7 +1661,16 @@
       v.scrollIntoView({ block: 'start', behavior: still() ? 'auto' : 'smooth' });
       v.focus({ preventScroll: true });
     });
-    window.addEventListener('hashchange', function () { applyHash(); });
+    // The skip link's #main is not an address of the calculator: the rules stay as they are and the address they wrote
+    // is put back (the page has already moved to the content).
+    window.addEventListener('hashchange', function (e) {
+      if (location.hash === '#main') {
+        var old = String(e.oldURL || ''), i = old.indexOf('#');
+        try { history.replaceState(null, '', i >= 0 ? old.slice(i) : location.pathname + location.search); } catch (err) { /* the view still works */ }
+        return;
+      }
+      applyHash();
+    });
     var lw = 0;   // the Live account mode
     if (window.ResizeObserver) new ResizeObserver(function () {
       var w = $('#live-lines').clientWidth;

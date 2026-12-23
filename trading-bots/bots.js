@@ -5,7 +5,7 @@
      A strategy that is not named there is not on the page.
    - Coming soon: an entry with coming_soon set to true is listed like any other, in the same lists, with the
      tag "Coming soon" beside its name wherever the name shows. It never links to a script page, a checkout or a trial,
-     it is in no savings sum, and with a strategy open the bar does not offer its tier.
+     and with a strategy open the bar does not offer its tier.
      In a plan card its line has no tag; it stands under the released lines, in a box of the card's own headed
      "Coming soon" (the heading is the mark), and its line still says "Coming soon" to screen readers.
    - Tiers and the selection bar: one choice, kept in localStorage. Tiers are bundles: each higher tier
@@ -23,9 +23,8 @@
      is open the bar also carries the button that chooses that strategy's tier, so one bar is pinned, not two.
    - The Strategies page (/trading-bots/strategies/) runs this same script: its tier cards are built here from the
      catalog, and strategies.js draws its list from what this script exposes as window.AFT_BOTS.
-   - Savings: a tier's price is shown after its strategies' one-by-one total, struck through, with the
-     monthly saving under it, worked out from the catalog's prices, only when every strategy the tier includes has
-     a price and the tier costs less. Lifetime says what the top tier would cost over the same money.
+   - No saving line: a plan card shows its price and its trial only. Lifetime says what the top tier would cost
+     over the same money.
    - Performance: drawn from data/<slug>.json (schema aft.strategy-performance/2, or /1 in an older file).
      The four figures are printed exactly as the file's display strings give them. First screen: the chart,
      the four-figure bar and the monthly P&L. What it is, the test, the hard days and the check scroll below (recordParts,
@@ -282,7 +281,7 @@
   // The set-up guide: a link exists only when the config switches it on.
   if (CFG.setupGuide === true && typeof CFG.setupGuideUrl === 'string' && CFG.setupGuideUrl.charAt(0) === '/') {
     var gl = $('#guide-line');
-    if (gl) { gl.innerHTML = 'Setting one up: <a href="' + esc(CFG.setupGuideUrl) + '">read the set-up guide</a>.'; gl.hidden = false; }
+    if (gl) { gl.innerHTML = 'Setting one up: <a href="' + esc(CFG.setupGuideUrl) + '">read the setup guide</a>.'; gl.hidden = false; }
   }
   function checkoutLink(planId) {
     var u = LINKS[planId];
@@ -390,8 +389,8 @@
   (CAT.strategies || []).forEach(function (s) {
     if (s && [1, 2, 3, 4].indexOf(s.grade) >= 0 && ladder[ladder.length - s.grade]) s.tier = ladder[ladder.length - s.grade].id;
   });
-  // A monthly plan with no released strategy, its own or a lower plan's (the same count as the savings line's list
-  // below), says so on its card, right above its button. The count comes from the catalog, so the note goes by itself
+  // A monthly plan with no released strategy, its own or a lower plan's (released strategies of its rank or lower),
+  // says so on its card, right above its button. The count comes from the catalog, so the note goes by itself
   // the day one of its strategies is released. bots-config.js sellUnreleasedTiers: true = the plan can still be bought
   // and the note warns; false = the plan is closed: no trial line, its button reads "Not open yet" and does nothing,
   // and the cart refuses it (cart.js). Every other monthly plan gets its trial line here.
@@ -443,6 +442,21 @@
     put('Shares strategies with', twins, beside(twins));
     if (typeof s.tv_plan === 'string' && /^[A-Za-z]+$/.test(s.tv_plan)) out.push({ k: 'TradingView plan', v: s.tv_plan + ' or higher', line: 'Needs TradingView ' + s.tv_plan + ' or higher.' });
     return out;
+  }
+
+  // 2026-12-22: a combined script holds several strategies in one script. combines: how many (the catalog's contains
+  // and also_holds together; 0 for a single strategy, and for a script that lists only one). combChip: the chip that
+  // says so, "Combines 6 strategies", on a strategy card, in the Library's name cell and over its open card.
+  // insideWords: for a strategy that combined scripts also hold, "Also inside Continuum, Keystone and Capstone" (the
+  // names this page lists). Each describes that one strategy; nothing here says how a plan is assigned.
+  function combines(s) {
+    var n = s ? (Array.isArray(s.contains) ? s.contains.length : 0) + (Array.isArray(s.also_holds) ? s.also_holds.length : 0) : 0;
+    return n > 1 ? n : 0;
+  }
+  function combChip(s) { var n = combines(s); return n ? '<span class="bx-cmb">Combines ' + n + ' strategies</span>' : ''; }
+  function insideWords(s) {
+    var a = (s && Array.isArray(s.inside) ? s.inside : s && typeof s.inside === 'string' ? [s.inside] : []).map(function (x) { return names[x] || ''; }).filter(Boolean);
+    return a.length ? 'Also inside ' + listWords(a) : '';
   }
 
   // The one mark of a coming-soon strategy: a small plain tag right after its name, read with the name.
@@ -529,23 +543,11 @@
     });
   });
 
-  // What a tier saves against buying its strategies one by one: the one-by-one total, struck through, before
-  // the tier's price, and the monthly saving on its own line under them. Shown only when every strategy the tier
-  // includes has a price and the tier costs less; never typed anywhere, so a new price changes it by itself.
+  // 2026-12-22: no saving line and no struck one-by-one total on a plan card (taken off at the owner's word).
   function dollars(n) {
     var r = Math.round(n * 100) / 100;
     return '$' + r.toLocaleString('en-US', { minimumFractionDigits: r % 1 ? 2 : 0, maximumFractionDigits: 2 });
   }
-  ladder.forEach(function (p) {
-    var inc = (CAT.strategies || []).filter(function (s) { return s && !isSoon(s) && plans[s.tier] && plans[s.tier].kind === 'monthly' && plans[s.tier].rank <= p.rank; });
-    if (!inc.length || p.price === null) return;
-    if (!inc.every(function (s) { return typeof s.price === 'number' && s.price > 0; })) return;
-    var all = inc.reduce(function (a, s) { return a + s.price; }, 0), saved = all - p.price;
-    if (!(saved > 0)) return;
-    var amt = $('.bx-price .bx-amt', p.el);
-    if (amt) amt.insertAdjacentHTML('beforebegin', '<s class="bx-was"><span class="bx-vh">One by one </span>' + dollars(all) + '<span class="bx-vh">, now</span></s>');
-    $('header', p.el).insertAdjacentHTML('afterend', '<p class="bx-save">Save ' + dollars(saved) + ' a month</p>');
-  });
 
   // Every named strategy's line shows in its tier card (2026-11-20: every posted strategy on the page).
   // Over the figures, their column names; under them, one line naming them a hypothetical backtest, with the
@@ -703,6 +705,7 @@
         '<div class="bx-strat-top"><h3><span class="bx-wm"' + lettering(s) + '>' + esc(s.name) + sheen(s) + '</span>' + (isSoon(s) ? '<span class="bx-vh">, Coming soon</span>' : '') + '</h3>' +
         '<span class="bx-strat-k">' + esc(marketCode(s)) + '</span>' +
         '<span class="bx-tier" data-lvl="' + finish(s.tier) + '">' + esc(tierNo(s)) + '</span></div>' +
+        (combines(s) ? '<p class="bx-strat-kind">' + combChip(s) + '</p>' : '') +   // a combined script says so under its title line
         '<dl class="bx-hl" data-hl="' + s.slug + '"></dl>' +
         '<div class="bx-spark" data-spark="' + s.slug + '" aria-hidden="true"></div>' + cardHypo(s) +
         '<p class="bx-strat-go"><span class="bx-risk" data-risk="' + s.slug + '"></span><span class="bx-open">Open strategy</span></p>' +
@@ -1251,9 +1254,11 @@
     sheetK.innerHTML = (w.market_line ? esc(w.market_line) + ' · ' : '') + tierBadge(tiers[d.slug]);
 
     // its profile first (profile()), under the catalog's about lines when the entry has them
+    // what a combined script contains comes first; its other facts keep their place after the price
+    var ownFacts = facts(own).map(function (x) { return [x.k, esc(x.v)]; });
     var what = '<section class="bx-part"><h3>The strategy</h3>' + aboutHtml(own) +
-      dl([['Profile', esc(profile(d))], ['Market', has(w.market_line) && esc(w.market_line)], ['Chart', has(w.timeframe) && esc(w.timeframe)],
-        ['Plan', tierWith(tiers[d.slug])], ['On its own', isSoon(own) ? 'Coming soon' : esc(ownPrice)]].concat(facts(own).map(function (x) { return [x.k, esc(x.v)]; }))) + '</section>';   // a coming-soon build is not sold on its own: "Coming soon" in place of a price
+      dl(ownFacts.filter(function (x) { return x[0] === 'Contains'; }).concat([['Profile', esc(profile(d))], ['Market', has(w.market_line) && esc(w.market_line)], ['Chart', has(w.timeframe) && esc(w.timeframe)],
+        ['Plan', tierWith(tiers[d.slug])], ['On its own', isSoon(own) ? 'Coming soon' : esc(ownPrice)]], ownFacts.filter(function (x) { return x[0] !== 'Contains'; }))) + '</section>';   // a coming-soon build is not sold on its own: "Coming soon" in place of a price
 
     if (d.status !== 'figures') {
       sheetBody.innerHTML = '<div class="bx-nofig">' +
@@ -1610,7 +1615,15 @@
       } else if (!e.isIntersecting && s !== null) { boltUse[s]--; b.removeAttribute('data-s'); }
       b.classList.toggle('is-off', !e.isIntersecting);
     }); });
-    var watchBolts = function () { $$('.bx-bolt:not([data-w])').forEach(function (b) { b.setAttribute('data-w', ''); b.classList.add('is-off'); boltIO.observe(b); }); };
+    // 2026-12-22: the sheen on a lit name is paused the same way while the name is off screen (bots.css, .is-still):
+    // each one is a masked animation, and hundreds of them running at once cost the page its smooth scroll. A name
+    // starts still and runs once it is seen.
+    var sheenIO = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('is-still', !e.isIntersecting); }); });
+    var LIT = '.bx-wm[data-lvl="polished"]:not([data-sw]),.bx-wm[data-lvl="sheen"]:not([data-sw])';
+    var watchBolts = function () {
+      $$('.bx-bolt:not([data-w])').forEach(function (b) { b.setAttribute('data-w', ''); b.classList.add('is-off'); boltIO.observe(b); });
+      $$(LIT).forEach(function (n) { n.setAttribute('data-sw', ''); n.classList.add('is-still'); sheenIO.observe(n); });
+    };
     watchBolts();
     new MutationObserver(watchBolts).observe(document.body, { childList: true, subtree: true });
   }
@@ -1634,6 +1647,7 @@
   window.AFT_BOTS = { named: named, listed: listed, isSoon: isSoon, soonTag: soonTag, plans: plans, ladder: ladder, nameSpan: nameSpan, grade: grade, finish: finish, esc: esc,
     usd: usd, day: day, tone: tone, dollars: dollars, retPct: retPct, priceWords: priceWords, dayWords: dayWords, monthItem: monthItem, dailyCals: dailyCals,
     calcLink: calcLink, span: span, endWords: endWords, hypoFull: HYPO_FULL, pf2: pf2, trialDays: TRIAL, trialWords: trialWords, facts: facts,   // the trial (bots-config.js trialDays)
+    combines: combines, combChip: combChip, insideWords: insideWords,   // combined scripts, for the Library
     dl: dl, tile: tile, recordParts: recordParts, hardDays: hardDays, profile: profile, about: aboutHtml, daysCsv: daysCsv, csvName: csvName };   // the record's parts, shared with the Library's card
   // A link from another page to a part of this page (#method, #limits, #about, #how) lands before the strategy cards
   // have their charts; each card then grows and, on a wide screen, pushes that part down the page. Until the reader

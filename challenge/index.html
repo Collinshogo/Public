@@ -23,8 +23,8 @@
 <meta name="twitter:title" content="The AFT Challenge — All Fluence Trading">
 <meta name="twitter:description" content="A free paper-trading consistency program for developing futures traders. Never let a green day turn red.">
 <meta name="twitter:image" content="https://allfluencetrading.com/assets/og.png">
-<script src="/config.js"></script>
-<script src="/tracking.js" defer></script>
+<script src="/config.js?v=64"></script>
+<script src="/tracking.js?v=64" defer></script>
 <meta name="description" content="The AFT Challenge: a structured consistency program for developing futures traders. Never let a green day turn red.">
 <style>
   :root{
@@ -67,28 +67,62 @@
   .rules h3{margin:0 0 6px;font-size:18px;color:var(--bright);font-family:var(--display);font-weight:600;letter-spacing:-.01em}
   .rules p{margin:0;color:var(--dim);font-size:15.5px}
   .outro-head{font-family:var(--display);color:var(--bright);font-size:24px;font-weight:600;margin:40px 0 12px;line-height:1.25;letter-spacing:-.02em}
-  footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line)}
-  footer .line{font-size:14px;color:var(--dim);margin:0 0 8px;font-weight:500}
-  footer p{font-size:13px;color:var(--faint);margin:0}
-  footer p a{display:inline-block;padding:12px 4px}
   @media (max-width:640px){
     .wrap{padding:22px 16px 40px}
     .params{grid-template-columns:1fr 1fr}
     .param.wide{grid-column:1 / -1}
   }
+/* shared: begin. The skip link and the site footer. This block is the same, byte for byte, in /style.css,
+   /trading-bots/nav.css and the challenge page's own <style>: change all three together. Every rule sets its own
+   fonts, colours and sizes, so no page's styles restyle the footer. */
+/* the skip link: the first element in <body>, off screen until it has focus */
+.skip{position:absolute;left:-9999px;top:0}
+.skip:focus{left:12px;top:12px;z-index:1000;padding:10px 14px;border-radius:6px;background:#fff;color:#0e0f16;
+  font:600 16px/1.3 "IBM Plex Sans","Helvetica Neue",Arial,sans-serif;text-decoration:none}
+/* the footer: three link columns (one column on phones, each link a 44 px row), the page's own risk paragraph,
+   the copyright line */
+.sf{display:block;margin:0;padding:44px 0 56px;border-top:1px solid #23263a;background:none;
+  font-family:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;font-size:14px;font-weight:400;font-style:normal;
+  line-height:1.55;letter-spacing:0;text-align:left;text-transform:none;color:#9a9fb3;-webkit-font-smoothing:antialiased}
+.sf,.sf *,.sf *::before,.sf *::after{box-sizing:border-box}
+.sf .sf-in{max-width:1160px;margin:0 auto;padding:0 20px}
+.sf .sf-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin:0;padding:0;border:0}
+.sf .sf-h{margin:0 0 2px;padding:0;font:600 14px/1.4 "IBM Plex Sans","Helvetica Neue",Arial,sans-serif;letter-spacing:0;text-transform:none;color:#fff}
+.sf ul{list-style:none;margin:0;padding:0}
+.sf li{display:block;margin:0;padding:0;border:0;font-size:14px;line-height:1.4}
+.sf .sf-cols a{display:flex;align-items:center;min-height:44px;margin:0;padding:0;border:0;background:none;color:#9a9fb3;
+  font-weight:400;text-decoration:none;overflow-wrap:anywhere}
+.sf .sf-cols a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.sf a:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:4px}
+.sf p{max-width:980px;margin:0 0 10px;padding:0;font-size:13px;line-height:1.6;color:#80859c}
+.sf .sf-risk{margin-top:28px;padding-top:20px;border-top:1px solid #23263a}
+.sf .sf-risk~.sf-risk{margin-top:0;padding-top:0;border-top:0}
+.sf p a{display:inline;padding:0;color:#9a9fb3;text-decoration:underline;text-underline-offset:2px}
+.sf .sf-copy{margin:14px 0 0;color:#9a9fb3}
+.sf .sf-cols+.sf-copy{margin-top:28px;padding-top:20px;border-top:1px solid #23263a}
+@media(min-width:700px){
+  .sf .sf-cols{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 40px}
+  .sf .sf-cols a{display:inline-flex;min-height:32px}
+}
+/* shared: end */
+/* on this page the footer keeps the page's own column */
+.sf .sf-in{max-width:760px}
+@media (max-width:640px){.sf .sf-in{padding:0 16px}}
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <div class="wrap">
 
   <a class="brand" href="/" aria-label="All Fluence Trading home"><img src="/assets/aft-logo-nav.png" width="468" height="102" alt="AFT, All Fluence Trading"></a>
 
+  <main id="main">
   <h1>The AFT Challenge</h1>
   <p class="tagline">Never let a green day turn red.</p>
 
   <p>The AFT Challenge is a structured consistency program for developing futures traders. It simulates the full prop-firm journey, from passing an evaluation all the way to your first payout, on a paper-trading account, so you build the discipline before you ever pay an evaluation fee.</p>
 
-  <p>The challenge trains the three skills that separate consistent traders from everyone else: <strong>sizing appropriately, accepting losses before they spiral, and accepting profit.</strong> It is the same discipline a prop-firm evaluation demands, practised where a mistake costs you nothing.</p>
+  <p>The challenge trains the three skills that separate consistent traders from everyone else: <strong>sizing appropriately, accepting losses before they spiral, and accepting profit.</strong> It is the same discipline a prop-firm evaluation demands, practiced where a mistake costs you nothing.</p>
 
   <div class="callout">
     <p class="label">Your journey starts today</p>
@@ -174,19 +208,53 @@
   <p class="kicker">Graduation</p>
   <h2>When you've beaten the challenge</h2>
 
-  <p>If you can trade these rules to the $5,500 profit goal without blowing an account, you have practised the full road a funded evaluation asks for, on paper. That is practice, not proof: a paper result does not mean you will pass a funded evaluation, but you will start it with rules you have already followed.</p>
+  <p>If you can trade these rules to the $5,500 profit goal without blowing an account, you have practiced the full road a funded evaluation asks for, on paper. That is practice, not proof: a paper result does not mean you will pass a funded evaluation, but you will start it with rules you have already followed.</p>
 
   <p class="outro-head">Reps and sets. That's how traders are built.</p>
 
   <p>Master the skill at $100 a day and the rules do not change with size. Five accounts. One green day at a time.</p>
   <p style="margin:24px 0 0;display:flex;flex-wrap:wrap;gap:12px"><a data-dest="whopJoin" data-ev="checkout" data-name="challenge-outro-join" href="https://whop.com/checkout/plan_iAon6AlunRIuh" style="display:inline-flex;align-items:center;justify-content:center;padding:13px 22px;border-radius:8px;font-weight:600;font-size:16px;text-decoration:none;background:var(--bright);color:#0e0f16;border:1px solid var(--bright)">Start your 14-day free trial</a><a data-dest="discordInvite" data-ev="lead" data-name="challenge-outro-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank" style="display:inline-flex;align-items:center;justify-content:center;padding:13px 22px;border-radius:8px;font-weight:600;font-size:16px;text-decoration:none;background:transparent;color:var(--bright);border:1px solid var(--line2)">Join the free Discord</a></p>
-
-  <footer>
-    <p class="line">All Fluence Trading · AFT Challenge</p>
-    <p style="margin:0 0 10px"><a href="/">Front page</a> · <a data-dest="discordInvite" data-ev="lead" data-name="challenge-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a> · <a href="/legal/">Disclaimer</a> · <a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a></p>
-    <p>For education only. Trading futures involves substantial risk of loss and is not suitable for every investor. Nothing here is financial advice.</p>
-  </footer>
+  </main>
 
 </div>
+<footer class="sf">
+  <div class="sf-in">
+    <nav class="sf-cols" aria-label="Site">
+      <div>
+        <h2 class="sf-h">Trading Bots</h2>
+        <ul>
+          <li><a href="/trading-bots/#plans">Plans</a></li>
+          <li><a href="/trading-bots/strategies/">Strategy Library</a></li>
+          <li><a href="/trading-bots/leaderboard/">Leaderboard</a></li>
+          <li><a href="/trading-bots/calculator/">Risk calculator</a></li>
+          <li><a href="/trading-bots/setup/">Setup guide</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="sf-h">All Fluence Trading</h2>
+        <ul>
+          <li><a href="/trading-bots/#about">Who runs this</a></li>
+          <li><a href="/master-trader/">Course and indicators</a></li>
+          <li><a href="/challenge/">The AFT Challenge</a></li>
+          <li><a data-dest="youtube" href="https://www.youtube.com/@shogotrades" rel="noopener" target="_blank">YouTube</a></li>
+          <li><a data-dest="discordInvite" data-ev="lead" data-name="challenge-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a></li>
+          <li><a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="sf-h">Legal</h2>
+        <ul>
+          <li><a href="/legal/#risk">Risk disclosure</a></li>
+          <li><a href="/legal/#terms">Terms</a></li>
+          <li><a href="/legal/#bots-terms">Bots terms, refunds and canceling</a></li>
+          <li><a href="/legal/#privacy">Privacy</a></li>
+        </ul>
+      </div>
+    </nav>
+    <p class="sf-risk">For education only. Trading futures involves substantial risk of loss and is not suitable for every investor. Nothing here is financial advice.</p>
+    <p class="sf-copy">© <span id="y">2026</span> All Fluence Trading</p>
+  </div>
+</footer>
+<script>document.getElementById('y').textContent=new Date().getFullYear();</script>
 </body>
 </html>

@@ -3,6 +3,8 @@
    the publishing tool writes there from each strategy's data file. Figures are printed as the display strings give them.
    A click on a column heading sorts the table, as in a spreadsheet; a click on a row opens that strategy's card under it.
    The search, the filters, the sort and the open card live in the address, so a link opens the same view.
+   Under 768 px the same table is drawn as stacked rows (strategies.css): the headings are hidden there, so the Sort
+   list above the table sorts it, and each row shows three figures with their names over them.
    This page never uses the full-screen strategy view of bots.js: a link to #slug opens the card in the table instead. */
 (function () {
   'use strict';
@@ -23,13 +25,14 @@
   function month(ym) { var p = ym.split('-'); return MON[Number(p[1]) - 1] + ' ' + p[0]; }
   function num(v) { return typeof v === 'number' && isFinite(v) ? v : null; }
 
-  // The words for Trade frequency. The number (trades per trading day) and the words shown ("3 per day",
-  // "4 per week") are worked out once, when the record is published.
+  // The words for trades per day. The number (trades per trading day) and the words the record carries ("3 per day",
+  // "4 per week") are worked out once, when the record is published. The table's column is headed "Trades / day" and
+  // shows the bare number (perDay); a strategy under one trade a day keeps its own words ("4 per week").
   var FREQ = {
-    sub: 'average trades taken',
-    filter: 'Trade frequency (trades per day)',
-    note: 'Trade frequency is the trades taken divided by the trading days in the test, rounded to a whole number. Trading days are the Monday to Friday dates in the tested range, first and last day included. Holidays are not removed. A strategy that averages under one trade a day shows its trades per week (five trading days).'
+    filter: 'Trades per day',
+    note: 'Trades per day is the trades taken divided by the trading days in the test, rounded to a whole number. Trading days are the Monday to Friday dates in the tested range, first and last day included. Holidays are not removed. A strategy that averages under one trade a day shows its trades per week (five trading days).'
   };
+  function perDay(words) { var m = /^(\d+) per day$/.exec(words || ''); return m ? m[1] : (words || ''); }
   var HYPOTHETICAL = 'Every figure here is a hypothetical backtest from TradingView\'s Strategy Tester. A backtest does not represent actual trading.';
 
   // The columns, in the order they stand. first: the direction of the first click (best first).
@@ -42,11 +45,28 @@
     { k: 'np', label: 'Net profit', first: 'desc', f: 'net_profit_usd', d: 'net_profit' },
     { k: 'mp', label: 'Monthly profit', first: 'desc', f: 'monthly_profit_usd', d: 'monthly_profit', sub: 'average per month', note: 'hyp-note' },
     { k: 'pf', label: 'Profit factor', first: 'desc', f: 'profit_factor', d: 'profit_factor' },
-    { k: 'fq', label: 'Trade frequency', first: 'desc', f: 'trade_frequency', d: 'trade_frequency', sub: FREQ.sub, note: 'freq-note' },
+    { k: 'fq', label: 'Trades / day', first: 'desc', f: 'trade_frequency', d: 'trade_frequency', note: 'freq-note' },
     { k: 'dd', label: 'Max drawdown', first: 'asc', f: 'max_drawdown_usd', d: 'max_drawdown_usd' },
     { k: 'wr', label: 'Win rate', first: 'desc', f: 'win_rate_pct', d: 'win_rate' },
-    { k: 'price', label: 'Price', first: 'desc' }
+    { k: 'price', label: 'Price', first: 'desc', sub: A.trialDays ? A.trialDays + ' days free, then monthly' : 'a month' }   // the trial is said once, under the heading (bots-config.js trialDays)
   ];
+  // The Sort list (shown under 1180 px, where the headings are off screen or hidden): each entry is a column and a
+  // direction, the same state a click on a heading sets.
+  var SORTS = [
+    ['tier', 'asc', 'Plan'],
+    ['rod', 'desc', 'Return on drawdown, high to low'],
+    ['np', 'desc', 'Net profit, high to low'],
+    ['mp', 'desc', 'Monthly profit, high to low'],
+    ['pf', 'desc', 'Profit factor, high to low'],
+    ['dd', 'asc', 'Max drawdown, low to high'],
+    ['wr', 'desc', 'Win rate, high to low'],
+    ['fq', 'desc', 'Trades per day, high to low'],
+    ['price', 'asc', 'Price, low to high'],
+    ['name', 'asc', 'Name, A to Z']
+  ];
+  // On a phone a row shows return on drawdown, net profit and max drawdown. Sorted by one of these four, that figure
+  // takes the third place and max drawdown moves to the second (strategies.css), so max drawdown is always shown.
+  var EXTRA = { mp: 1, pf: 1, fq: 1, wr: 1 };
   var RANGES = [
     { k: 'pf', label: 'Profit factor', f: 'profit_factor' },
     { k: 'fq', label: FREQ.filter, f: 'trade_frequency' },
@@ -80,9 +100,13 @@
   var NOT_SET = 'none';
   var anyUnset = all.some(function (r) { return r.g === null; });
   var markets = all.map(function (r) { return r.s.chip; }).filter(function (m, i, l) { return m && l.indexOf(m) === i; }).sort();
+  // A combined script holds several strategies in one script (the catalog's contains and also_holds; bots.js combines)
+  function isCombined(s) { return !!(A.combines && A.combines(s)); }
+  var nSoon = all.filter(function (r) { return A.isSoon(r.s); }).length;
 
   /* ---------- the view: read from the address, written back to it ---------- */
-  var st = { q: '', market: '', grade: '', sort: 'tier', dir: 'asc', r: {}, open: '', ld: false };
+  // status: '' every strategy, 'live' the released ones, 'soon' the coming-soon ones. type: '' | 'single' | 'combined'.
+  var st = { q: '', market: '', grade: '', status: '', type: '', sort: 'tier', dir: 'asc', r: {}, open: '', ld: false };
   function hashSlug() {
     var h = '';
     try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { /* ignore */ }
@@ -95,6 +119,9 @@
     st.market = markets.indexOf(u.get('market')) >= 0 ? u.get('market') : '';
     var g = u.get('grade') || '';
     st.grade = (g === NOT_SET && anyUnset) || (/^[1-9]$/.test(g) && Number(g) <= A.ladder.length) ? g : '';
+    var su = u.get('status') === 'released' ? 'live' : u.get('status');   // the address says "released"; an older link's "live" still reads
+    st.status = su === 'live' || su === 'soon' ? su : '';
+    st.type = u.get('type') === 'single' || u.get('type') === 'combined' ? u.get('type') : '';
     st.sort = col(u.get('sort')) ? u.get('sort') : 'tier';
     st.dir = u.get('dir') === 'asc' || u.get('dir') === 'desc' ? u.get('dir') : col(st.sort).first;
     RANGES.forEach(function (c) {
@@ -111,6 +138,8 @@
     if (st.q) u.set('q', st.q);
     if (st.market) u.set('market', st.market);
     if (st.grade) u.set('grade', st.grade);
+    if (st.status) u.set('status', st.status === 'live' ? 'released' : st.status);
+    if (st.type) u.set('type', st.type);
     Object.keys(st.r).forEach(function (k) { if (st.r[k] !== '') u.set(k, st.r[k]); });
     if (st.sort !== 'tier') u.set('sort', st.sort);
     if (st.dir !== col(st.sort).first) u.set('dir', st.dir);
@@ -129,9 +158,18 @@
   function field(id, label, list) {
     return '<label class="bx-fld"><span>' + esc(label) + '</span><select id="' + id + '">' + options(list) + '</select></label>';
   }
+  // The three-way choice between every strategy, the released ones and the coming-soon ones: once beside the count and
+  // once at the top of the filter sheet. Its counts are the catalog's.
+  var SEG = [['', 'All', all.length], ['live', 'Available now', all.length - nSoon], ['soon', 'Coming soon', nSoon]];
+  function segHtml() {
+    return SEG.map(function (o) { return '<button type="button" data-status="' + o[0] + '" aria-pressed="false">' + esc(o[1]) + ' (' + o[2] + ')</button>'; }).join('');
+  }
+  $('#status').innerHTML = segHtml();
   body.innerHTML =
+    '<div class="bx-seg-box" id="f-status-box"><span id="f-status-l">Show</span><div class="bx-seg" id="f-status" role="group" aria-labelledby="f-status-l">' + segHtml() + '</div></div>' +
     field('f-market', 'Instrument', [['', 'All instruments']].concat(markets.map(function (m) { return [m, m]; }))) +
     field('f-grade', 'Plan', [['', 'All plans']].concat(A.ladder.map(function (p, i) { return [String(i + 1), planOf(i + 1)]; }), anyUnset ? [[NOT_SET, 'Not set']] : [])) +
+    field('f-type', 'Type', [['', 'All'], ['single', 'Single strategy'], ['combined', 'Combined script']]) +
     RANGES.map(function (c) {
       return '<fieldset class="bx-rng"><legend>' + esc(c.label) + '</legend>' +
         '<input type="number" step="any" inputmode="decimal" id="f-' + c.k + '_min" placeholder="Min" aria-label="' + esc(c.label) + ', minimum">' +
@@ -144,10 +182,18 @@
     $('#ld').checked = st.ld;
     $('#f-market').value = st.market;
     $('#f-grade').value = st.grade;
+    $('#f-type').value = st.type;
     Object.keys(st.r).forEach(function (k) { $('#f-' + k).value = st.r[k]; });
   }
+  // The released / coming-soon choice applies only while the records in view hold both kinds: in low drawdown mode
+  // every record is a released strategy's, so the choice is hidden and not applied there.
+  function statusOn() {
+    var soon = 0, n = 0;
+    all.forEach(function (r) { if (st.ld && !r.fl) return; n++; if (A.isSoon(r.s)) soon++; });
+    return soon > 0 && soon < n;
+  }
   function active() {
-    return (st.market ? 1 : 0) + (st.grade ? 1 : 0) + Object.keys(st.r).filter(function (k) { return st.r[k] !== ''; }).length;
+    return (st.market ? 1 : 0) + (st.grade ? 1 : 0) + (st.type ? 1 : 0) + (st.status && statusOn() ? 1 : 0) + Object.keys(st.r).filter(function (k) { return st.r[k] !== ''; }).length;
   }
 
   /* ---------- which rows, in which order ---------- */
@@ -166,10 +212,12 @@
   }
   function passes(r) {
     if (st.ld && !r.fl) return false;
-    if (st.q) {
-      var hay = (r.s.name + ' ' + (r.s.chip || '') + ' ' + (r.s.market_line || '')).toLowerCase();
+    if (st.q) {   // the name, the market and the plan's name
+      var hay = (r.s.name + ' ' + (r.s.chip || '') + ' ' + (r.s.market_line || '') + ' ' + (r.g === null ? '' : planOf(r.g))).toLowerCase();
       if (hay.indexOf(st.q.trim().toLowerCase()) < 0) return false;
     }
+    if (st.status && statusOn() && (st.status === 'soon') !== A.isSoon(r.s)) return false;
+    if (st.type && (st.type === 'combined') !== isCombined(r.s)) return false;
     if (st.market && r.s.chip !== st.market) return false;
     if (st.grade === NOT_SET ? r.g !== null : (st.grade && String(r.g) !== st.grade)) return false;
     return RANGES.every(function (c) {
@@ -205,9 +253,11 @@
 
   /* ---------- drawing the table ---------- */
   var NONE = '<span aria-hidden="true">–</span><span class="bx-vh">Not published yet</span>';
+  // data-l is the figure's name, printed over it on a phone (strategies.css); is-sort marks the column the list is sorted by.
   function cell(r, c) {
     var shown = c.k === 'pf' ? A.pf2(r.f) : r.f && r.f.display && r.f.display[c.d];   // profit factor with two decimals
-    return '<td class="bx-c-' + c.k + (shown && (c.k === 'np' || c.k === 'mp') ? ' ' + A.tone(r.f[c.f]) : '') + '">' + (shown ? esc(shown) : NONE) + '</td>';
+    if (shown && c.k === 'fq') shown = perDay(shown);
+    return '<td role="cell" class="bx-c-' + c.k + (shown && (c.k === 'np' || c.k === 'mp') ? ' ' + A.tone(r.f[c.f]) : '') + (c.k === st.sort ? ' is-sort' : '') + '" data-l="' + esc(c.label) + '">' + (shown ? esc(shown) : NONE) + '</td>';
   }
   // A line that cart.js gives an "Add to cart" button keeps the button's room from the start (cart.css .crt-slot),
   // so the line does not grow when the button arrives. The test is cart.js's sellable(): a released, named strategy with a
@@ -216,23 +266,37 @@
     return r.s.named === true && !A.isSoon(r.s) && r.price !== null &&
       /^https:\/\/whop\.com\/checkout\/plan_[A-Za-z0-9]+\/?$/.test(String(LINKS[r.s.slug] || ''));
   }
-  // A released strategy's free trial, read before its price: "14 days free, then $347 a month" (bots-config.js trialDays)
-  function trialHead(r) { return A.trialDays && r.price !== null && !A.isSoon(r.s) ? '<span class="bx-r-trial">' + A.trialDays + ' days free, then</span> ' : ''; }
+  // The row carries the table's roles itself, because under 768 px strategies.css lays the same rows out as stacked
+  // cards (display:block and grid), which would otherwise drop the table semantics. The price is one line: the price,
+  // then cart.js's small Add to cart button beside it (the trial is said once, under the Price heading). In the name
+  // cell the instrument and the plan stand beside the name on a phone (.bx-r-sub); from 768 px they have their own
+  // columns, and a combined script's "Combines n strategies" chip stands under its name (.bx-cmb, not on a phone).
   function rowHtml(r) {
     var s = r.s;
-    return '<tr class="bx-row" data-slug="' + esc(s.slug) + '">' +
-      '<th scope="row" class="bx-c-name"><button type="button" class="bx-r-open" aria-expanded="false">' + '<span class="bx-r-id">' + A.nameSpan(s) + '<span class="bx-r-sub">' + (s.chip ? esc(s.chip) + ' ' : '') + (r.g === null ? 'Plan not set' : '<span class="bx-tier" data-lvl="' + A.finish(s.tier) + '">' + esc(planOf(r.g)) + '</span>') + '</span></span><span class="bx-r-chev" aria-hidden="true">›</span></button></th>' +
-      '<td class="bx-c-inst">' + (s.chip ? esc(s.chip) : NONE) + '</td>' +
-      '<td class="bx-c-tier"><span class="bx-tier" data-lvl="' + A.finish(s.tier) + '">' + (r.g === null ? 'Plan not set' : esc(planOf(r.g))) + '</span></td>' +
+    return '<tr role="row" class="bx-row" data-slug="' + esc(s.slug) + '">' +
+      '<th scope="row" role="rowheader" class="bx-c-name"><button type="button" class="bx-r-open" aria-expanded="false">' + '<span class="bx-r-id">' + A.nameSpan(s) + '<span class="bx-r-sub">' + (s.chip ? '<span class="bx-r-inst">' + esc(s.chip) + '</span> ' : '') + (r.g === null ? 'Plan not set' : '<span class="bx-tier" data-lvl="' + A.finish(s.tier) + '">' + esc(planOf(r.g)) + '</span>') + '</span>' + (A.combChip ? A.combChip(s) : '') + '</span><span class="bx-r-chev" aria-hidden="true">›</span></button></th>' +
+      '<td role="cell" class="bx-c-inst">' + (s.chip ? esc(s.chip) : NONE) + '</td>' +
+      '<td role="cell" class="bx-c-tier"><span class="bx-tier" data-lvl="' + A.finish(s.tier) + '">' + (r.g === null ? 'Plan not set' : esc(planOf(r.g))) + '</span></td>' +
       COLS.filter(function (c) { return c.f; }).map(function (c) { return cell(r, c); }).join('') +
-      '<td class="bx-c-price">' + (r.price !== null ? trialHead(r) + '<b>' + esc(A.dollars(r.price)) + '</b> <small>a month</small>' + (slot(r) ? '<span class="crt-slot" aria-hidden="true"></span>' : '') : '<span class="is-none">' + (A.isSoon(s) ? 'Coming soon' : 'Price at release') + '</span>') + '</td>' +
+      '<td role="cell" class="bx-c-price' + (r.price === null && A.isSoon(s) ? ' is-soon' : '') + '">' + (r.price !== null ? '<span class="bx-pr"><b>' + esc(A.dollars(r.price)) + '</b> <small>a month</small></span>' + (slot(r) ? '<span class="crt-slot" aria-hidden="true"></span>' : '') : '<span class="is-none">' + (A.isSoon(s) ? 'Coming soon' : 'Price at release') + '</span>') + '</td>' +
       '</tr>';
   }
-  $('#t-head').innerHTML = '<tr>' + COLS.map(function (c) {
-    return '<th scope="col" class="bx-h-' + c.k + '" data-k="' + c.k + '"><button type="button" data-sort="' + c.k + '"' + (c.note ? ' aria-describedby="' + c.note + '"' : '') + '>' +
-      '<span class="bx-h-t">' + esc(c.label) + '<span class="bx-arrow" aria-hidden="true"></span></span>' + (c.sub ? '<small>' + esc(c.sub) + '</small>' : '') + '</button>' +
-      (c.k === 'name' ? '<span class="bx-h-more"><button type="button" data-sort="inst">Instrument<span class="bx-arrow" aria-hidden="true"></span></button><button type="button" data-sort="tier">Plan<span class="bx-arrow" aria-hidden="true"></span></button></span>' : '') + '</th>';
+  var tableEl = $('.bx-table');
+  tableEl.setAttribute('role', 'table');
+  $('#t-head').setAttribute('role', 'rowgroup');
+  $('#rows').setAttribute('role', 'rowgroup');
+  $('#t-head').innerHTML = '<tr role="row">' + COLS.map(function (c) {
+    return '<th scope="col" role="columnheader" class="bx-h-' + c.k + '" data-k="' + c.k + '"><button type="button" data-sort="' + c.k + '"' + (c.note ? ' aria-describedby="' + c.note + '"' : '') + '>' +
+      '<span class="bx-h-t">' + esc(c.label) + '<span class="bx-arrow" aria-hidden="true"></span></span>' + (c.sub ? '<small>' + esc(c.sub) + '</small>' : '') + '</button></th>';
   }).join('') + '</tr>';
+  // The Sort list: its ten orders, and one more entry that names any other order a heading or a link has set
+  var sortSel = $('#sort');
+  sortSel.innerHTML = SORTS.map(function (o) { return '<option value="' + o[0] + ':' + o[1] + '">' + esc(o[2]) + '</option>'; }).join('') + '<option value="" hidden></option>';
+  function sortWords() {
+    var c = col(st.sort), text = c.k === 'name' || c.k === 'inst' ? (st.dir === 'asc' ? 'A to Z' : 'Z to A')
+      : (c.k === 'tier' ? 'lowest plan first' : (st.dir === 'asc' ? 'low to high' : 'high to low'));
+    return (c.k === 'fq' ? 'Trades per day' : c.k === 'name' ? 'Name' : c.label) + ', ' + text;
+  }
   $('#freq-note').textContent = FREQ.note;
   // The date line above the table: the strategies' first days, their last days and the latest test run, all from the
   // catalog's figures; the year is said once when every date shares it. Where the last days differ the line says so in
@@ -243,20 +307,26 @@
     return Object.keys(src).map(function (k) { return src[k] && src[k][key]; })
       .filter(function (d) { return typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d); });
   }
+  // The line has two parts. The first ("Hypothetical backtests from Jan 1, 2026.") always stands above the table. The
+  // rest (the end dates, where each strategy's own dates are, the last run) follows it on the same line, and under
+  // 560 px is shown under the table with the other notes instead (the same words, written into both places here;
+  // strategies.css shows one of the two).
   function asOf() {
-    var froms = isos('window_from'), tos = isos('window_to'), runs = isos('run_date').sort();
-    $('#as-of-win').textContent = '';
-    $('#as-of-upd').textContent = '';
+    var froms = isos('window_from'), tos = isos('window_to'), runs = isos('run_date').sort(), win = '', end = '';
     if (froms.length && tos.length) {
       var wFrom = A.span(froms), wTo = A.span(tos), ends = A.endWords ? A.endWords(tos) : '';
       if (ends) {
-        $('#as-of-win').textContent = ' from ' + wFrom + '. End dates ' + (ends.indexOf(' or ') < 0 ? 'run from ' : 'are ') + ends + ' by strategy';
+        win = ' from ' + wFrom;
+        end = ' End dates ' + (ends.indexOf(' or ') < 0 ? 'run from ' : 'are ') + ends + ' by strategy.';
       } else {
         if (wFrom.slice(-6) === wTo.slice(-6) && wFrom.indexOf('–') < 0) wFrom = wFrom.slice(0, -6);
-        $('#as-of-win').textContent = ', ' + wFrom + ' to ' + wTo;
+        win = ', ' + wFrom + ' to ' + wTo;
       }
     }
-    if (runs.length) $('#as-of-upd').textContent = ' Last test run ' + A.day(runs[runs.length - 1]) + '.';
+    var upd = runs.length ? ' Last test run ' + A.day(runs[runs.length - 1]) + '.' : '';
+    $('#as-of-win').textContent = win;
+    $$('[data-asof="end"]').forEach(function (el) { el.textContent = end; });
+    $$('[data-asof="upd"]').forEach(function (el) { el.textContent = upd; });
   }
   function headState() {
     $$('#t-head th').forEach(function (th) {
@@ -265,34 +335,57 @@
       th.classList.toggle('is-on', on);
       $('.bx-arrow', th).textContent = on ? (st.dir === 'asc' ? ' ↑' : ' ↓') : '';
     });
-    $$('#t-head .bx-h-more button').forEach(function (b) {
-      var on = b.dataset.sort === st.sort;
-      b.classList.toggle('is-on', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      $('.bx-arrow', b).textContent = on ? (st.dir === 'asc' ? ' ↑' : ' ↓') : '';
-    });
+    // the Sort list reads the same state; an order it does not list is named in its spare entry
+    var key = st.sort + ':' + st.dir, spare = sortSel.options[sortSel.options.length - 1];
+    var listed = SORTS.some(function (o) { return o[0] + ':' + o[1] === key; });
+    spare.textContent = listed ? '' : sortWords();
+    spare.hidden = listed;
+    sortSel.value = listed ? key : '';
+    // strategies.css reads these on a phone: which figure the rows are sorted by
+    tableEl.setAttribute('data-sort', st.sort);
+    tableEl.classList.toggle('has-extra', EXTRA[st.sort] === 1);
+  }
+  function segState() {
+    var on = statusOn();
+    $('#status').hidden = !on;
+    $('#f-status-box').hidden = !on;
+    $$('.bx-seg button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.status === st.status ? 'true' : 'false'); });
+  }
+  // What the empty list says: the search's own words when there is one, and the released or coming-soon choice when it is set
+  function emptyWords() {
+    var which = st.status && statusOn() ? (st.status === 'live' ? 'No strategy available now' : 'No coming-soon strategy') : 'No strategy';
+    return st.q.trim() ? which + ' matches \u201c' + st.q.trim() + '\u201d. Search takes a name, a market or a plan.' : which + ' matches these filters.';
   }
   function draw() {
     setMode();
     document.body.classList.toggle('bx-ld-on', st.ld);
     $('#ld-note').hidden = !st.ld;
+    $('#ld-chip').hidden = !st.ld;
     asOf();
+    segState();
     var list = all.filter(passes).sort(order);
     if (st.open && !list.some(function (r) { return r.s.slug === st.open; })) st.open = '';
+    if (hl && !list.some(function (r) { return r.s.slug === hl; })) hl = '';
     $('#rows').innerHTML = list.map(rowHtml).join('');
     $('#table-frame').hidden = !list.length;
-    $('#swipe').hidden = !list.length;
     $('#table-notes').hidden = !list.length;
     $('#empty').hidden = !!list.length;
+    $('#empty-msg').textContent = emptyWords();
     $('#dash-note').hidden = !list.some(function (r) { return !r.f || (r.price === null && !A.isSoon(r.s)); });
     // The count says how many are coming soon, so no number reads as strategies available today.
     var pool = st.ld ? all.filter(function (r) { return r.fl; }) : all;
     var soonAll = pool.filter(function (r) { return A.isSoon(r.s); }).length, soonIn = list.filter(function (r) { return A.isSoon(r.s); }).length;
     function strats(n) { return n + (n === 1 ? ' strategy' : ' strategies'); }
-    $('#count').textContent = (!soonAll
+    var only = statusOn() ? st.status : '', liveAll = pool.length - soonAll;   // the released or the coming-soon ones alone
+    $('#count').textContent = (only === 'live'
+      ? (list.length === liveAll ? strats(liveAll) + ' available now' : 'Showing ' + list.length + ' of ' + strats(liveAll) + ' available now')
+      : only === 'soon'
+      ? (list.length === soonAll ? strats(soonAll) + ' coming soon' : 'Showing ' + list.length + ' of ' + strats(soonAll) + ' coming soon')
+      : !soonAll
       ? (list.length === pool.length ? strats(pool.length) : 'Showing ' + list.length + ' of ' + strats(pool.length))
       : (list.length === pool.length ? strats(pool.length - soonAll) + ' and ' + soonAll + ' coming soon'
-        : 'Showing ' + list.length + ' of ' + pool.length + ': ' + strats(list.length - soonIn) + ' and ' + soonIn + ' coming soon')) +
+        : !list.length ? 'Showing 0 of ' + pool.length
+        : 'Showing ' + list.length + ' of ' + pool.length + ': ' + (!soonIn ? strats(list.length) : soonIn === list.length ? soonIn + ' coming soon' : strats(list.length - soonIn) + ' and ' + soonIn + ' coming soon'))) +
       (st.ld ? ' in low drawdown mode' : '');
     var n = active(), badge = $('#f-n');
     badge.hidden = !n;
@@ -300,8 +393,30 @@
     $('#f-open').setAttribute('aria-label', 'Filter' + (n ? ', ' + n + ' active' : ''));
     headState();
     if (st.open) openCard(st.open);
+    mark();
+    swipeHint();
+    barSync();
   }
   function changed() { draw(); toAddress(); }
+  // Is the table wider than its frame? While it is, the hint under the tools says the table scrolls sideways (never on
+  // a phone, where the rows are stacked), and the frame is marked .is-wide: from 1320 px strategies.css pins the
+  // heading row under the top bar and lets the frame show past its edges only for a table that fits it.
+  var frameEl = $('#table-frame');
+  function swipeHint() {
+    var wide = !frameEl.hidden && tableEl.offsetWidth > frameEl.clientWidth + 1;
+    frameEl.classList.toggle('is-wide', wide);
+    $('#swipe').hidden = !wide;
+  }
+  if (window.ResizeObserver) new ResizeObserver(swipeHint).observe(frameEl);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(swipeHint);
+  // The row the arrow keys have reached from the search box (hl); Enter opens it.
+  var hl = '';
+  function mark() {
+    $$('#rows .bx-row.is-hl').forEach(function (tr) { tr.classList.remove('is-hl'); });
+    var tr = hl ? $('#rows tr[data-slug="' + hl + '"]') : null;
+    if (tr) tr.classList.add('is-hl');
+    return tr;
+  }
 
   /* ---------- the card under a row ---------- */
   var docs = {};
@@ -341,9 +456,15 @@
     return !A.isSoon(s) && /^https:\/\/www\.tradingview\.com\/script\//.test(String(s.tv_url))
       ? '<a class="btn btn-ghost bx-r-btn bx-c-tv" href="' + esc(s.tv_url) + '" target="_blank" rel="noopener">See it on TradingView</a>' : '';
   }
+  // 2026-12-22: over the record, what kind of script this is: a combined script's chip ("Combines 6 strategies"), or
+  // for a strategy that a combined script also holds, a quiet line naming those scripts (bots.js combChip, insideWords).
+  function kindHtml(s) {
+    var chip = A.combChip ? A.combChip(s) : '', ins = (A.insideWords ? A.insideWords(s) : '').replace(/^Also inside/, 'Inside');   // the fact under the record says "Also inside", with its warning
+    return chip || ins ? '<p class="bx-c-kind">' + chip + (ins ? '<span class="bx-c-in">' + esc(ins) + '</span>' : '') + '</p>' : '';
+  }
   var LD_LINE = 'Low drawdown mode: this is the backtest with the setting \u201cRun in low drawdown mode\u201d on. Tick it at the top of the strategy\u2019s settings before you create the alert.';
   function cardHtml(r) {
-    return (st.ld ? '<p class="bx-c-ld">' + esc(LD_LINE) + '</p>' : '') + '<div class="bx-c-rec">' + (r.f ? '<p class="bx-note">Loading…</p>' : '<p class="bx-c-none">No figures published yet</p>') + '</div>' +
+    return kindHtml(r.s) + (st.ld ? '<p class="bx-c-ld">' + esc(LD_LINE) + '</p>' : '') + '<div class="bx-c-rec">' + (r.f ? '<p class="bx-note">Loading…</p>' : '<p class="bx-c-none">No figures published yet</p>') + '</div>' +
       '<p class="bx-c-hyp">' + esc(HYPOTHETICAL) + '</p>' + factsHtml(r.s) +
       (A.isSoon(r.s) ? '' : tvHtml(r.s) + (A.trialWords && A.trialWords(r.price) ? '<p class="bx-c-trial">' + esc(A.trialWords(r.price)) + '</p>' : '') +   // its trial, over its button
         '<div class="bx-c-buy">' + buyHtml(r) + '</div>');
@@ -410,7 +531,7 @@
     tr.classList.add('is-open');
     b.setAttribute('aria-expanded', 'true');
     b.setAttribute('aria-controls', id);
-    tr.insertAdjacentHTML('afterend', '<tr class="bx-det"><td colspan="' + COLS.length + '"><div class="bx-card" id="' + id + '">' + cardHtml(r) + '</div></td></tr>');
+    tr.insertAdjacentHTML('afterend', '<tr role="row" class="bx-det"><td role="cell" colspan="' + COLS.length + '"><div class="bx-card" id="' + id + '">' + cardHtml(r) + '</div></td></tr>');
     if (!r.f) return;
     getDoc(slug).then(function (d) {
       var card = document.getElementById(id);
@@ -482,37 +603,65 @@
 
   /* ---------- events ---------- */
   function clearFilters() {
-    st.q = ''; st.market = ''; st.grade = '';
+    st.q = ''; st.market = ''; st.grade = ''; st.status = ''; st.type = '';
     Object.keys(st.r).forEach(function (k) { st.r[k] = ''; });
     toPanel();
   }
-  $('#q').addEventListener('input', function () { st.q = this.value; changed(); });
+  var qEl = $('#q');
+  qEl.addEventListener('input', function () { st.q = this.value; hl = ''; changed(); });
+  // With a mouse and a keyboard the box says its shortcut
+  if (window.matchMedia && matchMedia('(hover:hover) and (pointer:fine) and (min-width:768px)').matches) qEl.placeholder += ' (press /)';
   $('#ld-box').hidden = !HAS_LD;
   $('#ld').addEventListener('change', function () { st.ld = this.checked; changed(); });
   $('#f-market').addEventListener('change', function () { st.market = this.value; changed(); });
   $('#f-grade').addEventListener('change', function () { st.grade = this.value; changed(); });
+  $('#f-type').addEventListener('change', function () { st.type = this.value; changed(); });
+  [$('#status'), $('#f-status')].forEach(function (box) {
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-status]');
+      if (!b) return;
+      st.status = b.dataset.status;
+      changed();
+    });
+  });
+  // The chip in the pinned search row while low drawdown mode is on: back to the switch
+  $('#ld-chip').addEventListener('click', function () {
+    $('#ld-box').scrollIntoView({ block: 'center' });
+    $('#ld').focus({ preventScroll: true });
+  });
   fromAddress();
   Object.keys(st.r).forEach(function (k) {
     $('#f-' + k).addEventListener('input', function () { st.r[k] = this.value; changed(); });
   });
   $('#f-clear').addEventListener('click', function () { clearFilters(); changed(); });
   $('#empty-clear').addEventListener('click', function () { clearFilters(); changed(); });
+  // One way to sort, for the headings and the Sort list: the column, and its direction (the column's own first
+  // direction when none is given).
+  function sortBy(k, dir) {
+    st.sort = k;
+    st.dir = dir || col(k).first;
+    changed();
+  }
   // The first click sorts a column best first, the second reverses it.
   $('#t-head').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-sort]');
     if (!b) return;
     var k = b.dataset.sort;
-    if (st.sort === k) st.dir = st.dir === 'asc' ? 'desc' : 'asc';
-    else { st.sort = k; st.dir = col(k).first; }
-    changed();
+    sortBy(k, st.sort === k ? (st.dir === 'asc' ? 'desc' : 'asc') : '');
+  });
+  sortSel.addEventListener('change', function () {
+    var p = this.value.split(':');
+    if (col(p[0])) sortBy(p[0], p[1]);
   });
   // A click anywhere on a row opens its card; a second click closes it. The name is the row's button for the keyboard.
+  // The row's Add to cart button is its own control (cart.js): a click on it adds, and leaves the card as it is.
   $('#rows').addEventListener('click', function (e) {
-    if (e.target.closest('a, .bx-det')) return;
+    if (e.target.closest('a, .crt-add, .bx-det')) return;
     var tr = e.target.closest('tr.bx-row');
     if (!tr || String(window.getSelection && window.getSelection()) !== '') return;
     if (st.open === tr.dataset.slug) closeCard(); else openCard(tr.dataset.slug);
     toAddress();
+    barSync();
   });
 
   // A strategy picked in a tier card opens bots.js's full-screen view in place, as on the AFT Trading Bots
@@ -540,7 +689,7 @@
     });
   }
   if (sheetEl && backEl && window.MutationObserver) {
-    new MutationObserver(function () { tierView(!sheetEl.hidden && fromTier(hashSlug())); })
+    new MutationObserver(function () { tierView(!sheetEl.hidden && fromTier(hashSlug())); if (sheetEl.hidden) barSync(); })
       .observe(sheetEl, { attributes: true, attributeFilter: ['hidden'] });
   }
 
@@ -559,10 +708,21 @@
     if (!passes(bySlug[slug])) { clearFilters(); if (!passes(bySlug[slug])) { st.ld = false; toPanel(); } }
     st.open = slug;
     changed();
-    var th = $('#rows tr[data-slug="' + slug + '"] .bx-c-name');
-    if (th) th.scrollIntoView({ block: 'start', inline: 'nearest' });
+    landing = slug;
+    land();
   }
   window.addEventListener('hashchange', takeHash);
+  // The rows above a linked row can still change height after the page is put on it (the web fonts arrive and names
+  // re-wrap on a phone): until the visitor scrolls, taps or presses a key, the page is put back on the row once the
+  // fonts and the page have loaded.
+  var landing = '';
+  function land() {
+    var th = landing && st.open === landing ? $('#rows tr[data-slug="' + landing + '"] .bx-c-name') : null;
+    if (th) th.scrollIntoView({ block: 'start', inline: 'nearest' });
+  }
+  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { window.addEventListener(ev, function () { landing = ''; }, { passive: true }); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(land);
+  window.addEventListener('load', land);
 
   /* ---------- the filter panel: behind one button at every width; a sheet on phones ---------- */
   var panel = $('#filters'), back = $('#f-back'), opener = $('#f-open');
@@ -585,30 +745,79 @@
   $('#f-done').addEventListener('click', closePanel);
   $('#f-x').addEventListener('click', closePanel);
   back.addEventListener('click', closePanel);
-  // Escape closes the filter panel when it is open; otherwise it closes the open card and puts focus back on its
-  // row, unless the full-screen view is open over the table (bots.js closes that view, and only that, on the same key).
+  // Escape closes the filter panel when it is open. Otherwise, from the search box it clears the search first and
+  // closes the open card second; from anywhere else it closes the open card and puts focus back on its row. Nothing
+  // here runs while the full-screen view is open over the table (bots.js closes that view, and only that, on the same key).
   var viewOpen = false;
   window.addEventListener('keydown', function (e) { if (e.key === 'Escape') viewOpen = !!sheetEl && !sheetEl.hidden; }, true);
+  function clearSearch() { st.q = ''; hl = ''; qEl.value = ''; changed(); }
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
     if (panel.classList.contains('is-open')) { closePanel(); return; }
-    if (viewOpen || !st.open) return;
+    if (viewOpen) return;
+    var inSearch = document.activeElement === qEl;
+    if (inSearch && (st.q || hl)) { e.preventDefault(); clearSearch(); return; }
+    if (!st.open) { if (st.q && !inSearch && !(e.target.closest && e.target.closest('select, header'))) clearSearch(); return; }
     var b = $('#rows tr[data-slug="' + st.open + '"] .bx-r-open');
     closeCard();
     toAddress();
-    if (b) b.focus({ preventScroll: true });
+    barSync();
+    if (b && !inSearch) b.focus({ preventScroll: true });
   });
+  // "/" puts the cursor in the search box (unless a field has it, or a view is open over the page). In the box, Down
+  // and Up move a highlight through the rows in view and Enter opens the highlighted row's card.
+  function typing(el) { return !!el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable); }
+  function covered() {
+    return panel.classList.contains('is-open') || (!!sheetEl && !sheetEl.hidden) || document.documentElement.classList.contains('crt-lock');
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || typing(document.activeElement) || covered()) return;
+    e.preventDefault();
+    qEl.focus();
+    qEl.select();
+  });
+  qEl.addEventListener('keydown', function (e) {
+    var down = e.key === 'ArrowDown', up = e.key === 'ArrowUp';
+    if (e.key === 'Enter') {
+      var at = mark();
+      if (!at) return;
+      e.preventDefault();
+      if (st.open !== hl) { openCard(hl); toAddress(); barSync(); }
+      hl = '';
+      mark();
+      $('.bx-r-open', at).focus({ preventScroll: true });
+      $('.bx-c-name', at).scrollIntoView({ block: 'start', inline: 'nearest' });
+      return;
+    }
+    if (!down && !up) return;
+    var rows = $$('#rows tr.bx-row'), i = -1;
+    if (!rows.length) return;
+    e.preventDefault();
+    rows.forEach(function (tr, n) { if (tr.dataset.slug === hl) i = n; });
+    i = down ? Math.min(rows.length - 1, i + 1) : Math.max(0, i < 0 ? 0 : i - 1);
+    hl = rows[i].dataset.slug;
+    $('.bx-c-name', mark()).scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  });
+  qEl.addEventListener('blur', function () { if (hl) { hl = ''; mark(); } });
   if (phone.addEventListener) phone.addEventListener('change', closePanel);
 
-  /* ---------- the pinned bar belongs to the tier cards: it shows only while they are on screen ---------- */
-  var plansEl = $('#plans');
+  /* ---------- the pinned bar: on while the tier cards are on screen, while a card is open, and while the cart holds something ---------- */
+  // With a card open the bar names that strategy and offers its Add to cart; after an add it shows the cart. cart.js
+  // draws the bar (window.AFT_CART.bar) and says how many items the cart holds each time it redraws (the aft:cart
+  // event); it loads after this script, so the first of those events is also where the bar learns the open card.
+  // bots.js passes no strategy on this page, so the open card is passed again here after each of its redraws.
+  var plansEl = $('#plans'), plansSeen = !(plansEl && window.IntersectionObserver), cartN = 0;
+  function barSync() {
+    if (window.AFT_CART && !(sheetEl && !sheetEl.hidden)) window.AFT_CART.bar(st.open || null);
+    document.body.classList.toggle('bx-bar-on', plansSeen || !!st.open || cartN > 0);
+  }
   if (plansEl && window.IntersectionObserver) {
     new IntersectionObserver(function (seen) {
-      document.body.classList.toggle('bx-bar-on', seen[seen.length - 1].isIntersecting);
+      plansSeen = seen[seen.length - 1].isIntersecting;
+      barSync();
     }).observe(plansEl);
-  } else {
-    document.body.classList.add('bx-bar-on');
   }
+  document.addEventListener('aft:cart', function (e) { cartN = (e.detail && e.detail.n) || 0; barSync(); });
 
   /* ---------- start ---------- */
   setMode();

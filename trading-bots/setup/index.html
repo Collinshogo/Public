@@ -26,12 +26,12 @@
 <meta name="twitter:description" content="Eight steps, in writing and on video: a CrossTrade account, your Tradovate connection, the strategy on your TradingView chart and the one alert that sends its orders.">
 <meta name="twitter:image" content="https://allfluencetrading.com/trading-bots/setup/media/aft-bot-setup-poster.jpg">
 <meta name="twitter:image:alt" content="Set up your AFT trading bot: the eight-step guide">
-<script src="/config.js"></script>
-<script src="/tracking.js" defer></script>
-<link rel="stylesheet" href="/trading-bots/nav.css">
-<script src="/trading-bots/nav.js" defer></script>
-<link rel="stylesheet" href="/trading-bots/cart.css">
-<script src="/trading-bots/cart.js" defer></script>
+<script src="/config.js?v=64"></script>
+<script src="/tracking.js?v=64" defer></script>
+<link rel="stylesheet" href="/trading-bots/nav.css?v=64">
+<script src="/trading-bots/nav.js?v=64" defer></script>
+<link rel="stylesheet" href="/trading-bots/cart.css?v=64">
+<script src="/trading-bots/cart.js?v=64" defer></script>
 <meta name="description" content="Setup guide for an AFT trading bot in eight steps: get a CrossTrade account, connect Tradovate, copy your webhook URL and secret key, add the strategy in TradingView, fill in its settings, create the alert and check the connection.">
 <style>
   :root{
@@ -44,7 +44,7 @@
     --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
+  @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
   html,body{margin:0;padding:0}
   body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;font-size:17px;-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
   .wrap{max-width:760px;margin:0 auto;padding:28px 20px 56px}
@@ -55,7 +55,7 @@
   .brand{display:block;width:max-content;margin-bottom:20px}
   .brand img{height:34px;width:auto;display:block}
   .badge{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--green);border:1px solid var(--green);background:var(--green-tint);border-radius:999px;padding:4px 12px;margin:0 0 12px}
-  h1{font-family:var(--display);font-size:clamp(30px,6vw,52px);line-height:1.05;margin:0 0 10px;color:var(--bright);font-weight:700;letter-spacing:-.03em}
+  h1{font-family:var(--display);font-size:clamp(30px,6vw,54px);line-height:1.05;margin:0 0 10px;color:var(--bright);font-weight:700;letter-spacing:-.03em}
   .tagline{color:var(--dim);margin:0 0 14px;font-size:17px}
   .fine.chk{margin:-6px 0 14px}
   .kicker{font-size:15px;color:var(--green);margin:56px 0 6px;font-weight:600}
@@ -228,10 +228,6 @@
   .btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 22px;border-radius:8px;font-weight:600;font-size:16px;text-decoration:none}
   .btn-primary{background:var(--bright);color:#0e0f16;border:1px solid var(--bright)}
   .btn-ghost{background:transparent;color:var(--bright);border:1px solid var(--line2)}
-  footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line)}
-  footer .line{font-size:14px;color:var(--dim);margin:0 0 8px;font-weight:500}
-  footer p{font-size:13px;color:var(--faint);margin:0 0 10px}
-  footer p a{display:inline-block;padding:12px 4px}
   @media (max-width:640px){
     .wrap{padding:22px 16px 40px}
     .choose,.vgrid,.chapters{grid-template-columns:1fr}
@@ -267,9 +263,10 @@
     .su-pre.pre-shut>#before>.callout{order:5;margin:16px 0 0}
   }
 </style>
-<link rel="stylesheet" href="/trading-bots/setup/guide-tools.css?v=20261222a">
+<link rel="stylesheet" href="/trading-bots/setup/guide-tools.css?v=64">
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="tbn">
   <div class="tbn-in">
     <a class="tbn-brand" href="/" aria-label="All Fluence Trading home"><img src="/assets/aft-logo-nav.png" width="468" height="102" alt="AFT, All Fluence Trading"></a>
@@ -278,15 +275,15 @@
       <a href="/trading-bots/#plans">Plans</a>
       <a href="/trading-bots/strategies/">Strategy Library</a>
       <a class="tbn-lb" href="/trading-bots/leaderboard/">Leaderboard</a>
-      <a href="/trading-bots/#method">How results are shown</a>
       <a href="/trading-bots/#how">How it works</a>
+      <a href="/trading-bots/#method">How results are shown</a>
       <a href="/trading-bots/setup/" aria-current="page">Setup</a>
       <a href="/trading-bots/calculator/">Calculator</a>
       <a data-dest="discordInvite" data-ev="lead" data-name="nav-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a>
     </nav>
   </div>
 </header>
-<div class="wrap">
+<main class="wrap" id="main">
   <nav class="su-sec" aria-label="Setup guides"><a href="/trading-bots/setup/" aria-current="page">Bot setup</a><a href="/trading-bots/setup/copy-trading/">Copy trading</a></nav>
   <div class="su-pre" id="su-pre">
   <p class="badge">Setup guide</p>
@@ -312,7 +309,7 @@
       <li><b>Guides</b><span><a href="/trading-bots/setup/">Bot setup</a><a href="/trading-bots/setup/copy-trading/">Copy trading</a></span></li>
       <li><b>Videos</b><span><a href="/trading-bots/setup/#watch">The bot setup video (6:52)</a><a href="/trading-bots/setup/copy-trading/#watch">The trade copier video (2:42)</a><a href="/trading-bots/setup/copy-trading/#watch-monitor">The account monitor video (2:19)</a></span></li>
       <li><b>Updates</b><span><a href="#new-version">December 22, 2026: replace your alerts</a></span></li>
-      <li><b>Stop</b><span><a href="#stop">Stopping the bot</a><a href="#cancel">Cancelling your plan or a strategy</a></span></li>
+      <li><b>Stop</b><span><a href="#stop">Stopping the bot</a><a href="#cancel">Canceling your plan or a strategy</a></span></li>
     </ul>
   </nav>
 
@@ -639,7 +636,7 @@
     <li>In the second box, directly under <span class="ui">Condition</span>, choose <span class="ui">alert() function calls only</span>.<small>Not the two choices that mention "Order fills". If this choice is not offered, the Condition box above it is not set to your strategy yet.</small></li>
     <li>Set <span class="ui">Interval</span> to <span class="ui">1m</span>.<small>The alert then runs on the 1-minute timeframe whichever timeframe your chart is showing.</small></li>
     <li>Click <span class="ui">Expiration</span> and choose <span class="ui">Open-ended</span>, which means no end date. If it is not offered, the alert will stop on the date shown: read the note under this line.<small>Open-ended not offered? TradingView's plans page lists alerts with no end date from the Premium plan up, and two months at most on Essential and Plus. Pick the furthest date you are offered. Put a reminder in your calendar a few days before it: on that day, after 16:09 New York time, delete the alert and create it again with these same steps.</small>
-      <details class="rem gt" id="rx" hidden data-title="AFT bot: re-create the TradingView alert before it expires" data-text="After 16:09 New York time, delete the alert and create it again following step 6 of the setup guide of the setup guide.">
+      <details class="rem gt" id="rx" hidden data-title="AFT bot: re-create the TradingView alert before it expires" data-text="After 16:09 New York time, delete the alert and create it again following step 6 of the setup guide.">
         <summary>Alert has an end date? Add a calendar reminder</summary>
         <div>
           <label for="rx-d">When does your alert expire?</label>
@@ -694,7 +691,7 @@
   <ul class="do">
     <li>In CrossTrade, open <span class="ui">Alert History</span> with the button below.</li>
     <li>Wait for rows to appear for your account. Give it up to ten minutes of open market. Every message the bot sends shows up here.<small>Market closed right now? Nothing arrives until it opens. That is not a fault: come back and look after the open.</small></li>
-    <li>Read the colour of each row:
+    <li>Read the color of each row:
       <div class="panel" aria-label="Alert History statuses">
         <div class="row"><div class="name">Accepted (green)</div><div class="what">The message went through to Tradovate. This is what a working bot looks like.</div></div>
         <div class="row"><div class="name">Blocked (orange)</div><div class="what">Normal when the row reads "No open position": the bot sent a close while the account was already flat.</div></div>
@@ -753,13 +750,13 @@
     </div>
   </details>
   <details id="cancel">
-    <summary>Cancelling your plan or a strategy</summary>
+    <summary>Canceling your plan or a strategy</summary>
     <div>
       <ol>
         <li>Wait until the bot holds no trade. Between 16:09 and 18:00 New York time is simplest.</li>
         <li>Delete the strategy's alert in TradingView's alerts list. Do this before your access ends, not after.</li>
         <li>In Tradovate, check that no position and no working orders are left in that contract.</li>
-        <li>Cancel in your Whop account. Cancelling stops the next charge, and you keep access until the end of the month you paid for. Inside the <span data-trial-days>14</span>-day trial, cancelling means you are never charged.</li>
+        <li>Cancel in your Whop account. Canceling stops the next charge, and you keep access until the end of the month you paid for. Inside the <span data-trial-days>14</span>-day trial, canceling means you are never charged.</li>
         <li>CrossTrade, your TradingView plan and the real-time futures data are billed by those companies. Cancel them there if you no longer need them.</li>
         <li>If you ran a copier or a monitor, switch them off in CrossTrade.</li>
       </ol>
@@ -956,14 +953,46 @@ My TradingView username:</pre>
   </section>
 
   <p class="cta"><a class="btn btn-primary" href="#step-1">Back to step 1</a><a class="btn btn-ghost" href="/trading-bots/setup/copy-trading/" data-ev="content" data-name="setup-copy-trading">Copy trading</a><a class="btn btn-ghost" href="/trading-bots/" data-ev="content" data-name="setup-bots">AFT Trading Bots</a></p>
-
-  <footer>
-    <p class="line">All Fluence Trading · AFT Trading Bots · Setup guide</p>
-    <p><a href="/">Front page</a> · <a href="/trading-bots/">Trading Bots</a> · <a href="/challenge/">AFT Challenge</a> · <a data-dest="discordInvite" data-name="setup-footer-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a> · <a href="/legal/">Disclaimer</a> · <a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a></p>
-    <p>Screen names were checked against TradingView's and CrossTrade's own help pages and live screens in November 2026. Those services change their screens; where a label differs, follow the linked help page. TradingView, CrossTrade and Tradovate are trademarks of their owners. The companies named here do not sponsor or endorse All Fluence Trading.</p>
-    <p>For education only. Trading futures involves substantial risk of loss and is not suitable for every investor. You can lose more than your initial investment. Automated strategies can lose money, and an order routed to a broker can fail, be delayed or fill at a different price. If you connect a strategy to an account, that choice and the size you trade are yours, and you are responsible for every order it sends. Strategy Tester results are hypothetical, have inherent limitations and do not represent actual trading. All Fluence Trading provides educational software and training only and is not a registered investment adviser, broker-dealer or commodity trading advisor. Nothing here is financial advice.</p>
-  </footer>
-</div>
+</main>
+<footer class="sf">
+  <div class="sf-in">
+    <nav class="sf-cols" aria-label="Site">
+      <div>
+        <h2 class="sf-h">Trading Bots</h2>
+        <ul>
+          <li><a href="/trading-bots/#plans">Plans</a></li>
+          <li><a href="/trading-bots/strategies/">Strategy Library</a></li>
+          <li><a href="/trading-bots/leaderboard/">Leaderboard</a></li>
+          <li><a href="/trading-bots/calculator/">Risk calculator</a></li>
+          <li><a href="/trading-bots/setup/">Setup guide</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="sf-h">All Fluence Trading</h2>
+        <ul>
+          <li><a href="/trading-bots/#about">Who runs this</a></li>
+          <li><a href="/master-trader/">Course and indicators</a></li>
+          <li><a href="/challenge/">The AFT Challenge</a></li>
+          <li><a data-dest="discordInvite" data-ev="lead" data-name="setup-footer-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a></li>
+          <li><a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="sf-h">Legal</h2>
+        <ul>
+          <li><a href="/legal/#risk">Risk disclosure</a></li>
+          <li><a href="/legal/#terms">Terms</a></li>
+          <li><a href="/legal/#bots-terms">Bots terms, refunds and canceling</a></li>
+          <li><a href="/legal/#privacy">Privacy</a></li>
+        </ul>
+      </div>
+    </nav>
+    <p class="sf-risk">Screen names were checked against TradingView's and CrossTrade's own help pages and live screens in November 2026. Those services change their screens; where a label differs, follow the linked help page. TradingView, CrossTrade and Tradovate are trademarks of their owners. The companies named here do not sponsor or endorse All Fluence Trading.</p>
+    <p class="sf-risk">For education only. Trading futures involves substantial risk of loss and is not suitable for every investor. You can lose more than your initial investment. Automated strategies can lose money, and an order routed to a broker can fail, be delayed or fill at a different price. If you connect a strategy to an account, that choice and the size you trade are yours, and you are responsible for every order it sends. Strategy Tester results are hypothetical, have inherent limitations and do not represent actual trading. All Fluence Trading provides educational software and training only and is not a registered investment adviser, broker-dealer or commodity trading advisor. Nothing here is financial advice.</p>
+    <p class="sf-copy">© <span id="y">2026</span> All Fluence Trading</p>
+  </div>
+</footer>
+<script>document.getElementById('y').textContent=new Date().getFullYear();</script>
 <script>
 /* Section buttons and 'Watch this part' links: jump a video to a time and play. Works for every .player on the page. */
 (function(){
@@ -1135,6 +1164,6 @@ My TradingView username:</pre>
   }
 })();
 </script>
-<script src="/trading-bots/setup/guide-tools.js?v=20261222a" defer></script>
+<script src="/trading-bots/setup/guide-tools.js?v=64" defer></script>
 </body>
 </html>

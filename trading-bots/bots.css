@@ -111,6 +111,10 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
   .bx-wm[data-lvl="polished"]>.bx-sh{opacity:.45;-webkit-mask-size:2em 100%;mask-size:2em 100%;animation-duration:6.8s}
   .bx-wm[data-lvl="polished"]>.bx-sh::before{animation-duration:6.8s}
 }
+/* 2026-12-22: a name's sheen rests while the name is off screen (bots.js, leaderboard.js and calc.js set .is-still
+   from an IntersectionObserver; a name starts still). Hundreds of masked animations running at once cost the page its
+   smooth scroll; only the names in view run. */
+.bx-wm.is-still>.bx-sh,.bx-wm.is-still>.bx-sh::before{animation-play-state:paused}
 @keyframes bx-sheen{from{transform:translateX(-50%)}to{transform:translateX(50%)}}
 @keyframes bx-sheen-hold{from{transform:translateX(50%)}to{transform:translateX(-50%)}}
 /* reduced motion: the sheen stops and rests as one still highlight on the polished letters */
@@ -186,7 +190,8 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bx-hero{padding:48px 0 52px;border-bottom:1px solid var(--line);
   background:radial-gradient(120% 95% at 88% -12%,rgba(105,11,18,.62),rgba(70,9,16,.22) 42%,transparent 66%),var(--bg)}
 .bx-kicker{margin:0 0 14px;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--red-soft)}
-.bx-kicker a{color:inherit;padding:7px 0}
+.bx-kicker a{color:inherit;padding:7px 0;text-decoration:none}
+.bx-kicker a:hover,.bx-kicker a:focus-visible{text-decoration:underline}
 .bx-hero h1{max-width:900px;margin-bottom:18px}
 .bx-lead{font-size:19px;color:var(--text);max-width:680px;margin:0 0 26px}
 .bx-cta{display:flex;flex-direction:column;gap:12px;margin:0 0 30px}
@@ -465,26 +470,11 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bots .bx-fit a:hover{text-decoration-color:var(--bright)}
 @media(min-width:760px){.bx-fit{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
 .bx-fine{margin:18px 0 0;color:var(--faint);font-size:14px;max-width:760px}
-/* what a tier saves against its strategies bought one by one (only when every price is set), under the tier's line */
-.bx-save{order:3;flex:0 0 100%;margin:0;color:var(--green);font-size:14.5px;font-weight:600;line-height:1.35}
-/* A monthly plan's free trial with its price (bots.js), under the price and under the savings line where a card has one */
+/* A monthly plan's free trial with its price (bots.js), under the price */
 .bx-trial{order:3;flex:0 0 100%;margin:-6px 0 0;color:var(--bright);font-size:14.5px;font-weight:600;line-height:1.35}
-/* The line under each monthly tier's name is hidden (it stays in the page as data for the publish check);
-   the one-by-one total stands just over the price, read before it, with a red slash through it, so the name and the
-   price keep their one line at every width */
+/* The line under each monthly tier's name is hidden (it stays in the page as data for the publish check) */
 .bx-plan[data-kind="monthly"] .bx-plan-for{display:none}
 .bx-plan>.bx-price{position:relative}
-.bx-was{position:absolute;left:0;top:0;margin:0;color:var(--dim);font-family:var(--display);font-size:17px;font-weight:600;line-height:1.2;
-  letter-spacing:-.02em;text-decoration:none;font-variant-numeric:tabular-nums}
-.bx-was::after{content:"";position:absolute;left:-3px;right:-3px;top:50%;border-top:2px solid #ff4d55;transform:rotate(-16deg);pointer-events:none}
-@media(forced-colors:active){.bx-was{text-decoration:line-through}.bx-was::after{display:none}}
-/* where the tier pill shares the name's line, the first line makes room over the price for the struck total, on every
-   card of the grid alike so the cards' first lines stay level; where the pill has its own line the total sits beside it.
-   The total stands in that room, inside the card (it stood above the price's box, over the card's edge). */
-@container bxplan (max-width:469.98px){.bx-plan-grid:has(.bx-was) .bx-plan>.bx-price{padding-top:22px}}
-/* a card wide enough for all of it on one line has the struck total right before the price */
-@container bxplan (min-width:470px){.bx-was{position:relative;left:auto;top:auto;margin:0 4px 0 0}}
-@media(max-width:379.98px),(min-width:1800px){.bx-plan-grid .bx-was{font-size:15px}}
 /* Lifetime's arithmetic against the top tier, under its price */
 .bx-life-sum{margin:-4px 0 0;color:var(--text);font-size:14px;line-height:1.4}
 @media(max-width:999.98px){.bx-life .bx-life-sum{order:3;flex:0 0 100%;margin-top:-2px}}
@@ -555,6 +545,11 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bx-sheet-k .bx-tier,.bx-bar .bx-tier,.bx-part .bx-tier,.bx-r-sub .bx-tier{display:inline-block;font-family:var(--sans);font-weight:600;font-size:11.5px;letter-spacing:0;line-height:1.4;padding:0 8px;vertical-align:1px;white-space:nowrap;text-transform:none}
 .bx-r-sub .bx-tier{font-size:11px;line-height:1.25;padding:0 7px;vertical-align:0}
 .bx-strat-top .bx-tier{margin-left:auto;font-family:var(--sans);font-weight:600;font-size:12px;letter-spacing:0;line-height:1.5;padding:2px 10px;white-space:nowrap}
+/* 2026-12-22: a combined script's chip, "Combines 6 strategies" (bots.js combChip): on a strategy card it has a line
+   of its own under the title line; the Library shows it under the name in its table and over the open card. */
+.bx-cmb{display:inline-block;padding:1px 7px;border:1px solid var(--line2);border-radius:5px;background:none;color:var(--text);
+  font-family:var(--sans);font-size:11.5px;font-weight:600;line-height:1.5;letter-spacing:0;text-transform:none;white-space:nowrap}
+.bx-strat-kind{margin:6px 0 0;line-height:1}
 /* One name size on the whole grid: 16px, or less where the widest name does not fit beside the code and badge
    (--nm-r, their room; --nm-k, the widest name's width per pixel of font; both set by bots.js, fitNames) */
 .bx-strat h3{flex:0 1 auto;min-width:0;margin:0;font-size:16px;line-height:28px;white-space:nowrap}
@@ -627,9 +622,6 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bots .bx-lim-l{margin:10px 0 0;font-size:15px}
 .bots .bx-lim-l a{display:inline-block;padding:7px 0;color:var(--bright);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--red-soft)}
 
-.bx-foot{padding-bottom:44px}
-.bx-foot-line{color:var(--bright);font-weight:600;margin-bottom:10px}
-.bx-foot p{max-width:980px}
 
 /* The full hypothetical-performance statement (.bx-hypo-full; #hypo on each page): one block beside the figures on the
    plans page, the Strategy Library, the Leaderboard and the calculator, and in every open record after its first
@@ -647,6 +639,9 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bx-bar-sel{flex:1;min-width:0}
 .bx-bar-plan{margin:0;font-weight:600;color:var(--bright);font-size:16px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bx-bar-detail{margin:3px 0 0;color:var(--dim);font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 2026-12-22: on a phone the second line may take two lines: an open strategy's line carries its name, its trial and
+   its price (cart.js), and the price must not be cut off beside the button */
+@media(max-width:559.98px){.bx-bar-detail{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}}
 .bx-bar-price{display:none;margin:0;font-family:var(--display);font-weight:700;font-size:26px;color:var(--bright);letter-spacing:-.02em;white-space:nowrap}
 .bx-bar-price small{font-family:var(--sans);font-weight:400;font-size:14px;color:var(--dim);letter-spacing:0;margin-left:6px}
 .bx-bar-acts{flex:none;display:flex;gap:10px;min-width:0}
@@ -1043,3 +1038,12 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 @media(min-width:900px){
   .bx-top:not([hidden])+.bx-hero .bx-hero-in{--bx-off:459px;--bx-min:361px}
 }
+/* Phones: tap targets at least 44 px high, small labels at least 12 px */
+@media(max-width:559.98px){
+  .bots .bx-strats .bx-slink{min-height:44px}
+  .bots .bx-top-all{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+  .bx-month{min-height:44px}
+  .bx-tr-mk,.bx-kpi dt,.bx-strat-k,.bx-cmb,.bx-mk,.bx-tb-k{font-size:12px}
+}
+/* the top boards' figures line keeps one line: 12 px where it fits (from 380 px), 11 px on narrower phones */
+@media(min-width:380px) and (max-width:559.98px){.bx-tr-s{font-size:12px}}

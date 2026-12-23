@@ -116,3 +116,10 @@ html.crt-lock{overflow:hidden}   /* the page under the panel stays put; the top 
 /* The button's room, kept by strategies.js until the button replaces it (the same height and margin) */
 .crt-slot{display:block;height:34px;margin-top:6px}
 .crt-add-open{width:100%;min-height:44px;padding:8px 12px;font-size:15px}
+
+/* phones: the cart's Remove link and the small Add button are 44 px to tap (the button's kept room grows with it) */
+@media(max-width:559.98px){
+  .crt-rm{min-height:44px;padding:10px 0 10px 12px}
+  .crt-add-sm{min-height:44px}
+  .crt-slot{height:44px}
+}

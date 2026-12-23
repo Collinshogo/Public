@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AFT Strategy Library | All Fluence Trading</title>
 <link rel="canonical" href="https://allfluencetrading.com/trading-bots/strategies/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://allfluencetrading.com/"},{"@type":"ListItem","position":2,"name":"AFT Trading Bots","item":"https://allfluencetrading.com/trading-bots/"},{"@type":"ListItem","position":3,"name":"Strategy Library","item":"https://allfluencetrading.com/trading-bots/strategies/"}]}</script>
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#0e0f16">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -12,9 +13,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/style.css">
-<link rel="stylesheet" href="../bots.css?v=63">
-<link rel="stylesheet" href="strategies.css?v=63">
+<link rel="stylesheet" href="/style.css?v=64">
+<link rel="stylesheet" href="../bots.css?v=64">
+<link rel="stylesheet" href="strategies.css?v=64">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="All Fluence Trading">
 <meta property="og:title" content="All Fluence Trading — AFT Strategy Library">
@@ -29,15 +30,16 @@
 <meta name="twitter:description" content="Search and filter the AFT Trading Bots strategies: the ones published on TradingView, each also sold on its own, and the ones coming soon.">
 <meta name="twitter:image" content="https://allfluencetrading.com/assets/og-top5-2026-11-bfd75efd.png">
 <meta name="twitter:image:alt" content="Top 5 AFT Trading Bots strategies for November 2026 by return on drawdown: Polaris 2,174%, Continuum 2,167%, Moontide 2,131%, Night Watch 1,885%, Hemlock 1,779%. Hypothetical backtests.">
-<script src="/config.js"></script>
-<script src="/tracking.js" defer></script>
-<link rel="stylesheet" href="/trading-bots/nav.css">
-<script src="/trading-bots/nav.js" defer></script>
-<link rel="stylesheet" href="/trading-bots/cart.css">
-<script src="/trading-bots/cart.js" defer></script>
+<script src="/config.js?v=64"></script>
+<script src="/tracking.js?v=64" defer></script>
+<link rel="stylesheet" href="/trading-bots/nav.css?v=64">
+<script src="/trading-bots/nav.js?v=64" defer></script>
+<link rel="stylesheet" href="/trading-bots/cart.css?v=64">
+<script src="/trading-bots/cart.js?v=64" defer></script>
 <meta name="description" content="Search and filter the AFT Trading Bots strategies: the ones published on TradingView, each also sold on its own, and the ones coming soon.">
 </head>
 <body class="bots" data-page="strategies" data-data-base="../data/">
+<a class="skip" href="#main">Skip to content</a>
 
 <header class="tbn">
   <div class="tbn-in">
@@ -47,8 +49,8 @@
       <a href="/trading-bots/#plans">Plans</a>
       <a href="/trading-bots/strategies/" aria-current="page">Strategy Library</a>
       <a class="tbn-lb" href="/trading-bots/leaderboard/">Leaderboard</a>
-      <a href="/trading-bots/#method">How results are shown</a>
       <a href="/trading-bots/#how">How it works</a>
+      <a href="/trading-bots/#method">How results are shown</a>
       <a href="/trading-bots/setup/">Setup</a>
       <a href="/trading-bots/calculator/">Calculator</a>
       <a data-dest="discordInvite" data-ev="lead" data-name="nav-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a>
@@ -56,29 +58,40 @@
   </div>
 </header>
 
-<main>
+<main id="main">
 
 <section class="bx-s-head">
   <div class="wrap">
     <p class="bx-kicker"><a href="../">AFT Trading Bots</a></p>
     <h1>Strategy Library</h1>
-    <p class="bx-s-lead">Search and filter every strategy, released and coming soon. Buy a released one on its own, or take a plan that bundles them.</p>
+    <!-- under 560 px the lead is its one-line form (strategies.css shows one of the two) -->
+    <p class="bx-s-lead"><span class="bx-w-wide">Search and filter every strategy, released and coming soon. Buy a released one on its own, or take a plan that bundles them.</span><span class="bx-w-narrow">Every strategy, released and coming soon.</span></p>
     <p class="bx-s-note">Every figure here is a hypothetical backtest from TradingView's Strategy Tester. A backtest does not represent actual trading.</p>
   </div>
 </section>
 
 <section id="list" class="bx-list">
   <div class="wrap">
+    <!-- The tools. The first row (the search and Filter) stays pinned under the top bar on a phone. Then the choice
+         between every strategy, the released ones and the coming-soon ones (strategies.js fills it, with the counts),
+         the count, and under 1180 px a Sort list, which sorts as the table's headings do. -->
     <div class="bx-tools">
-      <label class="bx-search"><span class="bx-vh">Search by name or instrument</span><input type="search" id="q" placeholder="Name or instrument" autocomplete="off" enterkeyhint="search"></label>
-      <button class="btn btn-ghost bx-f-btn" type="button" id="f-open" aria-expanded="false" aria-controls="filters">Filter<span class="bx-f-n" id="f-n" hidden></span></button>
-      <p class="bx-count" id="count" aria-live="polite"></p>
+      <div class="bx-tools-top">
+        <label class="bx-search"><span class="bx-vh">Search by name, market or plan</span><input type="search" id="q" placeholder="Name, market or plan" autocomplete="off" enterkeyhint="search"></label>
+        <button class="btn btn-ghost bx-f-btn" type="button" id="f-open" aria-expanded="false" aria-controls="filters">Filter<span class="bx-f-n" id="f-n" hidden></span></button>
+        <button class="bx-ld-chip" type="button" id="ld-chip" aria-label="Low drawdown mode is on. Go to its switch" hidden><span>Low drawdown</span> <span>mode</span></button>
+      </div>
+      <div class="bx-seg" id="status" role="group" aria-label="Show"></div>
+      <div class="bx-tools-end">
+        <p class="bx-count" id="count" aria-live="polite"></p>
+        <label class="bx-sort"><span>Sort</span><select id="sort"></select></label>
+      </div>
     </div>
 
     <!-- 2026-12-22: the low drawdown mode switch.
          strategies.js shows this block when data/lowdd.js holds records, and swaps every figure for the low drawdown record -->
     <div class="bx-ld" id="ld-box" hidden>
-      <p class="bx-ld-pitch"><strong>Trading a prop firm account?</strong> Check out low drawdown mode: each strategy's backtest with its setting “Run in low drawdown mode” on.</p>
+      <p class="bx-ld-pitch"><strong>Trading a prop firm account?</strong> <span class="bx-w-wide">See low drawdown mode: each strategy's backtest with its setting “Run in low drawdown mode” on.</span><span class="bx-w-narrow">See each strategy's low drawdown record.</span></p>
       <label class="bx-ld-sw"><input type="checkbox" id="ld" role="switch"><span class="bx-ld-track" aria-hidden="true"></span><span class="bx-ld-t">Low drawdown mode</span></label>
     </div>
 
@@ -91,14 +104,16 @@
       <div class="bx-f-body" id="f-body"></div>
       <div class="bx-f-foot">
         <button class="btn btn-ghost bx-f-clear" type="button" id="f-clear">Clear all</button>
-        <button class="btn btn-primary bx-f-done" type="button" id="f-done">Done</button>
+        <button class="btn bx-btn-red bx-f-done" type="button" id="f-done">Done</button>
       </div>
     </div>
 
-    <p class="bx-swipe" id="swipe">Scroll the table sideways to see every column.</p>
-    <!-- strategies.js writes the test dates and the last run date from the catalog's figures into the spans -->
-    <p class="bx-asof" id="as-of">Hypothetical backtests<span id="as-of-win"></span>. Each strategy's own dates are on its card.<span id="as-of-upd"></span></p>
-    <div class="bx-tw" id="table-frame" role="region" aria-label="The strategies. The table scrolls sideways." tabindex="0">
+    <!-- shown by strategies.js only while the table is wider than its frame; never on a phone, where the rows are stacked -->
+    <p class="bx-swipe" id="swipe" hidden>Scroll the table sideways to see every column.</p>
+    <!-- strategies.js writes the test dates and the last run date from the catalog's figures into the spans. Under
+         560 px only the first sentence stands here; the rest is the first note under the table (#as-of-more). -->
+    <p class="bx-asof" id="as-of">Hypothetical backtests<span id="as-of-win"></span>.<span class="bx-asof-rest"><span data-asof="end"></span> Each strategy's own dates are on its card.<span id="as-of-upd" data-asof="upd"></span></span></p>
+    <div class="bx-tw" id="table-frame" role="region" aria-label="The strategies" tabindex="0">
       <table class="bx-table">
         <caption class="bx-vh">The published strategies and the ones coming soon. Choose a heading to sort; choose a strategy to open its card.</caption>
         <thead id="t-head"></thead>
@@ -108,6 +123,7 @@
     <!-- the full hypothetical-performance statement, beside the figures (the same block on every bots page) -->
     <p class="bx-hypo-full" id="hypo">Hypothetical performance. These results are based on simulated or hypothetical performance results that have certain inherent limitations. Unlike the results shown in an actual performance record, these results do not represent actual trading. Also, because these trades have not actually been executed, these results may have under- or over-compensated for the impact, if any, of certain market factors, such as lack of liquidity. Simulated or hypothetical trading programs in general are also subject to the fact that they are designed with the benefit of hindsight. No representation is being made that any account will or is likely to achieve profits or losses similar to these being shown.</p>
     <div class="bx-t-notes" id="table-notes">
+      <p class="bx-asof-more" id="as-of-more"><span data-asof="end"></span> Each strategy's own dates are on its card.<span data-asof="upd"></span></p>
       <p id="rodd-note">Return on drawdown is the test's net profit divided by its max drawdown, shown as a percent: 10,000% means the profit was 100 times the max drawdown. It is not a return on an account balance and not a forecast. For a week or a month, on the top boards and the Leaderboard, it is that period's profit over the same drawdown.</p>
       <p id="hyp-note">Every figure in this table is a hypothetical backtest. A backtest does not represent actual trading. Each strategy's test dates and starting balance are on its card. Monthly profit is the net profit divided by the calendar months in the test, with the current month counted as a whole month.</p>
       <p id="freq-note"></p>
@@ -116,7 +132,7 @@
       <p><a href="../#limits">What a backtest cannot tell you</a></p>
     </div>
     <div class="bx-empty" id="empty" hidden>
-      <p>No strategy matches these filters.</p>
+      <p id="empty-msg">No strategy matches these filters.</p>
       <button class="btn btn-ghost" type="button" id="empty-clear">Clear all</button>
     </div>
     <noscript><p class="bx-sub">Turn on JavaScript to list the strategies and open each one's record.</p></noscript>
@@ -133,19 +149,50 @@
     <!-- the plans' own Whop checkouts, the same links as bots-config.js, for a browser without JavaScript;
          data-kind="purchase" keeps them out of the trial events (tracking.js) -->
     <noscript><p class="bx-fine">Without JavaScript the cart does not open. Check out one plan on Whop: <a href="https://whop.com/checkout/plan_YE62Ksh1O6DTV" data-ev="checkout" data-kind="purchase" data-name="bots-noscript-supreme">Supreme</a> · <a href="https://whop.com/checkout/plan_5R6oGBr425hQF" data-ev="checkout" data-kind="purchase" data-name="bots-noscript-ultimate">Ultimate</a> · <a href="https://whop.com/checkout/plan_XqIUXNHPBERdw" data-ev="checkout" data-kind="purchase" data-name="bots-noscript-lifetime">Lifetime</a>.</p></noscript>
-    <p class="bx-fine">What each plan gives you, and how billing and cancelling work, is on the <a href="../#plans">AFT Trading Bots page</a>.</p>
+    <p class="bx-fine">What each plan gives you, and how billing and canceling work, is on the <a href="../#plans">AFT Trading Bots page</a>.</p>
   </div>
 </section>
 
 </main>
 
-<footer class="site bx-foot">
-  <div class="wrap">
-    <p class="bx-foot-line">All Fluence Trading · AFT Trading Bots</p>
-    <p class="bx-foot-links"><a href="/">Front page</a> · <a href="../">AFT Trading Bots</a> · <a href="../#about">Who runs this</a> · <a href="/challenge/">AFT Challenge</a> · <a data-dest="discordInvite" data-ev="lead" data-name="bots-strategies-footer-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a> · <a href="/legal/">Terms and risk disclosure</a> · <a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a></p>
-    <p>For education only. Trading futures involves substantial risk of loss and is not suitable for every investor. You can lose more than your initial investment. Automated strategies can lose money, and an order routed to a broker can fail, be delayed or fill at a different price. Strategy Tester results are hypothetical, have inherent limitations and do not represent actual trading. All Fluence Trading provides educational software and training only and is not a registered investment adviser, broker-dealer or commodity trading advisor. Nothing here is financial advice.</p>
+<footer class="sf">
+  <div class="sf-in">
+    <nav class="sf-cols" aria-label="Site">
+      <div>
+        <h2 class="sf-h">Trading Bots</h2>
+        <ul>
+          <li><a href="/trading-bots/#plans">Plans</a></li>
+          <li><a href="/trading-bots/strategies/">Strategy Library</a></li>
+          <li><a href="/trading-bots/leaderboard/">Leaderboard</a></li>
+          <li><a href="/trading-bots/calculator/">Risk calculator</a></li>
+          <li><a href="/trading-bots/setup/">Setup guide</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="sf-h">All Fluence Trading</h2>
+        <ul>
+          <li><a href="/trading-bots/#about">Who runs this</a></li>
+          <li><a href="/master-trader/">Course and indicators</a></li>
+          <li><a href="/challenge/">The AFT Challenge</a></li>
+          <li><a data-dest="discordInvite" data-ev="lead" data-name="bots-strategies-footer-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a></li>
+          <li><a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="sf-h">Legal</h2>
+        <ul>
+          <li><a href="/legal/#risk">Risk disclosure</a></li>
+          <li><a href="/legal/#terms">Terms</a></li>
+          <li><a href="/legal/#bots-terms">Bots terms, refunds and canceling</a></li>
+          <li><a href="/legal/#privacy">Privacy</a></li>
+        </ul>
+      </div>
+    </nav>
+    <p class="sf-risk">For education only. Trading futures involves substantial risk of loss and is not suitable for every investor. You can lose more than your initial investment. Automated strategies can lose money, and an order routed to a broker can fail, be delayed or fill at a different price. Strategy Tester results are hypothetical, have inherent limitations and do not represent actual trading. All Fluence Trading provides educational software and training only and is not a registered investment adviser, broker-dealer or commodity trading advisor. Nothing here is financial advice.</p>
+    <p class="sf-copy">© <span id="y">2026</span> All Fluence Trading</p>
   </div>
 </footer>
+<script>document.getElementById('y').textContent=new Date().getFullYear();</script>
 
 <div class="bx-bar" id="bar" role="region" aria-label="Your selection">
   <div class="bx-bar-in">
@@ -173,10 +220,10 @@
   <div class="bx-sheet-body" id="sheet-body"></div>
 </aside>
 
-<script src="../bots-config.js"></script>
-<script src="../data/lowdd.js"></script>
-<script src="../data/catalog.js"></script>
-<script src="../bots.js?v=63"></script>
-<script src="strategies.js?v=63"></script>
+<script src="../bots-config.js?v=64"></script>
+<script src="../data/lowdd.js?v=64"></script>
+<script src="../data/catalog.js?v=64"></script>
+<script src="../bots.js?v=64"></script>
+<script src="strategies.js?v=64"></script>
 </body>
 </html>

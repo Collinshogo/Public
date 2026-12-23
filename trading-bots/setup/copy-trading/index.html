@@ -26,12 +26,12 @@
 <meta name="twitter:description" content="Copy trading for your AFT trading bot: your other Tradovate accounts copy the account your bot trades, through CrossTrade's trade copier. Optional: fixed rules on an account with a monitor.">
 <meta name="twitter:image" content="https://allfluencetrading.com/trading-bots/setup/media/aft-trade-copier-poster.jpg">
 <meta name="twitter:image:alt" content="Set up the CrossTrade trade copier for an AFT trading bot">
-<script src="/config.js"></script>
-<script src="/tracking.js" defer></script>
-<link rel="stylesheet" href="/trading-bots/nav.css">
-<script src="/trading-bots/nav.js" defer></script>
-<link rel="stylesheet" href="/trading-bots/cart.css">
-<script src="/trading-bots/cart.js" defer></script>
+<script src="/config.js?v=64"></script>
+<script src="/tracking.js?v=64" defer></script>
+<link rel="stylesheet" href="/trading-bots/nav.css?v=64">
+<script src="/trading-bots/nav.js?v=64" defer></script>
+<link rel="stylesheet" href="/trading-bots/cart.css?v=64">
+<script src="/trading-bots/cart.js?v=64" defer></script>
 <meta name="description" content="Copy trading for your AFT trading bot: your other Tradovate accounts copy the account your bot trades, through CrossTrade's trade copier, in three steps, in writing and on video. Optional: put fixed rules on an account with CrossTrade's account monitor.">
 <style>
   :root{
@@ -44,7 +44,7 @@
     --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
+  @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
   html,body{margin:0;padding:0}
   body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;font-size:17px;-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
   .wrap{max-width:760px;margin:0 auto;padding:28px 20px 56px}
@@ -55,7 +55,7 @@
   .brand{display:block;width:max-content;margin-bottom:20px}
   .brand img{height:34px;width:auto;display:block}
   .badge{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--green);border:1px solid var(--green);background:var(--green-tint);border-radius:999px;padding:4px 12px;margin:0 0 12px}
-  h1{font-family:var(--display);font-size:clamp(30px,6vw,52px);line-height:1.05;margin:0 0 10px;color:var(--bright);font-weight:700;letter-spacing:-.03em}
+  h1{font-family:var(--display);font-size:clamp(30px,6vw,54px);line-height:1.05;margin:0 0 10px;color:var(--bright);font-weight:700;letter-spacing:-.03em}
   .tagline{color:var(--dim);margin:0 0 14px;font-size:17px}
   .fine.chk{margin:-6px 0 14px}
   .kicker{font-size:15px;color:var(--green);margin:56px 0 6px;font-weight:600}
@@ -208,10 +208,6 @@
   .btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 22px;border-radius:8px;font-weight:600;font-size:16px;text-decoration:none}
   .btn-primary{background:var(--bright);color:#0e0f16;border:1px solid var(--bright)}
   .btn-ghost{background:transparent;color:var(--bright);border:1px solid var(--line2)}
-  footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line)}
-  footer .line{font-size:14px;color:var(--dim);margin:0 0 8px;font-weight:500}
-  footer p{font-size:13px;color:var(--faint);margin:0 0 10px}
-  footer p a{display:inline-block;padding:12px 4px}
   @media (max-width:640px){
     .wrap{padding:22px 16px 40px}
     .choose,.vgrid,.chapters{grid-template-columns:1fr}
@@ -219,9 +215,10 @@
     .months{grid-template-columns:repeat(6,1fr)}
   }
 </style>
-<link rel="stylesheet" href="/trading-bots/setup/guide-tools.css?v=20261222a">
+<link rel="stylesheet" href="/trading-bots/setup/guide-tools.css?v=64">
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="tbn">
   <div class="tbn-in">
     <a class="tbn-brand" href="/" aria-label="All Fluence Trading home"><img src="/assets/aft-logo-nav.png" width="468" height="102" alt="AFT, All Fluence Trading"></a>
@@ -230,15 +227,15 @@
       <a href="/trading-bots/#plans">Plans</a>
       <a href="/trading-bots/strategies/">Strategy Library</a>
       <a class="tbn-lb" href="/trading-bots/leaderboard/">Leaderboard</a>
-      <a href="/trading-bots/#method">How results are shown</a>
       <a href="/trading-bots/#how">How it works</a>
+      <a href="/trading-bots/#method">How results are shown</a>
       <a href="/trading-bots/setup/" aria-current="true">Setup</a>
       <a href="/trading-bots/calculator/">Calculator</a>
       <a data-dest="discordInvite" data-ev="lead" data-name="nav-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a>
     </nav>
   </div>
 </header>
-<div class="wrap">
+<main class="wrap" id="main">
   <nav class="su-sec" aria-label="Setup guides"><a href="/trading-bots/setup/">Bot setup</a><a href="/trading-bots/setup/copy-trading/" aria-current="page">Copy trading</a></nav>
   <p class="badge">Setup guide</p>
   <h1>Copy trading</h1>
@@ -329,7 +326,7 @@
   <div class="callout warn" id="logins">
     <p class="label">Accounts under different logins</p>
     <p>CrossTrade's help page says what it has validated: a leader and followers <strong>under the same Tradovate login and of the same kind</strong> (Demo to Demo, or Live to Live).</p>
-    <p>Copying between two different logins (two prop firm logins, or a demo login and a prop firm login), or between Live and Demo, it calls "still being validated", and it tells you to check the behaviour with demo accounts before relying on it.</p>
+    <p>Copying between two different logins (two prop firm logins, or a demo login and a prop firm login), or between Live and Demo, it calls "still being validated", and it tells you to check the behavior with demo accounts before relying on it.</p>
     <ul>
       <li><strong>All your accounts under one login:</strong> carry on with step 1.</li>
       <li><strong>Accounts under different logins:</strong> you can still set the copier up the same way. Treat the first trades as a test: keep the bot's Multiplier at 1, watch the first trade on every account, and read the copier's log after every session. If a follower does not copy correctly, switch the copier off and write to CrossTrade's support. Its address is under Troubleshooting, at the end of this page.</li>
@@ -579,14 +576,46 @@ My TradingView username:</pre>
   </section>
 
   <p class="cta"><a class="btn btn-primary" href="/trading-bots/setup/" data-ev="content" data-name="multi-setup-guide">Bot setup guide</a><a class="btn btn-ghost" href="/trading-bots/" data-ev="content" data-name="multi-bots">AFT Trading Bots</a></p>
-
-  <footer>
-    <p class="line">All Fluence Trading · AFT Trading Bots · Copy trading</p>
-    <p><a href="/">Front page</a> · <a href="/trading-bots/">Trading Bots</a> · <a href="/trading-bots/setup/">Setup guide</a> · <a href="/challenge/">AFT Challenge</a> · <a data-dest="discordInvite" data-name="multi-footer-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a> · <a href="/legal/">Disclaimer</a> · <a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a></p>
-    <p>Screen names and behaviour were checked against CrossTrade's own help pages and live CrossTrade screens in November 2026. CrossTrade changes its screens and features; where a label differs, follow the linked help page. The trade copier and the Account Manager are CrossTrade's products, run by CrossTrade, and All Fluence Trading does not operate or control them. TradingView, CrossTrade and Tradovate are trademarks of their owners. The companies named here do not sponsor or endorse All Fluence Trading.</p>
-    <p>For education only. Trading futures involves substantial risk of loss and is not suitable for every investor. You can lose more than your initial investment. Automated strategies can lose money, and an order routed or copied to a broker account can fail, be delayed or fill at a different price. A monitor does not guarantee a maximum loss. If you connect a strategy to an account or copy it to others, that choice and the size you trade are yours, and you are responsible for every order on every account. Strategy Tester results are hypothetical, have inherent limitations and do not represent actual trading. All Fluence Trading provides educational software and training only and is not a registered investment adviser, broker-dealer or commodity trading advisor. Nothing here is financial advice.</p>
-  </footer>
-</div>
+</main>
+<footer class="sf">
+  <div class="sf-in">
+    <nav class="sf-cols" aria-label="Site">
+      <div>
+        <h2 class="sf-h">Trading Bots</h2>
+        <ul>
+          <li><a href="/trading-bots/#plans">Plans</a></li>
+          <li><a href="/trading-bots/strategies/">Strategy Library</a></li>
+          <li><a href="/trading-bots/leaderboard/">Leaderboard</a></li>
+          <li><a href="/trading-bots/calculator/">Risk calculator</a></li>
+          <li><a href="/trading-bots/setup/">Setup guide</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="sf-h">All Fluence Trading</h2>
+        <ul>
+          <li><a href="/trading-bots/#about">Who runs this</a></li>
+          <li><a href="/master-trader/">Course and indicators</a></li>
+          <li><a href="/challenge/">The AFT Challenge</a></li>
+          <li><a data-dest="discordInvite" data-ev="lead" data-name="multi-footer-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a></li>
+          <li><a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="sf-h">Legal</h2>
+        <ul>
+          <li><a href="/legal/#risk">Risk disclosure</a></li>
+          <li><a href="/legal/#terms">Terms</a></li>
+          <li><a href="/legal/#bots-terms">Bots terms, refunds and canceling</a></li>
+          <li><a href="/legal/#privacy">Privacy</a></li>
+        </ul>
+      </div>
+    </nav>
+    <p class="sf-risk">Screen names and behavior were checked against CrossTrade's own help pages and live CrossTrade screens in November 2026. CrossTrade changes its screens and features; where a label differs, follow the linked help page. The trade copier and the Account Manager are CrossTrade's products, run by CrossTrade, and All Fluence Trading does not operate or control them. TradingView, CrossTrade and Tradovate are trademarks of their owners. The companies named here do not sponsor or endorse All Fluence Trading.</p>
+    <p class="sf-risk">For education only. Trading futures involves substantial risk of loss and is not suitable for every investor. You can lose more than your initial investment. Automated strategies can lose money, and an order routed or copied to a broker account can fail, be delayed or fill at a different price. A monitor does not guarantee a maximum loss. If you connect a strategy to an account or copy it to others, that choice and the size you trade are yours, and you are responsible for every order on every account. Strategy Tester results are hypothetical, have inherent limitations and do not represent actual trading. All Fluence Trading provides educational software and training only and is not a registered investment adviser, broker-dealer or commodity trading advisor. Nothing here is financial advice.</p>
+    <p class="sf-copy">© <span id="y">2026</span> All Fluence Trading</p>
+  </div>
+</footer>
+<script>document.getElementById('y').textContent=new Date().getFullYear();</script>
 <script>
 /* Section buttons and 'Watch this part' links: jump a video to a time and play. Works for every .player on the page. */
 (function(){
@@ -687,6 +716,6 @@ My TradingView username:</pre>
   }
 })();
 </script>
-<script src="/trading-bots/setup/guide-tools.js?v=20261222a" defer></script>
+<script src="/trading-bots/setup/guide-tools.js?v=64" defer></script>
 </body>
 </html>

@@ -41,9 +41,10 @@
       document.head.appendChild(s);
     });
   }
+  var V = '?v=64';   // the site's cache token (README.md, "Cache token")
   var ready = null;
   function data() {
-    if (!ready) ready = Promise.all([cfg() ? 0 : load('/trading-bots/bots-config.js'), cat() ? 0 : load('/trading-bots/data/catalog.js')]);
+    if (!ready) ready = Promise.all([cfg() ? 0 : load('/trading-bots/bots-config.js' + V), cat() ? 0 : load('/trading-bots/data/catalog.js' + V)]);
     return ready;
   }
   function link(it) {
@@ -314,10 +315,10 @@
     return MON[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
   }
   // Under the Checkout button: who takes the payment, what the buyer does after it, and what else a bot needs. Every
-  // sentence is one the pages already state (/legal/, the bots page's "What do I need", the set-up guide).
+  // sentence is one the pages already state (/legal/, the bots page's "What do I need", the setup guide).
   function after(life) {
     var c = cfg() || {}, g = c.setupGuide !== false && typeof c.setupGuideUrl === 'string' && c.setupGuideUrl.charAt(0) === '/' ? c.setupGuideUrl : '';
-    var guide = g ? '<a href="' + esc(g) + '" target="_blank" rel="noopener">eight-step set-up guide</a>' : 'eight-step set-up guide';
+    var guide = g ? '<a href="' + esc(g) + '" target="_blank" rel="noopener">eight-step setup guide</a>' : 'eight-step setup guide';
     return '<p class="crt-pay">Payment is taken by Whop. AFT does not receive your ' + (life ? 'bank' : 'card') + ' details.</p>' +
       '<div class="crt-next"><p class="crt-next-h" id="crt-next-h">After checkout</p><ol aria-labelledby="crt-next-h">' +
       '<li>' + (life ? 'When Whop confirms the transfer, enter your TradingView username in Whop to get access.' : 'Enter your TradingView username in Whop to get access.') + '</li>' +
@@ -341,6 +342,8 @@
     }
     marks();
     bar();
+    // the Strategy Library keeps the bar on screen while the cart holds something (strategies.js listens for this)
+    try { document.dispatchEvent(new CustomEvent('aft:cart', { detail: { n: n } })); } catch (e) { /* no CustomEvent: the bar keeps its own rule */ }
     if (mode === 'checkout') return;
     var h = '';
     if (note) h += '<p class="crt-note" role="status">' + esc(note) + '</p>';
@@ -599,12 +602,13 @@
       price.hidden = false;
       price.innerHTML = esc(money(total())) + '<small>' + (lifeIn() ? 'once' : 'a month') + '</small>';
     } else {
-      plan.textContent = 'Your cart is empty';
+      plan.textContent = s && sellable(s) ? s.name : 'Your cart is empty';
       price.hidden = true;
     }
     if (s && sellable(s)) {
+      var td = trialDays();   // the open strategy's line says its free trial with its price: "Polaris · 14 days free, then $1,012 a month"
       det.textContent = has('strat', s.slug) ? '✓ ' + s.name + ' is in your cart'
-        : (holder(s.slug) ? '✓ ' + s.name + ' is in ' + holder(s.slug) + ', in your cart' : s.name + ' · ' + money(s.price) + ' a month');
+        : (holder(s.slug) ? '✓ ' + s.name + ' is in ' + holder(s.slug) + ', in your cart' : (n ? s.name + ' · ' : '') + (td ? td + ' days free, then ' : '') + money(s.price) + ' a month');
     } else {
       det.textContent = n ? n + (n === 1 ? ' item' : ' items') + ' · ' + money(total()) + (lifeIn() ? ' once' : ' a month') : (anyOpen() ? 'Add a plan or a strategy' : 'Checkout is opening soon');
     }

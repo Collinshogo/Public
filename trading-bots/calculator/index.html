@@ -12,18 +12,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/style.css">
-<link rel="stylesheet" href="../bots.css?v=63">
-<link rel="stylesheet" href="calc.css">
-<script src="/config.js"></script>
-<script src="/tracking.js" defer></script>
-<link rel="stylesheet" href="/trading-bots/nav.css">
-<script src="/trading-bots/nav.js" defer></script>
-<link rel="stylesheet" href="/trading-bots/cart.css">
-<script src="/trading-bots/cart.js" defer></script>
+<link rel="stylesheet" href="/style.css?v=64">
+<link rel="stylesheet" href="../bots.css?v=64">
+<link rel="stylesheet" href="calc.css?v=64">
+<script src="/config.js?v=64"></script>
+<script src="/tracking.js?v=64" defer></script>
+<link rel="stylesheet" href="/trading-bots/nav.css?v=64">
+<script src="/trading-bots/nav.js?v=64" defer></script>
+<link rel="stylesheet" href="/trading-bots/cart.css?v=64">
+<script src="/trading-bots/cart.js?v=64" defer></script>
 <meta name="description" content="Replay an AFT strategy's hypothetical test results through your own account's rules: profit target, loss limit and its kind, daily loss limit, consistency rule.">
 </head>
 <body class="bots bx-calcpage" data-page="calculator" data-data-base="../data/">
+<a class="skip" href="#main">Skip to content</a>
 
 <header class="tbn">
   <div class="tbn-in">
@@ -33,8 +34,8 @@
       <a href="/trading-bots/#plans">Plans</a>
       <a href="/trading-bots/strategies/">Strategy Library</a>
       <a class="tbn-lb" href="/trading-bots/leaderboard/">Leaderboard</a>
-      <a href="/trading-bots/#method">How results are shown</a>
       <a href="/trading-bots/#how">How it works</a>
+      <a href="/trading-bots/#method">How results are shown</a>
       <a href="/trading-bots/setup/">Setup</a>
       <a href="/trading-bots/calculator/" aria-current="page">Calculator</a>
       <a data-dest="discordInvite" data-ev="lead" data-name="nav-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a>
@@ -42,7 +43,7 @@
   </div>
 </header>
 
-<main>
+<main id="main">
 
 <section class="bx-s-head cx-head">
   <div class="wrap">
@@ -222,7 +223,7 @@
 
         <div class="cx-card" id="cal-card">
           <h3 class="cx-h3">The trading days</h3>
-          <p class="cx-sub-l" id="cal-sub">Each coloured square is one trading day in the test, coloured by what happened that day: red, accounts were blown that day (the number in the square is how many); green, none was. A plain square had no closed trade.</p>
+          <p class="cx-sub-l" id="cal-sub">Each colored square is one trading day in the test, colored by what happened that day: red, accounts were blown that day (the number in the square is how many); green, none was. A plain square had no closed trade.</p>
           <ul class="cx-legend" id="cal-legend"></ul>
           <div class="cx-cals" id="cals"></div>
         </div>
@@ -238,7 +239,7 @@
           <h3 class="cx-h3">How this is worked out</h3>
           <p id="how-p">Every traded day is a start: the replay runs the strategy's tested days from each one, in order. Each day is replayed along its own ups and downs, from one turning point to the next. The test does not record whether a trade's best or worst point came first. The main result takes the worst point first in a trade that closed at a profit and the best point first in any other trade. The second result takes the best point first in every trade. Without a consistency rule, the second result is never the higher of the two. With a consistency rule on, it can be. Where trades overlap, they are taken one after another in the order they closed.</p>
           <p id="how-rules">The loss limit is Static, a Trailing drawdown or an End-of-day drawdown, as chosen above.</p>
-          <p>The percentage passed counts passed and blown accounts; accounts still in progress when the test ended are left out. The ring shows all three: green passed, red blown, grey in progress. When no finished account was blown, the ring gives the count in place of a percentage and is drawn in white. Days to the target are calendar days, from the start day to the day the target was reached, both counted; the required-days rule and the lines chart count days with trades. The account's own fees are not counted; commission and slippage are as in the test. Rules differ from account to account, so type your own.</p>
+          <p>The percentage passed counts passed and blown accounts; accounts still in progress when the test ended are left out. The ring shows all three: green passed, red blown, gray in progress. When no finished account was blown, the ring gives the count in place of a percentage and is drawn in white. Days to the target are calendar days, from the start day to the day the target was reached, both counted; the required-days rule and the lines chart count days with trades. The account's own fees are not counted; commission and slippage are as in the test. Rules differ from account to account, so type your own.</p>
           <p class="cx-must">A replay of hypothetical test results. Not a forecast, and not a chance of passing any account.</p>
         </div>
       </div>
@@ -288,16 +289,47 @@
 
 </main>
 
-<footer class="site bx-foot">
-  <div class="wrap">
-    <p class="bx-foot-line">All Fluence Trading · AFT Trading Bots</p>
-    <p class="bx-foot-links"><a href="/">Front page</a> · <a href="../">AFT Trading Bots</a> · <a href="../strategies/">Strategy Library</a> · <a href="../#about">Who runs this</a> · <a href="/legal/">Terms and risk disclosure</a> · <a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a></p>
-    <p>For education only. Trading futures involves substantial risk of loss and is not suitable for every investor. You can lose more than your initial investment. Automated strategies can lose money, and an order routed to a broker can fail, be delayed or fill at a different price. Strategy Tester results are hypothetical, have inherent limitations and do not represent actual trading. All Fluence Trading provides educational software and training only and is not a registered investment adviser, broker-dealer or commodity trading advisor. Nothing here is financial advice.</p>
+<footer class="sf">
+  <div class="sf-in">
+    <nav class="sf-cols" aria-label="Site">
+      <div>
+        <h2 class="sf-h">Trading Bots</h2>
+        <ul>
+          <li><a href="/trading-bots/#plans">Plans</a></li>
+          <li><a href="/trading-bots/strategies/">Strategy Library</a></li>
+          <li><a href="/trading-bots/leaderboard/">Leaderboard</a></li>
+          <li><a href="/trading-bots/calculator/">Risk calculator</a></li>
+          <li><a href="/trading-bots/setup/">Setup guide</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="sf-h">All Fluence Trading</h2>
+        <ul>
+          <li><a href="/trading-bots/#about">Who runs this</a></li>
+          <li><a href="/master-trader/">Course and indicators</a></li>
+          <li><a href="/challenge/">The AFT Challenge</a></li>
+          <li><a data-dest="discordInvite" data-ev="lead" data-name="bots-calculator-footer-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a></li>
+          <li><a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="sf-h">Legal</h2>
+        <ul>
+          <li><a href="/legal/#risk">Risk disclosure</a></li>
+          <li><a href="/legal/#terms">Terms</a></li>
+          <li><a href="/legal/#bots-terms">Bots terms, refunds and canceling</a></li>
+          <li><a href="/legal/#privacy">Privacy</a></li>
+        </ul>
+      </div>
+    </nav>
+    <p class="sf-risk">For education only. Trading futures involves substantial risk of loss and is not suitable for every investor. You can lose more than your initial investment. Automated strategies can lose money, and an order routed to a broker can fail, be delayed or fill at a different price. Strategy Tester results are hypothetical, have inherent limitations and do not represent actual trading. All Fluence Trading provides educational software and training only and is not a registered investment adviser, broker-dealer or commodity trading advisor. Nothing here is financial advice.</p>
+    <p class="sf-copy">© <span id="y">2026</span> All Fluence Trading</p>
   </div>
 </footer>
+<script>document.getElementById('y').textContent=new Date().getFullYear();</script>
 
-<script src="../bots-config.js"></script>
-<script src="../data/catalog.js"></script>
-<script src="calc.js"></script>
+<script src="../bots-config.js?v=64"></script>
+<script src="../data/catalog.js?v=64"></script>
+<script src="calc.js?v=64"></script>
 </body>
 </html>

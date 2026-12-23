@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AFT Strategy Leaderboard | All Fluence Trading</title>
 <link rel="canonical" href="https://allfluencetrading.com/trading-bots/leaderboard/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://allfluencetrading.com/"},{"@type":"ListItem","position":2,"name":"AFT Trading Bots","item":"https://allfluencetrading.com/trading-bots/"},{"@type":"ListItem","position":3,"name":"Leaderboard","item":"https://allfluencetrading.com/trading-bots/leaderboard/"}]}</script>
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#0e0f16">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -12,9 +13,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/style.css">
-<link rel="stylesheet" href="../bots.css?v=63">
-<link rel="stylesheet" href="leaderboard.css?v=20261222a">
+<link rel="stylesheet" href="/style.css?v=64">
+<link rel="stylesheet" href="../bots.css?v=64">
+<link rel="stylesheet" href="leaderboard.css?v=64">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="All Fluence Trading">
 <meta property="og:title" content="All Fluence Trading — AFT Strategy Leaderboard">
@@ -29,15 +30,16 @@
 <meta name="twitter:description" content="The AFT Trading Bots strategies ranked by return on drawdown (RoDD) for each of the last twelve months in the records, the current month first, with each month's profit. Hypothetical backtests.">
 <meta name="twitter:image" content="https://allfluencetrading.com/assets/og-top5-2026-11-bfd75efd.png">
 <meta name="twitter:image:alt" content="Top 5 AFT Trading Bots strategies for November 2026 by return on drawdown: Polaris 2,174%, Continuum 2,167%, Moontide 2,131%, Night Watch 1,885%, Hemlock 1,779%. Hypothetical backtests.">
-<script src="/config.js"></script>
-<script src="/tracking.js" defer></script>
-<link rel="stylesheet" href="/trading-bots/nav.css">
-<script src="/trading-bots/nav.js" defer></script>
-<link rel="stylesheet" href="/trading-bots/cart.css">
-<script src="/trading-bots/cart.js" defer></script>
+<script src="/config.js?v=64"></script>
+<script src="/tracking.js?v=64" defer></script>
+<link rel="stylesheet" href="/trading-bots/nav.css?v=64">
+<script src="/trading-bots/nav.js?v=64" defer></script>
+<link rel="stylesheet" href="/trading-bots/cart.css?v=64">
+<script src="/trading-bots/cart.js?v=64" defer></script>
 <meta name="description" content="The AFT Trading Bots strategies ranked by return on drawdown (RoDD) for each of the last twelve months in the records, the current month first, with each month's profit. Hypothetical backtests.">
 </head>
 <body class="bots bx-lbpage" data-page="leaderboard" data-data-base="../data/">
+<a class="skip" href="#main">Skip to content</a>
 
 <header class="tbn">
   <div class="tbn-in">
@@ -47,8 +49,8 @@
       <a href="/trading-bots/#plans">Plans</a>
       <a href="/trading-bots/strategies/">Strategy Library</a>
       <a class="tbn-lb" href="/trading-bots/leaderboard/" aria-current="page">Leaderboard</a>
-      <a href="/trading-bots/#method">How results are shown</a>
       <a href="/trading-bots/#how">How it works</a>
+      <a href="/trading-bots/#method">How results are shown</a>
       <a href="/trading-bots/setup/">Setup</a>
       <a href="/trading-bots/calculator/">Calculator</a>
       <a data-dest="discordInvite" data-ev="lead" data-name="nav-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a>
@@ -56,7 +58,7 @@
   </div>
 </header>
 
-<main>
+<main id="main">
 
 <section class="lb-head">
   <div class="wrap">
@@ -84,7 +86,7 @@
       <ul>
         <li>The strategies are ranked by RoDD, so a place reflects profit against risk, not dollars alone. A month's RoDD is that month's profit divided by the strategy's max drawdown over its whole record (the drawdown its card states), shown as a percent.</li>
         <li>The dollar figure on each line is the month's profit: that month's line in the strategy's Monthly P&amp;L table, on its card in the <a href="../strategies/">Strategy Library</a>.</li>
-        <li>A month's figure counts the trades closed in that month and no others. A trade closed at or after 6:00 p.m. New York time counts toward the next weekday, the futures session it belongs to.</li>
+        <li>A month's figure counts the trades closed in that month and no others. A trade closed at or after 18:00 (6:00 p.m.) New York time counts toward the next weekday, the futures session it belongs to.</li>
         <li>The current month comes first, on the left, and the months before it follow, up to twelve in all. When a new month starts it takes the first place, and once there are twelve the oldest drops off.</li>
         <li id="lb-n-part" hidden>The latest month is still in progress. The line over its board gives the days the records were tested to, and a record that stops before the latest of them shows its own last day on its line, so the strategies are not all measured to the same day.</li>
         <li>In each month the bars are drawn against that month's highest RoDD, so they compare the strategies within a month, not one month with another. A loss is red and carries a minus sign.</li>
@@ -100,15 +102,46 @@
 
 </main>
 
-<footer class="site bx-foot">
-  <div class="wrap">
-    <p class="bx-foot-line">All Fluence Trading · AFT Trading Bots</p>
-    <p class="bx-foot-links"><a href="/">Front page</a> · <a href="../">AFT Trading Bots</a> · <a href="../strategies/">Strategy Library</a> · <a href="../#about">Who runs this</a> · <a href="/legal/">Terms and risk disclosure</a> · <a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a></p>
-    <p>For education only. Trading futures involves substantial risk of loss and is not suitable for every investor. You can lose more than your initial investment. Automated strategies can lose money, and an order routed to a broker can fail, be delayed or fill at a different price. Strategy Tester results are hypothetical, have inherent limitations and do not represent actual trading. All Fluence Trading provides educational software and training only and is not a registered investment adviser, broker-dealer or commodity trading advisor. Nothing here is financial advice.</p>
+<footer class="sf">
+  <div class="sf-in">
+    <nav class="sf-cols" aria-label="Site">
+      <div>
+        <h2 class="sf-h">Trading Bots</h2>
+        <ul>
+          <li><a href="/trading-bots/#plans">Plans</a></li>
+          <li><a href="/trading-bots/strategies/">Strategy Library</a></li>
+          <li><a href="/trading-bots/leaderboard/">Leaderboard</a></li>
+          <li><a href="/trading-bots/calculator/">Risk calculator</a></li>
+          <li><a href="/trading-bots/setup/">Setup guide</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="sf-h">All Fluence Trading</h2>
+        <ul>
+          <li><a href="/trading-bots/#about">Who runs this</a></li>
+          <li><a href="/master-trader/">Course and indicators</a></li>
+          <li><a href="/challenge/">The AFT Challenge</a></li>
+          <li><a data-dest="discordInvite" data-ev="lead" data-name="bots-leaderboard-footer-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a></li>
+          <li><a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="sf-h">Legal</h2>
+        <ul>
+          <li><a href="/legal/#risk">Risk disclosure</a></li>
+          <li><a href="/legal/#terms">Terms</a></li>
+          <li><a href="/legal/#bots-terms">Bots terms, refunds and canceling</a></li>
+          <li><a href="/legal/#privacy">Privacy</a></li>
+        </ul>
+      </div>
+    </nav>
+    <p class="sf-risk">For education only. Trading futures involves substantial risk of loss and is not suitable for every investor. You can lose more than your initial investment. Automated strategies can lose money, and an order routed to a broker can fail, be delayed or fill at a different price. Strategy Tester results are hypothetical, have inherent limitations and do not represent actual trading. All Fluence Trading provides educational software and training only and is not a registered investment adviser, broker-dealer or commodity trading advisor. Nothing here is financial advice.</p>
+    <p class="sf-copy">© <span id="y">2026</span> All Fluence Trading</p>
   </div>
 </footer>
+<script>document.getElementById('y').textContent=new Date().getFullYear();</script>
 
-<script src="../data/catalog.js"></script>
-<script src="leaderboard.js?v=20261222a"></script>
+<script src="../data/catalog.js?v=64"></script>
+<script src="leaderboard.js?v=64"></script>
 </body>
 </html>

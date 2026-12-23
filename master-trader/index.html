@@ -29,10 +29,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/style.css?v=64">
 <noscript><style>.sticky-cta{opacity:1;visibility:visible;transform:none}</style></noscript>
-<script src="/config.js"></script>
-<script src="/tracking.js" defer></script>
+<script src="/config.js?v=64"></script>
+<script src="/tracking.js?v=64" defer></script>
 
 <script type="application/ld+json">
 {
@@ -81,7 +81,7 @@
         {"@type": "Question", "name": "Is this a signals service?", "acceptedAnswer": {"@type": "Answer", "text": "No. The indicators draw levels and the playbook's setups on your own TradingView chart; the course teaches the method behind them. You read the chart and make every decision. Nothing is traded for you."}},
         {"@type": "Question", "name": "Do I need a paid TradingView plan?", "acceptedAnswer": {"@type": "Answer", "text": "We recommend one. Bar history sets how far back All Fluence can compile data to paint its levels, and your TradingView plan sets how much history you get. Essential works, and a higher plan gives you more data. A paid plan also lets you use alerts. The indicators are invite-only scripts added to the TradingView username you submit in your Whop membership after you join."}},
         {"@type": "Question", "name": "Which markets are covered?", "acceptedAnswer": {"@type": "Answer", "text": "MNQ (Micro Nasdaq) and MGC (Micro Gold) are the instruments the Master Trader indicators are built on. The same charts apply to NQ and GC at full size. The All Fluence indicator itself is a general-purpose overlay."}},
-        {"@type": "Question", "name": "Can I cancel? Is there a refund?", "acceptedAnswer": {"@type": "Answer", "text": "Billing is through Whop. 14-day free trial. Cancel inside the 14 days and you're never charged. After that, $100 a month until you cancel. No refunds once charged. Whop emails you a reminder 7 days before the first charge. You can cancel any time in your Whop account; cancelling stops the next charge, and you keep access until the end of the period you paid for, then indicator and Discord access end."}},
+        {"@type": "Question", "name": "Can I cancel? Is there a refund?", "acceptedAnswer": {"@type": "Answer", "text": "Billing is through Whop. 14-day free trial. Cancel inside the 14 days and you're never charged. After that, $100 a month until you cancel. No refunds once charged. Whop emails you a reminder 7 days before the first charge. You can cancel any time in your Whop account; canceling stops the next charge, and you keep access until the end of the period you paid for, then indicator and Discord access end."}},
         {"@type": "Question", "name": "Do you promise results?", "acceptedAnswer": {"@type": "Answer", "text": "No. Futures trading involves substantial risk of loss and is not suitable for every investor. Nothing on this site or in the membership is financial advice."}},
         {"@type": "Question", "name": "What about automated trading bots?", "acceptedAnswer": {"@type": "Answer", "text": "They are on sale now, separately from the membership: AFT Trading Bots, automated futures strategies for TradingView, in three monthly plans, one Lifetime payment, or one strategy at a time. Select, Supreme, Ultimate and every single strategy start with 14 days free; Lifetime has no free trial."}},
         {"@type": "Question", "name": "Does shogotrades actually trade this?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. shogotrades' own trading is built on exactly these concepts and setups, and so are the AFT Trading Bots."}},
@@ -93,6 +93,7 @@
 </script>
 </head>
 <body class="has-sticky">
+<a class="skip" href="#main">Skip to content</a>
 
 <nav class="nav" aria-label="Main">
   <div class="wrap">
@@ -108,6 +109,7 @@
   </div>
 </nav>
 
+<main id="main">
 <header class="hero">
   <div class="wrap hero-grid">
     <div class="hero-copy">
@@ -122,8 +124,9 @@
     </div>
     <div class="hero-demo">
 <div class="player" id="demo">
-      <video id="cv" playsinline muted loop autoplay preload="metadata" poster="/assets/video/mnq-mgc-master-trader-bar-replay-poster-1080.jpg" width="1080" height="1350" data-src="/assets/video/mnq-mgc-master-trader-bar-replay-1080.mp4" data-src-small="/assets/video/mnq-mgc-master-trader-bar-replay-720.mp4" aria-label="MNQ and MGC Master Trader indicators in TradingView bar replays of the same night, October 19 to 20, 2026, MNQ above and MGC below on one clock, 1-minute charts, sped up: setups arm, entries fill, stops move to break-even, targets and stops are hit. Hypothetical, not a live account."></video>
-      <script>(function(){var v=document.getElementById('cv');if(!v)return;v.src=v.getAttribute(window.innerWidth<700?'data-src-small':'data-src');})();</script>
+      <video id="cv" playsinline muted loop preload="metadata" tabindex="0" poster="/assets/video/mnq-mgc-master-trader-bar-replay-poster-1080.jpg" width="1080" height="1350" data-src="/assets/video/mnq-mgc-master-trader-bar-replay-1080.mp4" data-src-small="/assets/video/mnq-mgc-master-trader-bar-replay-720.mp4" aria-label="MNQ and MGC Master Trader indicators in TradingView bar replays of the same night, October 19 to 20, 2026, MNQ above and MGC below on one clock, 1-minute charts, sped up: setups arm, entries fill, stops move to break-even, targets and stops are hit. Hypothetical, not a live account. Select it to pause or play."></video>
+      <script>(function(){var v=document.getElementById('cv');if(!v)return;if((navigator.connection||{}).saveData)v.preload='none';v.src=v.getAttribute(window.innerWidth<700?'data-src-small':'data-src');})();</script>
+      <button class="pp" id="pp" type="button" aria-controls="cv" aria-pressed="false" hidden>Play</button>
       <button class="sound" id="snd" type="button" aria-pressed="false" hidden>Tap for sound</button>
       <button class="full" id="full" type="button" aria-label="Watch full screen">Full screen</button>
       <div class="bar"><i id="prog"></i></div>
@@ -135,7 +138,7 @@
     <div class="hero-report">
       <figure class="screen slim">
         <a href="/assets/book-mnq.png" data-lb aria-label="Open full size"><img src="/assets/book-mnq.png" width="1813" height="577" alt="TradingView Strategy Tester for the MNQ Book, last 365 days: total P&L +85,729.50 USD (+342.92%), max drawdown 2,292.25 USD (6.48%), profitable trades 74.14% (1170 of 1578), profit factor 2.316, with the cumulative P&L curve" loading="lazy"></a>
-        <figcaption>MNQ Master Trader results · TradingView Strategy Tester · MNQ Book · last 365 days · tap to zoom</figcaption>
+        <figcaption>MNQ Master Trader results · TradingView Strategy Tester · MNQ Book · last 365 days · select to zoom</figcaption>
       </figure>
       <ul class="stats" aria-label="MNQ Book results">
         <li><b>+85,729.50</b><span>USD net profit</span></li>
@@ -154,7 +157,7 @@
     <div class="sec-head">
       <p class="index">The indicators</p>
       <h2>Two Master Traders. One per market.</h2>
-      <p class="lead">Rule-based strategies, delivered as indicators, on top of The All Fluence indicator that reads the market underneath. Each setup is labelled the moment its conditions are met, and nothing repaints. Not a signals service: you place every trade.</p>
+      <p class="lead">Rule-based strategies, delivered as indicators, on top of The All Fluence indicator that reads the market underneath. Each setup is labeled the moment its conditions are met, and nothing repaints. Not a signals service: you place every trade.</p>
     </div>
 
     <article class="feature">
@@ -165,7 +168,7 @@
           <p>Opening-range plays, imbalance pullbacks, the New York open, the overnight sessions. Each setup drawn with its entry, stop and targets, stop moves shown as they happen, alerts on every event.</p>
         </div>
       </div>
-      <figure class="screen"><a href="/assets/mnq-master-trader.png" data-lb aria-label="Open full size"><img src="/assets/mnq-master-trader.png" width="1600" height="730" alt="MNQ Master Trader on the MNQ 1-minute chart: a full session of labelled setups, the per-setup strategy table (trades, win rate, profit factor, drawdown) and the month calendar" loading="lazy"></a><figcaption>MNQ1! · 1 min · setups, strategy table, month view</figcaption></figure>
+      <figure class="screen"><a href="/assets/mnq-master-trader.png" data-lb aria-label="Open full size"><img src="/assets/mnq-master-trader.png" width="1600" height="730" alt="MNQ Master Trader on the MNQ 1-minute chart: a full session of labeled setups, the per-setup strategy table (trades, win rate, profit factor, drawdown) and the month calendar" loading="lazy"></a><figcaption>MNQ1! · 1 min · setups, strategy table, month view</figcaption></figure>
     </article>
 
     <article class="feature">
@@ -326,7 +329,7 @@
     <details><summary>Is this a signals service?</summary><p>No. The indicators draw levels and the playbook's setups on your own TradingView chart; the course teaches the method behind them. You read the chart and make every decision. Nothing is traded for you.</p></details>
     <details><summary>Do I need a paid TradingView plan?</summary><p>We recommend one. Bar history sets how far back All Fluence can compile data to paint its levels, and your TradingView plan sets how much history you get. Essential works, and a higher plan gives you more data. A paid plan also lets you use alerts. The indicators are invite-only scripts added to the TradingView username you submit in your Whop membership after you join.</p></details>
     <details><summary>Which markets are covered?</summary><p>MNQ (Micro Nasdaq) and MGC (Micro Gold) are the instruments the Master Trader indicators are built on. The same charts apply to NQ and GC at full size. The All Fluence indicator itself is a general-purpose overlay.</p></details>
-    <details><summary>Can I cancel? Is there a refund?</summary><p>Billing is through Whop. 14-day free trial. Cancel inside the 14 days and you're never charged. After that, $100 a month until you cancel. No refunds once charged. Whop emails you a reminder 7 days before the first charge. You can cancel any time in your Whop account; cancelling stops the next charge, and you keep access until the end of the period you paid for, then indicator and Discord access end.</p></details>
+    <details><summary>Can I cancel? Is there a refund?</summary><p>Billing is through Whop. 14-day free trial. Cancel inside the 14 days and you're never charged. After that, $100 a month until you cancel. No refunds once charged. Whop emails you a reminder 7 days before the first charge. You can cancel any time in your Whop account; canceling stops the next charge, and you keep access until the end of the period you paid for, then indicator and Discord access end.</p></details>
     <details><summary>Do you promise results?</summary><p>No. Futures trading involves substantial risk of loss and is not suitable for every investor. Nothing on this site or in the membership is financial advice.</p></details>
     <details><summary>What about automated trading bots?</summary><p>They are on sale now, separately from the membership: <a href="/trading-bots/">AFT Trading Bots</a>, automated futures strategies for TradingView, in three monthly plans, one Lifetime payment, or one strategy at a time. Select, Supreme, Ultimate and every single strategy start with 14 days free; Lifetime has no free trial.</p></details>
     <details><summary>Does shogotrades actually trade this?</summary><p>Yes. shogotrades' own trading is built on exactly these concepts and setups, and so are the AFT Trading Bots.</p></details>
@@ -340,18 +343,33 @@
     <a class="btn btn-primary btn-lg" data-dest="whopJoin" data-ev="checkout" data-name="last-join" href="https://whop.com/checkout/plan_iAon6AlunRIuh">Start your 14-day free trial</a>
   </div>
 </section>
+</main>
 
 <footer class="site">
   <div class="wrap">
-    <div class="cols">
+    <div class="cols cols-4">
       <div>
         <h3>All Fluence Trading</h3>
         <p>All Fluence Trading (AFT), run by shogotrades, teaches futures traders to read the market: The All Fluence indicator for TradingView, a six-chapter course and a premium Discord, with the MNQ Master Trader and MGC Master Trader indicators as a bonus, as one membership on Whop: 14 days free, then $100 a month. Indicators on TradingView, membership on Whop, community on Discord.</p>
         <p><a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a></p>
       </div>
       <div>
-        <h3>Find us</h3>
+        <h3>Trading Bots</h3>
         <ul>
+          <li><a href="/trading-bots/#plans">Plans</a></li>
+          <li><a href="/trading-bots/strategies/">Strategy Library</a></li>
+          <li><a href="/trading-bots/leaderboard/">Leaderboard</a></li>
+          <li><a href="/trading-bots/calculator/">Risk calculator</a></li>
+          <li><a href="/trading-bots/setup/">Setup guide</a></li>
+          <li><a href="/trading-bots/#about">Who runs this</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Learn and follow</h3>
+        <ul>
+          <li><a href="/master-trader/">Course and indicators</a></li>
+          <li><a href="#pricing">Membership</a></li>
+          <li><a href="/challenge/">The AFT Challenge (free)</a></li>
           <li><a data-dest="youtube" href="https://www.youtube.com/@shogotrades" rel="noopener" target="_blank">YouTube · @shogotrades</a></li>
           <li><a data-dest="tiktok" href="https://www.tiktok.com/@shogotrades" rel="noopener" target="_blank">TikTok · @shogotrades</a></li>
           <li><a data-dest="whopJoin" data-ev="checkout" data-name="footer-whop" href="https://whop.com/checkout/plan_iAon6AlunRIuh" rel="noopener" target="_blank">Whop · AFT</a></li>
@@ -359,12 +377,12 @@
         </ul>
       </div>
       <div>
-        <h3>Site</h3>
+        <h3>Legal</h3>
         <ul>
-          <li><a href="/trading-bots/">AFT Trading Bots</a></li>
-          <li><a href="/challenge/">The AFT Challenge (free)</a></li>
-          <li><a href="#pricing">Membership</a></li>
-          <li><a href="/legal/">Disclaimer, terms &amp; privacy</a></li>
+          <li><a href="/legal/#risk">Risk disclosure</a></li>
+          <li><a href="/legal/#terms">Terms</a></li>
+          <li><a href="/legal/#bots-terms">Bots terms, refunds and canceling</a></li>
+          <li><a href="/legal/#privacy">Privacy</a></li>
         </ul>
       </div>
     </div>
@@ -380,28 +398,42 @@
   <a class="btn btn-primary" data-dest="whopJoin" data-ev="checkout" data-name="sticky-join" href="https://whop.com/checkout/plan_iAon6AlunRIuh">Try 14 days free</a>
 </div>
 
-<dialog class="lb" id="lb"><img alt=""><p>tap anywhere to close</p></dialog>
+<dialog class="lb" id="lb"><img alt=""><p>select the image to close</p></dialog>
 <script>
 (function(){var d=document.getElementById('lb');if(!d||!d.showModal)return;var im=d.querySelector('img');
 document.querySelectorAll('a[data-lb]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var t=a.querySelector('img');im.src=a.getAttribute('href');im.alt=t?t.alt:'';d.showModal();});});
 d.addEventListener('click',function(){d.close();});d.addEventListener('close',function(){im.src='';});})();
-(function(){var v=document.getElementById('cv'),b=document.getElementById('snd'),p=document.getElementById('prog');if(!v)return;
-b.addEventListener('click',function(){v.muted=!v.muted;if(!v.muted){v.currentTime=0;v.play();}b.textContent=v.muted?'Tap for sound':'Mute';b.setAttribute('aria-pressed',String(!v.muted));});
-v.addEventListener('click',function(){if(v.paused)v.play();else v.pause();});
+/* the hero video. It has no autoplay attribute: this script starts it, muted and looping, only for a visitor who has
+   not asked for reduced motion or Save-Data; those visitors keep the poster and the Play button. The Pause / Play
+   button, a click on the video, or Space or Enter while it has focus, pauses and plays it. It stops when it leaves the
+   screen and starts again on return, unless the visitor paused it: that pause holds. */
+(function(){var v=document.getElementById('cv'),b=document.getElementById('snd'),p=document.getElementById('prog'),pp=document.getElementById('pp');if(!v)return;
+var mq=window.matchMedia,c=navigator.connection||{},wide=mq&&mq('(min-width:900px)');
+var held=!!(c.saveData||(mq&&mq('(prefers-reduced-motion: reduce)').matches));
+function play(){var q=v.play();if(q&&q.catch)q.catch(function(){});}
+function go(){held=false;play();}
+function toggle(){if(v.paused)go();else{held=true;v.pause();}}
+function show(){if(!pp)return;pp.textContent=v.paused?'Play':'Pause';pp.setAttribute('aria-pressed',String(!v.paused));}
+v.addEventListener('play',show);v.addEventListener('pause',show);show();
+if(pp){pp.addEventListener('click',toggle);pp.hidden=false;}
+b.addEventListener('click',function(){v.muted=!v.muted;if(!v.muted){v.currentTime=0;go();}b.textContent=v.muted?(wide&&wide.matches?'Click for sound':'Tap for sound'):'Mute';b.setAttribute('aria-pressed',String(!v.muted));});
+v.addEventListener('click',toggle);
+v.addEventListener('keydown',function(e){if(e.key===' '||e.key==='Enter'||e.key==='Spacebar'){e.preventDefault();toggle();}});
 var f=document.getElementById('full'),pl=document.getElementById('demo');
-function zoomOn(){pl.classList.add('zoomed');document.body.classList.add('noscroll');f.textContent='Close';f.setAttribute('aria-label','Close full screen');v.play().catch(function(){});}
+function zoomOn(){pl.classList.add('zoomed');document.body.classList.add('noscroll');f.textContent='Close';f.setAttribute('aria-label','Close full screen');go();}
 function zoomOff(){pl.classList.remove('zoomed');document.body.classList.remove('noscroll');f.textContent='Full screen';f.setAttribute('aria-label','Watch full screen');}
 if(f){f.addEventListener('click',function(){
   if(pl.classList.contains('zoomed')){zoomOff();return;}
-  if(v.webkitEnterFullscreen&&!v.requestFullscreen){v.webkitEnterFullscreen();v.play().catch(function(){});return;}
-  if(document.fullscreenEnabled&&v.requestFullscreen){v.requestFullscreen().then(function(){v.play().catch(function(){});}).catch(zoomOn);}
+  if(v.webkitEnterFullscreen&&!v.requestFullscreen){v.webkitEnterFullscreen();go();return;}
+  if(document.fullscreenEnabled&&v.requestFullscreen){v.requestFullscreen().then(go).catch(zoomOn);}
   else{zoomOn();}
 });}
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&pl.classList.contains('zoomed'))zoomOff();});
 pl.addEventListener('click',function(e){if(e.target===pl&&pl.classList.contains('zoomed'))zoomOff();});
 v.addEventListener('dblclick',function(){if(f)f.click();});
 v.addEventListener('timeupdate',function(){if(v.duration)p.style.width=(v.currentTime/v.duration*100)+'%';});
-if('IntersectionObserver' in window){new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){v.play().catch(function(){});}else{v.pause();}});},{threshold:.25}).observe(v);}
+if('IntersectionObserver' in window){new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){if(!held)play();}else{v.pause();}});},{threshold:.25}).observe(v);}
+else if(!held)play();
 })();
 document.getElementById('y').textContent=new Date().getFullYear();
 /* the phone bar waits: on only while the hero's two buttons are out of view (scrolled past, or under the nav), and off again over the closing band and the footer */
