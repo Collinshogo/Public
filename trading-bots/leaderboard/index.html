@@ -13,8 +13,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/style.css">
-<link rel="stylesheet" href="../bots.css">
-<link rel="stylesheet" href="leaderboard.css">
+<link rel="stylesheet" href="../bots.css?v=63">
+<link rel="stylesheet" href="leaderboard.css?v=20261222a">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="All Fluence Trading">
 <meta property="og:title" content="All Fluence Trading — AFT Strategy Leaderboard">
@@ -86,7 +86,7 @@
         <li>The dollar figure on each line is the month's profit: that month's line in the strategy's Monthly P&amp;L table, on its card in the <a href="../strategies/">Strategy Library</a>.</li>
         <li>A month's figure counts the trades closed in that month and no others. A trade closed at or after 6:00 p.m. New York time counts toward the next weekday, the futures session it belongs to.</li>
         <li>The current month comes first, on the left, and the months before it follow, up to twelve in all. When a new month starts it takes the first place, and once there are twelve the oldest drops off.</li>
-        <li id="lb-n-part" hidden>The latest month is still in progress. Each record stops on its last tested day, shown on its line, so the strategies are not all measured to the same day.</li>
+        <li id="lb-n-part" hidden>The latest month is still in progress. The line over its board gives the days the records were tested to, and a record that stops before the latest of them shows its own last day on its line, so the strategies are not all measured to the same day.</li>
         <li>In each month the bars are drawn against that month's highest RoDD, so they compare the strategies within a month, not one month with another. A loss is red and carries a minus sign.</li>
         <li>The small mark under a place shows how many places the strategy moved from the month before.</li>
         <li>A strategy marked Coming soon is not released yet.</li>
@@ -109,6 +109,6 @@
 </footer>
 
 <script src="../data/catalog.js"></script>
-<script src="leaderboard.js"></script>
+<script src="leaderboard.js?v=20261222a"></script>
 </body>
 </html>

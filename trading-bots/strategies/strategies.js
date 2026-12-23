@@ -323,21 +323,37 @@
   }
   // 2026-12-14: the strategy's own buying facts (what one script contains, the script that already holds it, the least
   // TradingView plan), over its trial line and button. Nothing is printed for a strategy without such a fact.
+  // 2026-12-22: the list is always in the card (hidden while it is empty), because the record adds its profile line at
+  // the top once it has loaded (profileLine); the catalog's about lines, when an entry has them, stand over it.
   function factsHtml(s) {
     var f = A.facts ? A.facts(s) : [];
-    return f.length ? '<ul class="bx-c-facts">' + f.map(function (x) { return '<li>' + esc(x.line) + '</li>'; }).join('') + '</ul>' : '';
+    return (A.about ? A.about(s) : '') + '<ul class="bx-c-facts"' + (f.length ? '' : ' hidden') + '>' + f.map(function (x) { return '<li>' + esc(x.line) + '</li>'; }).join('') + '</ul>';
+  }
+  function profileLine(card, d) {
+    var ul = $('.bx-c-facts', card), words = A.profile ? A.profile(d) : '';
+    if (!ul || !words) return;
+    ul.insertAdjacentHTML('afterbegin', '<li class="bx-c-prof">Profile: ' + esc(words) + '</li>');
+    ul.hidden = false;
+  }
+  // The strategy's public TradingView page (the catalog's tv_url), over its trial line and its button. Released
+  // strategies only: a coming-soon one has no page and no link.
+  function tvHtml(s) {
+    return !A.isSoon(s) && /^https:\/\/www\.tradingview\.com\/script\//.test(String(s.tv_url))
+      ? '<a class="btn btn-ghost bx-r-btn bx-c-tv" href="' + esc(s.tv_url) + '" target="_blank" rel="noopener">See it on TradingView</a>' : '';
   }
   var LD_LINE = 'Low drawdown mode: this is the backtest with the setting \u201cRun in low drawdown mode\u201d on. Tick it at the top of the strategy\u2019s settings before you create the alert.';
   function cardHtml(r) {
     return (st.ld ? '<p class="bx-c-ld">' + esc(LD_LINE) + '</p>' : '') + '<div class="bx-c-rec">' + (r.f ? '<p class="bx-note">Loading…</p>' : '<p class="bx-c-none">No figures published yet</p>') + '</div>' +
       '<p class="bx-c-hyp">' + esc(HYPOTHETICAL) + '</p>' + factsHtml(r.s) +
-      (A.isSoon(r.s) ? '' : (A.trialWords && A.trialWords(r.price) ? '<p class="bx-c-trial">' + esc(A.trialWords(r.price)) + '</p>' : '') +   // its trial, over its button
+      (A.isSoon(r.s) ? '' : tvHtml(r.s) + (A.trialWords && A.trialWords(r.price) ? '<p class="bx-c-trial">' + esc(A.trialWords(r.price)) + '</p>' : '') +   // its trial, over its button
         '<div class="bx-c-buy">' + buyHtml(r) + '</div>');
   }
   function kpi(label, val, cls) {
     return '<div class="bx-kpi"><dt>' + esc(label) + '</dt><dd class="' + (cls || '') + '">' + esc(val) + '</dd></div>';
   }
-  // The same parts, in the same order, as the open strategy view on the bots page.
+  // The same parts, in the same order, as the open strategy view on the bots page. After the calendars come the test,
+  // the hard days and the check (bots.js recordParts), from the record that is shown: in low drawdown mode d is the low
+  // drawdown record. The card prints the strategy's own facts itself (factsHtml), so that part is not repeated here.
   function recordHtml(d) {
     var t = d.test, f = d.figures, show = f.display;
     var windowWords = A.day(t.window_from) + ' to ' + A.day(t.window_to);
@@ -370,7 +386,8 @@
         '<ul class="bx-months' + (moLen >= 12 ? ' is-long is-xlong' : (moLen >= 11 ? ' is-long' : '')) + '" aria-label="Monthly P&amp;L" style="--mo-n:' + Math.min(12, d.months.length) + '">' + d.months.map(function (m, i) {
           return A.monthItem(d, m, moWords[i], 'bxc-' + d.slug);
         }).join('') + '</ul></div>' : '') +
-      '</div>' + (A.hypoFull || '') + daily + A.calcLink(d);
+      '</div>' + (A.hypoFull || '') + daily +
+      (A.recordParts ? '<div class="bx-more">' + A.recordParts(d, (bySlug[d.slug] || {}).s || {}, A.isSoon((bySlug[d.slug] || {}).s)) + '</div>' : '') + A.calcLink(d);
   }
   function closeCard() {
     var det = $('#rows .bx-det');
@@ -399,6 +416,7 @@
       var card = document.getElementById(id);
       if (!card || st.open !== slug) return;
       $('.bx-c-rec', card).innerHTML = d.status === 'figures' ? recordHtml(d) : '<p class="bx-c-none">No figures published yet</p>';
+      if (d.status === 'figures') profileLine(card, d);
       var box = $('.bx-chart:not(.is-image)', card);
       if (box) { drawChart(box, d.equity); if (chartWatch) chartWatch.observe(box); }
     }, function () {

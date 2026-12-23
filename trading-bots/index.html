@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/style.css">
 <!-- ?v= names the push that last changed bots.css or bots.js: a page read fresh never runs an older cached copy of either -->
-<link rel="stylesheet" href="bots.css?v=62">
+<link rel="stylesheet" href="bots.css?v=63">
 <style>
 /* the hero. The video is the original vertical recording (720x1280) and plays like a background.
    Under 900 px it fills the hero edge to edge behind the title, lead and buttons, pinned to its top so the caption of
@@ -451,9 +451,9 @@
       <li><h3>The strategy</h3><p>The market, the timeframe and its plan.</p></li>
       <li><h3>The label</h3><p>Each strategy's full record carries the words Hypothetical backtest. A backtest is not a trading result.</p></li>
       <li><h3>The figures</h3><p>Return on drawdown, net profit, average monthly profit, win rate, profit factor and max drawdown. Return on drawdown is the test's net profit divided by its max drawdown, shown as a percent: 10,000% means the profit was 100 times the max drawdown. It is not a return on an account balance and not a forecast. Profit factor is gross profit divided by gross loss.</p></li>
-      <li><h3>The pictures</h3><p>The equity curve day by day and every month on a grid. Losing months show as plainly as winning ones.</p></li>
+      <li><h3>The pictures</h3><p>The equity curve day by day, every month on a grid and every day on a calendar. Losing days and losing runs are listed as plainly as winning ones.</p></li>
       <li><h3>The test</h3><p>The window, the starting balance, and the commission and slippage assumed.</p></li>
-      <li><h3>The proof</h3><p>The date the test was run, so you can see how current the record is.</p></li>
+      <li><h3>The check</h3><p>The settings and the figures to compare, and the daily results to download, so you can re-run the test on TradingView yourself.</p></li>
     </ol>
     <!-- the limits of every record, said once; bots.js writes the two months from the catalog's test dates (the
          earliest first day and the latest last day); the words here stand when it does not run -->
@@ -552,7 +552,7 @@
 
 <script src="bots-config.js"></script>
 <script src="data/catalog.js"></script>
-<script src="bots.js?v=62"></script>
+<script src="bots.js?v=63"></script>
 <script>
 /* the hero video. Its source is set after first paint; it plays muted and looping while on screen. With reduced
    motion or Save-Data it shows the poster and a play button instead (nothing downloads until play is pressed).

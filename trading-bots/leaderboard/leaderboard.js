@@ -12,9 +12,11 @@
      out here but the RoDD, the order, the bar lengths, the moves and the count in profit. A record import changes this page
      with no edit to it.
    - The current month is the newest month that more than half the records have reached, so one early export does not
-     open a board of its own and one late record does not hold the page back. A month is a part month when a record
-     stops before the month's last weekday (or starts after its first); the board says so and each line carries its
-     record's last day.
+     open a board of its own and one late record does not hold the page back. A month is a part month when at least
+     half of its records stop before the month's last weekday (or start after its first): the board says so and
+     states the days the records were tested to. With fewer than half it is a full month, and the board names the
+     records that are not ("1 record ends Nov 26"). A line prints its record's own last day only where that differs
+     from the board's latest one; the podium keeps the day on every part-month line.
    - A board's bars are drawn against that month's largest RoDD, so they compare the strategies within the month.
      A loss is red and carries its minus sign.
    - Names are lettered by the site's rule (as bots.js and calc.js have it): the level from the strategy's plan, the
@@ -22,8 +24,8 @@
      podium as on the lines. A coming-soon strategy carries the tag "Coming soon" right after its name.
    - Under 1100 px one board shows at a time, picked with the month buttons; from 1100 px the boards stand in one row,
      the current month at the far left, and the row slides sideways to the older months (leaderboard.css): a month
-     button slides its board to the left edge, and the buttons of the months in view are the pressed ones. A link to
-     #m-2026-11 opens that month. */
+     button slides its board to the left edge, the two arrows after the buttons slide the row one board, and the
+     buttons of the months in view are the pressed ones. A link to #m-2026-11 opens that month. */
 (function () {
   'use strict';
 
@@ -227,9 +229,11 @@
     });
     rows.forEach(function (x, i) { x.rank = i + 1; });
     var ends = rows.map(function (x) { return x.end; }).sort();
+    var short = rows.filter(function (x) { return x.early || x.late; }).length;        // the records that do not cover the whole month
     return {
       ym: ym, rows: rows, none: none,
-      part: rows.some(function (x) { return x.early || x.late; }),
+      part: short > 0 && short * 2 >= rows.length,        // a part month: at least half of its records are short of it
+      short: short,
       ends: ends.length ? [ends[0], ends[ends.length - 1]] : null,
       up: rows.filter(function (x) { return cents(x.v) > 0; }).length
     };
@@ -267,6 +271,17 @@
     if (x.late && x.early) return dayShort(x.late) + ' to ' + dayShort(x.early);
     return x.late ? 'from ' + dayShort(x.late) : (x.early ? 'to ' + dayShort(x.early) : '');
   }
+  // On a line: its record's own days, only where they differ from the board's (the latest day tested to, stated over the board).
+  function ownDays(x, b) { return x.late || (x.early && !(b.ends && x.early === b.ends[1])) ? partDays(x) : ''; }
+  // Over a full month that a few records do not cover: which ones, by count and day. "1 record ends Nov 26".
+  function shortNote(b) {
+    var e = [], l = [], out = [];
+    b.rows.forEach(function (x) { if (x.early) e.push(x.early); if (x.late) l.push(x.late); });
+    e.sort(); l.sort();
+    if (e.length) out.push(plural(e.length, 'record ends', 'records end') + ' ' + daySpan(e[0], e[e.length - 1]));
+    if (l.length) out.push(plural(l.length, 'record starts', 'records start') + ' ' + daySpan(l[0], l[l.length - 1]));
+    return out;
+  }
   var CROWN = '<svg class="lb-crown" viewBox="0 0 24 18" width="24" height="18" aria-hidden="true" focusable="false"><path d="M2 5.2l5 4.3L12 1.6l5 7.9 5-4.3-2 10.6H4z"/><path d="M4.2 17h15.6" fill="none" stroke-width="1.6" stroke-linecap="round"/></svg>';
   function podCell(x) {
     var s = x.r.s;
@@ -276,20 +291,19 @@
       podName(s) + soonTag(s) +
       roddHtml(x.p, 'lb-pv') +
       '<span class="lb-pusd ' + tone(x.v) + '"><span class="bx-vh">Profit </span>' + usd(x.v) + '</span>' +
-      '<span class="lb-pmeta"><span>' + meta(x, false) + '</span>' + (partDays(x) ? '<span>' + partDays(x) + '</span>' : '') + '</span>' +
+      '<span class="lb-pmeta"><span>' + meta(x, false) + '</span>' + (partDays(x) ? '<span class="lb-dot lb-pdot" aria-hidden="true" hidden>·</span><span>' + partDays(x) + '</span>' : '') + '</span>' +
       '<span class="lb-ped" aria-hidden="true">' + x.rank + '</span>' +
       '</a></li>';
   }
   function rowLine(x, b, top) {
     var s = x.r.s, w = top > 0 && x.p !== null ? Math.abs(x.p) / top * 100 : 0;
     if (x.p !== null && Math.round(x.p * 100) !== 0 && w < 1.2) w = 1.2;
-    var pd = partDays(x);
-    return '<li class="lb-row"><a class="lb-link' + (pd ? ' has-end' : '') + '" href="' + LIB + '#' + esc(s.slug) + '">' +
+    var pd = ownDays(x, b);
+    return '<li class="lb-row"><a class="lb-link" href="' + LIB + '#' + esc(s.slug) + '">' +
       '<span class="lb-rk"><b><span class="bx-vh">Place </span>' + x.rank + '</b>' + moveMark(x, b) + '</span>' +
       '<span class="lb-nm">' + nameSpan(s) + '</span>' +
       roddHtml(x.p, 'lb-v') +
-      '<span class="lb-meta">' + meta(x, true) + '</span>' +
-      (pd ? '<span class="lb-end">' + pd + '</span>' : '') +
+      '<span class="lb-meta">' + meta(x, true) + (pd ? ' <span class="lb-end">' + pd + '</span>' : '') + '</span>' +
       '<span class="lb-bar" aria-hidden="true"><i class="' + (x.p !== null && x.p < 0 ? 'is-neg' : 'is-pos') + '" style="width:' + w.toFixed(2) + '%"></i></span>' +
       '</a></li>';
   }
@@ -298,6 +312,7 @@
     var state = live ? 'Month to date' : (b.part ? 'Part month' : 'Full month');
     var sub = [];
     if (b.part && b.ends) sub.push('Tested to ' + daySpan(b.ends[0], b.ends[1]) + ', ' + b.ends[1].slice(0, 4));
+    else if (b.short) sub = shortNote(b);
     sub.push(b.up + ' of ' + b.rows.length + ' in profit in the backtest');
     sub.push('Not a live feed');
     var pod = b.rows.length >= 3 ? b.rows.slice(0, 3) : [], rest = b.rows.slice(pod.length);
@@ -320,7 +335,7 @@
   }
   // The pressed buttons; under 1100 px the pressed one is kept in view in its own row.
   function press(list) {
-    $$('button', pickEl).forEach(function (bt) {
+    $$('button[data-m]', pickEl).forEach(function (bt) {
       var on = list.indexOf(bt.getAttribute('data-m')) >= 0;
       bt.setAttribute('aria-pressed', on ? 'true' : 'false');
       if (!on || WIDE.matches || pickEl.scrollWidth <= pickEl.clientWidth + 1) return;
@@ -338,13 +353,41 @@
     });
     return out;
   }
+  // The row's two ends: at-start and at-end take the fade off that side (leaderboard.css), and the arrow that has
+  // nowhere left to go is marked so. Under 1100 px nothing slides, so both hold.
+  function edges() {
+    var max = boardsEl.scrollWidth - boardsEl.clientWidth, x = boardsEl.scrollLeft, start = x <= 2, end = x >= max - 2;
+    boardsEl.classList.toggle('at-start', start);
+    boardsEl.classList.toggle('at-end', end);
+    $$('button[data-step]', pickEl).forEach(function (bt) {
+      bt.setAttribute('aria-disabled', (Number(bt.getAttribute('data-step')) > 0 ? end : start) ? 'true' : 'false');
+    });
+  }
+  // An arrow slides the row one board: to the older months (1) or back to the newer ones (-1). A second press
+  // made while the row is still sliding counts on from where it is going.
+  var aim = null, aimAt = 0;
+  function step(dir) {
+    if (!WIDE.matches) return;
+    var max = boardsEl.scrollWidth - boardsEl.clientWidth, to = null;
+    var from = aim !== null && Date.now() - aimAt < 700 ? aim : boardsEl.scrollLeft;
+    $$('.lb-board', boardsEl).forEach(function (el) {
+      var a = el.offsetLeft;
+      if (dir > 0 ? (to === null && a > from + 8) : a < from - 8) to = a;
+    });
+    if (to === null) to = dir > 0 ? max : 0;
+    aim = Math.max(0, Math.min(max, to));
+    aimAt = Date.now();
+    slideTo(boardsEl, aim);
+    later();
+  }
   // The buttons follow the boards: in the row, every month in view; under 1100 px, the one board shown.
   var wasWide = WIDE.matches;        // the layout the buttons were last set for
   function sync() {
     var on = $('.lb-board.is-on', boardsEl), list, flip = WIDE.matches !== wasWide;
     wasWide = WIDE.matches;
+    edges();
     if (!wasWide) { if (on) press([on.getAttribute('data-m')]); return; }
-    if (flip && on) boardsEl.scrollLeft = on.offsetLeft;        // the window grew past 1100 px (a tablet turned on its side): the row opens on the board that was showing
+    if (flip && on) { boardsEl.scrollLeft = on.offsetLeft; edges(); }        // the window grew past 1100 px (a tablet turned on its side): the row opens on the board that was showing
     list = inView();
     if (!list.length) return;
     $$('.lb-board', boardsEl).forEach(function (el) { el.classList.toggle('is-on', el.getAttribute('data-m') === list[0]); });
@@ -379,6 +422,8 @@
     return true;
   }
   pickEl.addEventListener('click', function (e) {
+    var ar = e.target.closest ? e.target.closest('button[data-step]') : null;
+    if (ar) { if (ar.getAttribute('aria-disabled') !== 'true') step(Number(ar.getAttribute('data-step'))); return; }
     var bt = e.target.closest ? e.target.closest('button[data-m]') : null;
     if (!bt) return;
     var ym = bt.getAttribute('data-m');
@@ -391,6 +436,14 @@
     if (el && first) el.scrollIntoView();
   }
   window.addEventListener('hashchange', function () { fromHash(false); });
+
+  // The two arrows after the month buttons (shown from 1100 px, where the boards stand in a row): the newer months
+  // lie to the left, the older ones to the right.
+  function arrow(dir, label, d) {
+    return '<button type="button" class="lb-ar" hidden data-step="' + dir + '" aria-label="' + label + '" aria-controls="lb-boards" aria-disabled="false">' +
+      '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+  }
+  var ARROWS = arrow(-1, 'Later months', 'M10 3L5 8l5 5') + arrow(1, 'Earlier months', 'M6 3l5 5-5 5');
 
   /* ---------- load ---------- */
   function fail() { statusEl.textContent = 'The leaderboard could not be loaded. Try again later.'; }
@@ -412,7 +465,7 @@
     pickEl.innerHTML = shown.map(function (b, i) {
       return '<button type="button" class="lb-pb" data-m="' + b.ym + '" aria-pressed="' + (i === 0 ? 'true' : 'false') + '" aria-controls="m-' + b.ym + '">' +
         '<span aria-hidden="true">' + MON[Number(b.ym.slice(5)) - 1] + '</span><span class="bx-vh">' + esc(monthLong(b.ym)) + '</span></button>';
-    }).join('');
+    }).join('') + ARROWS;
     pickEl.setAttribute('data-n', String(shown.length));
     pickEl.hidden = shown.length < 2;
     sync();

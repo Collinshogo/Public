@@ -30,6 +30,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/style.css">
+<noscript><style>.sticky-cta{opacity:1;visibility:visible;transform:none}</style></noscript>
 <script src="/config.js"></script>
 <script src="/tracking.js" defer></script>
 
@@ -112,7 +113,7 @@
     <div class="hero-copy">
       <p class="eyebrow">TradingView indicators for MNQ and MGC futures</p>
       <h1>The levels. The entries. The stops.<br>Drawn on your chart.</h1>
-      <p class="lead">The <strong>MNQ Master Trader</strong> and the <strong>MGC Master Trader</strong> mark every setup as it forms, then the course teaches you why and the premium Discord is where you ask about it.</p>
+      <p class="lead">The <strong>All Fluence indicator</strong> reads the market and the course teaches you why. The <strong>MNQ</strong> and <strong>MGC Master Traders</strong>, included as a bonus, mark each setup as it forms. Ask about any of it in the premium Discord.</p>
       <div class="btn-row">
         <a class="btn btn-primary btn-lg" data-dest="whopJoin" data-ev="checkout" data-name="hero-join" href="https://whop.com/checkout/plan_iAon6AlunRIuh">Start your 14-day free trial</a>
         <a class="btn btn-ghost btn-lg" data-dest="discordInvite" data-ev="lead" data-name="hero-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Join the free Discord</a>
@@ -128,6 +129,9 @@
       <div class="bar"><i id="prog"></i></div>
     </div>
       <p class="demo-cap"><strong>MNQ and MGC Master Trader</strong> bar replay · 1-minute charts · Oct 19 – 20, 2026 · sped up</p>
+    </div>
+  </div>
+  <div class="wrap">
     <div class="hero-report">
       <figure class="screen slim">
         <a href="/assets/book-mnq.png" data-lb aria-label="Open full size"><img src="/assets/book-mnq.png" width="1813" height="577" alt="TradingView Strategy Tester for the MNQ Book, last 365 days: total P&L +85,729.50 USD (+342.92%), max drawdown 2,292.25 USD (6.48%), profitable trades 74.14% (1170 of 1578), profit factor 2.316, with the cumulative P&L curve" loading="lazy"></a>
@@ -140,7 +144,6 @@
         <li><b>2,292.25</b><span>USD max drawdown · 6.48%</span></li>
       </ul>
       <p class="fine">The MNQ Book is the strategy version of the MNQ Master Trader, run in TradingView's Strategy Tester. Hypothetical Strategy Tester results, not a live account, from a 25,000 USD start. Size your trades from the USD drawdown, not the starting balance.</p>
-    </div>
     </div>
   </div>
 </header>
@@ -158,7 +161,7 @@
       <div class="feature-head">
         <div>
           <p class="index">MNQ Master Trader</p>
-          <h3>Nasdaq runs. This one catches the run.</h3>
+          <h3>Nasdaq runs. This one marks the setup.</h3>
           <p>Opening-range plays, imbalance pullbacks, the New York open, the overnight sessions. Each setup drawn with its entry, stop and targets, stop moves shown as they happen, alerts on every event.</p>
         </div>
       </div>
@@ -260,7 +263,7 @@
     <div class="sec-head">
       <p class="index">The course</p>
       <h2>Six chapters. All of it in the 14-day free trial.</h2>
-      <p class="lead">Each chapter is a set of recorded lessons and practicals with chart replays, 35 lessons and 12 hours of course and practical in all. Every chapter is open from day one of the 14-day free trial.</p>
+      <p class="lead">Each chapter is a set of recorded lessons and practicals with chart replays, 35 lessons and 12 hours in all. Every chapter is open from day one of the 14-day free trial.</p>
     </div>
     <div>
     <ol class="chapters">
@@ -401,6 +404,12 @@ v.addEventListener('timeupdate',function(){if(v.duration)p.style.width=(v.curren
 if('IntersectionObserver' in window){new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){v.play().catch(function(){});}else{v.pause();}});},{threshold:.25}).observe(v);}
 })();
 document.getElementById('y').textContent=new Date().getFullYear();
+/* the phone bar waits: on only while the hero's two buttons are out of view (scrolled past, or under the nav), and off again over the closing band and the footer */
+(function(){var bar=document.querySelector('.sticky-cta'),row=document.querySelector('.hero .btn-row'),end=document.getElementById('last'),foot=document.querySelector('footer.site');if(!bar||!row)return;
+if(!('IntersectionObserver' in window)){bar.classList.add('is-on');return;}
+var rowIn=true,endIn=false,footIn=false;
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.target===row)rowIn=e.isIntersecting;else if(e.target===end)endIn=e.isIntersecting;else footIn=e.isIntersecting;});bar.classList.toggle('is-on',!rowIn&&!endIn&&!footIn);},{rootMargin:'-64px 0px 0px 0px'});
+io.observe(row);if(end)io.observe(end);if(foot)io.observe(foot);})();
 </script>
 </body>
 </html>

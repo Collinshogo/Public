@@ -76,7 +76,7 @@
 .hub-discord{grid-column:3;justify-self:end;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid rgba(255,255,255,.32);border-radius:999px;background:rgba(11,12,20,.55);color:#fff;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
 .hub-discord:hover{border-color:#fff;color:#fff;text-decoration:none}
 .hub-discord:focus-visible{outline:2px solid #fff;outline-offset:2px}
-@media(max-width:559.98px){.hub-discord{min-height:36px;padding:0 10px;font-size:13px}}
+@media(max-width:559.98px){.hub-discord{min-height:44px;padding:0 10px;font-size:13px}}
 @media(max-width:379.98px){.hub-top .hub-mark img{height:28px}}
 .hub-mark img{height:40px;width:auto;margin:0 auto}
 .hub-line{font-family:var(--display);font-weight:800;font-size:clamp(29px,4.4vw,56px);line-height:1.05;letter-spacing:-.035em;margin:22px auto 0;max-width:16em;color:#fff}
@@ -110,7 +110,8 @@
 .hub-btn-blue:hover{background:#2b70f2}
 .hub-btn-red{background:#d4161b;border-color:#ff5257;box-shadow:0 12px 34px -12px rgba(225,25,30,.95)}
 .hub-btn-red:hover{background:#e61d23}
-/* under the bots button: a small link to who runs the bots (the plans page's "Who runs this") */
+/* under the bots button: what is on sale, as a small line, then a small link to who runs the bots (the plans page's "Who runs this") */
+.hub-sale{margin:14px 0 0;font-size:14px;line-height:1.5;color:#e3e7f2}
 .hub-who{margin:4px 0 0;font-size:14px}
 .hub-who a{display:inline-block;padding:4px 0;color:#e6e9f3;text-decoration:underline;text-decoration-color:rgba(255,255,255,.45);text-underline-offset:3px}
 .hub-who a:hover{color:#fff;text-decoration-color:#fff}
@@ -140,6 +141,14 @@
   .half-blue::before{display:none}
   .or{left:0;top:50%;width:64px;height:64px;font-size:17px}
 }
+/* from 1280px the two halves mirror each other about the divider: each heading on one line, the two buttons on one line.
+   Not below 1280px: there the extra side padding would wrap the red heading. */
+@media(min-width:1280px){
+  .half-in{max-width:520px}
+  .half-red{align-items:flex-end;padding-right:88px}
+  .half-blue{padding-left:88px}
+  .points{min-height:170px;align-content:start}
+}
 </style>
 </head>
 <body class="hub-page">
@@ -157,10 +166,11 @@
         <h2 id="bots-title">It does it for&nbsp;you.</h2>
         <ul class="points">
           <li>Automated futures strategies for TradingView, built on the All Fluence method</li>
-          <li>Fixed rules on closed bars place every entry, stop and target</li>
-          <li>On sale now: monthly plans or one strategy at a time, each with 14 days free, or one Lifetime payment</li>
+          <li>Fixed rules on closed bars place every entry, stop and target; you set it up, choose the size and carry the risk</li>
+          <li>Every result on the bots pages is a hypothetical backtest; start on a demo account</li>
         </ul>
         <a class="btn hub-btn hub-btn-red" href="/trading-bots/" data-ev="content" data-name="hub-bots">See the trading bots</a>
+        <p class="hub-sale">On sale now: monthly plans or one strategy at a time, each with 14 days free, or one Lifetime payment.</p>
         <p class="hub-who"><a href="/trading-bots/#about">Who runs this</a></p>
       </div>
       <div class="half-vid" aria-hidden="true"><video class="art-vid" muted loop playsinline preload="none" poster="/assets/video/home-half-bots-poster.jpg" data-src="/assets/video/home-half-bots.mp4" aria-hidden="true" tabindex="-1" disablepictureinpicture></video></div>
@@ -172,7 +182,7 @@
         <p class="kicker">Learn to trade futures</p>
         <h2 id="learn-title">You learn it.</h2>
         <ul class="points">
-          <li>The All Fluence course: 12 hours of course and practical</li>
+          <li>The All Fluence course: six chapters, 35 lessons, 12 hours of lessons and chart practicals</li>
           <li>The All Fluence indicator for TradingView, with the MNQ and MGC Master Trader indicators as a bonus</li>
           <li>Free lessons on YouTube and a free Discord to start</li>
         </ul>
@@ -188,7 +198,7 @@
     <div class="cols">
       <div>
         <h3>All Fluence Trading</h3>
-        <p>All Fluence Trading (AFT), run by shogotrades, makes the AFT Trading Bots, automated futures strategies for TradingView, and teaches futures traders to read the market: The All Fluence indicator for TradingView, the course (12 hours of course and practical) and a premium Discord, with the MNQ Master Trader and MGC Master Trader indicators as a bonus, as one membership on Whop. Indicators on TradingView, membership on Whop, community on Discord.</p>
+        <p>All Fluence Trading (AFT), run by shogotrades, makes the AFT Trading Bots: automated futures strategies for TradingView. It also teaches futures traders to read the market, with The All Fluence indicator, the course (12 hours of lessons and chart practicals) and a premium Discord as one membership on Whop; the MNQ and MGC Master Trader indicators are included as a bonus. Indicators on TradingView, membership on Whop, community on Discord.</p>
         <p><a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a></p>
       </div>
       <div>

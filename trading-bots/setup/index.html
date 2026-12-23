@@ -248,7 +248,7 @@
     .su-pre>#get-these{order:1}
     .su-pre .phonevids>.su-ph{order:2}
     .su-pre .phonevids>.su-phi{order:2}  /* opened, the intro line of the phone videos reads directly above them */
-    .su-pre>#su-steps{order:3}
+    .su-pre>#su-pick,.su-pre>#su-steps{order:3}
     .su-pre>.su-more{order:4;align-self:flex-start;margin:12px 0 0}
     .su-pre .phonevids>p.su-ph{margin:16px 0 0}
     .pp-row{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;margin:0 0 12px}
@@ -257,7 +257,7 @@
     .pp-row .player.pp .chl{margin:8px 0 0}
     .su-pre>h1,.su-pre>.su-note,.su-pre>.chk{order:0}
     .su-pre>.badge{align-self:flex-start}
-    .su-pre.pre-shut>:not(h1):not(.su-note):not(.chk):not(#get-these):not(#su-steps):not(.su-more):not(.vfold):not(#before),
+    .su-pre.pre-shut>:not(h1):not(.su-note):not(.chk):not(#get-these):not(#su-pick):not(#su-steps):not(.su-more):not(.vfold):not(#before),
     .su-pre.pre-shut>#before>:not(.callout),
     .su-pre.pre-shut .vfold>:not(.phonevids),
     .su-pre.pre-shut .phonevids>:not(.su-ph),
@@ -267,6 +267,7 @@
     .su-pre.pre-shut>#before>.callout{order:5;margin:16px 0 0}
   }
 </style>
+<link rel="stylesheet" href="/trading-bots/setup/guide-tools.css?v=20261222a">
 </head>
 <body>
 <header class="tbn">
@@ -315,7 +316,16 @@
     </ul>
   </nav>
 
-  <div class="start" id="su-steps">
+  <div class="start pick gt" id="su-pick" hidden>
+    <label for="pk-s">Which strategy are you setting up?</label>
+    <select id="pk-s"><option value="">Choose a strategy</option></select>
+    <div role="status">
+      <p class="fine" data-pk="any">Optional. Steps 4 and 5 then show that strategy's market only. Your choice is kept in this page's address and is not saved in this browser.</p>
+      <p class="pk-st" data-pk="one" hidden><strong data-pk-t="name"></strong> trades <span data-pk-t="market"></span> on the 1-minute chart. Steps 4 and 5 now show that market only. <button type="button" class="qb" id="pk-x">Show every market</button></p>
+    </div>
+  </div>
+
+  <div class="start" id="su-steps" data-ticks="aft-setup-ticks">
     <h2>The eight steps</h2>
     <ol>
       <li><a href="#step-1">Sign in to CrossTrade</a></li>
@@ -327,6 +337,8 @@
       <li><a href="#step-7">Check the alert says Active</a></li>
       <li><a href="#step-8">Check the connection in CrossTrade</a></li>
     </ol>
+    <p class="tkr" id="tk-r" hidden><span id="tk-w"></span><button type="button" class="qb" id="tk-c">Clear my ticks</button></p>
+    <p class="fine tkn" id="tk-n" hidden>Your ticks are saved in this browser only. Nothing you type or copy is stored by this page.</p>
     <hr>
     <p class="help"><strong>Stuck?</strong> <a href="#troubleshooting">Troubleshooting</a>, then <a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a></p>
   </div>
@@ -524,18 +536,20 @@
   <h2>Add the strategy to your chart</h2>
   <p class="wlp"><a class="wl" href="#watch" data-ch="4" data-pp="player-p2" data-pc="2" data-pt="0:18">Watch this part (2:42)</a></p>
   <p>Each strategy runs on one market and one timeframe, and its TradingView page states both. The <a href="../strategies/">Strategy Library</a> links to every strategy's TradingView page.</p>
+  <p class="act" data-pk="one" hidden><strong data-pk-t="name"></strong> trades <span data-pk-t="market"></span> on the 1-minute chart.</p>
+  <p class="go" data-pk="one" hidden><a data-pk-h="tv" rel="noopener" target="_blank">Open its TradingView page</a><a data-pk-h="chart" rel="noopener" target="_blank"><span>Open the <span data-pk-t="root"></span> chart</span></a></p>
   <ul class="do">
     <li>Sign in to TradingView on your phone or computer. Open your strategy's TradingView page: find your strategy in the <a href="/trading-bots/strategies/">Strategy Library</a>, open it, and follow its TradingView link. Note the market and the timeframe the page states. Then open the chart for that market:
       <div class="panel">
-        <div class="row"><div class="name">MNQ</div><div class="what">Micro Nasdaq, <code>MNQ1!</code><br><a href="https://www.tradingview.com/chart/?symbol=CME_MINI%3AMNQ1%21&amp;interval=1" rel="noopener" target="_blank">Open the MNQ chart</a></div></div>
-        <div class="row"><div class="name">MES</div><div class="what">Micro S&amp;P 500, <code>MES1!</code><br><a href="https://www.tradingview.com/chart/?symbol=CME_MINI%3AMES1%21&amp;interval=1" rel="noopener" target="_blank">Open the MES chart</a></div></div>
-        <div class="row"><div class="name">MGC</div><div class="what">Micro Gold, <code>MGC1!</code><br><a href="https://www.tradingview.com/chart/?symbol=COMEX_MINI%3AMGC1%21&amp;interval=1" rel="noopener" target="_blank">Open the MGC chart</a></div></div>
-        <div class="row"><div class="name">MBT</div><div class="what">Micro Bitcoin, <code>MBT1!</code><br><a href="https://www.tradingview.com/chart/?symbol=CME%3AMBT1%21&amp;interval=1" rel="noopener" target="_blank">Open the MBT chart</a></div></div>
-        <div class="row"><div class="name">MYM</div><div class="what">Micro Dow, <code>MYM1!</code><br><a href="https://www.tradingview.com/chart/?symbol=CBOT_MINI%3AMYM1%21&amp;interval=1" rel="noopener" target="_blank">Open the MYM chart</a></div></div>
-        <div class="row"><div class="name">M2K</div><div class="what">Micro Russell 2000, <code>M2K1!</code><br><a href="https://www.tradingview.com/chart/?symbol=CME_MINI%3AM2K1%21&amp;interval=1" rel="noopener" target="_blank">Open the M2K chart</a></div></div>
+        <div class="row" data-root="MNQ"><div class="name">MNQ</div><div class="what">Micro Nasdaq, <code>MNQ1!</code><br><a href="https://www.tradingview.com/chart/?symbol=CME_MINI%3AMNQ1%21&amp;interval=1" rel="noopener" target="_blank">Open the MNQ chart</a></div></div>
+        <div class="row" data-root="MES"><div class="name">MES</div><div class="what">Micro S&amp;P 500, <code>MES1!</code><br><a href="https://www.tradingview.com/chart/?symbol=CME_MINI%3AMES1%21&amp;interval=1" rel="noopener" target="_blank">Open the MES chart</a></div></div>
+        <div class="row" data-root="MGC"><div class="name">MGC</div><div class="what">Micro Gold, <code>MGC1!</code><br><a href="https://www.tradingview.com/chart/?symbol=COMEX_MINI%3AMGC1%21&amp;interval=1" rel="noopener" target="_blank">Open the MGC chart</a></div></div>
+        <div class="row" data-root="MBT"><div class="name">MBT</div><div class="what">Micro Bitcoin, <code>MBT1!</code><br><a href="https://www.tradingview.com/chart/?symbol=CME%3AMBT1%21&amp;interval=1" rel="noopener" target="_blank">Open the MBT chart</a></div></div>
+        <div class="row" data-root="MYM"><div class="name">MYM</div><div class="what">Micro Dow, <code>MYM1!</code><br><a href="https://www.tradingview.com/chart/?symbol=CBOT_MINI%3AMYM1%21&amp;interval=1" rel="noopener" target="_blank">Open the MYM chart</a></div></div>
+        <div class="row" data-root="M2K"><div class="name">M2K</div><div class="what">Micro Russell 2000, <code>M2K1!</code><br><a href="https://www.tradingview.com/chart/?symbol=CME_MINI%3AM2K1%21&amp;interval=1" rel="noopener" target="_blank">Open the M2K chart</a></div></div>
       </div>
     </li>
-    <li>Set the chart to the timeframe your strategy's page states. Each link above opens the chart at 1 minute.<small>To change it, click the timeframe button in the toolbar at the top of the chart (it shows the chart's current timeframe), and choose the one your strategy's page states.</small></li>
+    <li>Check the chart is on the 1-minute timeframe. Every AFT strategy runs on the 1-minute timeframe; the link opens the chart there.<small>To change it, click the timeframe button in the toolbar at the top of the chart (it shows the chart's current timeframe), and choose the 1-minute timeframe.</small></li>
     <li>Check the chart shows regular candles, not Heikin Ashi, Renko or another special chart type (those draw the price in other ways, and the bot is not built for them).<small>To change it, click the chart-type button in the toolbar at the top of the chart, just left of <span class="ui">Indicators</span>, and choose <span class="ui">Candles</span>.</small></li>
     <li>Check extended trading hours are on: the session button in the toolbar at the bottom of the chart, on the right beside the clock, reads <span class="ui">ETH</span>.<small>If it reads RTH, click it and choose the extended hours session.</small></li>
     <li>Check the price is adjusted for contract changes: the button to the right of <span class="ui">ETH</span> in the same toolbar reads <span class="ui">B-ADJ</span>.<small>A new chart reads TRD there. Click it and choose <span class="ui">Adjusted for contract changes</span>.</small><small>On TRD ("As traded") the price jumps each time the futures contract changes, and the strategy can take different trades in the days after. If your alert was created on TRD, delete it and create it again (step 6), while the strategy is flat.</small></li>
@@ -572,12 +586,12 @@
   <h3 id="contract">How to work out your contract code</h3>
   <p>The chart uses a symbol that never expires (<code>MNQ1!</code>, <code>MES1!</code>, <code>MGC1!</code>, <code>MBT1!</code>, <code>MYM1!</code>, <code>M2K1!</code>). An order has to name one dated contract. The code is the root, then a month letter, then the last digit of the year:</p>
   <div class="panel">
-    <div class="row"><div class="name"><code>MNQH7</code> (example)</div><div class="what">MNQ · H = March · 7 = 2027</div></div>
-    <div class="row"><div class="name"><code>MESH7</code> (example)</div><div class="what">MES · H = March · 7 = 2027</div></div>
-    <div class="row"><div class="name"><code>MGCG7</code> (example)</div><div class="what">MGC · G = February · 7 = 2027</div></div>
-    <div class="row"><div class="name"><code>MBTF7</code> (example)</div><div class="what">MBT · F = January · 7 = 2027</div></div>
-    <div class="row"><div class="name"><code>MYMH7</code> (example)</div><div class="what">MYM · H = March · 7 = 2027</div></div>
-    <div class="row"><div class="name"><code>M2KH7</code> (example)</div><div class="what">M2K · H = March · 7 = 2027</div></div>
+    <div class="row" data-root="MNQ"><div class="name"><code>MNQH7</code> (example)</div><div class="what">MNQ · H = March · 7 = 2027</div></div>
+    <div class="row" data-root="MES"><div class="name"><code>MESH7</code> (example)</div><div class="what">MES · H = March · 7 = 2027</div></div>
+    <div class="row" data-root="MGC"><div class="name"><code>MGCG7</code> (example)</div><div class="what">MGC · G = February · 7 = 2027</div></div>
+    <div class="row" data-root="MBT"><div class="name"><code>MBTF7</code> (example)</div><div class="what">MBT · F = January · 7 = 2027</div></div>
+    <div class="row" data-root="MYM"><div class="name"><code>MYMH7</code> (example)</div><div class="what">MYM · H = March · 7 = 2027</div></div>
+    <div class="row" data-root="M2K"><div class="name"><code>M2KH7</code> (example)</div><div class="what">M2K · H = March · 7 = 2027</div></div>
   </div>
   <ul class="do">
     <li>Sign in to Tradovate's web app at <a href="https://trader.tradovate.com/" rel="noopener" target="_blank">trader.tradovate.com</a>, with the login you linked in step 2.<small>If your prop firm gave you its own address for the Tradovate platform, sign in there instead.</small></li>
@@ -585,6 +599,18 @@
     <li>Click a result. A Quote Info window opens. Its <span class="ui">Front Month</span> line says whether this is the front-month contract, which is the current one. If it is not, click the next result and look again.</li>
     <li>Type the code of the front-month contract into the contract box, written in exactly the format above.</li>
   </ul>
+  <div class="tool gt act" id="cb" hidden data-empty="Choose all three" data-bad="Check the month" data-only="These contracts trade only in March, June, September and December." data-main="MGC trades mainly in February, April, June, August and December. Check the month.">
+    <p class="tool-h">Write the code out</p>
+    <p>Choose the market, then the month and the year of the front-month contract Tradovate shows.</p>
+    <div class="tool-f">
+      <label>Market<select id="cb-root"><option value="">Choose</option><option value="MNQ" data-only="H,M,U,Z">MNQ · Micro Nasdaq</option><option value="MES" data-only="H,M,U,Z">MES · Micro S&amp;P 500</option><option value="MGC" data-main="G,J,M,Q,Z">MGC · Micro Gold</option><option value="MBT">MBT · Micro Bitcoin</option><option value="MYM" data-only="H,M,U,Z">MYM · Micro Dow</option><option value="M2K" data-only="H,M,U,Z">M2K · Micro Russell 2000</option></select></label>
+      <label>Month<select id="cb-month"><option value="">Choose</option><option value="F">January (F)</option><option value="G">February (G)</option><option value="H">March (H)</option><option value="J">April (J)</option><option value="K">May (K)</option><option value="M">June (M)</option><option value="N">July (N)</option><option value="Q">August (Q)</option><option value="U">September (U)</option><option value="V">October (V)</option><option value="X">November (X)</option><option value="Z">December (Z)</option></select></label>
+      <label>Year<select id="cb-year"><option value="">Choose</option></select></label>
+    </div>
+    <p class="tool-o"><code id="cb-out" class="off" aria-live="polite">Choose all three</code><button type="button" id="cb-copy" disabled>Copy</button></p>
+    <p class="tool-m" id="cb-msg" role="status"></p>
+    <p class="fine">Check this against the front month Tradovate shows before you use it. Nothing you choose here is stored.</p>
+  </div>
   <details>
     <summary>The month letters, and when the contract changes</summary>
     <div>
@@ -612,7 +638,19 @@
     <li>In the <span class="ui">Condition</span> box, choose the strategy by name.</li>
     <li>In the second box, directly under <span class="ui">Condition</span>, choose <span class="ui">alert() function calls only</span>.<small>Not the two choices that mention "Order fills". If this choice is not offered, the Condition box above it is not set to your strategy yet.</small></li>
     <li>Set <span class="ui">Interval</span> to <span class="ui">1m</span>.<small>The alert then runs on the 1-minute timeframe whichever timeframe your chart is showing.</small></li>
-    <li>Click <span class="ui">Expiration</span> and choose <span class="ui">Open-ended</span>, which means no end date. If it is not offered, the alert will stop on the date shown: read the note under this line.<small>Open-ended not offered? TradingView's plans page lists alerts with no end date from the Premium plan up, and two months at most on Essential and Plus. Pick the furthest date you are offered. Put a reminder in your calendar a few days before it: on that day, after 16:09 New York time, delete the alert and create it again with these same steps.</small></li>
+    <li>Click <span class="ui">Expiration</span> and choose <span class="ui">Open-ended</span>, which means no end date. If it is not offered, the alert will stop on the date shown: read the note under this line.<small>Open-ended not offered? TradingView's plans page lists alerts with no end date from the Premium plan up, and two months at most on Essential and Plus. Pick the furthest date you are offered. Put a reminder in your calendar a few days before it: on that day, after 16:09 New York time, delete the alert and create it again with these same steps.</small>
+      <details class="rem gt" id="rx" hidden data-title="AFT bot: re-create the TradingView alert before it expires" data-text="After 16:09 New York time, delete the alert and create it again following step 6 of the setup guide of the setup guide.">
+        <summary>Alert has an end date? Add a calendar reminder</summary>
+        <div>
+          <label for="rx-d">When does your alert expire?</label>
+          <input type="date" id="rx-d">
+          <p class="tool-b"><button type="button" id="rx-b">Add a reminder</button></p>
+          <pre class="tpl" id="rx-t" hidden></pre>
+          <p class="fine" id="rx-m" role="status"></p>
+          <p class="fine">An all-day event three days before that date, as a calendar file your browser downloads. Nothing is stored or sent.</p>
+        </div>
+      </details>
+    </li>
     <li>Click <span class="ui">Notifications</span>, the last row of the window. A second screen opens.</li>
     <li>Tick <span class="ui">Webhook URL</span>, and paste your webhook URL from step 3 into the box under it.</li>
     <li>Click <span class="ui">Apply</span>, at the bottom right. You are back on the first screen.</li>
@@ -746,6 +784,18 @@
         <li>Delete the alert and create it again (step 6).</li>
         <li>In Tradovate, check that nothing is left in the old contract.</li>
       </ol>
+      <div class="tool gt" id="rr" hidden data-title="AFT bot: check the front-month contract">
+        <p class="tool-h">A weekly reminder to check the contract</p>
+        <div class="tool-f two">
+          <label>Market<select id="rr-root"><option value="">Choose</option><option value="MNQ" data-months="3,6,9,12">MNQ · Micro Nasdaq</option><option value="MES" data-months="3,6,9,12">MES · Micro S&amp;P 500</option><option value="MGC" data-months="1,3,5,7,11">MGC · Micro Gold</option><option value="MBT" data-months="">MBT · Micro Bitcoin</option><option value="MYM" data-months="3,6,9,12">MYM · Micro Dow</option><option value="M2K" data-months="3,6,9,12">M2K · Micro Russell 2000</option></select></label>
+          <label>Day of the week<select id="rr-day"><option value="1" selected>Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option></select></label>
+        </div>
+        <p id="rr-w" role="status"></p>
+        <p class="tool-b"><button type="button" id="rr-b">Add a weekly contract check</button></p>
+        <pre class="tpl" id="rr-t" hidden></pre>
+        <p class="fine" id="rr-m" role="status"></p>
+        <p class="fine">A repeating all-day event, as a calendar file your browser downloads. It reminds you to look: it does not know the day a contract changes. Nothing is stored or sent.</p>
+      </div>
     </div>
   </details>
   <details id="new-version">
@@ -763,8 +813,8 @@
       <p>The new versions fix two faults in live alerts. An alert could lose a finished minute and then trade differently from the backtest. And TradingView sometimes restarts a running alert by itself: the older versions could then miss trades shown in the backtest, and several restarts close together could send so many messages that TradingView paused the alert.</p>
       <p>What a new version does when its alert starts, after four quiet minutes:</p>
       <ul>
-        <li><strong>Lantern, Aftershock, Meridian, The Press, Slipstream and Sextant</strong> close nothing. An open position keeps its stop, and new entries go out as usual.</li>
-        <li><strong>Every other strategy</strong> cancels its orders and closes the position in that contract, then takes the backtest's open trades again at market, each with its stop and target. A trade already more than half way to its target is not taken again. Each restart costs the commission and spread of closing and re-entering. Because every start closes whatever the account holds in that contract, including a trade you placed by hand, use the account for that strategy only.</li>
+        <li data-nv="named"><strong>Lantern, Aftershock, Meridian, The Press, Slipstream and Sextant</strong> close nothing. An open position keeps its stop, and new entries go out as usual.</li>
+        <li data-nv="other"><strong>Every other strategy</strong> cancels its orders and closes the position in that contract, then takes the backtest's open trades again at market, each with its stop and target. A trade already more than half way to its target is not taken again. Each restart costs the commission and spread of closing and re-entering. Because every start closes whatever the account holds in that contract, including a trade you placed by hand, use the account for that strategy only.</li>
       </ul>
       <p>Fill prices still differ from the backtest by normal slippage.</p>
     </div>
@@ -1085,5 +1135,6 @@ My TradingView username:</pre>
   }
 })();
 </script>
+<script src="/trading-bots/setup/guide-tools.js?v=20261222a" defer></script>
 </body>
 </html>

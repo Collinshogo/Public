@@ -28,7 +28,8 @@
      a price and the tier costs less. Lifetime says what the top tier would cost over the same money.
    - Performance: drawn from data/<slug>.json (schema aft.strategy-performance/2, or /1 in an older file).
      The four figures are printed exactly as the file's display strings give them. First screen: the chart,
-     the four-figure bar and the monthly P&L. What it is, the test, the other figures and the proof scroll below. */
+     the four-figure bar and the monthly P&L. What it is, the test, the hard days and the check scroll below (recordParts,
+     the same three parts in the Strategy Library's open card). */
 (function () {
   'use strict';
 
@@ -994,8 +995,13 @@
   }
 
   /* ---------- the performance view: the same parts, in the same order, for every strategy ---------- */
+  // A row whose value runs past 40 characters (in practice Profile, Contains and Shares strategies with) is marked
+  // bx-dl-long: on a phone bots.css sets it under its label as a full-width, left-aligned row.
   function dl(rows) {
-    return '<dl class="bx-dl">' + rows.filter(function (r) { return r && r[1]; }).map(function (r) { return '<dt>' + esc(r[0]) + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>';
+    return '<dl class="bx-dl">' + rows.filter(function (r) { return r && r[1]; }).map(function (r) {
+      var long = String(r[1]).replace(/<[^>]*>/g, '').replace(/&[a-z0-9#]+;/gi, '.').length > 40 ? ' class="bx-dl-long"' : '';
+      return '<dt' + long + '>' + esc(r[0]) + '</dt><dd' + long + '>' + r[1] + '</dd>';
+    }).join('') + '</dl>';
   }
   function tile(label, value, cls, small) {
     return '<div class="bx-tile"><span>' + esc(label) + '</span><b class="' + (cls || '') + '">' + esc(value) + '</b>' +
@@ -1013,27 +1019,251 @@
     'programs in general are also subject to the fact that they are designed with the benefit of hindsight. No representation is being made that any account will or is ' +
     'likely to achieve profits or losses similar to these being shown.</p>';
 
+  /* ---------- the record's parts under the first screen: the test, the hard days, the check ---------- */
+  // 2026-12-22: one renderer for the open strategy view and the Strategy Library's open card (strategies.js), so both
+  // show the same parts from the record that is on screen (in low drawdown mode, the low drawdown record). Every figure
+  // here is the record's own or worked out from its own fields; none is a size, a contract count or a second drawdown.
+  function cents(v) { return Math.round(Number(v) * 100); }
+  // "Jan 14 to 16, 2026", "Jan 30 to Feb 3, 2026", "Dec 30, 2026 to Jan 2, 2027"; one day alone is that day.
+  function dayRange(a, b) {
+    var p = String(a).split('-'), q = String(b).split('-');
+    if (a === b) return day(a);
+    if (p[0] !== q[0]) return day(a) + ' to ' + day(b);
+    if (p[1] !== q[1]) return MON[Number(p[1]) - 1] + ' ' + Number(p[2]) + ' to ' + day(b);
+    return MON[Number(p[1]) - 1] + ' ' + Number(p[2]) + ' to ' + Number(q[2]) + ', ' + p[0];
+  }
+  // The first or the last Monday-to-Friday date of a month (holidays are not removed), as the leaderboard counts a full
+  // month: a month is whole when the test covers both.
+  function edgeWeekday(ym, last) {
+    var y = Number(ym.slice(0, 4)), m = Number(ym.slice(5, 7)) - 1, dt = last ? new Date(Date.UTC(y, m + 1, 0)) : new Date(Date.UTC(y, m, 1));
+    while (dt.getUTCDay() === 0 || dt.getUTCDay() === 6) dt = new Date(dt.getTime() + (last ? -864e5 : 864e5));
+    return dt.toISOString().slice(0, 10);
+  }
+  // The hard days: what the record's daily totals (days: a date and the total of the trades closed that day, only for
+  // days with a closed trade) say about its losing side. Sums are in whole cents, so no float edge decides a figure and
+  // the same steps give the same answer anywhere. null for a record without days.
+  //   losing        days that closed under zero, of days (the days with a closed trade); losing_pct, a whole percent
+  //   one_in        days over losing, rounded: "about 1 day in <n>"; 0 with no losing day
+  //   run           the most losing days one after another in days (a day with no closed trade is skipped, a day that
+  //                 closed at zero or up ends a run): its length, its first and last day, and how often a run that long
+  //                 happened (the first is the one dated)
+  //   worst_week    the lowest total of a Monday-to-Sunday week (ISO), by its Monday; null when no week closed down
+  //   lowest_month  the lowest of the record's months, a part month left out (edgeWeekday) unless every month is one
+  //   below         the most days in a row that closed at or under an earlier high of the running total (the start, zero,
+  //                 is the first high); open when that stretch had not ended at the last day
+  //   close_inside  true when the largest fall of the running total between daily closes is no more than the record's
+  //                 max drawdown (the tester's, measured inside the day); the fall itself is never printed
+  function hardDays(d) {
+    if (!d || !Array.isArray(d.days) || !d.days.length) return null;
+    var days = d.days, n = days.length, t = d.test || {}, f = d.figures || {};
+    var losing = 0, run = 0, best = { len: 0, from: '', to: '', times: 0 };
+    var cum = 0, peak = 0, fall = 0, since = 0, sinceFrom = '', below = { len: 0, from: '', to: '', open: false };
+    var weeks = {}, order = [], i, c;
+    for (i = 0; i < n; i++) {
+      c = cents(days[i][1]);
+      if (c < 0) {
+        losing++; run++;
+        if (run > best.len) best = { len: run, from: days[i - run + 1][0], to: days[i][0], times: 1 };
+        else if (run === best.len) best.times++;
+      } else run = 0;
+      cum += c;
+      if (cum > peak) { peak = cum; since = 0; }
+      else {
+        since++;
+        if (since === 1) sinceFrom = days[i][0];
+        if (since > below.len) below = { len: since, from: sinceFrom, to: days[i][0], open: false };
+      }
+      if (peak - cum > fall) fall = peak - cum;
+      var dt = new Date(days[i][0] + 'T00:00:00Z'), mon = new Date(dt.getTime() - ((dt.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
+      if (!Object.prototype.hasOwnProperty.call(weeks, mon)) { weeks[mon] = 0; order.push(mon); }
+      weeks[mon] += c;
+    }
+    below.open = below.len > 0 && since === below.len && below.to === days[n - 1][0];
+    var worst = null;
+    order.sort().forEach(function (k) { if (weeks[k] < 0 && (!worst || weeks[k] < worst.cents)) worst = { monday: k, cents: weeks[k] }; });
+    var iso = /^\d{4}-\d{2}-\d{2}$/, known = iso.test(t.window_from) && iso.test(t.window_to);
+    var ms = (d.months || []).filter(function (m) { return m && typeof m.pnl_usd === 'number' && /^\d{4}-\d{2}$/.test(String(m.month)); });
+    var whole = known ? ms.filter(function (m) { return t.window_from <= edgeWeekday(m.month, false) && t.window_to >= edgeWeekday(m.month, true); }) : ms;
+    var pool = whole.length ? whole : ms, low = null;
+    pool.forEach(function (m) { if (!low || cents(m.pnl_usd) < cents(low.usd)) low = { month: m.month, usd: m.pnl_usd, part: !whole.length, left: whole.length > 0 && whole.length < ms.length }; });
+    return {
+      days: n, losing: losing, losing_pct: Math.round(losing * 100 / n), one_in: losing ? Math.round(n / losing) : 0,
+      run: best, worst_week: worst ? { monday: worst.monday, usd: worst.cents / 100 } : null, lowest_month: low, below: below,
+      close_inside: typeof f.max_drawdown_usd === 'number' && fall < cents(f.max_drawdown_usd)
+    };
+  }
+  function count(n, word) { return n.toLocaleString('en-US') + ' ' + word + (n === 1 ? '' : 's'); }
+  function red(n) { return n < 0 ? 'bx-neg' : ''; }   // these tiles are plain; a figure under zero is red, none is green
+  function hardPart(d) {
+    var f = d.figures, wo = d.worked_out, t = d.test || {}, h = hardDays(d);
+    var tiles = tile('Trades', f.trades.toLocaleString('en-US'), '', has(f.winners) ? f.winners.toLocaleString('en-US') + ' winners' : '');
+    if (h) {
+      tiles += tile('Losing days', h.losing.toLocaleString('en-US') + ' of ' + h.days.toLocaleString('en-US'), '', 'days with a closed trade (' + h.losing_pct + '%)');
+      tiles += h.run.len
+        ? tile('Longest losing run', count(h.run.len, 'day'), '', (h.run.len > 1 ? 'in a row, ' : '') + (h.run.times > 1 ? h.run.times + ' times; first ' : '') + dayRange(h.run.from, h.run.to))
+        : tile('Longest losing run', 'None', '', 'No losing day in this test');
+    }
+    if (wo && has(wo.worst_day_usd)) tiles += tile('Worst day', usd(wo.worst_day_usd, true), red(wo.worst_day_usd), has(wo.worst_day_date) ? day(wo.worst_day_date) : '');
+    if (h) {
+      tiles += h.worst_week ? tile('Worst week', usd(h.worst_week.usd, true), 'bx-neg', 'week of ' + day(h.worst_week.monday))
+        : tile('Worst week', 'None', '', 'No losing week in this test');
+      if (h.lowest_month) tiles += tile(h.lowest_month.left ? 'Lowest full month' : 'Lowest month', usd(h.lowest_month.usd, true), red(h.lowest_month.usd), month(h.lowest_month.month) + (h.lowest_month.part ? ', part month' : ''));
+      tiles += h.below.len
+        ? tile('Longest time below a previous high', count(h.below.len, 'day'), '', 'by daily close, ' + dayRange(h.below.from, h.below.to) + (h.below.open ? '; not back at a high when the test ended' : ''))
+        : tile('Longest time below a previous high', 'None', '', 'Every day closed at a new high');
+    }
+    if (has(f.winners) && f.trades >= f.winners) tiles += tile('Trades that did not win', (f.trades - f.winners).toLocaleString('en-US') + ' of ' + f.trades.toLocaleString('en-US'), '', '');
+    var say = '', cap = '';
+    if (h) {
+      var iso = /^\d{4}-\d{2}-\d{2}$/, span = iso.test(t.window_from) && iso.test(t.window_to) ? (Date.parse(t.window_to) - Date.parse(t.window_from)) / 864e5 : 0;
+      say = '<p class="bx-hard-say">Expect losing days. ' + (h.losing
+        ? 'In this backtest ' + (h.one_in >= 2 ? 'about 1 day in ' + h.one_in : 'more than half of the days') + ' that it traded closed down. '
+        : 'This backtest shows none, and one test is not a reason to expect none. ') +
+        (span >= 365 && span <= 372 ? 'One year of history' : span >= 300 && span < 365 ? 'Less than a year of history' : 'This stretch of history') + ' is one market; a live account can lose more, and for longer, than any figure here.</p>';
+      cap = '<p class="bx-note">Worked out from this record\u2019s daily totals, at each day\u2019s close. A day here is a day with a closed trade; a run skips the days with none. Hypothetical backtest. ' +
+        'The max drawdown above is measured within the day' + (h.close_inside ? ' and is larger than any close-to-close figure.' : '.') + '</p>';
+    }
+    return '<section class="bx-part bx-hard"><h3>The hard days</h3><div class="bx-tiles">' + tiles + '</div>' + say + cap + '</section>';
+  }
+  // The profile row: how often the strategy trades and what a trade averaged, from the record's own figures. A part whose
+  // field is missing is left out. No size, contract count, percent of equity or multiplier is in it.
+  function profile(d) {
+    var f = d && d.figures, show = (f && f.display) || {}, t = (d && d.test) || {}, out = [];
+    if (!f || d.status !== 'figures') return '';
+    if (has(show.trade_frequency)) out.push('about ' + String(show.trade_frequency).replace(/^(\d[\d,]*) per /, function (m, n) { return n + (n === '1' ? ' trade per ' : ' trades per '); }));
+    if (Array.isArray(d.days) && d.days.length && typeof f.trading_days === 'number') {
+      var iso = /^\d{4}-\d{2}-\d{2}$/, known = iso.test(t.window_from) && iso.test(t.window_to);
+      var on = d.days.filter(function (e) { return !known || (e[0] >= t.window_from && e[0] <= t.window_to); }).length;   // the trading days are counted inside the test's dates
+      if (on > 0 && on <= f.trading_days) out.push('closed trades on ' + on.toLocaleString('en-US') + ' of ' + f.trading_days.toLocaleString('en-US') + ' trading days');
+    }
+    if (has(show.avg_trade)) out.push('average trade ' + show.avg_trade + (has(t.commission) ? ' after costs' : ''));
+    return out.join(' \u00b7 ');
+  }
+  // A catalog entry's optional about: two or three plain sentences in the strategy's own words (a string, or a list of
+  // them), set above the profile. Nothing is drawn for an entry without it.
+  function aboutHtml(s) {
+    var a = s && s.about, list = typeof a === 'string' ? [a] : (Array.isArray(a) ? a : []);
+    return list.filter(function (x) { return typeof x === 'string' && x.trim(); }).map(function (x) { return '<p class="bx-about">' + esc(x.trim()) + '</p>'; }).join('');
+  }
+  // The daily P&L as a file: one line per day of the record's days, the date, that day's total and the words
+  // "hypothetical backtest". Nothing else of the record is in it, and it is no list of trades.
+  var csvDocs = {};
+  function daysCsv(d) {
+    return 'date,day_total_usd,label\r\n' + ((d && d.days) || []).filter(function (e) { return /^\d{4}-\d{2}-\d{2}$/.test(String(e[0])) && isFinite(Number(e[1])); })
+      .map(function (e) { return e[0] + ',' + (cents(e[1]) / 100).toFixed(2) + ',hypothetical backtest\r\n'; }).join('');
+  }
+  function csvName(d) { return 'aft-' + d.slug + (d.mode === 'low_drawdown' ? '-low-drawdown' : '') + '-daily-pnl-hypothetical-backtest.csv'; }
+  function tvOk(u) { return typeof u === 'string' && /^https:\/\/([a-z]+\.)?tradingview\.com\//.test(u); }
+  function checkPart(d, own, soonRec) {
+    var t = d.test, f = d.figures, show = f.display, p = d.proof || {}, low = d.mode === 'low_drawdown';
+    var run = has(p.run_date) ? p.run_date : t.run_date, set = [esc(t.tester)];
+    // the data file's link, else the catalog's tv_url; released strategies only, in a new tab
+    var tvUrl = has(p.tradingview_url) ? p.tradingview_url : (own || {}).tv_url;
+    if (has(t.symbol)) set.push('<button type="button" class="bx-copy" data-copy="' + esc(t.symbol) + '"><span class="bx-copy-v">' + esc(t.symbol) + '</span> <span class="bx-copy-w">Copy</span></button>');
+    if (has(t.timeframe)) set.push(esc(String(t.timeframe).replace(/^(\d+) (minute|hour|day)s?$/, '$1-$2')) + ' chart');
+    set.push(esc(day(t.window_from) + ' to ' + day(t.window_to)));
+    if (has(t.start_capital_usd)) set.push(esc(usd(t.start_capital_usd, false, false)) + ' start');
+    if (has(t.commission)) set.push('commission ' + esc(t.commission));
+    if (has(t.slippage)) set.push('slippage ' + esc(t.slippage));
+    if (low) set.push('with \u201cRun in low drawdown mode\u201d ticked');
+    if (has(run)) set.push('run ' + esc(day(run)));
+    var settings = '<p class="bx-ck"><strong>The settings this test used:</strong> ' + set.join(', ') + '.<span class="bx-vh" role="status"></span></p>';
+    var key = (low ? 'lowdd/' : '') + d.slug, csv = '';
+    if (Array.isArray(d.days) && d.days.length && /^[a-z0-9-]+$/.test(String(d.slug))) {
+      csvDocs[key] = d;
+      csv = '<button type="button" class="btn btn-ghost bx-csv" data-csv="' + esc(key) + '">Download the daily P&amp;L (CSV)</button>';
+    }
+    if (soonRec) {
+      return '<section class="bx-part bx-check"><h3>Check it yourself</h3><p class="bx-ck">This strategy is not released, so its record cannot be checked yet.</p>' +
+        settings + (csv ? '<p class="bx-ck-do">' + csv + '</p>' : '') + '</section>';
+    }
+    var pf = pf2(f), figs = [];
+    if (has(show.net_profit)) figs.push('net profit ' + esc(show.net_profit));
+    if (typeof f.trades === 'number') figs.push(esc(count(f.trades, 'trade')));
+    if (pf) figs.push('profit factor ' + esc(pf));
+    if (has(show.max_drawdown_usd)) figs.push('max drawdown ' + esc(show.max_drawdown_usd));
+    var tv = tvOk(tvUrl) ? '<a class="bx-ck-tv" href="' + esc(tvUrl) + '" rel="noopener" target="_blank">Open the strategy on TradingView</a>' : '';
+    return '<section class="bx-part bx-check"><h3>Check it yourself</h3>' + settings +
+      '<p class="bx-ck"><strong>The figures to compare:</strong> ' + figs.join(', ') + '.</p>' +
+      '<p class="bx-ck">With access you can run the strategy in TradingView\u2019s Strategy Tester over the same dates. ' +
+      (t.timeframe === '1 minute' ? 'A full-window test on a 1-minute chart needs more history than a standard chart loads; your TradingView plan decides how far back it reaches. ' : '') +
+      'Small differences can also come from your data and from bars added since the run date. This record shows what the test did over those dates, not what the strategy will do next.</p>' +
+      (tv || csv ? '<p class="bx-ck-do">' + tv + csv + '</p>' : '') +
+      '<p class="bx-note">Found a mismatch? Email <a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a> with the strategy and the dates.</p></section>';
+  }
+  // The three parts, for the record d of the catalog entry own (soonRec: a coming-soon strategy, which gets no link).
+  function recordParts(d, own, soonRec) {
+    var t = d.test, windowWords = day(t.window_from) + ' to ' + day(t.window_to);
+    return '<section class="bx-part"><h3>The test</h3>' + dl([
+        ['Tested with', esc(t.tester)],
+        ['Symbol', has(t.symbol) && esc(t.symbol)],
+        ['Window', esc(windowWords)],
+        ['Starting balance', has(t.start_capital_usd) && esc(usd(t.start_capital_usd, false, false))],
+        ['Commission', has(t.commission) && esc(t.commission)],
+        ['Slippage', has(t.slippage) && esc(t.slippage)]
+      ]) + '<p class="bx-lim-l"><a href="' + (document.getElementById('limits') ? '' : '/trading-bots/') + '#limits" data-limits>What this test cannot tell you</a></p></section>' +
+      hardPart(d) + checkPart(d, own, soonRec);
+  }
+  // The symbol's Copy button and the daily P&L download, wherever a record's parts are drawn.
+  function copyDone(b, ok) {
+    var w = $('.bx-copy-w', b), said = b.parentNode && $('[role="status"]', b.parentNode);
+    if (!ok) {              // no clipboard: the symbol is selected, ready to copy by hand
+      var r = document.createRange(), sel = window.getSelection && window.getSelection();
+      r.selectNodeContents($('.bx-copy-v', b));
+      if (sel) { sel.removeAllRanges(); sel.addRange(r); }
+      return;
+    }
+    if (w) w.textContent = 'Copied';
+    if (said) said.textContent = 'Symbol copied';
+    clearTimeout(b._t);
+    b._t = setTimeout(function () { if (w) w.textContent = 'Copy'; if (said) said.textContent = ''; }, 2400);
+  }
+  function copyOld(text) {
+    var ta = document.createElement('textarea'), ok = false;
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('button.bx-copy, button.bx-csv') : null;
+    if (!b) return;
+    if (b.classList.contains('bx-csv')) {
+      var d = csvDocs[b.getAttribute('data-csv')];
+      if (!d || !window.Blob || !window.URL || !URL.createObjectURL) return;
+      var url = URL.createObjectURL(new Blob([daysCsv(d)], { type: 'text/csv;charset=utf-8' })), a = document.createElement('a');
+      a.href = url; a.download = csvName(d); a.style.display = 'none';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      return;
+    }
+    var text = b.getAttribute('data-copy') || '';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { copyDone(b, true); }, function () { var ok = copyOld(text); b.focus({ preventScroll: true }); copyDone(b, ok); });
+    } else { var ok = copyOld(text); b.focus({ preventScroll: true }); copyDone(b, ok); }
+  });
+
   function renderPanel(d) {
     var w = d.what || {};
     var own = shown.filter(function (x) { return x.slug === d.slug; })[0] || {};
     var ownPrice = typeof own.price === 'number' && own.price > 0 ? (trialWords(own.price) || dollars(own.price) + ' a month') : 'Price at release';   // with its trial
-    var tvOk = function (u) { return typeof u === 'string' && /^https:\/\/([a-z]+\.)?tradingview\.com\//.test(u); };
-    var tvUrl = d.proof && has(d.proof.tradingview_url) ? d.proof.tradingview_url : own.tv_url;
     sheetK.innerHTML = (w.market_line ? esc(w.market_line) + ' · ' : '') + tierBadge(tiers[d.slug]);
 
-    var what = '<section class="bx-part"><h3>The strategy</h3>' +
-      dl([['Market', has(w.market_line) && esc(w.market_line)], ['Chart', has(w.timeframe) && esc(w.timeframe)],
+    // its profile first (profile()), under the catalog's about lines when the entry has them
+    var what = '<section class="bx-part"><h3>The strategy</h3>' + aboutHtml(own) +
+      dl([['Profile', esc(profile(d))], ['Market', has(w.market_line) && esc(w.market_line)], ['Chart', has(w.timeframe) && esc(w.timeframe)],
         ['Plan', tierWith(tiers[d.slug])], ['On its own', isSoon(own) ? 'Coming soon' : esc(ownPrice)]].concat(facts(own).map(function (x) { return [x.k, esc(x.v)]; }))) + '</section>';   // a coming-soon build is not sold on its own: "Coming soon" in place of a price
 
     if (d.status !== 'figures') {
       sheetBody.innerHTML = '<div class="bx-nofig">' +
         '<p>No figures are published for ' + esc(d.name) + ' yet.</p>' +
-        '<p>Nothing is shown here until a current Strategy Tester record for it is posted. No number is estimated, and none is carried over from another strategy. When it is posted, this view shows the same parts as every other strategy: the chart, the figures, the monthly P&amp;L, the test and the proof.</p>' +
+        '<p>Nothing is shown here until a current Strategy Tester record for it is posted. No number is estimated, and none is carried over from another strategy. When it is posted, this view shows the same parts as every other strategy: the chart, the figures, the monthly P&amp;L, the test and the check.</p>' +
         '</div><div class="bx-more">' + what + '</div>';
       return;
     }
 
-    var t = d.test, f = d.figures, p = d.proof || {}, show = f.display, wo = d.worked_out;
+    var t = d.test, f = d.figures, show = f.display;
     var windowWords = day(t.window_from) + ' to ' + day(t.window_to);
     var hasCurve = d.equity && d.equity.length, hasMonths = d.months && d.months.length;
     var kpiLen = Math.max(show.net_profit.length, show.max_drawdown_usd.length);
@@ -1068,26 +1298,8 @@
     var daily = cals ? '<div class="bx-daily"><h3 class="bx-mo-h">Daily P&amp;L</h3>' + cals +
       '<p class="bx-cap bx-daily-n">Each day is the total of the trades closed that day. K is thousands.</p></div>' : '';
 
-    // Below the first screen: what it is, the test, the other figures, the proof.
-    var tiles = tile('Trades', f.trades.toLocaleString('en-US'), '', has(f.winners) ? f.winners.toLocaleString('en-US') + ' winners' : '');
-    if (wo && has(wo.worst_day_usd)) tiles += tile('Worst day', usd(wo.worst_day_usd, true), tone(wo.worst_day_usd), day(wo.worst_day_date));
-    var more = '<div class="bx-more">' + what +
-      '<section class="bx-part"><h3>The test</h3>' + dl([
-        ['Tested with', esc(t.tester)],
-        ['Symbol', has(t.symbol) && esc(t.symbol)],
-        ['Window', esc(windowWords)],
-        ['Starting balance', has(t.start_capital_usd) && esc(usd(t.start_capital_usd, false, false))],
-        ['Commission', has(t.commission) && esc(t.commission)],
-        ['Slippage', has(t.slippage) && esc(t.slippage)]
-      ]) + '<p class="bx-lim-l"><a href="' + (document.getElementById('limits') ? '' : '/trading-bots/') + '#limits" data-limits>What this test cannot tell you</a></p></section>' +
-      '<section class="bx-part"><h3>More figures</h3><div class="bx-tiles">' + tiles + '</div>' +
-        (wo && wo.note ? '<p class="bx-note">' + esc(wo.note) + '</p>' : '') + '</section>' +
-      '<section class="bx-part"><h3>The proof</h3>' + dl([
-        ['Test run', has(p.run_date) && esc(day(p.run_date))],
-        // the data file's link, else the catalog's tv_url; released strategies only, in a new tab
-        ['TradingView page', !soon[d.slug] && tvOk(tvUrl) && '<a href="' + esc(tvUrl) + '" rel="noopener" target="_blank">Open the strategy on TradingView</a>']
-      ]) + '</section>' +
-      '</div>';
+    // Below the first screen: what it is, the test, the hard days, the check (recordParts).
+    var more = '<div class="bx-more">' + what + recordParts(d, own, !!soon[d.slug]) + '</div>';
 
     sheetBody.innerHTML = first + HYPO_FULL + daily + calcLink(d) + more;
     if (hasCurve) {
@@ -1421,7 +1633,8 @@
   })();
   window.AFT_BOTS = { named: named, listed: listed, isSoon: isSoon, soonTag: soonTag, plans: plans, ladder: ladder, nameSpan: nameSpan, grade: grade, finish: finish, esc: esc,
     usd: usd, day: day, tone: tone, dollars: dollars, retPct: retPct, priceWords: priceWords, dayWords: dayWords, monthItem: monthItem, dailyCals: dailyCals,
-    calcLink: calcLink, span: span, endWords: endWords, hypoFull: HYPO_FULL, pf2: pf2, trialDays: TRIAL, trialWords: trialWords, facts: facts };   // the trial (bots-config.js trialDays)
+    calcLink: calcLink, span: span, endWords: endWords, hypoFull: HYPO_FULL, pf2: pf2, trialDays: TRIAL, trialWords: trialWords, facts: facts,   // the trial (bots-config.js trialDays)
+    dl: dl, tile: tile, recordParts: recordParts, hardDays: hardDays, profile: profile, about: aboutHtml, daysCsv: daysCsv, csvName: csvName };   // the record's parts, shared with the Library's card
   // A link from another page to a part of this page (#method, #limits, #about, #how) lands before the strategy cards
   // have their charts; each card then grows and, on a wide screen, pushes that part down the page. Until the reader
   // scrolls, taps or presses a key, the page is put back on that part as the cards fill (once a frame at most).

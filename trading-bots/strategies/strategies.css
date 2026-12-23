@@ -125,6 +125,11 @@
 .bx-c-facts li + li{margin-top:3px}
 .bx-c-facts li::before{content:"";position:absolute;left:1px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--red-soft)}
 .bx-r-btn{width:100%;min-height:44px;padding:8px 12px;font-size:15px}
+/* 2026-12-22: the card's record carries the same parts as the open strategy (bots.js recordParts); the strategy's own
+   words over its facts when the catalog has them, and its TradingView page as a ghost button over its trial line */
+.bx-card .bx-more{margin-top:14px}
+@container (min-width:860px){.bx-card .bx-more{align-items:start}.bx-card .bx-more>.bx-hard{grid-column:2;grid-row:1 / span 2}.bx-card .bx-more>.bx-check{grid-column:1;grid-row:2}}
+.bx-card > .bx-about{margin:0;color:var(--text);font-size:14.5px;line-height:1.5}
 span.bx-r-btn{color:var(--dim);cursor:default}
 @media(min-width:640px){.bx-r-btn{width:220px}}
 

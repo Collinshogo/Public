@@ -219,6 +219,7 @@
     .months{grid-template-columns:repeat(6,1fr)}
   }
 </style>
+<link rel="stylesheet" href="/trading-bots/setup/guide-tools.css?v=20261222a">
 </head>
 <body>
 <header class="tbn">
@@ -245,7 +246,16 @@
   <p class="tagline">When you finish, your other Tradovate accounts copy the account your bot trades, through CrossTrade's trade copier. Every account is your own, and you set the bot up once.</p>
   <p class="fine chk">Screens last checked: November 2026.</p>
 
-  <div class="start">
+  <div class="start pick gt" id="su-pick" hidden>
+    <label for="pk-s">Which strategy are you setting up?</label>
+    <select id="pk-s"><option value="">Choose a strategy</option></select>
+    <div role="status">
+      <p class="fine" data-pk="any">Optional. Step 1 of the trade copier then names that strategy's market. Your choice is kept in this page's address and is not saved in this browser.</p>
+      <p class="pk-st" data-pk="one" hidden><strong data-pk-t="name"></strong> trades <span data-pk-t="market"></span>. Step 1 of the trade copier now names that market. <button type="button" class="qb" id="pk-x">Show every market</button></p>
+    </div>
+  </div>
+
+  <div class="start" data-ticks="aft-copy-ticks">
     <h2>What you need first</h2>
     <ul>
       <li><strong>Your bot already running</strong> (<a href="/trading-bots/setup/">setup guide</a>).</li>
@@ -268,6 +278,8 @@
       <li><a href="#monitor-2">The optional rules</a></li>
       <li><a href="#monitor-3">When a monitor stops an account</a></li>
     </ol>
+    <p class="tkr" id="tk-r" hidden><span id="tk-w"></span><button type="button" class="qb" id="tk-c">Clear my ticks</button></p>
+    <p class="fine tkn" id="tk-n" hidden>Your ticks are saved in this browser only. Nothing you type or copy is stored by this page.</p>
     <hr>
     <p class="help"><strong>Stuck?</strong> <a href="#troubleshooting">Troubleshooting</a>, then <a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a></p>
   </div>
@@ -347,7 +359,7 @@
     <li>Under <span class="ui">Trade Execution</span>, <strong>change the mode from <span class="ui">Signal</span> to <span class="ui">Execution</span>.</strong> It starts on Signal, so do not skip this line.<small>In Execution mode, every fill on the leader is repeated on the followers as a market order. Step 2 explains what that means for you. Signal, the mode it starts on, repeats the messages sent to the leader instead of its fills. This guide does not use it.</small><small>The form also offers a third mode, Order. This guide does not use it.</small></li>
     <li>Under <span class="ui">Sizing</span>, leave the ratio at <code>1x</code> to copy the leader's size.<small>The ratio is how many contracts the follower trades for each one the leader trades. <code>2</code> doubles it and <code>0.5</code> halves it. If a follower is a prop firm account, keep its size inside that account's contract limit.</small></li>
     <li>Leave <span class="ui">Max Position Size</span> at <code>0</code>, which means no limit.<small>It is an optional ceiling on the follower's position, counted in contracts. If you do set one, make it at least the largest position your bot takes on the leader. A lower number trims or skips the follower's entries.</small></li>
-    <li>Under <span class="ui">Instrument Filtering</span>, pick the market your strategy trades (<code>MNQ</code>, <code>MES</code>, <code>MGC</code>, <code>MBT</code>, <code>MYM</code> or <code>M2K</code>; its card names it).<small>Anything else on the leader is then not copied. This is the instrument's root, not a dated contract code, so it stays the same when the contract month changes.</small></li>
+    <li>Under <span class="ui">Instrument Filtering</span>, pick the market your strategy trades<span data-pk="any"> (<code>MNQ</code>, <code>MES</code>, <code>MGC</code>, <code>MBT</code>, <code>MYM</code> or <code>M2K</code>; its card names it)</span><span data-pk="one" hidden>: for <span data-pk-t="name"></span>, <code data-pk-t="root"></code></span>.<small>Anything else on the leader is then not copied. This is the instrument's root, not a dated contract code, so it stays the same when the contract month changes.</small></li>
     <li>Scroll down to <span class="ui">Account Settings</span>. Leave <span class="ui">Account Management Tandem Mode</span> off for now.<small>It only matters if you add the <a href="#monitor">optional monitor</a> later. Monitor step 2 tells you when to switch it on. Leave <span class="ui">Stealth Mode</span>, in the same block, as it is: it only changes the label on copied orders.</small></li>
     <li>Under <span class="ui">Safety Features</span>, leave <span class="ui">Auto-Sync</span> enabled.<small>After each copy it checks that the follower matches the leader.</small></li>
     <li>Leave every other setting as it comes.</li>
@@ -675,5 +687,6 @@ My TradingView username:</pre>
   }
 })();
 </script>
+<script src="/trading-bots/setup/guide-tools.js?v=20261222a" defer></script>
 </body>
 </html>

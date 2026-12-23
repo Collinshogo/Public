@@ -71,11 +71,20 @@ section.dark{background:var(--bg2);border-top:1px solid var(--line);border-botto
 @media(min-width:1100px){.hero-grid{grid-template-columns:1fr 480px;gap:72px}}
 @media(min-width:900px){.hero-copy{position:sticky;top:96px}}
 .demo-cap{margin:12px 0 0;font-size:15px;color:var(--dim)}
-.hero-report{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);display:grid;gap:16px}
-.hero-report .stats{margin:0;padding:0;border:0;grid-template-columns:1fr 1fr;gap:14px 16px}
+/* the MNQ Book results: a full-width strip under the hero grid; the four figures sit in one row from 768px (the base .stats rule), and from 1100px beside the screenshot */
+.hero-report{margin-top:32px;padding-top:24px;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.hero-report .stats{margin:0;padding:0;border:0;gap:14px 16px}
 .hero-report .stats b{font-size:clamp(26px,2.4vw,32px)}
 .hero-report .stats span{font-size:13px;margin-top:5px}
-.hero-report .fine{font-size:12.5px;color:var(--faint);margin:0}
+.hero-report .fine{font-size:13px;color:var(--faint);margin:0}
+@media(min-width:900px){.hero-report{margin-top:44px}}
+@media(min-width:1100px){
+  .hero>.wrap>.hero-report{grid-template-columns:minmax(0,420px) minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"shot stats" "shot note";gap:18px 48px;align-items:start}
+  .hero>.wrap>.hero-report .screen{grid-area:shot}
+  .hero>.wrap>.hero-report .stats{grid-area:stats;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:14px 24px}
+  .hero>.wrap>.hero-report .fine{grid-area:note}
+}
+.hero-demo .hero-report .stats{grid-template-columns:1fr 1fr}
 .hero-demo .fine{margin:12px 0 0;font-size:13px;color:var(--faint)}
 .hero-full{margin-top:44px}
 @media(min-width:900px){.hero-full{margin-top:56px}}
@@ -261,7 +270,10 @@ footer.site a{color:var(--dim);display:inline-block;padding:11px 0}
 .disclaimer{margin-top:32px;padding-top:22px;border-top:1px solid var(--line);font-size:13px;line-height:1.6}
 
 /* sticky mobile CTA */
-.sticky-cta{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(14,15,22,.96);border-top:1px solid var(--line);display:flex;gap:10px}
+/* hidden until the page script adds .is-on (the hero buttons are out of view and the closing band is not yet reached); visibility:hidden keeps its links out of the tab order while it is off */
+.sticky-cta{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(14,15,22,.96);border-top:1px solid var(--line);display:flex;gap:10px;opacity:0;visibility:hidden;transform:translateY(100%);transition:opacity .2s ease,transform .2s ease,visibility 0s linear .2s}
+.sticky-cta.is-on{opacity:1;visibility:visible;transform:none;transition:opacity .2s ease,transform .2s ease,visibility 0s}
+@media(prefers-reduced-motion:reduce){.sticky-cta,.sticky-cta.is-on{transition:none}}
 .sticky-cta .btn{flex:1;padding:13px 10px;font-size:15px}
 @media(min-width:768px){.sticky-cta{display:none}}
 body.has-sticky{padding-bottom:76px}
