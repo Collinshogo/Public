@@ -12,106 +12,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/style.css?v=64">
+<link rel="stylesheet" href="/style.css?v=65">
 <!-- ?v= is the site's one cache token: the same value on every local stylesheet and script of every page, raised on
      every push that changes any of them (README.md, "Cache token"), so a page read fresh never runs an older cached copy -->
-<link rel="stylesheet" href="bots.css?v=64">
-<style>
-/* the hero. The video is the original vertical recording (720x1280) and plays like a background.
-   Under 900 px it fills the hero edge to edge behind the title, lead and buttons, pinned to its top so the caption of
-   each trade (the strategy and its step, at the top of the video) always shows; the words sit on a dark scrim (the
-   scrim is the grid's ::before, spanning the text rows, so it grows with the words and the text always reads at AA).
-   From 900 px the same recording fills the whole hero behind the words (the block for 900 px and
-   up below). Neither file has the recording's opening card; each starts on the chart at the first trade, and
-   the wide file (1388x662) carries the caption of each trade in a strip over the chart. The buttons start at the top
-   of their row, so a tall hero never stretches them. */
-.bx-hero{position:relative;overflow:hidden}
-.bx-hero-in{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "v" "l" "c" "h"}
-.bx-hero-in h1{grid-area:t;margin-bottom:18px}
-.bx-hero-fig{grid-area:v;margin:0}
-.bx-hero-vid{position:relative;overflow:hidden;background:#000}
-.bx-hero-vid video{display:block;width:100%;height:100%;object-fit:cover;cursor:pointer}
-.bx-hero-vid video:focus-visible{outline:2px solid var(--blue);outline-offset:-4px}
-/* "Tap for sound" on the video ("Click for sound" from 900 px), and a play button on it while it is paused (on a phone both sit at the top,
-   clear of the scrim; the scrim lets taps through to the video) */
-.bx-hero-snd{position:absolute;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(10,12,20,.78);color:#fff;font:600 14px/1 var(--sans);cursor:pointer}
-.bx-hero-snd::before{content:"";width:14px;height:14px;background:currentColor;clip-path:polygon(0 30%,35% 30%,75% 0,75% 100%,35% 70%,0 70%)}
-.bx-hero-play{position:absolute;border:1px solid rgba(255,255,255,.5);border-radius:50%;background:rgba(10,12,20,.78);cursor:pointer}
-.bx-hero-play::before{content:"";position:absolute;left:50%;top:50%;width:22px;height:26px;margin:-13px 0 0 -9px;background:#fff;clip-path:polygon(0 0,100% 50%,0 100%)}
-.bx-hero-snd[hidden],.bx-hero-play[hidden]{display:none}
-.bx-hero-snd:hover,.bx-hero-play:hover{border-color:#fff}
-.bx-hero-snd:focus-visible,.bx-hero-play:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.bx-hero-in .bx-lead{grid-area:l}
-.bx-hero-in .bx-cta{grid-area:c;margin:0;align-self:start}
-/* the hypothetical line, at every width (under 900 px the last line under the buttons);
-   it takes no clicks, so a tap on it reaches the video */
-.bx-hero-in .bx-hyp{grid-area:h;margin:14px 0 0;font-size:12.5px;line-height:1.4;color:var(--dim);pointer-events:none}
-/* 2026-11-23: under the words' scrim the recording could not be seen. Under 900 px it is now its
-   own block under the title, at full brightness, edge to edge up to 520 px wide; the box is the file's width and 1100 of
-   its 1280 rows (the bottom 180 are empty), pinned to its top, so the caption and the whole chart show. The words follow
-   on the page's own background. */
-@media(max-width:899.98px){
-  .bx-hero{padding:20px 0 44px}
-  .bx-hero-fig{position:relative;margin:0 calc(50% - 50vw) 20px}
-  .bx-hero-vid{width:min(100vw,520px);margin:0 auto;aspect-ratio:720/1100}
-  .bx-hero-vid video{object-position:50% 0}
-  .bx-hero-snd{top:12px;right:12px}
-  .bx-hero-play{top:12px;left:12px;width:56px;height:56px}
-}
-@media(min-width:900px){
-  /* the recording fills the hero edge to edge and top to bottom, behind the words, as
-     the home page's .half-vid: the box at inset 0, the video object-fit cover, pinned to its top (object-position
-     85% 0), so the caption strip at the top of the file always shows whole. The file (1388x662) is a 128-row strip with
-     each trade's caption at its right over the recap's chart at its own size (no tables, widget, price or time axis,
-     branding or mouse pointer in any frame). The hero is as tall as the file at the hero's width (--bx-h), held to the
-     window's height less 160 px and to 520 px at least: from about 1090 px wide the whole width shows (1.04 x at 1440,
-     1.38 x at 1920), and only a short window cuts the chart's foot, never the caption. Under 1090 px the 520 px hero is
-     taller than that, and 85 % of the side cut comes off the file's left (the oldest bars, under the words), 15 % off
-     its right. The words keep A's column (--bx-col, its right edge --bx-wr) on this height, but its right edge is held
-     to 200 px short of the caption's first word (file x 865, at the file's scale --bx-s and its 85 % offset), so where
-     a short window holds the hero low (2560x1080) the scrim never dims the caption. The scrim, in the page's own dark
-     (9,10,16, no red), is strongest under the words and fades out within 200 px past them, so the chart right of the
-     words stays bright; it takes no clicks. "Tap for sound" sits at the right just under the caption
-     strip (its top is the strip's height at the file's scale plus 16 px), where a chart label, box or candle passes in
-     under 1 % of frames at 900 px and in none from 1024 px (the zone scan), and the play button over the chart's
-     bright part. The hypothetical line is the last line under the buttons, as on a phone: over the scrim (at least
-     .86 there), so no chart label shows through it. */
-  .bx-hero{padding:0;container-type:inline-size}
-  /* 2026-12-20: under the results block (bots.css: --bx-off, --bx-min) the hero is shorter by the block's height,
-     so its buttons and its hypothetical line stay on the first screen. */
-  .bx-hero-in{--bx-h:max(var(--bx-min,520px),min(100vh - var(--bx-off,160px),100cqw * 662 / 1388));
-    --bx-s:max(100cqw / 1388,var(--bx-h) / 662);
-    --bx-wr:min(100cqw - 1.02625 * var(--bx-h) - 40px,100cqw * .85 - var(--bx-s) * 314.8 - 200px);
-    --bx-col:calc(var(--bx-wr) - 20px - max(0px,(100cqw - 1160px) / 2));
-    min-height:var(--bx-h);padding-top:32px;padding-bottom:32px;grid-template-columns:minmax(0,var(--bx-col));grid-template-areas:"t" "l" "c" "h";align-content:center}
-  .bx-hero-in::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
-    background:linear-gradient(90deg,rgba(9,10,16,.9) 0,rgba(9,10,16,.86) calc(var(--bx-wr) + 24px),rgba(9,10,16,.14) calc(var(--bx-wr) + 200px),rgba(9,10,16,.06) 100%)}
-  .bx-hero-in h1,.bx-hero-in .bx-lead,.bx-hero-in .bx-cta,.bx-hero-in .bx-hyp{position:relative;z-index:2}
-  .bx-hero-in h1{font-size:clamp(36px,calc(var(--bx-col) / 6.8),64px)}
-  .bx-hero-fig{position:absolute;inset:0;z-index:0;grid-area:auto}
-  .bx-hero-vid{height:100%;background:#000209}
-  .bx-hero-vid video{object-fit:cover;object-position:85% 0}
-  .bx-hero-snd,.bx-hero-play{z-index:2}
-  .bx-hero-snd{left:auto;right:16px;top:calc(var(--bx-s) * 128 + 16px)}
-  .bx-hero-play{left:72%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px}
-}
-@media(min-width:1800px){
-  .bx-hero-in{--bx-col:calc(var(--bx-wr) - 20px - max(0px,(100cqw - 1320px) / 2))}
-}
-/* from 2300 px the page is zoomed 1.3, from 3200 px 1.9 (bots.css), and 100vh is zoomed with it,
-   so the window's height is divided back out; the hero is still as tall as the file at its width, up to the window's
-   height less 160 px (at 2560x1080 the chart's foot is cut, the caption never). At 1.9 "Tap for sound" is zoomed back
-   to about 1.3 (still over 44 px on screen), and its top is divided by the same .7, which its own zoom multiplies back,
-   so it still sits 16 px under the caption strip; the hypothetical line is set at .7 of its size, as in A. */
-@media(min-width:2300px){
-  .bx-hero-in{--bx-h:max(var(--bx-min,520px),min(100vh / 1.3 - var(--bx-off,160px),100cqw * 662 / 1388))}
-}
-@media(min-width:3200px){
-  .bx-hero-in{--bx-h:max(300px,min(100vh / 1.9 - var(--bx-off,160px),100cqw * 662 / 1388))}
-  .bx-hero-snd{zoom:.7;top:calc((var(--bx-s) * 128 + 16px) / .7)}
-  .bx-hero-in .bx-hyp{font-size:8.75px}
-}
-</style>
+<link rel="stylesheet" href="bots.css?v=65">
+<!-- the hero and its replay panel: the hero's layout and the panel's styles. Without JavaScript the panel and the
+     line about it are not shown and the hero is one column. -->
+<link rel="stylesheet" href="hero-sim.css?v=65">
+<noscript><style>.hs,.bx-hero .bx-hyp{display:none}.bx-hero .bx-hero-in{grid-template-columns:minmax(0,1fr)}@media(min-width:900px){.bx-hero{padding:64px 0 60px}}</style></noscript>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="All Fluence Trading">
 <meta property="og:title" content="All Fluence Trading — AFT Trading Bots">
@@ -126,12 +34,12 @@
 <meta name="twitter:description" content="Automated futures strategies for TradingView, built on the All Fluence method. Sold in monthly plans, one strategy at a time, or one Lifetime payment.">
 <meta name="twitter:image" content="https://allfluencetrading.com/assets/og-top5-2026-11-bfd75efd.png">
 <meta name="twitter:image:alt" content="Top 5 AFT Trading Bots strategies for November 2026 by return on drawdown: Polaris 2,174%, Continuum 2,167%, Moontide 2,131%, Night Watch 1,885%, Hemlock 1,779%. Hypothetical backtests.">
-<script src="/config.js?v=64"></script>
-<script src="/tracking.js?v=64" defer></script>
-<link rel="stylesheet" href="/trading-bots/nav.css?v=64">
-<script src="/trading-bots/nav.js?v=64" defer></script>
-<link rel="stylesheet" href="/trading-bots/cart.css?v=64">
-<script src="/trading-bots/cart.js?v=64" defer></script>
+<script src="/config.js?v=65"></script>
+<script src="/tracking.js?v=65" defer></script>
+<link rel="stylesheet" href="/trading-bots/nav.css?v=65">
+<script src="/trading-bots/nav.js?v=65" defer></script>
+<link rel="stylesheet" href="/trading-bots/cart.css?v=65">
+<script src="/trading-bots/cart.js?v=65" defer></script>
 <meta name="description" content="AFT Trading Bots: automated MNQ, MGC, MES, MBT, MYM and M2K futures strategies for TradingView, built on the All Fluence method and sold in monthly plans, one strategy at a time, or one Lifetime payment.">
 <!-- structured data: the breadcrumb, the product with the three offers whose prices this page prints, and the FAQ.
      The FAQ pairs are the text of the <details> in .bx-faq, word for word, with the trial's days as a number: change them
@@ -229,21 +137,34 @@
 <section class="bx-hero">
   <div class="wrap bx-hero-in">
     <h1>AFT Trading Bots</h1>
-    <!-- the promo recording without its opening card: AFT strategies taking trades on the chart in
-         a hypothetical backtest replay, each trade's step in the caption above the chart, with its sound (no figures
-         from the old test, no end card), muted and looping; its source is set after first paint. The picker
-         after the video chooses the file and its poster once, at load: from 900 px the wide file (the caption strip
-         over the chart), under 900 px the vertical file; a resize does not switch them. The poster is not in the
-         markup, so a browser never fetches the other one. -->
-    <div class="bx-hero-fig"><div class="bx-hero-vid"><video id="hero-vid" muted loop playsinline preload="none" width="720" height="1280" tabindex="0" disablepictureinpicture aria-describedby="bx-hyp" aria-label="AFT strategies taking trades on a TradingView chart in a hypothetical backtest replay: each trade's step named above the chart, its entries, exits and labels as recorded. Select it to pause or play."
-      data-src="/assets/video/bots-hero-original.mp4" data-poster="/assets/video/bots-hero-original-poster.jpg"
-      data-src-wide="/assets/video/bots-hero-cover.mp4" data-poster-wide="/assets/video/bots-hero-cover-poster.jpg"></video>
-      <script>(function(){var v=document.getElementById('hero-vid');if(!v)return;var w=window.matchMedia&&window.matchMedia('(min-width:900px)').matches;if(w){v.setAttribute('data-src',v.getAttribute('data-src-wide'));v.width=1388;v.height=662;}v.poster=v.getAttribute(w?'data-poster-wide':'data-poster');})();</script>
-      <button type="button" class="bx-hero-play" id="hero-play" aria-controls="hero-vid" aria-label="Play video" hidden></button>
-      <button type="button" class="bx-hero-snd" id="hero-snd" aria-controls="hero-vid" hidden>Tap for sound</button></div></div>
+    <!-- the replay panel: for one released strategy at a time, how the running result moved on each of the latest
+         five days in its hypothetical backtest record, and how each day closed, then the next strategy. Its data is
+         data/replay.js (generated from the strategy records); its script is hero-sim.js. Every one of the five days is
+         shown whatever its result, and nothing in it marks a trade. The frames stand here so nothing moves when the
+         script fills them; with no data the panel is taken away. The drawing is hidden from screen readers: the
+         caption gives the strategy and its five day results as text, and changes only when the strategy does. -->
+    <figure class="hs" id="hero-sim" aria-labelledby="hs-alt">
+      <figcaption class="bx-vh" id="hs-alt">Hypothetical backtest replay of the latest five days in each strategy's record. Not live trading.</figcaption>
+      <p class="hs-bar" aria-hidden="true"><span class="hs-k">Hypothetical backtest replay</span><span class="hs-pos" id="hs-pos"></span></p>
+      <div class="hs-top" aria-hidden="true">
+        <p class="hs-id"><span class="hs-name" id="hs-name"></span><span class="hs-mk" id="hs-mk"></span></p>
+        <p class="hs-date" id="hs-date"></p>
+        <p class="hs-val" id="hs-val"></p>
+      </div>
+      <div class="hs-chart" id="hs-chart" aria-hidden="true"></div>
+      <p class="hs-note" id="hs-note" aria-hidden="true"></p>
+      <ol class="hs-week" id="hs-week" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol>
+      <div class="hs-ctl">
+        <button type="button" class="hs-b" id="hs-prev" aria-label="Previous strategy"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M14.5 6 8.5 12l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="hs-b" id="hs-play" aria-label="Play the replay"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path class="hs-i-play" d="M8.5 5.5v13l10-6.5z" fill="currentColor"/><path class="hs-i-pause" d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z" fill="currentColor"/></svg></button>
+        <button type="button" class="hs-b" id="hs-next" aria-label="Next strategy"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="m9.5 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <a class="hs-rec" id="hs-rec" href="strategies/"></a>
+      </div>
+      <p class="bx-vh" id="hs-say" aria-live="polite"></p>
+    </figure>
     <p class="bx-lead">Automated futures strategies for TradingView, built on the All Fluence method. <span id="hero-count">Strategies on six micro futures markets</span>, each with its full hypothetical backtest record on this site: every month and every day, losing days included. Try any open monthly plan or released strategy free for <span data-trial-days>14</span> days.</p>
     <p class="bx-cta"><a class="btn bx-btn-red btn-lg" href="#plans">See the plans</a><a class="btn btn-ghost btn-lg" href="strategies/">Open the Strategy Library</a></p>
-    <p class="bx-hyp" id="bx-hyp">Hypothetical backtest replay. Not live trading.</p>
+    <p class="bx-hyp" id="bx-hyp">Hypothetical backtest replay of the latest five days in each strategy's record. Not live trading.</p>
   </div>
 </section>
 
@@ -633,37 +554,12 @@
   <div class="bx-sheet-body" id="sheet-body"></div>
 </aside>
 
-<script src="bots-config.js?v=64"></script>
-<script src="data/catalog.js?v=64"></script>
-<script src="bots.js?v=64"></script>
-<script>
-/* the hero video. Its source is set after first paint; it plays muted and looping while on screen. With reduced
-   motion or Save-Data it shows the poster and a play button instead (nothing downloads until play is pressed).
-   Browsers allow autoplay only muted, so it starts muted and "Tap for sound" ("Click for sound" from 900 px) turns the sound on (then the
-   same control mutes it). A tap or click on the video, or Space or Enter while it has focus, pauses and plays it; while
-   paused, a play button shows on it. A pause by the viewer holds: scrolling away and back does not restart it. */
-(function(){
-var v=document.getElementById('hero-vid');if(!v)return;
-var still=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches,c=navigator.connection||{};
-var snd=document.getElementById('hero-snd'),pb=document.getElementById('hero-play'),held=false;
-function src(){if(!v.getAttribute('src'))v.src=v.getAttribute('data-src');}
-function play(){var p=v.play();if(p&&p.catch)p.catch(function(){show();});}
-var wide=window.matchMedia&&window.matchMedia('(min-width:900px)');
-function show(){if(pb)pb.hidden=!v.paused;if(snd)snd.textContent=v.muted?(wide&&wide.matches?'Click for sound':'Tap for sound'):'Mute';}
-function go(){held=false;src();play();}
-function toggle(){if(v.paused)go();else{held=true;v.pause();}}
-v.addEventListener('play',show);v.addEventListener('pause',show);v.addEventListener('volumechange',show);
-if(wide){if(wide.addEventListener)wide.addEventListener('change',show);else if(wide.addListener)wide.addListener(show);}
-v.addEventListener('click',toggle);
-v.addEventListener('keydown',function(e){if(e.key===' '||e.key==='Enter'||e.key==='Spacebar'){e.preventDefault();toggle();}});
-if(pb)pb.addEventListener('click',function(e){e.stopPropagation();go();});
-if(snd){snd.addEventListener('click',function(e){e.stopPropagation();if(v.muted){v.muted=false;if(v.paused)go();}else v.muted=true;});snd.hidden=false;}
-show();
-if(still||c.saveData){src();return;}
-var on=true;
-if('IntersectionObserver' in window){new IntersectionObserver(function(es){es.forEach(function(e){on=e.isIntersecting;if(!v.getAttribute('src'))return;if(on&&!held)play();else if(!on)v.pause();});}).observe(v);}
-requestAnimationFrame(function(){setTimeout(function(){src();if(on&&!held)play();},0);});
-})();
-</script>
+<script src="bots-config.js?v=65"></script>
+<script src="data/catalog.js?v=65"></script>
+<script src="bots.js?v=65"></script>
+<!-- the hero's replay: its data, then its script. Both wait until the page is read, so neither holds up first paint;
+     if the script cannot load, the panel is taken away -->
+<script src="data/replay.js?v=65" defer></script>
+<script src="hero-sim.js?v=65" defer onerror="var f=document.getElementById('hero-sim');if(f){f.hidden=true;f.parentNode.classList.add('is-solo');}"></script>
 </body>
 </html>

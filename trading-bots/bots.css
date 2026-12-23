@@ -1033,11 +1033,6 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
   .bx-top[data-one] .bx-top-grid{grid-template-columns:minmax(0,1fr)}
   .bx-tb{padding:12px 14px 5px}
 }
-/* from 900 px the hero is one screen with the video behind it (index.html): under the results block it is shorter by
-   the block's height (about 300 px there), never under the height its own lines need */
-@media(min-width:900px){
-  .bx-top:not([hidden])+.bx-hero .bx-hero-in{--bx-off:459px;--bx-min:361px}
-}
 /* Phones: tap targets at least 44 px high, small labels at least 12 px */
 @media(max-width:559.98px){
   .bots .bx-strats .bx-slink{min-height:44px}
