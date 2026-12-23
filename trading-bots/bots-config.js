@@ -18,7 +18,7 @@ window.AFT_BOTS_CONFIG = {
   // A monthly plan with no released strategy (every strategy it holds is still coming soon).
   // true = a plan with no released strategy stays purchasable and carries its warning; false = it cannot be added to
   // the cart until one is released. The pages work it out from data/catalog.js, so nothing here changes on a release.
-  sellUnreleasedTiers: true,
+  sellUnreleasedTiers: false,
 
   // Each tier's Whop checkout link, https://whop.com/checkout/<plan id>. The cart (cart.js) adds the tier and pays its plan id,
   // the last part of the link, in Whop's embedded checkout; the link itself is the fallback when that does not load.
