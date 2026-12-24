@@ -31,7 +31,8 @@
   --mbt-0:#ffffff;--mbt:#d3dce8;--mbt-2:#8ea4bd;
   padding-bottom:calc(var(--bar-h) + env(safe-area-inset-bottom,0px));
 }
-/* keep anything scrolled or tabbed into view clear of the fixed selection bar */
+/* keep anything scrolled or tabbed into view clear of the fixed selection bar; /style.css keeps it clear of the sticky
+   top bar (html{scroll-padding-top:76px}), so a link target here sets only what it needs beyond those 76 px */
 html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 
 .bx-vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
@@ -195,13 +196,10 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bx-hero h1{max-width:900px;margin-bottom:18px}
 .bx-lead{font-size:19px;color:var(--text);max-width:680px;margin:0 0 26px}
 .bx-cta{display:flex;flex-direction:column;gap:12px;margin:0 0 30px}
-.bx-facts{list-style:none;margin:0;padding:0;display:grid;gap:10px;color:var(--dim);font-size:15.5px}
-.bx-facts li{padding-left:22px;position:relative}
-.bx-facts li::before{content:"";position:absolute;left:2px;top:.62em;width:8px;height:8px;border-radius:2px;background:var(--red-brand)}
 @media(min-width:560px){.bx-cta{flex-direction:row;flex-wrap:wrap}}
 /* On a phone the two hero buttons are 46px tall (the large buttons' padding made them taller); same words */
 @media(max-width:559.98px){.bx-hero .bx-cta .btn{min-height:46px;padding-top:10px;padding-bottom:10px;line-height:1.25}}
-@media(min-width:900px){.bx-hero{padding:84px 0 76px}.bx-facts{grid-template-columns:repeat(3,auto);justify-content:start;gap:10px 36px}}
+@media(min-width:900px){.bx-hero{padding:84px 0 76px}}
 
 /* section heads */
 .bx-head{margin:0 0 28px;max-width:820px}
@@ -222,8 +220,7 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bots .bx-need-d p a{color:var(--bright);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
 /* under the strategies' count: what return on drawdown is, with one worked example (bots.js) */
 .bx-rodd{margin:10px 0 0;color:var(--text);font-size:15.5px}
-.bx-faq details[id]{scroll-margin-top:76px}   /* clear of the sticky top bar, as style.css does for sections */
-.bx-how,.bx-watch{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.bx-how{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 
 /* plans */
 .bx-plan-grid{display:grid;gap:12px}
@@ -267,8 +264,7 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bx-price{display:flex;align-items:baseline;gap:6px;margin:0;white-space:nowrap}
 .bx-amt{font-family:var(--display);font-size:28px;font-weight:700;color:var(--bright);letter-spacing:-.03em;line-height:30px}
 .bx-per{color:var(--dim);font-size:14px}
-/* a tier whose price is not set yet: the words stand where the figure would, smaller, on the figure's own line height */
-.bx-tbs{font-family:var(--display);font-size:18px;font-weight:600;color:var(--bright);letter-spacing:-.01em;line-height:30px}
+/* a tier whose price is not set yet: the words stand in the bar where the figure would */
 .bx-bar-price .bx-tbs-bar{margin-left:0;font-size:16px;color:var(--text)}
 /* where a card is narrowest (the smallest phones, and four cards across) the price gives way, so the name and the price keep one line */
 @media(max-width:379.98px),(min-width:1800px){
@@ -282,7 +278,6 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
    the strategy. The strategies not named yet are one quiet chip with a dashed edge, which is not a link. Under
    the chips, the "Plus" line: the lower grades this tier also holds, and what is added later. */
 .bx-strats{border:1px solid var(--line);border-radius:10px;background:var(--bg2);overflow:hidden}
-.bx-list-h{margin:0;padding:9px 12px 0;font-size:13.5px;font-weight:600;line-height:1.3;color:var(--red-soft)}
 .bx-strats ul{list-style:none;margin:0;padding:0 var(--ul-pad) 2px;display:grid;gap:0}
 /* One strategy a line: the name, then its return on drawdown (a percentage, its column 50 px wide), profit factor and own price in columns that line
    up down the card (fixed widths, tabular numerals), then the arrow; a column head over them and one line under them */
@@ -302,6 +297,7 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
   line-height:1.3;color:var(--dim);letter-spacing:.02em}
 .bx-fh span{justify-self:end}
 .bx-hypo{margin:0;padding:0 var(--ul-pad) 8px;font-size:12px;line-height:1.35;color:var(--dim)}
+.bx-hypo-top{padding:8px var(--ul-pad) 0}   /* the same line over the list, before its first figure */
 .bx-strats{container-type:inline-size}
 /* 2026-11-22: every strategy on one line, so a phone scrolls less. A list narrower than 400px
    (phones, two cards across at 768, four across from 1800px) keeps each name and its figures on one line. The figures
@@ -382,9 +378,6 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bx-srow .bx-sname.bx-wm:not([data-bolt]){padding:0 2px;margin:0 -2px}
 .bx-srow .bx-sname.bx-wm:not([data-bolt])>.bx-sh::before{padding:0 2px}
 .bx-arw{flex:none;color:var(--red-soft);font-size:15px;font-weight:500;line-height:1}
-.bx-tba{margin:0;padding:8px 0;border:0;color:var(--dim);font-size:13.5px;font-weight:500;line-height:1.35}
-.bx-tba small{font-size:13px;font-weight:400;color:var(--faint)}
-.bx-tba small::before{content:"\00a0\00b7\00a0"}
 .bx-plus{margin:0;padding:8px 12px;border-top:1px solid var(--line);font-size:13.5px;font-weight:500;line-height:1.4;color:var(--text);background:var(--red-tint)}
 
 .bx-inc{list-style:none;margin:0;padding:0;font-size:14px;line-height:1.4;color:var(--text)}
@@ -469,6 +462,9 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bots .bx-fit a{color:var(--bright);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
 .bots .bx-fit a:hover{text-decoration-color:var(--bright)}
 @media(min-width:760px){.bx-fit{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+/* from 1100px the boxes under the plans take the page's content width, as the plan cards above them do; the text in
+   the rule box keeps its measure */
+@media(min-width:1100px){.bx-fit,.bx-rule{max-width:none}.bx-rule>p{max-width:820px}}
 .bx-fine{margin:18px 0 0;color:var(--faint);font-size:14px;max-width:760px}
 /* A monthly plan's free trial with its price (bots.js), under the price */
 .bx-trial{order:3;flex:0 0 100%;margin:-6px 0 0;color:var(--bright);font-size:14.5px;font-weight:600;line-height:1.35}
@@ -536,12 +532,7 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bots .bx-strat[data-lvl="sheen"]{border-color:rgba(247,201,72,.66);box-shadow:inset 0 1px 0 rgba(255,236,170,.2),0 0 28px -10px rgba(247,201,72,.5)}
 .bots .bx-strat[data-lvl]:hover{border-color:var(--red-edge)}
 /* The badge "Tier n" wherever a strategy's tier is shown, and leading each tier card's name */
-/* beside the name where the name and the price fit on one line; on a narrow card it stands on its own line above the name,
-   on every card alike, so the price keeps its place beside the name */
 .bx-plan{container:bxplan/inline-size}
-.bx-plan-tl{display:contents}
-@container bxplan (max-width:359.98px){.bx-plan-tl{display:flex;flex:0 0 100%;order:0;margin-bottom:-4px}}
-.bx-plan .bx-plan-tier{order:0;flex:none;align-self:center;font-family:var(--sans);font-weight:600;font-size:12px;letter-spacing:0;line-height:1.5;padding:2px 10px;white-space:nowrap}
 .bx-sheet-k .bx-tier,.bx-bar .bx-tier,.bx-part .bx-tier,.bx-r-sub .bx-tier{display:inline-block;font-family:var(--sans);font-weight:600;font-size:11.5px;letter-spacing:0;line-height:1.4;padding:0 8px;vertical-align:1px;white-space:nowrap;text-transform:none}
 .bx-r-sub .bx-tier{font-size:11px;line-height:1.25;padding:0 7px;vertical-align:0}
 .bx-strat-top .bx-tier{margin-left:auto;font-family:var(--sans);font-weight:600;font-size:12px;letter-spacing:0;line-height:1.5;padding:2px 10px;white-space:nowrap}
@@ -560,14 +551,28 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bx-hl-i{min-width:0}
 .bx-hl-i:nth-child(2){text-align:center}
 .bx-hl-i:nth-child(3){text-align:right}
-.bx-hl dt{margin:0;font-size:11px;line-height:1.3;color:var(--dim);white-space:nowrap}
+.bx-hl dt{margin:0;font-size:12px;line-height:1.3;color:var(--dim);white-space:nowrap}
 .bx-hl dd{margin:2px 0 0;font-family:var(--display);font-weight:700;font-size:17px;color:var(--bright);letter-spacing:-.02em;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
-@container (max-width:300px){.bx-hl{gap:8px}.bx-hl dt{font-size:10.5px}.bx-hl dd{font-size:15.5px}}
+/* a narrow card (a phone under 375px, three cards across a small laptop): a label's two parts stand on two lines (bots.js
+   highlights), so the labels stay 12px and each column is only as wide as its figure; no figure runs into the next */
+@container (max-width:300px){.bx-hl{gap:8px}.bx-hl dt span{display:block}.bx-hl dd{font-size:15.5px}}
+/* the narrowest cards (a 320px phone): the name keeps at least 12px, with the plan badge on a line of its own under it */
+@container bxcard (max-width:280px){
+  .bx-strat-top{flex-wrap:wrap;height:auto;row-gap:2px}
+  .bx-strat-top::after{content:"";order:1;flex:0 0 100%}
+  .bx-strat-top .bx-tier{order:2;margin-left:0}
+  .bx-strat h3 .bx-wm,.bx-strat h3 .bx-wm[data-lvl]{font-size:max(12px,min(16px,calc((100cqw - var(--nm-c,62px)) * var(--nm-k,.085))))}
+}
 /* the card is the container its name size and its figures' small sizes are read from */
 .bots .bx-strat{container:bxcard/inline-size}
 /* The equity chart, drawn by bots.js at its box's width, 230/600 of it high;
    the total profit written inside it bottom right (top left where the line would cross), a coming-soon mark top left */
-.bx-spark{position:relative;margin:auto 0 0;border:1px solid var(--line);border-radius:10px;background:var(--bg2);overflow:hidden;color:var(--faint);font-size:13.5px}
+.bx-spark{position:relative;margin:auto 0 0;border:1px solid var(--line);border-radius:10px;background:var(--bg2);overflow:hidden;color:var(--faint);font-size:13.5px;
+  box-sizing:content-box;aspect-ratio:600/230}   /* the chart's own shape (bots.js spark), kept before the chart is drawn so the card never grows */
+.bx-spark.is-none{aspect-ratio:auto}
+/* a coming-soon card beside released ones is taller than its content (their cart button stands under them): its chart
+   keeps its place under the figures, level with theirs, and the spare room goes to the card's foot */
+.bots .bx-strat:has(>.bx-spark.has-cs)>.bx-spark{margin-top:0}
 .bx-spark svg{display:block;width:100%;height:auto}
 .bx-spark .gl{stroke:#23263a;stroke-width:1}
 .bx-spark .gl.z{stroke:#3a3f58;stroke-dasharray:3 3}
@@ -583,7 +588,7 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bx-spark>.bx-cs{position:absolute;top:8px;left:8px;margin:0}
 /* The line under each card's chart: "Hypothetical backtest" and that strategy's dates, 12px, 6.6:1 on the card */
 .bx-strat-hypo{margin:6px 0 0;font-size:12px;line-height:1.35;color:var(--dim)}
-.bx-strat-go{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0 0;min-height:44px;font-size:14px}
+.bx-strat-go{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px;margin:10px 0 0;min-height:44px;font-size:14px}
 /* Bottom left, the max drawdown and the profit factor, one under the other, label then figure */
 .bx-risk{display:flex;flex-direction:column;gap:0;min-width:0;font-size:12.5px;line-height:1.45;color:var(--dim)}
 .bx-risk:empty{display:none}
@@ -611,7 +616,7 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bx-know strong{display:block;color:var(--bright);font-weight:600}
 @media(min-width:700px){.bx-know{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* "What a backtest cannot tell you": the six parts' card at the grid's full width, its lines in the body colour */
-.bx-limits{margin:14px 0 0;padding:20px 20px 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);scroll-margin-top:76px}
+.bx-limits{margin:14px 0 0;padding:20px 20px 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 .bx-limits:focus:not(:focus-visible){outline:none}
 .bx-limits h3{font-size:20px;margin:0 0 10px}
 .bx-limits ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-width:920px;color:var(--text);font-size:16px}
@@ -628,7 +633,6 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
    screen (bots.js HYPO_FULL). Always shown, in the body text colour. */
 .bx-hypo-full{box-sizing:border-box;max-width:860px;margin:14px 0 0;padding:12px 14px;border:1px solid var(--line2);border-radius:10px;
   color:var(--text);font-size:13px;line-height:1.5}
-.bx-hypo-full[id]{scroll-margin-top:76px}   /* clear of the sticky top bar */
 .bots .bx-top-note a{color:var(--text);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .bots .bx-top-note a:hover{color:var(--bright)}
 
@@ -639,9 +643,13 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bx-bar-sel{flex:1;min-width:0}
 .bx-bar-plan{margin:0;font-weight:600;color:var(--bright);font-size:16px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bx-bar-detail{margin:3px 0 0;color:var(--dim);font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* 2026-12-22: on a phone the second line may take two lines: an open strategy's line carries its name, its trial and
-   its price (cart.js), and the price must not be cut off beside the button */
-@media(max-width:559.98px){.bx-bar-detail{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}}
+/* 2026-12-22: under 900 px the second line may take two lines: an open strategy's line carries its name, its trial and
+   its price, and the line after an add carries a plan's price and the saving (cart.js); neither is cut off beside the
+   button or, from 768 px, the total */
+@media(max-width:899.98px){.bx-bar-detail{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}}
+/* the narrowest phones: the line after an add (cart.js: a plan that costs less, with the saving at its end) may take three
+   lines beside the button, a little smaller, so its end is never cut; three lines still fit the bar's 72 px */
+@media(max-width:359.98px){.bx-bar-detail{font-size:13px;line-height:1.2;-webkit-line-clamp:3;line-clamp:3}}
 .bx-bar-price{display:none;margin:0;font-family:var(--display);font-weight:700;font-size:26px;color:var(--bright);letter-spacing:-.02em;white-space:nowrap}
 .bx-bar-price small{font-family:var(--sans);font-weight:400;font-size:14px;color:var(--dim);letter-spacing:0;margin-left:6px}
 .bx-bar-acts{flex:none;display:flex;gap:10px;min-width:0}
@@ -717,12 +725,12 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bx-kpi dd{margin:2px 0 0;font-family:var(--display);font-weight:600;font-size:17px;color:var(--bright);letter-spacing:-.02em;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
 .bx-cap{margin:0;font-size:12px;line-height:1.4;color:var(--dim)}
 .bx-mo{display:flex;flex-direction:column;gap:6px}
-.bx-mo-h{margin:0;font-family:var(--sans);font-size:11.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--red-soft);line-height:1.3}
+.bx-mo-h{margin:0;font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--red-soft);line-height:1.3}
 .bx-months{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0;padding:0;list-style:none}
 .bx-month{margin:0;border-radius:6px;padding:3px 7px 4px;border:1px solid var(--line);background:var(--panel);min-width:0;line-height:1.25}
 .bx-month.is-win{background:rgba(52,194,122,.09);border-color:rgba(52,194,122,.38)}
 .bx-month.is-loss{background:rgba(255,107,107,.10);border-color:rgba(255,107,107,.45)}
-.bx-month span{display:block;font-size:11px;color:var(--dim);white-space:nowrap}
+.bx-month span{display:block;font-size:12px;color:var(--dim);white-space:nowrap}
 .bx-month b{display:block;font-size:12.5px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 .bx-pos{color:var(--win) !important}
 .bx-neg{color:var(--loss) !important}
@@ -819,22 +827,9 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
   .bx-bar-plan{font-size:15.5px}
 }
 
-/* the bar's button while a plan has no checkout link; .bx-open-note is the old note under the plans, no longer used */
-.bx-open-note{margin:20px 0 0;padding:18px 20px;border:1px solid var(--line);border-radius:10px;background:var(--panel);max-width:860px}
-.bx-open-note p{margin:0;color:var(--dim);font-size:15.5px}
-.bx-open-note .bx-open-h{margin:0 0 6px;font-family:var(--display);font-size:19px;font-weight:600;color:var(--bright)}
-.bx-open-note .bx-open-cta{margin-top:14px}
+/* the bar's button while a plan has no checkout link */
 .bots .bx-bar-btn[aria-disabled="true"]{background:transparent;border-color:var(--line2);color:var(--dim);cursor:default}
 .bots .bx-bar-btn[aria-disabled="true"]:hover{background:transparent}
-
-/* the Continuum backtest video */
-.bx-replay{margin:0;max-width:900px}
-.bx-replay video{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#000}
-.bx-replay figcaption{margin:12px 0 0;color:var(--dim);font-size:14.5px;line-height:1.5}
-/* under it, the link from the selected trades to the strategy's whole record */
-.bx-watch .bx-fine{margin-top:12px;font-size:15.5px;font-weight:600}
-.bots .bx-watch .bx-fine a{color:var(--bright);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
-.bots .bx-watch .bx-fine a:hover{text-decoration-color:var(--bright)}
 
 /* the set-up guide line (shown only when bots-config.js switches it on) */
 .bx-guide{margin:22px 0 0;font-size:16px;color:var(--text)}
@@ -869,12 +864,17 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bx-kpis.is-long .bx-kpi dd{font-size:15px}
 .bx-kpis.is-xlong{grid-template-columns:repeat(2,auto);row-gap:6px}
 .bx-months.is-long .bx-month{padding-left:5px;padding-right:5px}
-.bx-months.is-long .bx-month b{font-size:11.5px;letter-spacing:-.01em}
+.bx-months.is-long .bx-month b{font-size:12px;letter-spacing:-.01em}
 .bx-months.is-xlong{grid-template-columns:repeat(3,minmax(0,1fr))}
 @container (max-width:349.98px){
   .bx-kpis.is-long .bx-kpi dd{font-size:14px}
   .bx-months.is-long{grid-template-columns:repeat(3,minmax(0,1fr))}
   .bx-months.is-long .bx-month{padding-top:2px;padding-bottom:2px}
+}
+/* the narrowest phones (320px): the four figures stand two by two and the months three across, so no amount leaves its box */
+@container (max-width:309.98px){
+  .bx-kpis{grid-template-columns:repeat(2,auto);row-gap:6px}
+  .bx-months{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @container (min-width:640px){
   .bx-kpis.is-long .bx-kpi dd{font-size:clamp(18px,2.6cqw,28px)}
@@ -904,17 +904,17 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bx-nt>.bx-sname{min-width:0;overflow:hidden;text-overflow:ellipsis}
 /* In a chip the tag goes under the name when both do not fit on one line, so the name is never cut by it */
 .bx-srow .bx-nt{flex-wrap:wrap;row-gap:3px;padding:5px 0}
-.bx-list-soon{margin:0;padding:3px 12px 0;font-size:12.5px;line-height:1.35;color:var(--dim)}
 
 /* the open record's link to the account rules calculator */
 .bots .bx-calc-l{margin:14px 0 0;font-size:15.5px;font-weight:600}
 .bots .bx-calc-l a{color:var(--bright);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
 .bots .bx-calc-l a:hover{text-decoration-color:var(--bright)}
+.bx-calc-n{display:block;margin-top:4px;color:var(--dim);font-size:13.5px;font-weight:400;line-height:1.4}   /* under a low drawdown record: which record the calculator replays */
 /* On a phone every text link is at least 30px tall to tap: padding over and under its words, which an inline
    link adds without moving a line (the words, their size and the line spacing stay) */
 @media(max-width:559.98px){
   .bx-perks a,.bots .bx-one a,.bx-steps p a,.bots .bx-guide a,.bx-faq p a,.bots .bx-calc-l a,.bots .bx-need a,
-  .bots .bx-need-d p a,.bots .bx-fit a,.bots .bx-watch .bx-fine a,.bots .bx-about a,.bots .bx-end-alt a{padding-top:7px;padding-bottom:7px}
+  .bots .bx-need-d p a,.bots .bx-fit a,.bots .bx-about a,.bots .bx-end-alt a{padding-top:7px;padding-bottom:7px}
 }
 
 
@@ -930,15 +930,15 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 @media(min-width:1180px){.bx-cals{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .bots .bx-cal{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:2px;margin:0;font-variant-numeric:tabular-nums}
 .bots .bx-cal[hidden]{display:none}
-.bots .bx-cal caption{caption-side:top;text-align:left;padding:0 2px 2px;font-size:11.5px;font-weight:600;line-height:1.3;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bots .bx-cal th{padding:0;border:0;background:none;font-size:10px;font-weight:500;line-height:1.2;color:var(--dim);text-align:center;white-space:nowrap;vertical-align:bottom}
+.bots .bx-cal caption{caption-side:top;text-align:left;padding:0 2px 2px;font-size:12px;font-weight:600;line-height:1.3;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bots .bx-cal th{padding:0;border:0;background:none;font-size:12px;font-weight:500;line-height:1.2;color:var(--dim);text-align:center;white-space:nowrap;vertical-align:bottom}
 .bots .bx-cal td{height:24px;padding:1px 3px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--text);font-weight:400;text-align:left;white-space:nowrap;vertical-align:top;line-height:1.1;overflow:hidden}
 .bots .bx-cal td.is-pad{border-color:transparent;background:none}
 .bots .bx-cal td.is-out{opacity:.38}
 .bots .bx-cal td.is-win{background:rgba(52,194,122,.09);border-color:rgba(52,194,122,.38)}
 .bots .bx-cal td.is-loss{background:rgba(255,107,107,.10);border-color:rgba(255,107,107,.45)}
-.bots .bx-cal td i{display:block;font-style:normal;font-size:10px;color:var(--dim)}
-.bots .bx-cal td b{display:block;font-size:11px;font-weight:600;text-align:right;white-space:nowrap}
+.bots .bx-cal td i{display:block;font-style:normal;font-size:12px;color:var(--dim)}
+.bots .bx-cal td b{display:block;font-size:12px;font-weight:600;text-align:right;white-space:nowrap}
 
 /* 2026-12-20: the page opens on results (index.html, #bx-top; bots.js fills it from the catalog's leaders).
    Two boards, one over the other on a phone and side by side from 760 px: a label and its dates, then three lines,

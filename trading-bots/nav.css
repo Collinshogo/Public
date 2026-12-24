@@ -1,8 +1,8 @@
 /* AFT Trading Bots: the one top bar of the section. The bots page, the Strategy Library, the Calculator and
    the Setup pages all carry the same header markup and load this file, so the bar never changes between them.
    Every rule is scoped under .tbn and sets its own fonts, colours and sizes, so neither /style.css, bots.css, a page
-   stylesheet nor a guide page's own styles can restyle it. From 1040 px the seven links (the last, Discord, opens the invite in a new tab; 2026-11-23) sit in the bar; below that a
-   Menu button opens the same six links in a panel under the bar (nav.js). The bar is 64 px plus its 1 px line at
+   stylesheet nor a guide page's own styles can restyle it. From 1160 px every link sits in the bar (the last, Discord, opens the invite in a new tab; 2026-11-23); from 1040 to
+   1159 px all but Leaderboard do; below 1040 px a Menu button opens every link in a panel under the bar (nav.js). The bar is 64 px plus its 1 px line at
    every width, open or closed. */
 
 /* the scrollbar's room is kept whether or not a page scrolls, so the bar never moves sideways between pages */
@@ -23,12 +23,12 @@ html{scrollbar-gutter:stable}
 /* the page you are on */
 .tbn .tbn-links a[aria-current]{color:#fff}
 .tbn .tbn-btn{display:none}
-/* the Leaderboard link (2026-11-26) is the eighth: the bar has room for it from 1160 px. From 1040 to 1159 px it stays out
+/* the Leaderboard link (2026-11-26): the bar has room for it from 1160 px. From 1040 to 1159 px it stays out
    of the bar; under 1040 px it is in the Menu panel with the others. */
 @media(min-width:1040px) and (max-width:1159.98px){.tbn .tbn-links a.tbn-lb{display:none}}
 .tbn a:focus-visible,.tbn button:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:6px}
 
-/* under 1040 px (phones and tablets): the logo and one Menu button; the button opens the seven links in a panel that
+/* under 1040 px (phones and tablets): the logo and one Menu button; the button opens the bar's links in a panel that
    lies over the page under the bar, so the bar's height never changes */
 @media(max-width:1039.98px){
   .tbn .tbn-btn{display:inline-flex;align-items:center;gap:10px;flex:none;height:44px;margin:0;padding:0 14px;

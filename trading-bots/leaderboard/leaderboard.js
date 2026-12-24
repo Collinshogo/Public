@@ -25,13 +25,23 @@
    - Under 1100 px one board shows at a time, picked with the month buttons; from 1100 px the boards stand in one row,
      the current month at the far left, and the row slides sideways to the older months (leaderboard.css): a month
      button slides its board to the left edge, the two arrows after the buttons slide the row one board, and the
-     buttons of the months in view are the pressed ones. A link to #m-2026-11 opens that month. */
+     buttons of the months in view are the pressed ones. A link to #m-2026-11 opens that month.
+   - While the records load, the page shows the outline of the boards that index.html carries (.lb-skel), in the
+     boards' own place and with the month buttons' row above it, so nothing on screen moves when the boards arrive.
+     The catalog holds no monthly figures, so no line of a board can be drawn before the records are in.
+   - Every board has its head from the start; its podium and lines are drawn when it is first shown (fill): the month
+     picked under 1100 px, and from 1100 px the boards in the row's window and the one on each side of it. A board
+     outside the row's window is inert until it is shown: out of the tab order and not read out, like the boards that
+     are not picked under 1100 px.
+   - Each record is asked for with the cache token this script was loaded with (leaderboard.js?v=N). */
 (function () {
   'use strict';
 
   var CAT = window.AFT_BOTS_CATALOG || {};
   var FIGS = CAT.figures || {};
   var DATA = document.body.dataset.dataBase || '../data/';
+  // The cache token this script was loaded with ("?v=N"), added to every record's address.
+  var VER = (function () { var s = document.currentScript, m = s && /[?&]v=([A-Za-z0-9._-]+)/.exec(s.getAttribute('src') || ''); return m ? '?v=' + m[1] : ''; })();
   var LIB = '../strategies/';
   var SHOWN = 12;         // boards on the page: a year of months, the current one first
   var MINUS = '−';
@@ -272,7 +282,7 @@
     if (mk) bits.push('<span>' + esc(mk) + '</span>');
     if (pl) bits.push(pl);
     if (tr) bits.push('<span>' + tr + '</span>');
-    return bits.join(withPlan ? ' ' : '<span class="lb-dot" aria-hidden="true"> · </span>');
+    return bits.join(withPlan ? ' ' : ' <span class="lb-dot" aria-hidden="true">·</span> ');        // the spaces stand outside the hidden dot, so the link's name reads "MNQ 214 trades"
   }
   // In a part month, the days of the month the record covers: "to Nov 20" (or "from Nov 3", or both).
   function partDays(x) {
@@ -299,7 +309,7 @@
       podName(s) + soonTag(s) +
       roddHtml(x.p, 'lb-pv') +
       '<span class="lb-pusd ' + tone(x.v) + '"><span class="bx-vh">Profit </span>' + usd(x.v) + '</span>' +
-      '<span class="lb-pmeta"><span>' + meta(x, false) + '</span>' + (partDays(x) ? '<span class="lb-dot lb-pdot" aria-hidden="true" hidden>·</span><span>' + partDays(x) + '</span>' : '') + '</span>' +
+      '<span class="lb-pmeta"><span>' + meta(x, false) + '</span>' + (partDays(x) ? ' <span class="lb-dot lb-pdot" aria-hidden="true" hidden>·</span> <span>' + partDays(x) + '</span>' : '') + '</span>' +
       '<span class="lb-ped" aria-hidden="true">' + x.rank + '</span>' +
       '</a></li>';
   }
@@ -315,7 +325,8 @@
       '<span class="lb-bar" aria-hidden="true"><i class="' + (x.p !== null && x.p < 0 ? 'is-neg' : 'is-pos') + '" style="width:' + w.toFixed(2) + '%"></i></span>' +
       '</a></li>';
   }
-  function boardHtml(b, i, top) {
+  // A board's shell: its section and head. Its podium and lines (boardBody) are drawn when it is first shown (fill).
+  function boardHtml(b, i) {
     var id = 'm-' + b.ym, live = i === 0 && b.part;
     var state = live ? 'Month to date' : (b.part ? 'Part month' : 'Full month');
     var sub = [];
@@ -323,16 +334,27 @@
     else if (b.short) sub = shortNote(b);
     sub.push(b.up + ' of ' + b.rows.length + ' in profit in the backtest');
     sub.push('Not a live feed');
-    var pod = b.rows.length >= 3 ? b.rows.slice(0, 3) : [], rest = b.rows.slice(pod.length);
     return '<section class="lb-board' + (i === 0 ? ' is-on' : '') + '" id="' + id + '" aria-labelledby="' + id + '-h" data-m="' + b.ym + '"' + (i === 0 ? ' data-main=""' : '') + '>' +
       '<header class="lb-bh"><h2 id="' + id + '-h">' + esc(monthLong(b.ym)) + '</h2>' +
       '<p class="lb-state"' + (live ? ' data-live=""' : '') + '>' + state + '</p>' +
       '<p class="lb-sub">' + sub.map(esc).join(' <span class="lb-dot" aria-hidden="true">·</span> ') + '</p></header>' +
-      (pod.length ? '<ol class="lb-pod">' + pod.map(podCell).join('') + '</ol>' : '') +
-      (rest.length ? '<ol class="lb-rows" start="' + (pod.length + 1) + '">' + rest.map(function (x) { return rowLine(x, b, top); }).join('') + '</ol>' : '') +
-      (b.none.length ? '<p class="lb-none">No record for this month: ' + b.none.map(function (r) { return esc(r.s.name); }).join(', ') + '.</p>' : '') +
       '</section>';
   }
+  function boardBody(b) {
+    var pod = b.rows.length >= 3 ? b.rows.slice(0, 3) : [], rest = b.rows.slice(pod.length);
+    return (pod.length ? '<ol class="lb-pod">' + pod.map(podCell).join('') + '</ol>' : '') +
+      (rest.length ? '<ol class="lb-rows" start="' + (pod.length + 1) + '">' + rest.map(function (x) { return rowLine(x, b, b.top); }).join('') + '</ol>' : '') +
+      (b.none.length ? '<p class="lb-none">No record for this month: ' + b.none.map(function (r) { return esc(r.s.name); }).join(', ') + '.</p>' : '');
+  }
+  var byYm = {}, built = false;        // the boards on the page by month; built: the boards have taken the outline's place
+  function fill(el) {
+    var b = el ? byYm[el.getAttribute('data-m')] : null;
+    if (!b || el.hasAttribute('data-built')) return;
+    el.insertAdjacentHTML('beforeend', boardBody(b));
+    el.setAttribute('data-built', '');
+  }
+  // A board outside the row's window is inert: its links are out of the tab order and it is not read out, until shown.
+  function setOff(el, off) { if (!!el.inert !== off) el.inert = off; }
 
   /* ---------- the month buttons and the row of boards ---------- */
   var WIDE = window.matchMedia ? window.matchMedia('(min-width:1100px)') : { matches: false };        // the boards stand in one row
@@ -391,14 +413,27 @@
   // The buttons follow the boards: in the row, every month in view; under 1100 px, the one board shown.
   var wasWide = WIDE.matches;        // the layout the buttons were last set for
   function sync() {
-    var on = $('.lb-board.is-on', boardsEl), list, flip = WIDE.matches !== wasWide;
+    if (!built) return;        // the outline of the boards is still on the page
+    var on = $('.lb-board.is-on', boardsEl), els = $$('.lb-board', boardsEl), list, flip = WIDE.matches !== wasWide;
     wasWide = WIDE.matches;
     edges();
-    if (!wasWide) { if (on) press([on.getAttribute('data-m')]); return; }
+    if (!wasWide) {        // one board shows: it is drawn, and none is inert (the others are not displayed)
+      els.forEach(function (el) { setOff(el, false); });
+      if (on) { fill(on); press([on.getAttribute('data-m')]); }
+      return;
+    }
     if (flip && on) { boardsEl.scrollLeft = on.offsetLeft; edges(); }        // the window grew past 1100 px (a tablet turned on its side): the row opens on the board that was showing
+    // the boards that stand in the row's window, in part or whole: drawn and live, with the one on each side drawn too
+    var x0 = boardsEl.scrollLeft, x1 = x0 + boardsEl.clientWidth, first = -1, last = -1;
+    els.forEach(function (el, i) {
+      var seen = Math.min(el.offsetLeft + el.offsetWidth, x1) - Math.max(el.offsetLeft, x0) > 8;
+      if (seen) { if (first < 0) first = i; last = i; }
+      setOff(el, !seen);
+    });
+    if (first >= 0) for (var i = Math.max(0, first - 1); i <= Math.min(els.length - 1, last + 1); i++) fill(els[i]);
     list = inView();
     if (!list.length) return;
-    $$('.lb-board', boardsEl).forEach(function (el) { el.classList.toggle('is-on', el.getAttribute('data-m') === list[0]); });
+    els.forEach(function (el) { el.classList.toggle('is-on', el.getAttribute('data-m') === list[0]); });
     press(list);
   }
   var waiting = false;
@@ -416,10 +451,15 @@
     if (!hit) return false;
     if (WIDE.matches) {        // the row slides this month to its left edge; the buttons follow
       wasWide = true;
+      // the boards the row will stop on, and on a slide those it passes on the way, are drawn first, so none comes into view empty
+      var els = $$('.lb-board', boardsEl), at = els.indexOf(hit), from = at, fit = Math.ceil(boardsEl.clientWidth / (hit.offsetWidth || 1)) + 1;
+      if (!jump) els.some(function (el, i) { if (el.offsetLeft + el.offsetWidth > boardsEl.scrollLeft) { from = i; return true; } return false; });
+      els.slice(Math.max(0, Math.min(from, at) - 1), Math.max(from, at) + fit).forEach(fill);
       slideTo(boardsEl, hit.offsetLeft, jump);
       later();
       return true;
     }
+    fill(hit);
     $$('.lb-board', boardsEl).forEach(function (el) { el.classList.toggle('is-on', el === hit); });
     press([ym]);
     if (scroll) {
@@ -454,7 +494,14 @@
   var ARROWS = arrow(-1, 'Later months', 'M10 3L5 8l5 5') + arrow(1, 'Earlier months', 'M6 3l5 5-5 5');
 
   /* ---------- load ---------- */
-  function fail() { statusEl.textContent = 'The leaderboard could not be loaded. Try again later.'; }
+  // The outline of the boards goes, and the line that says why is shown (it is off screen while the outline shows).
+  function fail() {
+    boardsEl.innerHTML = '';
+    pickEl.innerHTML = '';
+    pickEl.hidden = true;
+    statusEl.classList.remove('bx-vh');
+    statusEl.textContent = 'The leaderboard could not be loaded. Try again later.';
+  }
   function build() {
     // the current month: the newest month that more than half the records have reached
     var reached = recs.map(function (r) { return r.to.slice(0, 7); }).sort();
@@ -468,8 +515,12 @@
     // each board's bars are drawn against that month's largest RoDD
     shown.forEach(function (b) { b.top = b.rows.reduce(function (t, x) { return x.p === null ? t : Math.max(t, Math.abs(x.p)); }, 0); });
 
+    byYm = {};
+    shown.forEach(function (b) { byYm[b.ym] = b; });
     boardsEl.setAttribute('data-n', String(shown.length));
-    boardsEl.innerHTML = shown.map(function (b, i) { return boardHtml(b, i, b.top); }).join('');
+    boardsEl.innerHTML = shown.map(boardHtml).join('');        // the outline's place is taken by the boards' heads
+    fill(boardsEl.firstElementChild);        // the current month's board; the others are drawn when shown (sync, show)
+    built = true;
     pickEl.innerHTML = shown.map(function (b, i) {
       return '<button type="button" class="lb-pb" data-m="' + b.ym + '" aria-pressed="' + (i === 0 ? 'true' : 'false') + '" aria-controls="m-' + b.ym + '">' +
         '<span aria-hidden="true">' + MON[Number(b.ym.slice(5)) - 1] + '</span><span class="bx-vh">' + esc(monthLong(b.ym)) + '</span></button>';
@@ -489,7 +540,7 @@
 
   if (!list.length) { fail(); return; }
   Promise.all(list.map(function (s) {
-    return fetch(DATA + s.slug + '.json', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; })
+    return fetch(DATA + s.slug + '.json' + VER, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; })
       .then(function (d) { return { s: s, d: d }; }, function () { return { s: s, d: null }; });
   })).then(function (got) {
     got.forEach(function (x) {

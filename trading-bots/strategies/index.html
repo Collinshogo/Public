@@ -13,9 +13,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/style.css?v=66">
-<link rel="stylesheet" href="../bots.css?v=66">
-<link rel="stylesheet" href="strategies.css?v=66">
+<link rel="stylesheet" href="/style.css?v=67">
+<link rel="stylesheet" href="../bots.css?v=67">
+<link rel="stylesheet" href="strategies.css?v=67">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="All Fluence Trading">
 <meta property="og:title" content="All Fluence Trading — AFT Strategy Library">
@@ -30,12 +30,12 @@
 <meta name="twitter:description" content="Search and filter the AFT Trading Bots strategies: the ones published on TradingView, each also sold on its own, and the ones coming soon.">
 <meta name="twitter:image" content="https://allfluencetrading.com/assets/og-top5-2026-11-1c744146.png">
 <meta name="twitter:image:alt" content="Top 5 AFT Trading Bots strategies for November 2026 by return on drawdown: Polaris 2,174%, Continuum 2,167%, Keystone 2,162%, Moontide 2,131%, Night Watch 1,885%. Hypothetical backtests.">
-<script src="/config.js?v=66"></script>
-<script src="/tracking.js?v=66" defer></script>
-<link rel="stylesheet" href="/trading-bots/nav.css?v=66">
-<script src="/trading-bots/nav.js?v=66" defer></script>
-<link rel="stylesheet" href="/trading-bots/cart.css?v=66">
-<script src="/trading-bots/cart.js?v=66" defer></script>
+<script src="/config.js?v=67"></script>
+<script src="/tracking.js?v=67" defer></script>
+<link rel="stylesheet" href="/trading-bots/nav.css?v=67">
+<script src="/trading-bots/nav.js?v=67" defer></script>
+<link rel="stylesheet" href="/trading-bots/cart.css?v=67">
+<script src="/trading-bots/cart.js?v=67" defer></script>
 <meta name="description" content="Search and filter the AFT Trading Bots strategies: the ones published on TradingView, each also sold on its own, and the ones coming soon.">
 </head>
 <body class="bots" data-page="strategies" data-data-base="../data/">
@@ -89,16 +89,21 @@
     </div>
 
     <!-- 2026-12-22: the low drawdown mode switch.
-         strategies.js shows this block when data/lowdd.js holds records, and swaps every figure for the low drawdown record -->
-    <div class="bx-ld" id="ld-box" hidden>
-      <p class="bx-ld-pitch"><strong>Trading a prop firm account?</strong> <span class="bx-w-wide">See low drawdown mode: each strategy's backtest with its setting “Run in low drawdown mode” on.</span><span class="bx-w-narrow">See each strategy's low drawdown record.</span></p>
-      <label class="bx-ld-sw"><input type="checkbox" id="ld" role="switch"><span class="bx-ld-track" aria-hidden="true"></span><span class="bx-ld-t">Low drawdown mode</span></label>
+         The block is in the page from the start, so the table under it does not move when the script runs; strategies.js
+         hides it only when data/lowdd.js holds no record, and swaps every figure for the low drawdown record.
+         The last line says what the figures are and what they are not; the switch is described by it. -->
+    <div class="bx-ld" id="ld-box">
+      <p class="bx-ld-pitch"><strong>Trading a prop firm account?</strong> <span class="bx-w-wide">See low drawdown mode: an option in a strategy's settings to trade it with a reduced drawdown.</span><span class="bx-w-narrow">See low drawdown mode, an option to trade a strategy with a reduced drawdown.</span></p>
+      <label class="bx-ld-sw"><input type="checkbox" id="ld" role="switch" aria-describedby="ld-fine"><span class="bx-ld-track" aria-hidden="true"></span><span class="bx-ld-t">Low drawdown mode</span></label>
+      <p class="bx-ld-fine" id="ld-fine">In low drawdown mode every figure is the backtest result with the setting “Run in low drawdown mode” on. A backtest's max drawdown is not a limit on a live or prop firm account's drawdown.</p>
     </div>
 
     <div class="bx-fback" id="f-back" hidden></div>
+    <!-- under 900 px this is a sheet over the page: while it is open strategies.js makes it a modal dialog (role and
+         aria-modal), holds the page behind it inert and puts focus on its heading -->
     <div class="bx-filters" id="filters" role="group" aria-labelledby="f-title">
       <div class="bx-f-head">
-        <h2 id="f-title">Filter</h2>
+        <h2 id="f-title" tabindex="-1">Filter</h2>
         <button class="bx-x" type="button" id="f-x" aria-label="Close filters"><span class="bx-x-i" aria-hidden="true">&times;</span></button>
       </div>
       <div class="bx-f-body" id="f-body"></div>
@@ -120,20 +125,24 @@
         <tbody id="rows"></tbody>
       </table>
     </div>
+    <!-- what an empty list says stands over the statement, so it is on a phone's first screen; the statement stays (the plan
+         lists below still show backtest figures) -->
+    <div class="bx-empty" id="empty" hidden>
+      <p id="empty-msg">No strategy matches these filters.</p>
+      <!-- shown by strategies.js when low drawdown mode alone empties the list: it turns the mode off and keeps the search -->
+      <button class="btn bx-btn-red" type="button" id="empty-ld-off" hidden>Turn low drawdown mode off</button>
+      <button class="btn btn-ghost" type="button" id="empty-clear">Clear all</button>
+    </div>
     <!-- the full hypothetical-performance statement, beside the figures (the same block on every bots page) -->
     <p class="bx-hypo-full" id="hypo">Hypothetical performance. These results are based on simulated or hypothetical performance results that have certain inherent limitations. Unlike the results shown in an actual performance record, these results do not represent actual trading. Also, because these trades have not actually been executed, these results may have under- or over-compensated for the impact, if any, of certain market factors, such as lack of liquidity. Simulated or hypothetical trading programs in general are also subject to the fact that they are designed with the benefit of hindsight. No representation is being made that any account will or is likely to achieve profits or losses similar to these being shown.</p>
     <div class="bx-t-notes" id="table-notes">
       <p class="bx-asof-more" id="as-of-more"><span data-asof="end"></span> Each strategy's own dates are on its card.<span data-asof="upd"></span></p>
       <p id="rodd-note">Return on drawdown is the test's net profit divided by its max drawdown, shown as a percent: 10,000% means the profit was 100 times the max drawdown. It is not a return on an account balance and not a forecast. For a week or a month, on the top boards and the Leaderboard, it is that period's profit over the same drawdown.</p>
-      <p id="hyp-note">Every figure in this table is a hypothetical backtest. A backtest does not represent actual trading. Each strategy's test dates and starting balance are on its card. Monthly profit is the net profit divided by the calendar months in the test, with the current month counted as a whole month.</p>
+      <p id="hyp-note">Every figure in this table is a hypothetical backtest. A backtest does not represent actual trading. Each strategy's test dates and starting balance are on its card. Backtest monthly average is the net profit divided by the calendar months in the test, with the current month counted as a whole month.</p>
       <p id="freq-note"></p>
-      <p id="ld-note" hidden>Low drawdown mode: each figure is the strategy's own backtest with the setting “Run in low drawdown mode” on, the same dates and costs as its standard record. A strategy without a low drawdown record is not listed in this mode.</p>
+      <p id="ld-note" hidden>Low drawdown mode: each figure is the strategy's own backtest with the setting “Run in low drawdown mode” on. Each record's dates and costs are on its card. A strategy without a low drawdown record is not listed in this mode.</p>
       <p id="dash-note" hidden>A dash means the figure is not published yet.</p>
       <p><a href="../#limits">What a backtest cannot tell you</a></p>
-    </div>
-    <div class="bx-empty" id="empty" hidden>
-      <p id="empty-msg">No strategy matches these filters.</p>
-      <button class="btn btn-ghost" type="button" id="empty-clear">Clear all</button>
     </div>
     <noscript><p class="bx-sub">Turn on JavaScript to list the strategies and open each one's record.</p></noscript>
   </div>
@@ -220,10 +229,10 @@
   <div class="bx-sheet-body" id="sheet-body"></div>
 </aside>
 
-<script src="../bots-config.js?v=66"></script>
-<script src="../data/lowdd.js?v=66"></script>
-<script src="../data/catalog.js?v=66"></script>
-<script src="../bots.js?v=66"></script>
-<script src="strategies.js?v=66"></script>
+<script src="../bots-config.js?v=67"></script>
+<script src="../data/lowdd.js?v=67"></script>
+<script src="../data/catalog.js?v=67"></script>
+<script src="../bots.js?v=67"></script>
+<script src="strategies.js?v=67"></script>
 </body>
 </html>

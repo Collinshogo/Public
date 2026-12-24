@@ -1,7 +1,9 @@
 /* AFT Trading Bots: the hero's replay panel (index.html, figure#hero-sim; styles in hero-sim.css; README.md,
-   "Hero replay"). One released strategy at a time: how the running result moved on each of the latest five days in
-   its record, from 0 through the day's turning points; how the day closed; then the five days together and the next
-   strategy. Every figure is a hypothetical backtest result from data/replay.js (window.AFT_REPLAY, generated from
+   "Hero replay"). One released strategy at a time: the turning points of the running result on each of the latest five
+   days in its record, joined from 0 in the record's order; how the day closed; then the five days together and the
+   next strategy. The line is drawn from one turning point to the next: the test does not record whether a trade's best
+   or worst point came first, so it is no recording of how the result moved between them, and the large readout shows
+   only the last turning point reached, never a value between two. Every figure is a hypothetical backtest result from data/replay.js (window.AFT_REPLAY, generated from
    the strategy records); only the five-day sum and count are worked out here. All five days are shown whatever
    their results. The records do not mark where a trade begins or ends, so nothing here marks, counts or scores one.
    It starts once the page is idle and the panel is on screen, and stops while the panel is off screen, the tab is
@@ -93,12 +95,14 @@
       G.pre[i] = d;
     }
   }
-  // the line as far as p of the day (0 to 1): its head, and the running result at the head
+  // the line as far as p of the day (0 to 1): its head, and in the readout the last turning point the head has reached
+  // (the day's start, 0, before the first). The head moves between two points; the readout never shows a value between
+  // them, so every figure it shows is one the record holds.
   function frame(p) {
     prog = p;
     if (!G) return;
     var n = P.length - 1, f = Math.min(p, 1) * n, i = Math.min(Math.floor(f), n - 1), k = f - i;
-    var hx = G.X[i] + (G.X[i + 1] - G.X[i]) * k, hy = G.Y[i] + (G.Y[i + 1] - G.Y[i]) * k, c = cents(p >= 1 ? P[n] : P[i] + (P[i + 1] - P[i]) * k);
+    var hx = G.X[i] + (G.X[i + 1] - G.X[i]) * k, hy = G.Y[i] + (G.Y[i + 1] - G.Y[i]) * k, c = cents(p >= 1 ? P[n] : P[i]);
     var d = G.pre[i] + 'L' + hx.toFixed(1) + ' ' + hy.toFixed(1), a = d + 'L' + hx.toFixed(1) + ' ' + G.y0 + 'L' + G.X[0].toFixed(1) + ' ' + G.y0 + 'Z';
     lines[0].setAttribute('d', d); lines[1].setAttribute('d', d);
     areas[0].setAttribute('d', a); areas[1].setAttribute('d', a);
@@ -133,7 +137,7 @@
     });
     // the text for screen readers: the strategy and its days as words; it changes only here
     el('alt').textContent = 'Hypothetical backtest replay, not live trading. ' + s.n + (mk ? ', ' + mk : '') + ', strategy ' + (si + 1) + ' of ' + L.length +
-      ': how the running result moved on each of the latest ' + count(D.length) + ' in its record, and how each day closed. ' +
+      ': the turning points of the running result on each of the latest ' + count(D.length) + ' in its record, and how each day closed. ' +
       D.map(function (d) { var c = cents(d[2]); return weekday(d[0]) + ', ' + day(d[0]) + ': closed ' + money(c) + ', a ' + kind(c) + ' day'; }).join('; ') + '. ' +
       count(D.length) + ' together: ' + T[0] + '; ' + T[2] + '.';
   }
@@ -142,10 +146,10 @@
     di = i; P = [0].concat(D[i][1]);
     D.forEach(function (d, j) { slot(j, d, j < i); });
     el('date').textContent = day(D[i][0]);
-    plot.setAttribute('opacity', 1);
+    plot.setAttribute('opacity', 1); grid.setAttribute('opacity', 1);
     layout(); shown = ''; frame(0);
   }
-  function drawing() { note.innerHTML = '<span>Day ' + (di + 1) + ' of ' + L[si].d.length + DOT + 'running result</span>'; }
+  function drawing() { note.innerHTML = '<span>Day ' + (di + 1) + ' of ' + L[si].d.length + DOT + 'the day\'s turning points</span>'; }
   function stamp() { var d = L[si].d[di]; note.innerHTML = '<b class="' + tone(cents(d[2])) + '">' + esc(closed(d)) + '</b>'; slot(di, d, true); }
   function sum(big) {          // big: the timed summary, where the date and the readout carry the five days too
     var D = L[si].d, T = total(D);
@@ -176,7 +180,9 @@
       frame(1); stamp(); ph = 'hold'; t = 0;
     } else if (ph === 'hold' || ph === 'sum') {
       end = ph === 'sum' ? SUM : HOLD;
-      if (ph === 'sum' || di < D.length - 1) plot.setAttribute('opacity', Math.max(0, Math.min(ph === 'sum' ? Math.max(.3, 1 - t / 370) : 1, (end - t) / FADE)).toFixed(2));
+      if (ph === 'sum' || di < D.length - 1) plot.setAttribute('opacity', Math.max(0, Math.min(ph === 'sum' ? 1 - t / 370 : 1, (end - t) / FADE)).toFixed(2));
+      // the five days together: the last day's line and its scale go out, so the sum never stands over one day's picture
+      if (ph === 'sum') grid.setAttribute('opacity', plot.getAttribute('opacity'));
       if (t < end) return;
       t = 0;
       if (ph === 'sum') begin(si + 1);

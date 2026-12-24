@@ -13,6 +13,9 @@
    - Checkout: Whop's embedded checkout (cdn.whop.com elements, loaded only when Checkout is pressed) is mounted in the cart
      panel with every plan in the cart as one charge (items), returning to /trading-bots/thanks/. Items are fixed when it is
      made, so any change to the cart takes it down. If it does not load, each item links to its own Whop checkout.
+   - An add: the count in the top bar and the bar at the bottom of the page say it. The panel opens by itself only when the
+     add has something the buyer must read (an item that was replaced or taken out, two items that take the same trades) or
+     asks a question (Lifetime). A plan that costs less than the items is said in the bar, where the page has one (add(), bar()).
    - Where it hooks in: the tier cards' buttons and the bar at the bottom of the bots page and the Strategy Library (bots.js
      calls window.AFT_CART.bar after each of its redraws), the strategy cards, the Library's lines and open cards. */
 (function () {
@@ -41,7 +44,7 @@
       document.head.appendChild(s);
     });
   }
-  var V = '?v=66';   // the site's cache token (README.md, "Cache token")
+  var V = '?v=67';   // the site's cache token (README.md, "Cache token")
   var ready = null;
   function data() {
     if (!ready) ready = Promise.all([cfg() ? 0 : load('/trading-bots/bots-config.js' + V), cat() ? 0 : load('/trading-bots/data/catalog.js' + V)]);
@@ -176,11 +179,26 @@
       : o.a.name + ' and ' + names[0] + ' share strategies. Do not run both on the same account.';
   }
 
+  // The plan tip's sentence, in the panel and in the bar
+  function cheaperText(c) {
+    var saved = total() - c.price;
+    return c.name + ' includes ' + (cart.length > 1 ? 'all of these' : 'it') + ' for ' + money(c.price) + ' a month' + (saved > 0 ? ', ' + money(saved) + ' less' : '') + '.';
+  }
+  // Meta: one AddToCart for each item that goes into the cart, with its price and the kind of item it is (a plan, a
+  // strategy, Lifetime). No strategy's name is sent. tracking.js sends nothing where the pixel is off or the visit is
+  // excluded.
+  function addEvent(it) {
+    try {
+      if (typeof window.aftTrack === 'function') window.aftTrack('AddToCart', { content_name: it.t === 'strat' ? 'bots-strategy' : (it.t === 'life' ? 'bots-lifetime' : 'bots-plan'), content_category: 'bots', value: it.price, currency: 'USD' });
+    } catch (e) { /* ignore */ }
+  }
+
   var note = '', ask = null;     // the one line about the last change; a pending question (Lifetime)
+  var said = '';                 // the plan tip after the last add, for the bar at the bottom of the page, until the next change or until the cart is opened
   function add(it, fromPanel) {
     it = fresh(it);
     if (it.t === 'tier' && closedTier(it.id)) return;   // not open yet: nothing is added
-    note = ''; ask = null;
+    note = ''; ask = null; said = '';
     if (it.t === 'strat') {
       if (has('strat', it.id)) { open(); return; }
       var h = lifeIn() ? '' : holder(it.id);   // Lifetime holds every strategy too, but the rule for it is to ask (below)
@@ -207,14 +225,21 @@
       cart.push(it);
     }
     write();
+    // Adding is never refused. The panel opens with what the buyer must read before checkout: a note (an item that was
+    // replaced or came out of the cart) or an overlap (two items that take the same trades, with its two buttons). A plain
+    // add leaves it shut. So does a plan that costs less than the items: where the page has the bar at the bottom (the
+    // plans page, the Strategy Library) the bar says that one line beside its View cart button, and the panel shows it
+    // with its Switch button when it is opened.
+    var ov = overlap(), tip = ov.length ? null : cheaper(), hasBar = !!$('#bar');
+    if (!fromPanel && hasBar && !note && !ov.length && tip) said = cheaperText(tip);
     draw();
-    var ov = overlap();   // adding is never refused: the cart opens with the note
     announce(it.name + ' added to your cart.' + (ov.length ? ' ' + overlapText(ov[0]) : ''));
-    if (note || ov.length || cheaper() || fromPanel) open();
+    addEvent(it);
+    if (fromPanel || note || ov.length) open();
     else bump();
   }
-  function remove(i) { note = ''; ask = null; cart.splice(i, 1); write(); draw(); }
-  function clear() { cart = []; kept = []; note = ''; ask = null; write(); draw(); }
+  function remove(i) { note = ''; ask = null; said = ''; cart.splice(i, 1); write(); draw(); }
+  function clear() { cart = []; kept = []; note = ''; ask = null; said = ''; write(); draw(); }
 
   /* ---------- the count in the top bar ---------- */
   var ICON = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M6 7h12l-1.2 12.2a1 1 0 0 1-1 .8H8.2a1 1 0 0 1-1-.8L6 7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 9V6a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
@@ -225,6 +250,20 @@
     (menu || tb).insertAdjacentHTML(menu ? 'beforebegin' : 'beforeend', '<button class="tbn-cart" type="button" aria-haspopup="dialog" aria-controls="crt-panel" aria-label="Cart">' + ICON + '<span class="tbn-cart-n" aria-hidden="true">0</span></button>');
     countBtn = $('.tbn-cart', tb);
     countBtn.addEventListener('click', function () { open(countBtn); });
+    // From 1040 px the count is drawn after the links (cart.css), so there it also comes after them in the page, and Tab
+    // reaches it in the order the eye does. Under 1040 px it stays before the Menu button, which must stand right
+    // before its links (nav.css).
+    var wideBar = window.matchMedia ? window.matchMedia('(min-width:1040px)') : null, links = $('.tbn-links', tb);
+    var place = function () {
+      var had = document.activeElement === countBtn, last = !!(wideBar && wideBar.matches && links);
+      if (last && links.nextElementSibling !== countBtn) links.insertAdjacentElement('afterend', countBtn);
+      else if (!last && menu && menu.previousElementSibling !== countBtn) menu.insertAdjacentElement('beforebegin', countBtn);
+      else return;
+      if (had) countBtn.focus({ preventScroll: true });
+    };
+    place();
+    if (wideBar && wideBar.addEventListener) wideBar.addEventListener('change', place);
+    else if (wideBar && wideBar.addListener) wideBar.addListener(place);
   }
   function bump() {
     if (!countBtn) return;
@@ -245,12 +284,22 @@
   var panel = $('#crt-panel'), back = $('#crt-back'), body = $('#crt-body'), live = $('#crt-live');
   var opener = null, mode = 'cart';
   function announce(t) { live.textContent = ''; setTimeout(function () { live.textContent = t; }, 30); }
+  // While the cart is open the page behind it is inert: the skip link, the top bar, the main part, the footer, and on the
+  // bots pages an open strategy's view and the bar at the bottom. The cart gives back only what it made inert itself:
+  // under an open strategy's view the page is inert already (bots.js), and stays so when the cart closes.
+  var BEHIND = 'a.skip,header.tbn,main,footer,#sheet,#bar', madeInert = [];
+  function setBehind(on) {
+    if (on) $$(BEHIND).forEach(function (x) { if (!x.hasAttribute('inert')) { x.setAttribute('inert', ''); madeInert.push(x); } });
+    else { madeInert.forEach(function (x) { x.removeAttribute('inert'); }); madeInert = []; }
+  }
   function open(from) {
     if (from && from.nodeType === 1) opener = from;
     else if (!opener) opener = document.activeElement;
+    said = '';   // the panel says it in full
     data().then(draw);
     panel.hidden = false; back.hidden = false;
     document.documentElement.classList.add('crt-lock');
+    setBehind(true);
     $('#crt-h').focus({ preventScroll: true });
   }
   function close() {
@@ -258,6 +307,7 @@
     takeDown();
     panel.hidden = true; back.hidden = true;
     document.documentElement.classList.remove('crt-lock');
+    setBehind(false);   // before focus goes back to the control that opened the cart
     note = ''; ask = null; draw();
     if (opener && document.contains(opener)) opener.focus({ preventScroll: true });
     opener = null;
@@ -293,8 +343,10 @@
   }
   // The fine print by the checkout button is HTML: fixed words and the cart's own sum, with its two legal phrases linked to
   // the bots terms and the risk disclosure on /legal/ (a new tab, so the cart and an open checkout stay as they are).
-  var NO_REFUNDS = '<a href="/legal/#bots-terms" target="_blank" rel="noopener">No refunds once charged</a>';
-  var RISK = '<a href="/legal/#risk" target="_blank" rel="noopener">substantial risk of loss</a>';
+  // A link that opens a new tab says so in its name (hidden words, cart.css .crt-vh).
+  var NEW_TAB = '<span class="crt-vh"> (opens in a new tab)</span>';
+  var NO_REFUNDS = '<a href="/legal/#bots-terms" target="_blank" rel="noopener">No refunds once charged' + NEW_TAB + '</a>';
+  var RISK = '<a href="/legal/#risk" target="_blank" rel="noopener">substantial risk of loss' + NEW_TAB + '</a>';
   var BILLING = {
     month: 'Billed monthly through Whop. You can cancel any time in your Whop account. ' + NO_REFUNDS + '.',
     life: 'Lifetime is one payment by bank transfer or wire through Whop (no card), with no monthly charge. ' + NO_REFUNDS + '.',
@@ -315,22 +367,25 @@
     return MON[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
   }
   // Under the Checkout button: who takes the payment, what the buyer does after it, and what else a bot needs. Every
-  // sentence is one the pages already state (/legal/, the bots page's "What do I need", the setup guide).
+  // sentence is one the pages already state (/legal/, the bots page's "What do I need", the setup guide, the thanks page).
+  // The first line says access can take a while to appear after the username is submitted; it gives no time and names
+  // no way access is given (the same sentence as the thanks page and the setup guide).
   function after(life) {
     var c = cfg() || {}, g = c.setupGuide !== false && typeof c.setupGuideUrl === 'string' && c.setupGuideUrl.charAt(0) === '/' ? c.setupGuideUrl : '';
-    var guide = g ? '<a href="' + esc(g) + '" target="_blank" rel="noopener">eight-step setup guide</a>' : 'eight-step setup guide';
+    var guide = g ? '<a href="' + esc(g) + '" target="_blank" rel="noopener">eight-step setup guide' + NEW_TAB + '</a>' : 'eight-step setup guide';
     return '<p class="crt-pay">Payment is taken by Whop. AFT does not receive your ' + (life ? 'bank' : 'card') + ' details.</p>' +
       '<div class="crt-next"><p class="crt-next-h" id="crt-next-h">After checkout</p><ol aria-labelledby="crt-next-h">' +
-      '<li>' + (life ? 'When Whop confirms the transfer, enter your TradingView username in Whop to get access.' : 'Enter your TradingView username in Whop to get access.') + '</li>' +
+      '<li>' + (life ? 'When Whop confirms the transfer, enter your TradingView username in Whop.' : 'Enter your TradingView username in Whop.') + ' Access can take a while to appear after you submit your username.</li>' +
       '<li>Follow the ' + guide + ', on a demo account first.</li>' +
       (life ? '' : '<li>Cancel any time in your Whop account.</li>') + '</ol></div>' +
       '<p class="crt-also">Also needed, from other companies: a paid TradingView plan, CrossTrade, and a Tradovate or prop firm account.</p>';
   }
+  // Each link's event name says a plan's name or "item" for a strategy: no strategy's name reaches the pixel
   function fallback() {
     return '<div class="crt-fb" id="crt-fb" hidden><p>Checkout did not load here. Check out each item on Whop instead:</p><ul>' +
       cart.map(function (x) {
-        return '<li><a class="crt-fb-a" href="' + esc(link(x)) + '" data-ev="checkout" data-kind="purchase" data-name="bots-cart-whop-' + esc(x.t === 'life' ? 'lifetime' : x.id) + '" data-value="' + x.price + '" rel="noopener" target="_blank">' +
-          esc(x.name) + ' · ' + esc(money(x.price) + per(x)) + '</a></li>';
+        return '<li><a class="crt-fb-a" href="' + esc(link(x)) + '" data-ev="checkout" data-kind="purchase" data-name="bots-cart-whop-' + esc(x.t === 'life' ? 'lifetime' : (x.t === 'strat' ? 'item' : x.id)) + '" data-value="' + x.price + '" rel="noopener" target="_blank">' +
+          esc(x.name) + ' · ' + esc(money(x.price) + per(x)) + NEW_TAB + '</a></li>';
       }).join('') + '</ul></div>';
   }
   function draw() {
@@ -371,8 +426,7 @@
     });
     var c = ov.length ? null : cheaper();
     if (c) {
-      var saved = total() - c.price;
-      h += '<div class="crt-tip"><p>' + esc(c.name) + ' includes ' + (n > 1 ? 'all of these' : 'it') + ' for ' + esc(money(c.price)) + ' a month' + (saved > 0 ? ', ' + esc(money(saved)) + ' less' : '') + '.</p>' +
+      h += '<div class="crt-tip"><p>' + esc(cheaperText(c)) + '</p>' +
         '<button class="crt-btn" type="button" data-crt="switch" data-id="' + esc(c.id) + '">Switch to ' + esc(c.name) + '</button></div>';
     }
     var life = lifeIn(), td = life ? 0 : trialDays();
@@ -521,6 +575,14 @@
     e.preventDefault();
     pay();
   });
+  // Checkout has role="button", so Space presses it as Enter does
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== ' ' && e.key !== 'Spacebar') return;
+    var g = e.target.closest ? e.target.closest('a.crt-go') : null;
+    if (!g) return;
+    e.preventDefault();
+    g.click();
+  });
   function inCart(it) { return it.t === 'life' ? lifeIn() : has(it.t, it.id); }
 
   /* ---------- the Add to cart buttons on the pages ---------- */
@@ -532,8 +594,9 @@
     if (t !== 'strat' || !s) return;
     var h = holder(id), inc = has('strat', id);
     b.classList.toggle('is-in', inc || !!h);
-    put(b, inc ? 'In cart ✓' : (h ? 'In ' + h + ' ✓' : (small ? 'Add to cart' : 'Add to cart · ' + money(s.price) + ' a month')),
-      inc ? s.name + ' is in your cart. Open the cart' : (h ? s.name + ' is included in ' + h + ', in your cart. Open the cart' : 'Add ' + s.name + ' to your cart, ' + money(s.price) + ' a month'));
+    // The name a screen reader and voice control get starts with the words on the button, then says which strategy
+    var text = inc ? 'In cart ✓' : (h ? 'In ' + h + ' ✓' : (small ? 'Add to cart' : 'Add to cart · ' + money(s.price) + ' a month'));
+    put(b, text, text + ': ' + s.name + (inc || h ? '. Open the cart' : (small ? ', ' + money(s.price) + ' a month' : '')));
   }
   // writes only what changed, so the Library's watcher on its table is not woken by these writes
   function put(b, text, aria) {
@@ -548,7 +611,7 @@
       if (it.t === 'tier' && !link(it)) return;
       if (it.t === 'life' && !link(it)) return;
       var nm = id === 'lifetime' ? 'Lifetime' : (tierById(id) || {}).name;
-      put(b, on ? 'In cart ✓' : 'Add to cart', on ? nm + ' is in your cart. Open the cart' : 'Add ' + nm + ' to your cart');
+      put(b, on ? 'In cart ✓' : 'Add to cart', on ? 'In cart ✓: ' + nm + '. Open the cart' : 'Add to cart: ' + nm);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
       if (card) card.classList.toggle('is-chosen', on);
     });
@@ -590,7 +653,7 @@
   }
   var openSlug = null;
   function bar(slug) {
-    if (arguments.length) openSlug = slug || null;
+    if (arguments.length) { if ((slug || null) !== openSlug) said = ''; openSlug = slug || null; }   // another strategy opened or closed: its own line shows
     var b = $('#bar'), plan = $('#bar-plan'), det = $('#bar-detail'), price = $('#bar-price'), main = $('#bar-btn'), alt = $('#bar-alt');
     if (!b || !plan || !main || !alt) return;
     var n = cart.length, s = openSlug ? strat(openSlug) : null, two = false;
@@ -612,6 +675,7 @@
     } else {
       det.textContent = n ? n + (n === 1 ? ' item' : ' items') + ' · ' + money(total()) + (lifeIn() ? ' once' : ' a month') : (anyOpen() ? 'Add a plan or a strategy' : 'Checkout is opening soon');
     }
+    if (said && n) det.textContent = said;   // the plan tip after the last add (add(), above)
     if (canAdd) {
       setBar(main, 'cart-add', 'Add to cart', s.slug);
       if (n) { setBar(alt, 'cart', 'View cart'); alt.hidden = false; two = true; }
@@ -645,5 +709,5 @@
   });
   draw();
   // another tab changed the cart
-  window.addEventListener('storage', function (e) { if (e.key === KEY) { read(); takeDown(); draw(); } });
+  window.addEventListener('storage', function (e) { if (e.key === KEY) { said = ''; read(); takeDown(); draw(); } });
 })();

@@ -86,6 +86,6 @@ details .tool{background:var(--bg)}
   .sbar-n::before{left:10px;transform:rotate(225deg)}
   .sbar-a[aria-disabled="true"]::before{border-color:var(--line2)}
   .sbar-a:focus-visible{outline:2px solid var(--green);outline-offset:-4px}
-  /* a link to a heading lands clear of the bar */
-  html.has-sbar [id]{scroll-margin-top:118px}
+  /* a link's target, and a control that takes keyboard focus, lands clear of the bar */
+  html.has-sbar{scroll-padding-top:118px}
 }

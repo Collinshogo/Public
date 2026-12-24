@@ -89,6 +89,35 @@ window.AFT_BOTS_LOWDD = {
      "trade_frequency": "10 per day"
     }
    },
+   "continuum": {
+    "label": "Hypothetical backtest",
+    "window_from": "2026-01-01",
+    "window_to": "2026-12-18",
+    "run_date": "2026-12-22",
+    "start_capital_usd": 25000.0,
+    "net_profit_usd": 64742.5,
+    "profit_factor": 1.921,
+    "trades": 1976,
+    "win_rate_pct": 63.01,
+    "max_drawdown_usd": 939.25,
+    "return_on_drawdown": 68.93,
+    "avg_trade_usd": 32.76,
+    "monthly_profit_usd": 5395.21,
+    "trading_days": 252,
+    "trade_frequency": 7.8413,
+    "display": {
+     "net_profit": "+$64,742.50",
+     "profit_factor": "1.921",
+     "trades": "1,976",
+     "win_rate": "63.01%",
+     "max_drawdown_usd": "$939.25",
+     "return_on_drawdown": "68.93",
+     "avg_trade": "+$32.76",
+     "monthly_profit": "+$5,395.21",
+     "trading_days": "252",
+     "trade_frequency": "8 per day"
+    }
+   },
    "crossbeam": {
     "label": "Hypothetical backtest",
     "window_from": "2026-01-01",

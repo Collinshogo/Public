@@ -1,5 +1,5 @@
 /* AFT Trading Bots: the top bar's Menu button, on every page of the section. Under 1040 px the button
-   opens the bar's six links in a panel under the bar (nav.css shows the panel while aria-expanded is "true").
+   opens the bar's links in a panel under the bar (nav.css shows the panel while aria-expanded is "true").
    It closes on a link tap, on Escape (focus goes back to the button), on a tap or focus outside the bar, when the
    screen widens past the phone layout, and when a page comes back from the browser's back-forward cache. */
 (function () {

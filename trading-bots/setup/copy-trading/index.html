@@ -26,12 +26,12 @@
 <meta name="twitter:description" content="Copy trading for your AFT trading bot: your other Tradovate accounts copy the account your bot trades, through CrossTrade's trade copier. Optional: fixed rules on an account with a monitor.">
 <meta name="twitter:image" content="https://allfluencetrading.com/trading-bots/setup/media/aft-trade-copier-poster.jpg">
 <meta name="twitter:image:alt" content="Set up the CrossTrade trade copier for an AFT trading bot">
-<script src="/config.js?v=66"></script>
-<script src="/tracking.js?v=66" defer></script>
-<link rel="stylesheet" href="/trading-bots/nav.css?v=66">
-<script src="/trading-bots/nav.js?v=66" defer></script>
-<link rel="stylesheet" href="/trading-bots/cart.css?v=66">
-<script src="/trading-bots/cart.js?v=66" defer></script>
+<script src="/config.js?v=67"></script>
+<script src="/tracking.js?v=67" defer></script>
+<link rel="stylesheet" href="/trading-bots/nav.css?v=67">
+<script src="/trading-bots/nav.js?v=67" defer></script>
+<link rel="stylesheet" href="/trading-bots/cart.css?v=67">
+<script src="/trading-bots/cart.js?v=67" defer></script>
 <meta name="description" content="Copy trading for your AFT trading bot: your other Tradovate accounts copy the account your bot trades, through CrossTrade's trade copier, in three steps, in writing and on video. Optional: put fixed rules on an account with CrossTrade's account monitor.">
 <style>
   :root{
@@ -66,8 +66,11 @@
   code{font-family:var(--mono);font-size:.88em;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--bright);overflow-wrap:anywhere}
   .fine{font-size:13.5px;color:var(--faint);margin:10px 0 0}
 
-  /* the section menu; the top bar is /trading-bots/nav.css */
-  [id]{scroll-margin-top:82px}
+  /* the section menu; the top bar is /trading-bots/nav.css. The page keeps 82 px clear under that sticky bar for a link's
+     target and for a control that takes keyboard focus (guide-tools.css makes it 118 px while its step bar is on), so
+     an element with an id sets no offset of its own. */
+  html{scroll-padding-top:82px}
+  [id]{scroll-margin-top:0}
   .su-sec{display:flex;gap:4px;margin:0 0 22px;border-bottom:1px solid var(--line)}
   .su-sec a{display:inline-block;padding:11px 12px 10px;min-height:44px;color:var(--dim);font-size:15.5px;font-weight:500;text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px}
   .su-sec a:first-child{padding-left:0}
@@ -215,7 +218,7 @@
     .months{grid-template-columns:repeat(6,1fr)}
   }
 </style>
-<link rel="stylesheet" href="/trading-bots/setup/guide-tools.css?v=66">
+<link rel="stylesheet" href="/trading-bots/setup/guide-tools.css?v=67">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -335,7 +338,7 @@
       <li><strong>Only one account so far:</strong> there is nothing to copy to yet. The <a href="#monitor">optional monitor</a> further down still works on one account; apart from that you are done with this guide for now. A Tradovate sign-up opens with one demo account. A second account usually comes from a prop firm. To ask whether your Tradovate login can have another demo account, use the support chat in <a href="https://support.tradovate.com/" rel="noopener" target="_blank">Tradovate's Help Center</a>.</li>
     </ul>
   </div>
-  <p class="go"><a class="primary" data-ev="content" data-name="multi-crosstrade-plans" href="https://crosstrade.io/pricing?ref=AFT" rel="noopener" target="_blank">See CrossTrade's plans</a></p>
+  <p class="go"><a class="primary" data-ev="content" data-name="multi-crosstrade-plans" href="https://crosstrade.io/pricing?ref=AFT" rel="sponsored noopener" target="_blank">See CrossTrade's plans</a></p>
   <p class="fine">Referral link: AFT earns a commission if you subscribe. The price you pay is the same.</p>
   </section>
 
@@ -716,6 +719,6 @@ My TradingView username:</pre>
   }
 })();
 </script>
-<script src="/trading-bots/setup/guide-tools.js?v=66" defer></script>
+<script src="/trading-bots/setup/guide-tools.js?v=67" defer></script>
 </body>
 </html>

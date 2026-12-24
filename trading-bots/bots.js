@@ -33,6 +33,12 @@
   'use strict';
 
   var CFG = window.AFT_BOTS_CONFIG || {};
+  // The cache token this script was loaded with (the "?v=" of its own address, README.md "Cache token"). A record is fetched with the same
+  // one, so figures from a new catalog are never set beside an older cached record.
+  var VER = (function () {
+    var m = /[?&]v=([A-Za-z0-9._-]+)/.exec((document.currentScript && document.currentScript.getAttribute('src')) || '');
+    return m ? '?v=' + m[1] : '';
+  })();
   var CAT = window.AFT_BOTS_CATALOG || {};
   // 2026-11-21: a coming-soon strategy is a catalog entry like any other that also carries
   // coming_soon: true. It is in the regular lists with the tag "Coming soon" beside its name (soonTag), and in its
@@ -76,7 +82,24 @@
   function dayExact(v) { return Math.round(v * 100) === 0 ? '$0.00' : usd(v, true); }
   var DOW = [['Su', 'Sunday'], ['Mo', 'Monday'], ['Tu', 'Tuesday'], ['We', 'Wednesday'], ['Th', 'Thursday'], ['Fr', 'Friday'], ['Sa', 'Saturday']];
   function hasDays(d) { return !!(d && d.days && d.days.length && d.months && d.months.length && d.test); }
+  // The dates a record covers: the test's own dates, stretched to the record's first and last day when one lies outside
+  // them. A trade closed at or after 18:00 New York on the test's last date counts to the next weekday, so a record can
+  // hold a day after its window; that day is part of the record and is never left out of a calendar or a count.
+  // more: the Monday-to-Friday dates the stretch adds, for a count of trading days.
+  function recSpan(d) {
+    var t = (d && d.test) || {}, from = t.window_from, to = t.window_to, iso = /^\d{4}-\d{2}-\d{2}$/, more = 0;
+    if (!iso.test(from) || !iso.test(to)) return { from: from, to: to, more: 0, known: false };
+    ((d && d.days) || []).forEach(function (e) { if (iso.test(e[0])) { if (e[0] < from) from = e[0]; if (e[0] > to) to = e[0]; } });
+    function ms(s) { return Date.parse(s + 'T00:00:00Z'); }
+    function weekdays(x, end) { for (var n = 0; x <= end; x += 864e5) if (new Date(x).getUTCDay() % 6) n++; return n; }   // Monday to Friday, both ends included
+    if (from < t.window_from) more += weekdays(ms(from), ms(t.window_from) - 864e5);
+    if (to > t.window_to) more += weekdays(ms(t.window_to) + 864e5, ms(to));
+    return { from: from, to: to, more: more, known: true };
+  }
   function calId(key, ym) { return key + '-cal-' + ym; }
+  // What a day's figure counts, said under every Daily P&L: the second sentence is the leaderboard page's own
+  // (leaderboard/index.html, "How this is counted"), word for word.
+  var DAY_RULE = 'Each day is the total of the trades closed that day. A trade closed at or after 18:00 (6:00 p.m.) New York time counts toward the next weekday, the futures session it belongs to.';
   var SHOWN = 2;   // months shown by day, the latest on top (2026-11-20)
   // One month of the Monthly P&L list. A record with days gets a button that shows that month's calendar; one without
   // draws exactly as before.
@@ -98,7 +121,7 @@
     var cols = [1, 2, 3, 4, 5];
     if (on[0]) cols.unshift(0);
     if (on[6]) cols.push(6);
-    var start = cols[0], from = d.test.window_from, to = d.test.window_to, cut = Math.max(0, d.months.length - SHOWN);
+    var start = cols[0], sp = recSpan(d), from = sp.from, to = sp.to, cut = Math.max(0, d.months.length - SHOWN);   // a day the record holds is always inside
     function iso(dt) { return dt.toISOString().slice(0, 10); }
     function cell(dt, mo) {
       if (dt.getUTCMonth() !== mo) return '<td class="is-pad"></td>';
@@ -130,10 +153,13 @@
     return '<div class="bx-cals">' + d.months.slice(cut).reverse().map(function (m) { return cal(m, false); }).join('') +
       d.months.slice(0, cut).map(function (m) { return cal(m, true); }).join('') + '</div>';
   }
-  // An open record with day paths links to the account rules calculator with that strategy chosen.
+  // An open record with day paths links to the account rules calculator with that strategy chosen. The calculator
+  // replays the standard record only, so under a low drawdown record the link and a line under it say so.
   function calcLink(d) {
-    return d && Array.isArray(d.day_paths) && d.day_paths.length && /^[a-z0-9-]+$/.test(String(d.slug))
-      ? '<p class="bx-calc-l"><a href="/trading-bots/calculator/#s=' + d.slug + '">Run it through your account\'s rules</a></p>' : '';
+    if (!(d && Array.isArray(d.day_paths) && d.day_paths.length && /^[a-z0-9-]+$/.test(String(d.slug)))) return '';
+    var low = d.mode === 'low_drawdown';
+    return '<p class="bx-calc-l"><a href="/trading-bots/calculator/#s=' + d.slug + '">' + (low ? 'Run the standard record through your account\'s rules' : 'Run it through your account\'s rules') + '</a>' +
+      (low ? '<span class="bx-calc-n">The calculator replays the standard record, not this low drawdown record.</span>' : '') + '</p>';
   }
   // A month button: an earlier month shows its calendar in the place after the two (pressing it again, or another
   // month, closes or swaps it); one of the two latest scrolls its calendar into view.
@@ -262,7 +288,7 @@
         '<article class="bx-plan bx-life" data-plan="lifetime" data-name="Lifetime" data-price="15000" data-kind="lifetime" data-rank="' + esc(topCard.dataset.rank) + '">' +
         '<div class="bx-life-main"><header><h3 class="bx-wm bx-tname">Lifetime</h3>' +
         '<p class="bx-plan-for">Pay once, with no monthly charge. Every strategy in every plan, and every strategy and update released in future.</p>' +
-        '<p class="bx-life-note">Yours for life, with every update pushed to you automatically and ' + esc(topCard.dataset.name) + '\'s support and access.</p>' +
+        '<p class="bx-life-note">Yours for life, with every update included and ' + esc(topCard.dataset.name) + '\'s support and access.</p>' +
         // 2026-11-21: Lifetime alone adds these two; no monthly tier offers a call or session
         '<ul class="bx-inc bx-life-adds"><li>Premium support</li>' +
         '<li>A one-on-one with the founder: help setting up your strategies and answers to your questions</li></ul></header>' +
@@ -405,9 +431,10 @@
     if (!empty) return;
     p.el.classList.add('is-empty');
     if (!btn) return;
-    btn.insertAdjacentHTML('beforebegin', '<p class="bx-empty-note">' + esc('No ' + p.name + ' strategy is released yet. ' + (SELL_EMPTY
+    btn.insertAdjacentHTML('beforebegin', '<p class="bx-empty-note" id="bx-empty-' + esc(p.id) + '">' + esc('No ' + p.name + ' strategy is released yet. ' + (SELL_EMPTY
       ? 'Its strategies are coming soon, with no release date. Nothing in ' + p.name + ' can be run today' + (TRIAL ? ', and the ' + TRIAL + ' free days would pass with nothing to run.' : '.')
       : p.name + ' opens when its first one is released.')) + '</p>');
+    btn.setAttribute('aria-describedby', 'bx-empty-' + p.id);   // the button is read with the note's reason
     if (CLOSED[p.id]) { btn.setAttribute('aria-disabled', 'true'); btn.textContent = 'Not open yet'; }
   });
   var names = {}, tiers = {}, slugs = [], soon = {};
@@ -514,7 +541,7 @@
   function marketPlace(m) { var i = MARKET_ORDER.indexOf(String(m).toUpperCase()); return i < 0 ? MARKET_ORDER.length : i; }
   // 2026-12-20: the lists are long on a phone, so the figures' column names stand under every
   // instrument's head, not once over the whole list: whichever group is on screen says what its figures are.
-  var FIG_HEAD = '<p class="bx-fh" aria-hidden="true"><span class="bx-fh-rod" title="Return on drawdown">Return on drawdown</span><span title="Profit factor">PF</span>' +
+  var FIG_HEAD = '<p class="bx-fh" aria-hidden="true"><span class="bx-fh-rod" title="Return on drawdown in the backtest">Return on drawdown (backtest)</span><span title="Profit factor">PF</span>' +
     '<span><span class="bx-fh-pw">Price</span><span class="bx-fh-pn">Price</span></span><span></span></p>';
   $$('[data-tier-list]').forEach(function (ul) {
     var tier = ul.getAttribute('data-tier-list'), groups = [], at = {};
@@ -543,7 +570,7 @@
     });
   });
 
-  // 2026-12-22: no saving line and no struck one-by-one total on a plan card (taken off at the owner's word).
+  // 2026-12-22: no saving line and no struck one-by-one total on a plan card.
   function dollars(n) {
     var r = Math.round(n * 100) / 100;
     return '$' + r.toLocaleString('en-US', { minimumFractionDigits: r % 1 ? 2 : 0, maximumFractionDigits: 2 });
@@ -585,13 +612,15 @@
     if ($('.bx-star', ul)) { ul.insertAdjacentHTML('afterend', '<p class="bx-starnote" aria-hidden="true"><span class="bx-star">*</span> Coming soon</p>'); last = ul.nextElementSibling; }
     if (!fs.length) return;
     var tos = fs.map(function (f) { return f.window_to; });
-    var from = span(fs.map(function (f) { return f.window_from; })), to = span(tos), ends = endWords(tos);
-    if (ends) {   // the listed strategies stop on different days: the first day, then the days they end on
-      last.insertAdjacentHTML('afterend', '<p class="bx-hypo">Hypothetical backtests from ' + from + ', ending ' + ends + '.</p>');
-      return;
+    var from = span(fs.map(function (f) { return f.window_from; })), to = span(tos), ends = endWords(tos), words;
+    if (ends) words = 'Hypothetical backtests from ' + from + ', ending ' + ends + '.';   // the listed strategies stop on different days: the first day, then the days they end on
+    else {
+      if (from.slice(-6) === to.slice(-6) && from.indexOf('\u2013') < 0) from = from.slice(0, -6);   // one year: said once, at the end
+      words = 'Hypothetical backtest, ' + from + ' to ' + to;
     }
-    if (from.slice(-6) === to.slice(-6) && from.indexOf('\u2013') < 0) from = from.slice(0, -6);   // one year: said once, at the end
-    last.insertAdjacentHTML('afterend', '<p class="bx-hypo">Hypothetical backtest, ' + from + ' to ' + to + '</p>');
+    // the same line over the list and under it: a long list's figures are named a hypothetical backtest before the first of them
+    ul.insertAdjacentHTML('beforebegin', '<p class="bx-hypo bx-hypo-top">' + words + '</p>');
+    last.insertAdjacentHTML('afterend', '<p class="bx-hypo">' + words + '</p>');
   });
   // A plan line's name takes the size at which its card's widest name fits beside the figures: --pr-k is that
   // name's width per pixel of font, and bots.css works the size out from the list's width. The lists' letter spacing
@@ -707,7 +736,7 @@
         '<span class="bx-tier" data-lvl="' + finish(s.tier) + '">' + esc(tierNo(s)) + '</span></div>' +
         (combines(s) ? '<p class="bx-strat-kind">' + combChip(s) + '</p>' : '') +   // a combined script says so under its title line
         '<dl class="bx-hl" data-hl="' + s.slug + '"></dl>' +
-        '<div class="bx-spark" data-spark="' + s.slug + '" aria-hidden="true"></div>' + cardHypo(s) +
+        '<div class="bx-spark' + (isSoon(s) ? ' has-cs' : '') + '" data-spark="' + s.slug + '" aria-hidden="true">' + (isSoon(s) ? '<span class="bx-cs">Coming soon</span>' : '') + '</div>' + cardHypo(s) +
         '<p class="bx-strat-go"><span class="bx-risk" data-risk="' + s.slug + '"></span><span class="bx-open">Open strategy</span></p>' +
         '</a>';
     }).join('');
@@ -716,16 +745,18 @@
   // gets the ratio of the widest and the room the code and the badge take; bots.css sizes every name from the card's width.
   function fitNames() {
     if (!stratGrid) return;
-    var widest = 0, room = 0;
+    var widest = 0, room = 0, codeRoom = 0;
     $$('.bx-strat', stratGrid).forEach(function (c) {
       var nm = $('h3 .bx-wm', c), code = $('.bx-strat-k', c), tier = $('.bx-tier', c);
       var f = parseFloat(getComputedStyle(nm).fontSize);
       if (f > 0) widest = Math.max(widest, nm.getBoundingClientRect().width / f);
       room = Math.max(room, code.getBoundingClientRect().width + tier.getBoundingClientRect().width);
+      codeRoom = Math.max(codeRoom, code.getBoundingClientRect().width);
     });
     if (!(widest > 0)) return;
     stratGrid.style.setProperty('--nm-k', (0.97 / widest).toFixed(5));
     stratGrid.style.setProperty('--nm-r', Math.ceil(room + 2 * 8 + 4) + 'px');   // two 8px gaps and a little air (the badge sits at the right)
+    stratGrid.style.setProperty('--nm-c', Math.ceil(codeRoom + 8 + 4) + 'px');   // the code's room alone, for the narrowest cards, where the badge takes a line of its own (bots.css)
   }
   fitNames();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNames);
@@ -847,7 +878,7 @@
     if (act === 'soon') return;
     if (act === 'choose') { choose(barBtn.dataset.plan); return; }
     if (openSlug) closeSheet();
-    $('#plans').scrollIntoView({ behavior: 'smooth' });
+    $('#plans').scrollIntoView({ behavior: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   });
   barBtn.addEventListener('keydown', function (e) {          // role="button": Space presses it as well as Enter
     if (e.key === ' ' && barBtn.getAttribute('role') === 'button') { e.preventDefault(); barBtn.click(); }
@@ -989,12 +1020,16 @@
   });
 
   /* ---------- data ---------- */
+  // A record is asked for once, whoever asks while it is on its way (the open strategy view, a card's chart, the
+  // Library's card through AFT_BOTS.getDoc).
+  var onWay = {};
   function getDoc(slug) {
     if (docs[slug]) return Promise.resolve(docs[slug]);
-    return fetch(DATA + slug + '.json').then(function (r) {
+    if (!onWay[slug]) onWay[slug] = fetch(DATA + slug + '.json' + VER).then(function (r) {
       if (!r.ok) throw new Error('data file ' + r.status);
       return r.json();
-    }).then(function (d) { docs[slug] = d; return d; });
+    }).then(function (d) { docs[slug] = d; delete onWay[slug]; return d; }, function (e) { delete onWay[slug]; throw e; });
+    return onWay[slug];
   }
 
   /* ---------- the performance view: the same parts, in the same order, for every strategy ---------- */
@@ -1050,17 +1085,17 @@
   //   run           the most losing days one after another in days (a day with no closed trade is skipped, a day that
   //                 closed at zero or up ends a run): its length, its first and last day, and how often a run that long
   //                 happened (the first is the one dated)
-  //   worst_week    the lowest total of a Monday-to-Sunday week (ISO), by its Monday; null when no week closed down
+  //   worst_week    the lowest total of a Monday-to-Sunday week (ISO), by its Monday; null when no week closed down.
+  //                 from is the day it is labelled by: its Monday, or the test's first day when the test began later in
+  //                 that week (part: true)
   //   lowest_month  the lowest of the record's months, a part month left out (edgeWeekday) unless every month is one
   //   below         the most days in a row that closed at or under an earlier high of the running total (the start, zero,
   //                 is the first high); open when that stretch had not ended at the last day
-  //   close_inside  true when the largest fall of the running total between daily closes is no more than the record's
-  //                 max drawdown (the tester's, measured inside the day); the fall itself is never printed
   function hardDays(d) {
     if (!d || !Array.isArray(d.days) || !d.days.length) return null;
-    var days = d.days, n = days.length, t = d.test || {}, f = d.figures || {};
+    var days = d.days, n = days.length, t = d.test || {};
     var losing = 0, run = 0, best = { len: 0, from: '', to: '', times: 0 };
-    var cum = 0, peak = 0, fall = 0, since = 0, sinceFrom = '', below = { len: 0, from: '', to: '', open: false };
+    var cum = 0, peak = 0, since = 0, sinceFrom = '', below = { len: 0, from: '', to: '', open: false };
     var weeks = {}, order = [], i, c;
     for (i = 0; i < n; i++) {
       c = cents(days[i][1]);
@@ -1076,7 +1111,6 @@
         if (since === 1) sinceFrom = days[i][0];
         if (since > below.len) below = { len: since, from: sinceFrom, to: days[i][0], open: false };
       }
-      if (peak - cum > fall) fall = peak - cum;
       var dt = new Date(days[i][0] + 'T00:00:00Z'), mon = new Date(dt.getTime() - ((dt.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
       if (!Object.prototype.hasOwnProperty.call(weeks, mon)) { weeks[mon] = 0; order.push(mon); }
       weeks[mon] += c;
@@ -1091,8 +1125,8 @@
     pool.forEach(function (m) { if (!low || cents(m.pnl_usd) < cents(low.usd)) low = { month: m.month, usd: m.pnl_usd, part: !whole.length, left: whole.length > 0 && whole.length < ms.length }; });
     return {
       days: n, losing: losing, losing_pct: Math.round(losing * 100 / n), one_in: losing ? Math.round(n / losing) : 0,
-      run: best, worst_week: worst ? { monday: worst.monday, usd: worst.cents / 100 } : null, lowest_month: low, below: below,
-      close_inside: typeof f.max_drawdown_usd === 'number' && fall < cents(f.max_drawdown_usd)
+      run: best, worst_week: worst ? { monday: worst.monday, usd: worst.cents / 100, from: known && worst.monday < t.window_from ? t.window_from : worst.monday,
+        part: known && worst.monday < t.window_from } : null, lowest_month: low, below: below
     };
   }
   function count(n, word) { return n.toLocaleString('en-US') + ' ' + word + (n === 1 ? '' : 's'); }
@@ -1108,7 +1142,7 @@
     }
     if (wo && has(wo.worst_day_usd)) tiles += tile('Worst day', usd(wo.worst_day_usd, true), red(wo.worst_day_usd), has(wo.worst_day_date) ? day(wo.worst_day_date) : '');
     if (h) {
-      tiles += h.worst_week ? tile('Worst week', usd(h.worst_week.usd, true), 'bx-neg', 'week of ' + day(h.worst_week.monday))
+      tiles += h.worst_week ? tile('Worst week', usd(h.worst_week.usd, true), 'bx-neg', 'week of ' + day(h.worst_week.from) + (h.worst_week.part ? ', part week' : ''))
         : tile('Worst week', 'None', '', 'No losing week in this test');
       if (h.lowest_month) tiles += tile(h.lowest_month.left ? 'Lowest full month' : 'Lowest month', usd(h.lowest_month.usd, true), red(h.lowest_month.usd), month(h.lowest_month.month) + (h.lowest_month.part ? ', part month' : ''));
       tiles += h.below.len
@@ -1124,7 +1158,7 @@
         : 'This backtest shows none, and one test is not a reason to expect none. ') +
         (span >= 365 && span <= 372 ? 'One year of history' : span >= 300 && span < 365 ? 'Less than a year of history' : 'This stretch of history') + ' is one market; a live account can lose more, and for longer, than any figure here.</p>';
       cap = '<p class="bx-note">Worked out from this record\u2019s daily totals, at each day\u2019s close. A day here is a day with a closed trade; a run skips the days with none. Hypothetical backtest. ' +
-        'The max drawdown above is measured within the day' + (h.close_inside ? ' and is larger than any close-to-close figure.' : '.') + '</p>';
+        'The max drawdown above is TradingView Strategy Tester\u2019s own figure. A trailing loss limit, which follows the highest point reached with open trades included, can see a larger fall.</p>';
     }
     return '<section class="bx-part bx-hard"><h3>The hard days</h3><div class="bx-tiles">' + tiles + '</div>' + say + cap + '</section>';
   }
@@ -1135,9 +1169,10 @@
     if (!f || d.status !== 'figures') return '';
     if (has(show.trade_frequency)) out.push('about ' + String(show.trade_frequency).replace(/^(\d[\d,]*) per /, function (m, n) { return n + (n === '1' ? ' trade per ' : ' trades per '); }));
     if (Array.isArray(d.days) && d.days.length && typeof f.trading_days === 'number') {
-      var iso = /^\d{4}-\d{2}-\d{2}$/, known = iso.test(t.window_from) && iso.test(t.window_to);
-      var on = d.days.filter(function (e) { return !known || (e[0] >= t.window_from && e[0] <= t.window_to); }).length;   // the trading days are counted inside the test's dates
-      if (on > 0 && on <= f.trading_days) out.push('closed trades on ' + on.toLocaleString('en-US') + ' of ' + f.trading_days.toLocaleString('en-US') + ' trading days');
+      // every day the record holds is counted; where one lies outside the test's dates (recSpan), the trading days
+      // gain the weekdays up to it, so both counts cover the same dates
+      var on = d.days.length, of = f.trading_days + recSpan(d).more;
+      if (on > 0 && on <= of) out.push('closed trades on ' + on.toLocaleString('en-US') + ' of ' + of.toLocaleString('en-US') + ' trading days');
     }
     if (has(show.avg_trade)) out.push('average trade ' + show.avg_trade + (has(t.commission) ? ' after costs' : ''));
     return out.join(' \u00b7 ');
@@ -1301,7 +1336,7 @@
     // Under the Monthly P&L list: the two latest months by day, the latest on top. The first screen above keeps its height.
     var cals = dailyCals(d, 'bxs');
     var daily = cals ? '<div class="bx-daily"><h3 class="bx-mo-h">Daily P&amp;L</h3>' + cals +
-      '<p class="bx-cap bx-daily-n">Each day is the total of the trades closed that day. K is thousands.</p></div>' : '';
+      '<p class="bx-cap bx-daily-n">' + DAY_RULE + ' K is thousands.</p></div>' : '';
 
     // Below the first screen: what it is, the test, the hard days, the check (recordParts).
     var more = '<div class="bx-more">' + what + recordParts(d, own, !!soon[d.slug]) + '</div>';
@@ -1392,9 +1427,11 @@
     var f = d.figures, show = f.display;
     // Three figures in one line; the total profit is written on the chart (spark).
     var ret = retPct(f.net_profit_usd, f.max_drawdown_usd);   // return on drawdown as a percentage
-    return [['Return on drawdown', ret && ret.t, ''], ['Avg monthly profit', show.monthly_profit, tone(f.monthly_profit_usd)],
-            ['Win rate', show.win_rate, '']].filter(function (h) { return h[1]; }).map(function (h) {
-      return '<div class="bx-hl-i"><dt>' + esc(h[0]) + '</dt><dd' + (h[2] ? ' class="' + h[2] + '"' : '') + '>' + esc(h[1]) + '</dd></div>';
+    // A label is written in two parts, so a narrow card can set it on two lines (bots.css). The middle figure is the
+    // backtest's net profit over its months, named so: it is no forecast of a month.
+    return [[['Return on', 'drawdown'], ret && ret.t, ''], [['Backtest', 'avg month'], show.monthly_profit, tone(f.monthly_profit_usd)],
+            [['Win rate'], show.win_rate, '']].filter(function (h) { return h[1]; }).map(function (h) {
+      return '<div class="bx-hl-i"><dt>' + h[0].map(function (w) { return '<span>' + esc(w) + '</span>'; }).join(' ') + '</dt><dd' + (h[2] ? ' class="' + h[2] + '"' : '') + '>' + esc(h[1]) + '</dd></div>';
     }).join('');
   }
 
@@ -1441,6 +1478,7 @@
     var mark = isSoonCard ? '<span class="bx-cs">Coming soon</span>' : '';
     if (d.status !== 'figures' || !d.equity || !d.equity.length) {
       el.innerHTML = mark + (d.status === 'figures' ? '' : '<span class="bx-spark-none">No figures published yet</span>');
+      el.classList.add('is-none');   // no chart: the box keeps no room for one (bots.css)
       return;
     }
     var W = Math.round((el.getBoundingClientRect().width - el.clientLeft * 2) * 100) / 100;   // the box's exact width
@@ -1453,7 +1491,8 @@
     var span = (hi - lo) || 1, step = niceStep(span, 4), top = hi + span * .03, bot = lo - span * .05;
     var padR = 46, padT = 10, padB = 20, pw = W - padR, ph = H - padT - padB;
     var X = function (x) { return x / n * pw; }, Y = function (v) { return padT + (top - v) / (top - bot) * ph; };
-    var line = 'M' + pts.map(function (p) { return X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1); }).join(' L');
+    var xs = [], ys = [];   // the line's points as they are drawn, kept to place the total (placeTotal)
+    var line = 'M' + pts.map(function (p) { var x = X(p[0]).toFixed(1), y = Y(p[1]).toFixed(1); xs.push(Number(x)); ys.push(Number(y)); return x + ',' + y; }).join(' L');
     var area = line + ' L' + X(n).toFixed(1) + ',' + Y(bot).toFixed(1) + ' L0,' + Y(bot).toFixed(1) + ' Z';
     var grid = '';
     for (var k = Math.ceil(bot / step); k * step <= top + 1e-6; k++) {
@@ -1476,31 +1515,85 @@
       (net ? '<div class="bx-spark-tp"><span>Net profit</span><b class="' + tone(f.net_profit_usd) + '">' + esc(net) + '</b></div>' : '') + mark;
     el.classList.toggle('has-cs', !!isSoonCard);
     var tp = $('.bx-spark-tp', el);
-    if (tp) placeTotal(el.querySelectorAll('svg path')[1], tp);
+    el._line = tp && !fontsIn ? [xs, ys, W] : null;   // kept only until the page's fonts are in (below)
+    if (tp) placeTotal(el.firstChild, tp, xs, ys, W);
   }
-  // how many of 400 points along the line fall within 3px of a box
-  function crossings(ln, r) {
-    var m = ln.getScreenCTM(), L = ln.getTotalLength(), c = 0;
-    for (var i = 0; i <= 400; i++) {
-      var q = ln.getPointAtLength(L * i / 400), x = m.a * q.x + m.c * q.y + m.e, y = m.b * q.x + m.d * q.y + m.f;
-      if (x > r.left - 3 && x < r.right + 3 && y > r.top - 3 && y < r.bottom + 3) c++;
+  // How much of the line, in px of its length, lies inside a box (x0, y0 to x1, y1, in the chart's own units). It is worked
+  // out from the line's own points, never asked of the drawing: every segment is cut to the box, so a long segment that
+  // crosses the box with no point inside it counts too.
+  function crossing(xs, ys, x0, y0, x1, y1) {
+    var sum = 0;
+    for (var i = 1; i < xs.length; i++) {
+      var ax = xs[i - 1], ay = ys[i - 1], bx = xs[i], by = ys[i];
+      if ((ax < x0 && bx < x0) || (ax > x1 && bx > x1) || (ay < y0 && by < y0) || (ay > y1 && by > y1)) continue;
+      var dx = bx - ax, dy = by - ay, t0 = 0, t1 = 1, p = [-dx, dx, -dy, dy], q = [ax - x0, x1 - ax, ay - y0, y1 - ay], out = false;
+      for (var k = 0; k < 4 && !out; k++) {
+        if (p[k] === 0) { if (q[k] < 0) out = true; continue; }
+        var r = q[k] / p[k];
+        if (p[k] < 0) { if (r > t1) out = true; else if (r > t0) t0 = r; }
+        else { if (r < t0) out = true; else if (r < t1) t1 = r; }
+      }
+      if (!out && t1 > t0) sum += (t1 - t0) * Math.sqrt(dx * dx + dy * dy);
     }
-    return c;
+    return sum;
   }
-  function placeTotal(ln, tp) {
-    if (!ln || !ln.getScreenCTM()) return;
+  // The total's place: the first of the four where no part of the line comes within 3px of it, else the one the line
+  // crosses least. Each try reads the label's box once; the line itself is the points spark() drew.
+  function placeTotal(svg, tp, xs, ys, W) {
+    var o = svg && svg.getBoundingClientRect(), k = o && o.width > 0 ? W / o.width : 0;
+    if (!k) return;
     var ways = ['', 'is-top', 'is-sm', 'is-sm is-top'], best = null;
     for (var i = 0; i < ways.length; i++) {
       tp.className = 'bx-spark-tp' + (ways[i] ? ' ' + ways[i] : '');
-      var c = crossings(ln, tp.getBoundingClientRect());
-      if (!c) return;
+      var r = tp.getBoundingClientRect();
+      var c = crossing(xs, ys, (r.left - o.left) * k - 3, (r.top - o.top) * k - 3, (r.right - o.left) * k + 3, (r.bottom - o.top) * k + 3);
+      if (!(c > 0.01)) return;
       if (!best || c < best[1]) best = [ways[i], c];
     }
     tp.className = 'bx-spark-tp' + (best[0] ? ' ' + best[0] : '');
   }
+  // A card's chart is drawn, and its record fetched, only when the card comes near the screen (cardNear: 800px above
+  // or below it), so the page neither downloads nor draws a chart nobody has scrolled to. Until then the card shows
+  // its figures from the catalog and its chart box keeps the chart's room (bots.css), so nothing moves when it is drawn.
+  // A chart whose box changes width (a window resize, a rotation) is drawn again only while its card is near the screen,
+  // a moment after the last change; one that is far is drawn again when it next comes near.
+  function cardFill(slug, d) {     // the card's figures as the record prints them (the same as the catalog's)
+    var hl = $('[data-hl="' + slug + '"]'), rk = $('[data-risk="' + slug + '"]'), a = highlights(d), b = risk(d);
+    if (hl && hl.innerHTML !== a) hl.innerHTML = a;
+    if (rk && rk.innerHTML !== b) rk.innerHTML = b;
+  }
+  function cardDraw(el) {
+    var slug = el.getAttribute('data-spark');
+    if (docs[slug]) { spark(el, docs[slug], !!soon[slug]); return; }
+    if (el._asked) return;
+    el._asked = true;
+    getDoc(slug).then(function (d) {
+      cardFill(slug, d);
+      spark(el, d, !!soon[slug]);
+      if (cardWatch) cardWatch.observe(el);
+      land();
+    }, function () { el._asked = false; /* the card still reads without its record; it is asked for again when next near */ });
+  }
+  // A total placed before the page's fonts arrived was measured in the fallback font; once they are in, each chart
+  // already drawn has its total placed again, at its real size.
+  var fontsIn = !(document.fonts && document.fonts.ready);
+  if (!fontsIn) document.fonts.ready.then(function () {
+    fontsIn = true;
+    $$('.bx-spark[data-spark]').forEach(function (el) {
+      var tp = $('.bx-spark-tp', el), g = el._line;
+      el._line = null;
+      if (tp && g) placeTotal(el.firstChild, tp, g[0], g[1], g[2]);
+    });
+  });
+  var cardLate = [], cardTimer;
   var cardWatch = window.ResizeObserver ? new ResizeObserver(function (es) {
-    es.forEach(function (e) { var el = e.target, slug = el.getAttribute('data-spark'); if (docs[slug]) spark(el, docs[slug], !!soon[slug]); });
+    es.forEach(function (e) { if (e.target._near && cardLate.indexOf(e.target) < 0) cardLate.push(e.target); });
+    clearTimeout(cardTimer);
+    cardTimer = setTimeout(function () { cardLate.splice(0).forEach(function (el) { if (el._near) cardDraw(el); }); }, 150);
   }) : null;
+  var cardNear = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) { e.target._near = e.isIntersecting; if (e.isIntersecting) cardDraw(e.target); });
+  }, { rootMargin: '800px 0px' }) : null;
 
   // Redraw the chart whenever its box changes size (window, rotation, the bar taking a second row).
   function redraw() {
@@ -1646,7 +1739,7 @@
   })();
   window.AFT_BOTS = { named: named, listed: listed, isSoon: isSoon, soonTag: soonTag, plans: plans, ladder: ladder, nameSpan: nameSpan, grade: grade, finish: finish, esc: esc,
     usd: usd, day: day, tone: tone, dollars: dollars, retPct: retPct, priceWords: priceWords, dayWords: dayWords, monthItem: monthItem, dailyCals: dailyCals,
-    calcLink: calcLink, span: span, endWords: endWords, hypoFull: HYPO_FULL, pf2: pf2, trialDays: TRIAL, trialWords: trialWords, facts: facts,   // the trial (bots-config.js trialDays)
+    calcLink: calcLink, span: span, endWords: endWords, hypoFull: HYPO_FULL, dayRule: DAY_RULE, getDoc: getDoc, pf2: pf2, trialDays: TRIAL, trialWords: trialWords, facts: facts,   // the trial (bots-config.js trialDays)
     combines: combines, combChip: combChip, insideWords: insideWords,   // combined scripts, for the Library
     dl: dl, tile: tile, recordParts: recordParts, hardDays: hardDays, profile: profile, about: aboutHtml, daysCsv: daysCsv, csvName: csvName };   // the record's parts, shared with the Library's card
   // A link from another page to a part of this page (#method, #limits, #about, #how) lands before the strategy cards
@@ -1657,7 +1750,8 @@
     var landId = decodeURIComponent(location.hash.slice(1));
     if (landId && !Object.prototype.hasOwnProperty.call(names, landId)) landOn = document.getElementById(landId);
   } catch (e) { /* ignore */ }
-  function landStop() { landOn = null; }
+  var landSize = null;
+  function landStop() { landOn = null; if (landSize) { landSize.disconnect(); landSize = null; } }
   function land() {
     if (!landOn || landQueued) return;
     landQueued = true;
@@ -1669,18 +1763,20 @@
   if (landOn) {
     ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { window.addEventListener(ev, landStop, { passive: true }); });
     window.addEventListener('hashchange', landStop);
+    // The page over that part also changes height after the first landing on a phone (the web fonts arrive, the top
+    // boards are filled): any change in the main part's height puts the page back on it, as a card's chart does.
+    if (window.ResizeObserver && $('#main')) { landSize = new ResizeObserver(land); landSize.observe($('#main')); }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(land);
+    window.addEventListener('load', land);
   }
   load();
   render();
   if (stratGrid) slugs.forEach(function (slug) {
-    if (soon[slug] && !hasFigs(soon[slug])) { var sp0 = $('[data-spark="' + slug + '"]'); if (sp0) spark(sp0, { status: 'none' }, true); return; }
-    getDoc(slug).then(function (d) {
-      var sp = $('[data-spark="' + slug + '"]'), hl = $('[data-hl="' + slug + '"]'), rk = $('[data-risk="' + slug + '"]');
-      if (hl) hl.innerHTML = highlights(d);
-      if (rk) rk.innerHTML = risk(d);
-      if (sp) { spark(sp, d, !!soon[slug]); if (cardWatch) cardWatch.observe(sp); }
-      land();
-    }, function () { /* the cards still read without their data */ });
+    var sp = $('[data-spark="' + slug + '"]');
+    if (soon[slug] && !hasFigs(soon[slug])) { if (sp) spark(sp, { status: 'none' }, true); return; }
+    if (FIGS[slug]) cardFill(slug, { status: 'figures', figures: FIGS[slug] });   // the catalog's figures at once; the record's own when it is read
+    if (!sp) return;
+    if (cardNear) cardNear.observe(sp); else { sp._near = true; cardDraw(sp); }   // no observer: every chart at load, as before
   });
   route();
 })();

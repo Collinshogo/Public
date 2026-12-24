@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>You're in: AFT Trading Bots | All Fluence Trading</title>
+<title>After checkout: AFT Trading Bots | All Fluence Trading</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0e0f16">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -11,10 +11,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/style.css?v=66">
+<link rel="stylesheet" href="/style.css?v=67">
 <style>
 /* Where Whop's checkout returns a buyer from the bots cart (cart.js returnUrl). Whop adds status=succeeded,
-   failed or canceled; anything but failed or canceled reads as the thank-you, except a Lifetime order (bank wire). */
+   failed or canceled. As written, the page is neutral ("After checkout": the steps, and a way back to the plans and the
+   cart): that is what a visit with no status and no Whop id gets. The script turns it into the thank-you for a finished
+   checkout, the bank wire block for a Lifetime order, or the retry block for a failed or canceled one. */
 .tx{max-width:720px;margin:0 auto;padding:48px 20px 64px}
 .tx h1{margin:0 0 12px;font-family:var(--display);font-size:var(--h1-doc);line-height:1.1;color:var(--bright)}
 .tx .tx-lead{margin:0 0 28px;font-size:19px;color:var(--text)}
@@ -51,6 +53,8 @@
 .tx-links a{padding:6px 0;text-decoration:underline;text-underline-offset:3px}
 /* the support links carry a class for the script, so the site's rule for links in running text passes them by */
 .tx a.tx-mail{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+/* the neutral page's line back to the plans and the cart */
+.tx .tx-none{margin:-16px 0 28px;color:var(--dim);font-size:16px}
 /* While a finished order shows, the top bar carries no cart (the script takes the class off for a checkout that did not go through) */
 body.tx-done .tbn .tbn-in.has-cart .tbn-cart{display:none}
 .tx [hidden]{display:none}
@@ -58,13 +62,13 @@ body.tx-done .tbn .tbn-in.has-cart .tbn-cart{display:none}
 /* On phones the support link gets a 30 px tap height from padding (the type is unchanged), and every button is 46 px tall */
 @media(max-width:559.98px){.tx-box p a{padding-top:6px;padding-bottom:6px}.tx .btn{min-height:46px}}
 </style>
-<script src="/config.js?v=66"></script>
-<script src="/trading-bots/bots-config.js?v=66"></script>
-<script src="/tracking.js?v=66" defer></script>
-<link rel="stylesheet" href="/trading-bots/nav.css?v=66">
-<script src="/trading-bots/nav.js?v=66" defer></script>
-<link rel="stylesheet" href="/trading-bots/cart.css?v=66">
-<script src="/trading-bots/cart.js?v=66" defer></script>
+<script src="/config.js?v=67"></script>
+<script src="/trading-bots/bots-config.js?v=67"></script>
+<script src="/tracking.js?v=67" defer></script>
+<link rel="stylesheet" href="/trading-bots/nav.css?v=67">
+<script src="/trading-bots/nav.js?v=67" defer></script>
+<link rel="stylesheet" href="/trading-bots/cart.css?v=67">
+<script src="/trading-bots/cart.js?v=67" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -88,9 +92,10 @@ body.tx-done .tbn .tbn-in.has-cart .tbn-cart{display:none}
 
 <main class="tx" id="main">
   <div id="tx-ok">
-    <h1>You're in.</h1>
+    <h1 id="tx-h">After checkout</h1>
     <p class="tx-chose" id="tx-chose" hidden></p>
-    <p class="tx-lead">What you chose is in your Whop account. Each strategy is an invite-only script on TradingView, and access goes to the TradingView username you enter in Whop.</p>
+    <p class="tx-lead"><span id="tx-lead-a">Once your checkout on Whop is complete, what you chose is in your Whop account.</span> Each strategy is an invite-only script on TradingView, and access goes to the TradingView username you enter in Whop.</p>
+    <p class="tx-none" id="tx-none">Not checked out yet? <a href="/trading-bots/#plans">See the plans</a> or <a href="/trading-bots/#cart">open your cart</a>.</p>
     <!-- Three steps: claim, check, set up. The second carries what to do when the strategy is not there. -->
     <ol class="tx-steps">
       <li class="tx-box">
@@ -100,8 +105,8 @@ body.tx-done .tbn .tbn-in.has-cart .tbn-cart{display:none}
       </li>
       <li class="tx-box">
         <h2>Find it in TradingView</h2>
-        <p>In TradingView click Indicators, then Invite-only, then Strategies: the strategy is listed there.</p>
-        <p class="tx-alt">Not there? Check the username you entered, reload TradingView, then <a class="tx-mail" href="mailto:support@allfluencetrading.com?subject=AFT%20Trading%20Bots%3A%20access&amp;body=What%20I%20chose%3A%20%0D%0AMy%20TradingView%20username%3A%20">email support</a> with your TradingView username.</p>
+        <p>Access can take a while to appear after you submit your username. Once you have it, in TradingView click Indicators, then Invite-only, then Strategies: the strategy is listed there.</p>
+        <p class="tx-alt">If it does not appear, check the username you entered, reload TradingView, then <a class="tx-mail" href="mailto:support@allfluencetrading.com?subject=AFT%20Trading%20Bots%3A%20access&amp;body=What%20I%20chose%3A%20%0D%0AMy%20TradingView%20username%3A%20">email support</a> with your TradingView username.</p>
       </li>
       <li class="tx-box">
         <h2>Set it up, on demo first</h2>
@@ -207,6 +212,16 @@ var m=document.querySelectorAll('a.tx-mail'),i;
 for(i=0;i<m.length;i++)m[i].href='mailto:support@allfluencetrading.com?subject='+encodeURIComponent('AFT Trading Bots: access')+'&body='+encodeURIComponent('What I chose: '+names.join(', ')+'\r\nMy TradingView username: ');
 }
 try{q=new URLSearchParams(location.search);sts=q.getAll('status');}catch(e){}
+// Whop's ids (payment=pay_..., setup=sint_...) leave the address here, before anything else reads it: this script runs
+// while the page is parsed and tracking.js is deferred, so no pixel is sent an address that carries an order's id. The
+// status and every other parameter stay. The ids go into this history entry's state, which no pixel reads: a reload of
+// this return reads them back, and a later visit to this page (another entry, no state) does not.
+var pay0=q?q.get('payment')||'':'',set0=q?q.get('setup')||'':'';
+if(pay0||set0){
+try{var bare=new URLSearchParams(location.search);bare.delete('payment');bare.delete('setup');bare=bare.toString();history.replaceState({aftReturn:{payment:pay0,setup:set0}},'',location.pathname+(bare?'?'+bare:'')+location.hash);}catch(e){}
+}else{
+try{var hs=history.state&&history.state.aftReturn;if(hs){pay0=typeof hs.payment==='string'?hs.payment:'';set0=typeof hs.setup==='string'?hs.setup:'';}}catch(e){}
+}
 // the note cart.js leaves when a Lifetime order is placed: read once, then gone
 try{placed=+localStorage.getItem('aft-bots-placed')||0;localStorage.removeItem('aft-bots-placed');}catch(e){}
 // a checkout that did not go through: the cart is still there, so its count stays in the top bar
@@ -217,8 +232,8 @@ if(sts.indexOf('failed')>=0||sts.indexOf('canceled')>=0){document.getElementById
 // (the payment id aside). The placed order then leaves the cart, so it is not an unpaid item on a later visit.
 try{c=JSON.parse(localStorage.getItem(K)||'null');if(c&&Array.isArray(c.items))items=c.items;}catch(e){}
 var lifeIn=items.some(function(x){return x&&x.t==='life';}),rest='';
-try{var r=new URLSearchParams(location.search);r.delete('payment');r.delete('setup');rest=decodeURIComponent(r.toString());}catch(e){}
-var wire=(placed>0&&Date.now()-placed<3600000)||sts.indexOf('pending')>=0||/bank|wire|pending/i.test(rest)||(lifeIn&&!!(q&&q.get('payment')));
+try{var r=new URLSearchParams(q?q.toString():'');r.delete('payment');r.delete('setup');rest=decodeURIComponent(r.toString());}catch(e){}
+var wire=(placed>0&&Date.now()-placed<3600000)||sts.indexOf('pending')>=0||/bank|wire|pending/i.test(rest)||(lifeIn&&!!pay0);
 if(wire){
 document.body.classList.add('tx-done');
 // the order's name: the note's Lifetime, or the Lifetime still in the cart
@@ -234,10 +249,15 @@ document.getElementById('tx-ok').hidden=true;document.getElementById('tx-wire').
 // saved a payment method and charged nothing) and no failed or canceled status (those returned above): a buyer whose
 // 14-day trial has just started comes back to an empty cart. Whop's docs name no trial case. The setup id, like the
 // payment id, is left out of the bank or wire test above.
-var pid=q?q.get('payment')||'':'',sid=q?q.get('setup')||'':'';
+var pid=pay0,sid=set0;
 var id=/^pay_/.test(pid)?pid:(/^sint_/.test(sid)?sid:''),wid=!!id;
 if(sts.indexOf('succeeded')>=0||wid){
 document.body.classList.add('tx-done');
+// the thank-you, in place of the neutral page
+document.getElementById('tx-h').textContent="You're in.";
+document.getElementById('tx-lead-a').textContent='What you chose is in your Whop account.';
+document.getElementById('tx-none').hidden=true;
+document.title="You're in: AFT Trading Bots | All Fluence Trading";
 // This order's own record, kept under Whop's id: the time this page was first reached from the checkout and what the
 // order was for. A reload reads it back, so the trial's dates do not move and the names stay. A new return (another id,
 // or with no id a fresh note from the cart) starts a new record from the note, or from the cart about to be emptied.

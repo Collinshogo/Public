@@ -68,6 +68,9 @@
 .bx-sort span{color:var(--dim);font-size:14px;font-weight:500}
 .bx-sort select{width:176px}
 @media(min-width:480px){.bx-sort select{width:auto;max-width:300px}}
+/* Until strategies.js fills the Sort list it keeps its room, unseen, so the row is its full height from the first
+   paint and nothing under it moves (under 1180 px, where the list is shown) */
+@media (scripting:enabled) and (max-width:1179.98px){.bx-sort:has(select:empty){display:flex;visibility:hidden}}
 
 /* the filters: a sheet on phones */
 .bx-fback{position:fixed;inset:0;z-index:65;background:rgba(6,7,12,.72)}
@@ -130,9 +133,11 @@
 .bx-tw:focus-visible{outline:2px solid var(--bright);outline-offset:2px}
 .bx-table{width:100%;min-width:1090px;border-collapse:separate;border-spacing:0;font-size:14.5px;font-variant-numeric:tabular-nums}
 .bx-table th,.bx-table td{padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel);color:var(--bright);font-weight:500;text-align:right;white-space:nowrap;vertical-align:middle}
-.bx-table tbody tr:last-child > *{border-bottom:0}
+/* These rules, and the others below that name a row or a cell by its place, take the Library table's own rows only
+   (the child steps): an open record holds tables of its own, the Daily P&L calendars, which they must not reach */
+.bx-table > tbody > tr:last-child > *{border-bottom:0}
 /* the first and the last cell keep 12 px from the frame's edge */
-.bx-table th:last-child,.bx-table td:last-child{padding-right:12px}
+.bx-table > * > * > th:last-child,.bx-table > * > * > td:last-child{padding-right:12px}
 
 /* the headings: real buttons that sort */
 .bx-table thead th{padding:0;background:var(--bg2);vertical-align:bottom}
@@ -142,6 +147,9 @@
 .bx-table thead button:hover,.bx-table thead th.is-on button{color:var(--bright)}
 .bx-table thead button:focus-visible{outline:2px solid var(--bright);outline-offset:-2px}
 .bx-table thead small{display:block;margin-top:2px;color:var(--faint);font-size:11.5px;font-weight:400;line-height:1.25}
+/* "Backtest monthly average" takes three lines in the page's font and two in the fallback: the heading keeps the three
+   lines' height from the start, so the rows do not move down when the font arrives */
+.bx-table thead .bx-h-mp button{min-height:65px}
 .bx-arrow{white-space:nowrap}
 .bx-table .bx-h-inst,.bx-table .bx-h-tier,.bx-table .bx-c-inst,.bx-table .bx-c-tier{text-align:left}
 /* the trial, said once under the Price heading, and the heading "Trades / day", keep to one line */
@@ -151,12 +159,12 @@
 @media(min-width:1180px){
   .bx-table th,.bx-table td,.bx-table thead button{padding-left:5px;padding-right:5px}
   .bx-table .bx-h-name,.bx-table .bx-c-name{padding:0}
-  .bx-table th:last-child,.bx-table td:last-child,.bx-table thead th:last-child button{padding-right:12px}
+  .bx-table > * > * > th:last-child,.bx-table > * > * > td:last-child,.bx-table thead th:last-child button{padding-right:12px}
   .bx-table thead th:first-child button{padding-left:12px}
 }
 
 /* the Strategy column stays in place while the rest scrolls */
-.bx-table .bx-h-name,.bx-table .bx-c-name{position:sticky;left:0;z-index:2;padding:0;text-align:left;box-shadow:1px 0 0 var(--line2);scroll-margin-top:84px}
+.bx-table .bx-h-name,.bx-table .bx-c-name{position:sticky;left:0;z-index:2;padding:0;text-align:left;box-shadow:1px 0 0 var(--line2);scroll-margin-top:8px}
 .bx-r-open{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:50px;padding:6px 10px 6px 12px;border:0;background:none;color:inherit;text-align:left;cursor:pointer}
 .bx-r-open:focus-visible{outline:2px solid var(--bright);outline-offset:-2px}
 .bx-r-open .bx-sname.bx-wm{font-size:14px;letter-spacing:.08em}
@@ -201,6 +209,10 @@
 .bx-c-facts li + li{margin-top:3px}
 .bx-c-facts li::before{content:"";position:absolute;left:1px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--red-soft)}
 .bx-r-btn{width:100%;min-height:44px;padding:8px 12px;font-size:15px}
+/* the card's last line: the button that closes it and goes back to its row */
+.bx-c-end{margin:0;padding-top:12px;border-top:1px solid var(--line)}
+.bx-c-close{width:100%;min-height:44px;padding:8px 12px;font-size:15px}
+@media(min-width:640px){.bx-c-close{width:auto;min-width:220px}}
 /* 2026-12-22: the card's record carries the same parts as the open strategy (bots.js recordParts); the strategy's own
    words over its facts when the catalog has them, and its TradingView page as a ghost button over its trial line */
 .bx-card .bx-more{margin-top:14px}
@@ -227,6 +239,9 @@ span.bx-r-btn{color:var(--dim);cursor:default}
 /* the hint while the table is wider than its frame (strategies.js shows it only then) */
 .bx-swipe{margin:12px 0 -6px;color:var(--dim);font-size:13.5px}
 .bx-swipe[hidden]{display:none}
+/* From 768 to 1180 px the table is wider than its frame, so the hint will be shown: until strategies.js has drawn
+   the table the hint keeps its line, unseen, and the table does not move down when it appears */
+@media (scripting:enabled) and (min-width:768px) and (max-width:1179.98px){.bx-list:has(#t-head:empty) .bx-swipe{display:block;visibility:hidden}}
 
 /* under the table */
 .bx-t-notes{display:grid;gap:4px;margin:10px 0 0}
@@ -235,9 +250,12 @@ span.bx-r-btn{color:var(--dim);cursor:default}
 .bx-t-notes p[hidden]{display:none}
 .bots .bx-t-notes a{display:inline-block;padding:7px 0;color:var(--text);text-decoration:underline;text-underline-offset:3px}
 .bots .bx-t-notes a:hover{color:var(--bright)}
-.bx-empty{margin:16px 0 0;padding:26px 16px;border:1px dashed var(--line2);border-radius:10px;text-align:center}
+.bx-empty{margin:16px 0 0;padding:26px 16px 18px;border:1px dashed var(--line2);border-radius:10px;text-align:center}
 .bx-empty[hidden]{display:none}
 .bx-empty p{margin:0 0 12px;color:var(--text);overflow-wrap:anywhere}
+/* one button, or two in low drawdown mode (turn the mode off, clear all): side by side, stacked where they do not fit */
+.bx-empty .btn{max-width:calc(100% - 8px);margin:0 4px 8px;white-space:normal}
+.bx-empty .btn[hidden]{display:none}
 
 /* the full-screen strategy view of bots.js is not used here: a strategy opens as a card in the table */
 .bots[data-page="strategies"] .bx-sheet,.bots[data-page="strategies"] .bx-backdrop{display:none!important}
@@ -245,10 +263,11 @@ span.bx-r-btn{color:var(--dim);cursor:default}
    its Add to cart) and while the cart holds something (strategies.js sets bx-bar-on). */
 .bots[data-page="strategies"] .bx-bar{display:none}
 .bots[data-page="strategies"].bx-bar-on .bx-bar{display:block}
-/* With two buttons the bar is 124 px on a narrow screen: the open card ends with that much more room, and anything
-   scrolled or tabbed into view stops clear of the taller bar */
+/* With two buttons the bar is 124 px on a narrow screen: the open card ends with that much more room (strategies.js
+   marks the page bx-card-two while that bar names the open card), and anything scrolled or tabbed into view stops
+   clear of the taller bar */
 @media(max-width:899.98px){
-  .bots[data-page="strategies"].bx-bar-on.bx-bar-two .bx-card{padding-bottom:36px}
+  .bots[data-page="strategies"].bx-card-two .bx-card{padding-bottom:36px}
   html:has(body.bx-bar-on.bx-bar-two[data-page="strategies"]){scroll-padding-bottom:140px}
 }
 
@@ -284,14 +303,14 @@ span.bx-r-btn{color:var(--dim);cursor:default}
 @media(min-width:1320px){
   .bx-tw{margin-inline:-60px}
   .bx-tw:not(.is-wide){overflow:visible}
-  .bx-tw:not(.is-wide) .bx-table thead th{position:sticky;top:65px;z-index:2}
+  .bx-tw:not(.is-wide) .bx-table > thead th{position:sticky;top:65px;z-index:2}
   .bx-tw:not(.is-wide) .bx-table thead .bx-h-name{top:65px;z-index:3}
-  .bx-tw:not(.is-wide) .bx-table .bx-c-name{scroll-margin-top:140px}
+  .bx-tw:not(.is-wide) .bx-table .bx-c-name{scroll-margin-top:64px}
   /* nothing clips the cells now, so the corner cells are rounded with the frame */
-  .bx-tw:not(.is-wide) .bx-table thead th:first-child{border-top-left-radius:9px}
-  .bx-tw:not(.is-wide) .bx-table thead th:last-child{border-top-right-radius:9px}
-  .bx-tw:not(.is-wide) .bx-table tbody tr:last-child > :first-child{border-bottom-left-radius:9px}
-  .bx-tw:not(.is-wide) .bx-table tbody tr:last-child > :last-child{border-bottom-right-radius:9px}
+  .bx-tw:not(.is-wide) .bx-table > thead th:first-child{border-top-left-radius:9px}
+  .bx-tw:not(.is-wide) .bx-table > thead th:last-child{border-top-right-radius:9px}
+  .bx-tw:not(.is-wide) .bx-table > tbody > tr:last-child > :first-child{border-bottom-left-radius:9px}
+  .bx-tw:not(.is-wide) .bx-table > tbody > tr:last-child > :last-child{border-bottom-right-radius:9px}
 }
 
 /* Under 768 px: stacked rows from the same table. Each row is a card. Line 1: the name, its instrument and plan, the
@@ -304,15 +323,16 @@ span.bx-r-btn{color:var(--dim);cursor:default}
   .bx-asof{margin:10px 0 0}
   .bx-tw{margin-top:8px;border:0;border-radius:0;background:none;overflow:visible}
   .bx-table{display:block;width:100%;min-width:0}
-  .bx-table thead{display:none}
-  .bx-table tbody{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+  /* the list's own heading and body only: a calendar inside an open record keeps its weekday heading and its columns */
+  .bx-table > thead{display:none}
+  .bx-table > tbody{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
   .bx-table .bx-row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.12fr) minmax(0,1fr);gap:8px;align-items:end;box-sizing:border-box;min-height:76px;
-    padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);scroll-margin-top:130px}
+    padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);scroll-margin-top:54px}
   .bx-table .bx-row > *{display:none;order:2;min-width:0;padding:0;border:0;background:none;text-align:left;white-space:normal}
   .bx-table .bx-row.is-open{border-color:var(--line2);border-radius:10px 10px 0 0;background:var(--bg2)}
   .bx-table .bx-row.is-hl{border-color:var(--bright)}
   /* line 1 */
-  .bx-table .bx-row > .bx-c-name{display:block;order:0;grid-column:1/-1;position:static;box-shadow:none;scroll-margin-top:140px}
+  .bx-table .bx-row > .bx-c-name{display:block;order:0;grid-column:1/-1;position:static;box-shadow:none;scroll-margin-top:64px}
   .bx-r-open{align-items:flex-start;min-height:26px;padding:0}
   .bx-r-id{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px}
   .bx-r-open .bx-nt,.bx-r-sub{display:contents}
@@ -342,7 +362,7 @@ span.bx-r-btn{color:var(--dim);cursor:default}
 
 /* 2026-12-22: low drawdown mode, a selection on the Strategy Library.
    The block sits between the tools and the filters; the switch swaps every figure for the low drawdown record. */
-.bx-ld{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:center;margin:14px 0 0;padding:12px 14px;border:1px solid var(--line2);border-radius:10px;background:var(--panel);scroll-margin-top:130px}
+.bx-ld{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:center;margin:14px 0 0;padding:12px 14px;border:1px solid var(--line2);border-radius:10px;background:var(--panel);scroll-margin-top:54px}
 .bx-ld[hidden]{display:none}
 .bx-ld-pitch{margin:0;color:var(--text);font-size:15px;line-height:1.45}
 .bx-ld-pitch strong{color:var(--bright)}
@@ -355,6 +375,12 @@ span.bx-r-btn{color:var(--dim);cursor:default}
 .bx-ld-sw input:focus-visible+.bx-ld-track{outline:2px solid var(--bright);outline-offset:2px}
 .bx-ld-on .bx-ld{border-color:#2fbf71}
 .bx-c-ld{margin:0 0 12px;padding:8px 10px;border-left:3px solid #2fbf71;background:rgba(47,191,113,.08);color:var(--text);font-size:14.5px}
+/* the same line on a standard record, when a link asked for a low drawdown record the strategy does not have */
+.bx-c-ld.is-off{border-left-color:var(--line2);background:var(--panel)}
+/* what the figures are and what they are not: under the pitch and the switch, at every width */
+.bx-ld-fine{grid-column:1/-1;margin:0;color:var(--dim);font-size:13.5px;line-height:1.4}
+/* without scripts the switch does nothing, so the block is not shown */
+@media (scripting:none){.bx-ld{display:none}}
 @media(prefers-reduced-motion:reduce){.bx-ld-track,.bx-ld-track::after{transition:none}}
 /* Under 560 px the pitch is one sentence and the switch stands beside it on the same row; the switch's words are
    kept for screen readers (the chip in the pinned row says the mode while it is on) */
@@ -371,4 +397,14 @@ span.bx-r-btn{color:var(--dim);cursor:default}
   .bx-table .bx-row > .bx-c-rod,.bx-table .bx-row > .bx-c-np,.bx-table .bx-row > .bx-c-dd,.bx-table .bx-row > td.is-sort{font-size:12px;letter-spacing:-.01em}
   .bx-c-price .bx-pr{white-space:nowrap}
   .bx-c-price .crt-add-sm,.bx-c-price .crt-slot{min-width:116px}
+}
+
+/* Keyboard focus under a pinned row. The page keeps 76 px clear under the top bar (/style.css), which is not enough where
+   a second row is pinned under it: a phone's search and Filter row (56 px), and from 1320 px the table's heading row
+   (66 px). A control in the list that takes focus is scrolled clear of that row too. */
+@media(max-width:767.98px){
+  #rows :is(a,button,summary,[tabindex]),.bx-ld-sw input,.bx-seg button,.bx-sort select,.bx-empty button,.bx-t-notes a{scroll-margin-top:62px}
+}
+@media(min-width:1320px){
+  .bx-tw:not(.is-wide) #rows :is(a,button,summary,[tabindex]){scroll-margin-top:72px}
 }

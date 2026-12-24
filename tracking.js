@@ -1,7 +1,8 @@
 /* AFT tracking: Meta Pixel (browser) + optional CAPI relay + optional Whop pixel,
    UTM/affiliate/fbclid pass-through on outbound links. No cookies of our own; no PII collected.
    Meta events: PageView (load), ViewContent (pricing seen, reviews, challenge), InitiateCheckout + custom StartTrialClick
-   (any trial button), Lead + custom JoinDiscord (Discord), CompleteRegistration + custom TrialStarted (/welcome/, once per
+   (any trial button), InitiateCheckout alone with content_category "bots" (the Trading Bots cart's Checkout), AddToCart
+   (an item added to that cart, sent by cart.js: its kind and price, never a strategy's name), Lead + custom JoinDiscord (Discord), CompleteRegistration + custom TrialStarted (/welcome/, once per
    session, reached from Whop's checkout-success redirect within 24 h of a trial-button click in this browser; any other
    Whop arrival, such as a free chat join, sends custom WhopWelcome only). StartTrial and Purchase come from Whop's own
    Meta integration, which also sends Purchase for $0 trials and free plan joins: count trials and sales from Whop.
@@ -152,10 +153,10 @@
     var dest = a.getAttribute("data-dest") || "";
     if (kind === "checkout") {
       // A purchase checkout (data-kind="purchase": the Trading Bots cart) is not a trial: it sends
-      // InitiateCheckout only, and leaves the trial-intent key alone
+      // InitiateCheckout only, in the category "bots", not "membership", and leaves the trial-intent key alone
       var buy = a.getAttribute("data-kind") === "purchase";
       if (!buy) { try { localStorage.setItem(TRIAL_INTENT_KEY, String(Date.now())); } catch (e) {} }
-      track("InitiateCheckout", { content_name: name, content_category: "membership", value: priceFor(a), currency: (C.plan || {}).currency || "USD" });
+      track("InitiateCheckout", { content_name: name, content_category: buy ? "bots" : "membership", value: priceFor(a), currency: (C.plan || {}).currency || "USD" });
       if (!buy) trackCustom("StartTrialClick", { placement: name });
     } else if (kind === "lead") {
       var isDiscord = dest === "discordInvite";

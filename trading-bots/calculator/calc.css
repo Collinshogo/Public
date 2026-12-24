@@ -1,7 +1,7 @@
 /* AFT Trading Bots: the account rules calculator. Loads after /style.css and ../bots.css and uses their tokens.
    Prefixed cx- and scoped to body.bx-calcpage. The graphics are SVG and one canvas, drawn by calc.js. */
 
-.bx-calcpage{padding-bottom:0;--cx-glass:rgba(23,25,37,.78);--cx-edge:rgba(120,140,255,.16)}
+.bx-calcpage{padding-bottom:0;--cx-glass:rgba(23,25,37,.78);--cx-edge:rgba(120,140,255,.16);--cx-field:#6b7192}   /* --cx-field: a field's edge, 3:1 or better on the form and the page */
 .bx-calcpage section{padding:0}
 .cx-head{padding:30px 0 22px !important}
 .cx-head h1{margin-bottom:10px;font-size:var(--h1-page)}
@@ -26,7 +26,7 @@
 .cx-fld{display:block;min-width:0;margin:0 0 14px}
 .cx-fld[hidden]{display:none}
 .cx-fld>label,.cx-kind legend{display:block;margin:0 0 6px;padding:0;color:var(--text);font-size:14.5px;font-weight:600;line-height:1.35}
-.cx-rules select,.cx-num,.cx-money{width:100%;min-height:46px;border:1px solid var(--line2);border-radius:9px;background:var(--bg);color:var(--bright);font:16px/1.2 var(--sans)}
+.cx-rules select,.cx-num,.cx-money{width:100%;min-height:46px;border:1px solid var(--cx-field);border-radius:9px;background:var(--bg);color:var(--bright);font:16px/1.2 var(--sans)}
 .cx-rules select{padding:0 40px 0 10px;-webkit-appearance:none;appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 6l4.5 4.5L12.5 6' fill='none' stroke='%23e8eaf2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px 16px}
 .cx-rules select:hover{border-color:#8ea0ff;background-color:rgba(61,91,217,.10)}
 .cx-rules select option{background:var(--bg);color:var(--bright)}
@@ -36,7 +36,7 @@
 .cx-money input{flex:1;min-width:0;height:44px;margin:0;padding:0 12px 0 6px;border:0;background:none;color:var(--bright);font:inherit;font-variant-numeric:tabular-nums}
 .cx-pct{padding:0 12px 0 0}
 .cx-pct input{padding:0 6px 0 12px}
-.cx-money:focus-within,.cx-num:focus,.cx-rules select:focus{border-color:#8ea0ff;outline:2px solid rgba(142,160,255,.35);outline-offset:0}
+.cx-money:focus-within,.cx-num:focus,.cx-rules select:focus{border-color:#8ea0ff;outline:2px solid #8ea0ff;outline-offset:0}   /* solid: the resting edge is now close to the focus colour */
 .cx-money input:focus,.cx-money input:focus-visible{outline:0}
 .cx-money:has(input[aria-invalid="true"]),.cx-num[aria-invalid="true"]{border-color:var(--red)}
 .cx-err{margin:6px 0 0;color:#ff9a9d;font-size:14px;line-height:1.4}
@@ -46,7 +46,7 @@
 .cx-ex-h{margin:0 0 8px;color:var(--dim);font-size:13.5px;line-height:1.4}
 .cx-ex-b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .cx-ex-b .btn{flex-direction:column;gap:1px;min-height:46px;padding:6px 4px;font-size:14px;white-space:normal;line-height:1.2}
-.cx-ex-b .btn small{color:var(--dim);font-size:11.5px;font-weight:500}
+.cx-ex-b .btn small{color:var(--dim);font-size:12px;font-weight:500}
 .cx-kind{margin:0 0 10px;padding:0;border:0;min-width:0}
 .cx-radio{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;margin:0 0 6px;border:1px solid var(--line);border-radius:9px;cursor:pointer;background:var(--bg)}
 .cx-radio:has(input:checked){border-color:#8ea0ff;background:rgba(61,91,217,.10)}
@@ -66,7 +66,6 @@
 .cx-msum{margin:4px 0 0;padding:10px 12px;border:1px solid rgba(52,194,122,.35);border-radius:10px;background:rgba(52,194,122,.07);color:var(--text);font-size:14.5px;line-height:1.45}
 .cx-msum b{color:#5fd99a;font-size:17px}
 .cx-jump{padding:5px 0;margin:-5px 0;border:0;background:none;color:var(--bright);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;cursor:pointer}
-.cx-view{scroll-margin-top:76px}
 .cx-msum[hidden]{display:none}
 @media(min-width:1000px){.cx-msum{display:none}}
 
@@ -74,6 +73,18 @@
 .cx-out{min-width:0}
 .cx-out.is-stale .cx-view{opacity:.3;pointer-events:none}
 .cx-tabs{display:flex;gap:4px;margin:0 0 10px;border-bottom:1px solid var(--line)}
+.cx-tabs[hidden]{display:none}
+/* the opening state: the result's place before the rules are set or confirmed (calc.js asked) */
+.cx-gate{margin-top:4px}
+.cx-gate[hidden]{display:none}
+.cx-gate .cx-h3{margin:0 0 8px;font-size:20px}
+.cx-gate-p{margin:0 0 10px;max-width:62ch;color:var(--text);font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
+.cx-gate-b{margin:14px 0 4px}
+.cx-gate-b .btn{min-height:46px;white-space:normal;text-align:center}
+@media(max-width:559.98px){.cx-gate-b .btn{width:100%}}
+.cx-lim{margin:6px 0 0;font-size:14.5px}
+.bots .cx-lim a,.bots .cx-next-cav a{display:inline-block;padding:7px 0;color:var(--bright);text-decoration:underline;text-decoration-color:var(--dim);text-underline-offset:3px}
+.bots .cx-lim a:hover,.bots .cx-next-cav a:hover{text-decoration-color:var(--bright)}
 .cx-tabs button{min-height:44px;padding:10px 14px 9px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;color:var(--dim);font:500 15.5px/1.2 var(--sans);cursor:pointer}
 .cx-tabs button:first-child{padding-left:2px}
 .cx-tabs button[aria-selected="true"]{color:var(--bright);border-bottom-color:#8ea0ff}
@@ -118,6 +129,8 @@
 /* under the ring: why no start was blown, what the starts are, and the search for the limit that is hit */
 .cx-why,.cx-win{margin:8px auto 0;max-width:34em;text-align:center;color:var(--text);font-size:13.5px;line-height:1.45;font-variant-numeric:tabular-nums}
 .cx-win{color:var(--dim)}
+/* no start blown: the sentence that says why leads, above the ring */
+.cx-why-lead{margin:0 auto 12px;font-size:14px}
 .cx-failn{padding:6px 8px;border-radius:7px;background:rgba(142,160,255,.08);outline:0}
 .cx-failn:focus-visible{outline:2px solid #8ea0ff;outline-offset:1px}
 .cx-fail{margin:6px 0 0;text-align:center;font-size:14px;line-height:1.4}
@@ -158,11 +171,11 @@
 .cx-cals{display:grid;grid-template-columns:repeat(auto-fill,minmax(146px,1fr));gap:12px 14px;margin-top:12px}
 .cx-cal{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:2px;margin:0}
 .cx-cal caption{caption-side:top;text-align:left;padding:0 2px 2px;font-size:12px;font-weight:600;color:var(--text);white-space:nowrap}
-.cx-cal th{padding:0;font-size:9.5px;font-weight:500;color:var(--dim);text-align:center}
+.cx-cal th{padding:0;font-size:12px;font-weight:500;color:var(--dim);text-align:center}
 .cx-cal td{height:20px;padding:1px 3px;border:1px solid var(--line);border-radius:4px;background:var(--panel);vertical-align:top;overflow:hidden}
 .cx-cal td.is-pad{border-color:transparent;background:none}
 .cx-cal td.is-out{opacity:.38}
-.cx-cal td i{display:block;font-style:normal;font-size:10.5px;line-height:1.2;color:var(--faint)}
+.cx-cal td i{display:block;font-style:normal;font-size:12px;line-height:1.15;color:var(--faint)}
 /* a square is a trading day: red where accounts were blown, yellow where the daily loss limit stopped trading,
    green for neither; the consistency mark is a blue dot with a black ring in the lower-right corner, clear of the day
    number: the ring keeps it 3:1 against the green, red and yellow fills */
@@ -170,7 +183,7 @@
 .cx-cal td.is-blown{background:rgba(255,107,107,.55);border-color:rgba(255,107,107,.95)}
 .cx-cal td.is-daily{background:rgba(245,197,66,.62);border-color:rgba(245,197,66,.95)}
 .cx-cal td[class^="is-"]:not(.is-pad) i{color:#0e0f16;font-weight:600}
-/* the day numbers 10.5 px and at least 4.5:1 on their fill: light on the green and the red, dark
+/* the day numbers 12 px and at least 4.5:1 on their fill: light on the green and the red, dark
    on the yellow */
 .cx-cal td.is-clear:not(.is-pad) i,.cx-cal td.is-blown:not(.is-pad) i{color:#fff}
 .cx-cal td.has-cm{position:relative}
@@ -179,7 +192,7 @@
    under the day number and clear of the blue dot; the squares are a little taller to hold both */
 .cx-cal td{height:28px}
 .cx-cal td.is-blown{position:relative}
-.cx-cal td .cx-bn{position:absolute;left:1px;bottom:1px;min-width:13px;padding:0 2px;border-radius:3px;background:#0e0f16;color:#fff;font-size:10px;font-weight:700;line-height:12px;text-align:center;font-variant-numeric:tabular-nums}
+.cx-cal td .cx-bn{position:absolute;left:1px;bottom:1px;min-width:13px;padding:0 2px;border-radius:3px;background:#0e0f16;color:#fff;font-size:12px;font-weight:700;line-height:12px;text-align:center;font-variant-numeric:tabular-nums}
 .cx-legend li.is-cm i{border-radius:50%;box-shadow:0 0 0 1px #000}
 
 /* what ended, how long, winning and losing days */
@@ -206,7 +219,10 @@
 
 /* the next step for the strategy tested: one line and its two actions per strategy */
 .cx-next-card[hidden]{display:none}
-.cx-must-next{margin:0 0 10px;font-size:13px;line-height:1.4}
+.cx-must-next{margin:0 0 6px;font-size:13px;line-height:1.4}
+/* what the result does not say, above the button */
+.cx-next-cav{margin:0 0 10px;max-width:70ch;color:var(--text);font-size:13.5px;line-height:1.45}
+.bots .cx-next-cav a{padding:3px 0}
 .cx-next-i{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .cx-next-i:last-child{padding-bottom:0}
 .cx-next-l{margin:0;color:var(--bright);font-size:15.5px;font-weight:600;line-height:1.4;font-variant-numeric:tabular-nums}
@@ -246,7 +262,7 @@
 .cx-cn-m{color:var(--dim);font-size:12.5px}
 .cx-cv td{padding:4px 4px 12px;vertical-align:top}
 .cx-cv b{display:block;color:var(--bright);font-size:17px;line-height:1.2}
-.cx-cv small{display:block;margin:0 0 4px;color:var(--dim);font-size:11.5px;line-height:1.3}
+.cx-cv small{display:block;margin:0 0 4px;color:var(--dim);font-size:12px;line-height:1.3}
 .cx-cv .cx-bar{height:6px}
 .cx-cv .is-t b{color:#5fd99a}
 .cx-cv .is-t.is-cnt b{color:var(--bright);font-size:15px;white-space:nowrap}
@@ -275,6 +291,7 @@
 .cx-lpl span{min-width:0}
 .cx-lpl small{display:block;color:var(--dim);font-size:13px;line-height:1.4}
 .cx-lpl small b{font-weight:600}
+.cx-lpl small.cx-rdd{margin-top:2px}
 /* A multiplier beside each market's picker; the calendar start date; the combined drawdown shown large; each
    strategy's own figures; the balance needed with its two parts */
 .cx-lpr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
@@ -308,7 +325,7 @@
 .cx-rules .cx-ex-h{margin:0 0 6px}
 .cx-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
 .cx-kind legend{margin-bottom:6px}
-.cx-segs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:3px;border:1px solid var(--line2);border-radius:10px;background:var(--bg)}
+.cx-segs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:3px;border:1px solid var(--cx-field);border-radius:10px;background:var(--bg)}
 .cx-sgo{position:relative;display:flex;min-width:0;cursor:pointer}
 .cx-sgo input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .cx-sgo span{display:flex;align-items:center;justify-content:center;width:100%;min-height:40px;padding:4px 4px;border-radius:7px;color:var(--dim);font-size:13.5px;font-weight:600;line-height:1.2;text-align:center}
@@ -356,6 +373,11 @@
   .cx-stats div{padding:7px 8px}
   .cx-stats dd{font-size:15px}
 }
+/* the narrowest phones: a six-figure result with its sign and cents ("+$269,869.00") stays inside its tile */
+@media(max-width:339.98px){
+  .cx-stats div{padding:7px 6px}
+  .cx-stats dd{font-size:14px;overflow-wrap:anywhere}
+}
 /* At 320 to 380 px every heading word and every figure of the two tables fits its column. The record table's
    figures stay whole up to the widest at 5x (+$517,845.00) and its labels may take two lines; the compare table's columns
    are sized to their longest heading word. */
@@ -368,6 +390,7 @@
   .cx-cmp thead button{padding:6px 2px;font-size:12px}
 }
 @media(max-width:340px){
+  .cx-cv .is-t.is-cnt b{font-size:12px;letter-spacing:-.03em}   /* "250 of 250" inside its column at 320 px */
   .cx-mxt thead td{width:27%}
   .cx-mxt tbody th{white-space:normal}
   .cx-mxt tbody td{font-size:11.5px}
@@ -377,14 +400,12 @@
   .cx-dial.is-in .cx-seg{transform:none;opacity:1}
 }
 
-/* phones: every control at least 44 px to tap, and no text under 12 px (the calendars' weekday letters and day
-   numbers, the small lines on the example buttons and in the compare table). The jump link keeps its line's height:
-   its tap area grows by padding that a negative margin takes back. */
+/* phones: every control at least 44 px to tap. The jump link keeps its line's height: its tap area grows by padding
+   that a negative margin takes back. (No text is under 12 px at any width: the calendars' weekday letters, day numbers
+   and counts, the small lines on the example buttons and in the compare table.) */
 @media(max-width:559.98px){
   .cx-rules .cx-inl select{min-height:46px}
   label.cx-check{min-height:44px;align-items:center}
   .cx-jump{padding:13px 0;margin:-13px 0}
   .cx-fail .cx-jump{min-height:44px;padding:5px 0;margin:0}
-  .cx-cal th,.cx-cal td i{font-size:12px}
-  .cx-ex-b .btn small,.cx-cv small{font-size:12px}
 }

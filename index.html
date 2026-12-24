@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>All Fluence Trading | AFT Trading Bots, Indicators &amp; Course</title>
-<meta name="description" content="All Fluence Trading's AFT Trading Bots: automated MNQ, MGC, MES, MBT, MYM and M2K futures strategies for TradingView, built on the All Fluence method and sold in monthly plans, one strategy at a time, or one Lifetime payment. Also The All Fluence indicator and course, with the Master Trader indicators as a bonus.">
+<meta name="description" content="AFT Trading Bots: automated futures strategies for TradingView, shown with hypothetical backtests. Also The All Fluence indicator and a six-chapter course.">
 <link rel="canonical" href="https://allfluencetrading.com/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#0e0f16">
@@ -14,7 +14,7 @@
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="All Fluence Trading">
-<meta property="og:title" content="All Fluence Trading — AFT Trading Bots">
+<meta property="og:title" content="All Fluence Trading: Trading Bots, Indicators &amp; Course">
 <meta property="og:description" content="AFT Trading Bots: automated MNQ, MGC, MES, MBT, MYM and M2K futures strategies for TradingView, built on the All Fluence method and sold in monthly plans, one strategy at a time, or one Lifetime payment. Also The All Fluence indicator and course.">
 <meta property="og:url" content="https://allfluencetrading.com/">
 <meta property="og:image" content="https://allfluencetrading.com/assets/og-top5-2026-11-1c744146.png">
@@ -22,7 +22,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="All Fluence Trading — AFT Trading Bots">
+<meta name="twitter:title" content="All Fluence Trading: Trading Bots, Indicators &amp; Course">
 <meta name="twitter:description" content="AFT Trading Bots: automated MNQ, MGC, MES, MBT, MYM and M2K futures strategies for TradingView, built on the All Fluence method and sold in monthly plans, one strategy at a time, or one Lifetime payment. Also The All Fluence indicator and course.">
 <meta name="twitter:image" content="https://allfluencetrading.com/assets/og-top5-2026-11-1c744146.png">
 <meta name="twitter:image:alt" content="Top 5 AFT Trading Bots strategies for November 2026 by return on drawdown: Polaris 2,174%, Continuum 2,167%, Keystone 2,162%, Moontide 2,131%, Night Watch 1,885%. Hypothetical backtests.">
@@ -30,9 +30,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/style.css?v=66">
-<script src="/config.js?v=66"></script>
-<script src="/tracking.js?v=66" defer></script>
+<link rel="stylesheet" href="/style.css?v=67">
+<script src="/config.js?v=67"></script>
+<script src="/tracking.js?v=67" defer></script>
 
 <script type="application/ld+json">
 {
@@ -78,6 +78,15 @@
 .hub-discord:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media(max-width:559.98px){.hub-discord{min-height:44px;padding:0 10px;font-size:13px}}
 @media(max-width:379.98px){.hub-top .hub-mark img{height:28px}}
+/* the pause button for the two background videos, at the left of the same row. The script shows it only when the videos
+   play; on phones it is the icon alone, 44 px, and its words stay as its name. */
+.hub-pause{grid-column:1;justify-self:start;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid rgba(255,255,255,.32);border-radius:999px;background:rgba(11,12,20,.55);color:#fff;font:600 14px/1 var(--sans);white-space:nowrap;cursor:pointer}
+.hub-pause[hidden]{display:none}
+.hub-pause:hover{border-color:#fff}
+.hub-pause:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.hub-pause-ico{display:block;width:9px;height:11px;border-left:3px solid #fff;border-right:3px solid #fff}
+.hub-pause.is-paused .hub-pause-ico{width:0;height:0;border-left:9px solid #fff;border-right:0;border-top:6px solid transparent;border-bottom:6px solid transparent}
+@media(max-width:559.98px){.hub-pause{justify-content:center;min-width:44px;min-height:44px;padding:0 12px}.hub-pause-t{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
 .hub-mark img{height:40px;width:auto;margin:0 auto}
 .hub-line{font-family:var(--display);font-weight:800;font-size:clamp(29px,4.4vw,56px);line-height:1.05;letter-spacing:-.035em;margin:22px auto 0;max-width:16em;color:#fff}
 .hub-line span{display:block}
@@ -123,6 +132,13 @@
 .half-red .half-vid::after{background:linear-gradient(180deg,rgba(28,5,7,.82) 0%,rgba(70,9,16,.72) 55%,rgba(105,11,18,.56) 100%),radial-gradient(130% 80% at 0% 100%,rgba(225,25,30,.35),rgba(225,25,30,0) 62%)}
 .art-vid{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
 .half-red .art-vid{object-position:100% 50%}
+/* on phones the bots text runs the full width of its half, over the chart labels at the left of the video. There the
+   video is masked out at the left and fades in toward the right edge, over the half's own colours, so no label reads
+   through the words */
+@media(max-width:559.98px){
+  .half-red .half-vid{background:none}
+  .half-red .art-vid{-webkit-mask-image:linear-gradient(90deg,transparent 0%,transparent 58%,#000 100%);mask-image:linear-gradient(90deg,transparent 0%,transparent 58%,#000 100%)}
+}
 .draw{stroke-dasharray:1500;stroke-dashoffset:0}
 .candles>g{opacity:1}
 @media (prefers-reduced-motion:no-preference){
@@ -156,7 +172,7 @@
 
 <main class="hub" id="main">
   <header class="hub-head">
-    <div class="hub-top"><a class="hub-mark" href="/" aria-label="All Fluence Trading home"><img src="/assets/aft-logo-nav.png" srcset="/assets/aft-logo-nav.png 1x, /assets/aft-logo.png 2x" width="468" height="102" alt="AFT, All Fluence Trading"></a><a class="hub-discord" data-dest="discordInvite" data-ev="lead" data-name="head-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a></div>
+    <div class="hub-top"><button class="hub-pause" id="vid-toggle" type="button" hidden><span class="hub-pause-ico" aria-hidden="true"></span><span class="hub-pause-t">Pause videos</span></button><a class="hub-mark" href="/" aria-label="All Fluence Trading home"><img src="/assets/aft-logo-nav.png" srcset="/assets/aft-logo-nav.png 1x, /assets/aft-logo.png 2x" width="468" height="102" alt="AFT, All Fluence Trading"></a><a class="hub-discord" data-dest="discordInvite" data-ev="lead" data-name="head-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a></div>
     <h1 class="hub-line"><span class="l-red">One does it for you.</span> <span class="l-blue">The other one, you&nbsp;gotta&nbsp;learn.</span> <span class="l-choice">What&#8217;s your choice?</span></h1>
   </header>
 
@@ -244,14 +260,23 @@
 
 <script>
 /* the two background videos. The narrow or wide file and its poster are chosen first, so every visitor gets the right
-   poster; with Save-Data or reduced motion no video is loaded or played and the poster stays. */
+   poster; with Save-Data or reduced motion no video is loaded or played and the poster stays. Where they do play, the
+   Pause videos button in the top row is shown: it stops both and holds them stopped (a video that comes back on screen
+   does not start again), Play videos starts them, and the choice is kept for the next visit. */
 (function(){
 var vs=document.querySelectorAll('.art-vid');if(!vs.length)return;
 var nar=window.matchMedia&&window.matchMedia('(max-width:767px)').matches;vs.forEach(function(v){if(nar&&v.getAttribute('data-src-narrow')){v.setAttribute('data-src',v.getAttribute('data-src-narrow'));v.setAttribute('poster',v.getAttribute('data-poster-narrow'));}});
 var c=navigator.connection||{};
 if(c.saveData||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches))return;
-function go(v){if(v.getAttribute('src'))return;v.src=v.getAttribute('data-src');var p=v.play();if(p&&p.catch)p.catch(function(){});}
-if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting){go(v);}else if(v.getAttribute('src')){v.pause();}if(e.isIntersecting&&v.paused&&v.getAttribute('src')){var p=v.play();if(p&&p.catch)p.catch(function(){});}});},{rootMargin:'400px'});vs.forEach(function(v){io.observe(v);});}
+if(!('IntersectionObserver' in window))return;
+var btn=document.getElementById('vid-toggle'),txt=btn&&btn.querySelector('.hub-pause-t'),KEY='aft-home-videos',held=false;
+try{held=localStorage.getItem(KEY)==='paused';}catch(e){}
+function go(v){if(!v.getAttribute('src'))v.src=v.getAttribute('data-src');var p=v.play();if(p&&p.catch)p.catch(function(){});}
+function show(){if(!btn)return;txt.textContent=held?'Play videos':'Pause videos';btn.classList.toggle('is-paused',held);}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting){v.setAttribute('data-on','');if(!held)go(v);}else{v.removeAttribute('data-on');if(v.getAttribute('src'))v.pause();}});},{rootMargin:'400px'});
+vs.forEach(function(v){io.observe(v);});
+if(btn){show();btn.hidden=false;btn.addEventListener('click',function(){held=!held;try{if(held)localStorage.setItem(KEY,'paused');else localStorage.removeItem(KEY);}catch(e){}show();
+vs.forEach(function(v){if(held){if(v.getAttribute('src'))v.pause();}else if(v.hasAttribute('data-on'))go(v);});});}
 })();
 </script>
 <script>

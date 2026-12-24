@@ -12,15 +12,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/style.css?v=66">
-<link rel="stylesheet" href="../bots.css?v=66">
-<link rel="stylesheet" href="calc.css?v=66">
-<script src="/config.js?v=66"></script>
-<script src="/tracking.js?v=66" defer></script>
-<link rel="stylesheet" href="/trading-bots/nav.css?v=66">
-<script src="/trading-bots/nav.js?v=66" defer></script>
-<link rel="stylesheet" href="/trading-bots/cart.css?v=66">
-<script src="/trading-bots/cart.js?v=66" defer></script>
+<link rel="stylesheet" href="/style.css?v=67">
+<link rel="stylesheet" href="../bots.css?v=67">
+<link rel="stylesheet" href="calc.css?v=67">
+<script src="/config.js?v=67"></script>
+<script src="/tracking.js?v=67" defer></script>
+<link rel="stylesheet" href="/trading-bots/nav.css?v=67">
+<script src="/trading-bots/nav.js?v=67" defer></script>
+<link rel="stylesheet" href="/trading-bots/cart.css?v=67">
+<script src="/trading-bots/cart.js?v=67" defer></script>
 <meta name="description" content="Replay an AFT strategy's hypothetical test results through your own account's rules: profit target, loss limit and its kind, daily loss limit, consistency rule.">
 </head>
 <body class="bots bx-calcpage" data-page="calculator" data-data-base="../data/">
@@ -197,6 +197,17 @@
       </div>
       <p class="cx-status cx-prop" id="status" role="status" aria-live="polite"></p>
 
+      <!-- The opening state (calc.js asked): the form starts on example numbers, so no result is drawn for them until
+           the visitor sets a rule or confirms the numbers here. -->
+      <div class="cx-card cx-gate cx-prop" id="gate" hidden>
+        <h2 class="cx-h3" id="gate-h">No result yet: these are example numbers</h2>
+        <p class="cx-gate-p" id="gate-nums">The profit target and the loss limit in the form are example numbers, not your account's rules.</p>
+        <p class="cx-gate-p">A result holds only for the rules it was run with. Type your account's profit target and loss limit and choose how the loss limit moves, or keep the example numbers, then run the replay.</p>
+        <p class="cx-gate-b"><button type="button" class="btn bx-btn-red" id="gate-go">Run the replay with these numbers</button></p>
+        <p class="cx-must">A replay of hypothetical test results. Not a forecast, and not a chance of passing any account.</p>
+        <p class="cx-lim"><a href="../#limits">What a backtest cannot tell you</a></p>
+      </div>
+
       <div class="cx-view cx-prop" id="view-one" role="tabpanel" aria-labelledby="tab-one" tabindex="-1">
         <h2 class="cx-name" id="one-name"></h2>
         <div class="cx-top">
@@ -211,6 +222,7 @@
         <div class="cx-card cx-next-card" id="next-card" hidden>
           <h3 class="cx-h3" id="next-h">Next step</h3>
           <p class="cx-must cx-must-next">A replay of hypothetical test results. Not a forecast, and not a chance of passing any account.</p>
+          <p class="cx-next-cav">The result above holds for the rules typed and the tested days only. It does not say what a strategy will do next, and a real order can fill worse, late or not at all. <a href="../#limits">What a backtest cannot tell you</a></p>
           <div class="cx-next" id="cx-next"></div>
         </div>
 
@@ -247,7 +259,7 @@
       <div class="cx-view cx-prop" id="view-cmp" role="tabpanel" aria-labelledby="tab-cmp" tabindex="-1" hidden>
         <h2 class="cx-name">Every strategy under these rules</h2>
         <p class="cx-must cx-must-top">A replay of hypothetical test results. Not a forecast, and not a chance of passing any account.</p>
-        <p class="cx-sub-l">The percentage passed counts passed and blown accounts, not those in progress. Where no finished account was blown, the count is shown in place of a percentage. Choose a heading to sort; choose a strategy to open it.</p>
+        <p class="cx-sub-l">The percentage passed counts passed and blown accounts, not those in progress. Where no finished account was blown, the count of finished replays that reached the target is shown in place of a percentage. Max drawdown is each record's own figure at the chosen multiplier. Choose a heading to sort; choose a strategy to open it.</p>
         <div class="cx-sort" id="cmp-sort"></div>
         <table class="cx-cmp" id="cmp">
           <caption class="bx-vh">Every strategy with figures, replayed through the rules above. For each: the percentage passed (the share of the finished starts, passed or blown, that passed; the count itself where none was blown), the starts blown, the starts still in progress when the test ended, the average days to the target (calendar days), and the max drawdown in its test at the chosen multiplier.</caption>
@@ -275,8 +287,8 @@
         <div class="cx-how">
           <h3 class="cx-h3">How this is worked out</h3>
           <p>The account holds the chosen strategies together, each at its tested size times its own multiplier. Each day's result is the sum of the strategies' tested results that day; a strategy that did not trade that day adds nothing. The period runs from the start date to the last day every chosen record covers.</p>
-          <p>Max drawdown is the largest drop from a high on day closes. The records carry no trade times, so the worst case within a day adds up each strategy's own lowest point that day, as if they all came at the same moment.</p>
-          <p>Margin is the most micro contracts each strategy held open at one time in its test, times its multiplier, added up as if every strategy held its most at the same moment, times the margin per micro contract. The starting balance needed is that margin plus the most the account fell, within the day in the worst case.</p>
+          <p>Three drawdown figures appear here, and each measures something different. On day closes is the largest fall from a high counting each day's closing balance only. Within the day, worst case, counts every turning point of a day as a possible high or low: on a day one strategy traded it follows that strategy's own replay, in whichever of the replay's two orders gives the larger fall, and on a day more than one traded, because the records carry no trade times, it takes their moves together: their lowest points at one moment, their highest points at one moment, and each strategy's own largest fall of the day at the same time as the others'. A strategy's record max drawdown is TradingView Strategy Tester's own figure for its whole test; for one strategy over its whole test the worst case is never shown below it.</p>
+          <p>Margin is the most micro contracts each strategy held open at one time in its test, times its multiplier, added up as if every strategy held its most at the same moment, times the margin per micro contract. The starting balance needed is that margin plus the most the account fell from a high in the period, within the day in the worst case. The figure from the start date alone is shown beside it and is not a balance needed: one start date can miss the worst stretch of the period.</p>
           <p>The figures are after the commission and slippage in each test. Other fees and live fills are not included.</p>
           <p class="cx-must">A replay of hypothetical test results. Not a forecast.</p>
         </div>
@@ -328,8 +340,8 @@
 </footer>
 <script>document.getElementById('y').textContent=new Date().getFullYear();</script>
 
-<script src="../bots-config.js?v=66"></script>
-<script src="../data/catalog.js?v=66"></script>
-<script src="calc.js?v=66"></script>
+<script src="../bots-config.js?v=67"></script>
+<script src="../data/catalog.js?v=67"></script>
+<script src="calc.js?v=67"></script>
 </body>
 </html>

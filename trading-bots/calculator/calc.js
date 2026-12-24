@@ -8,9 +8,13 @@
      its start as its turning points, ending at the day's total), written when the record is published. A record
      without them is not offered. The replay walks each day's path, so the floors and both stops are exact.
    - Loading: the pickers are filled from the catalog at once (names, markets and figures); only the chosen strategy's
-     record, and any the address names, is fetched before the first result is drawn. The others follow in the
-     background, four at a time; one that does not load or cannot be replayed is marked "(no record)" and cannot be
-     chosen. "Compare all" waits for them all.
+     record, and any the address names, is fetched before the first result is drawn. Another record is fetched when
+     its strategy is chosen. The rest are fetched, four at a time, only when "Compare all" is opened, which waits for
+     them all; one that does not load or cannot be replayed is marked "(no record)" and cannot be chosen. Every record
+     is asked for with the cache token this script was loaded with (calc.js?v=N).
+   - The opening state: the target and loss limit a visit starts with are example numbers, so no result is drawn for
+     them until the visitor types a rule, chooses an example or a kind, or confirms the numbers ("Run the replay").
+     An address that carries a target or a loss limit was set by someone, so it opens on its result as before.
    - The replay works in whole cents. The publishing tool carries the same replay and summary in Python (replay(),
      summary()); the page's results were checked against them over a grid of rules for every record. Change one, change
      both.
@@ -30,6 +34,9 @@
 
   var CAT = window.AFT_BOTS_CATALOG || {};
   var DATA = document.body.dataset.dataBase || '../data/';
+  // The cache token this script was loaded with ("?v=N"), added to every record's address, so a page never pairs
+  // this script with a record cached under an older token.
+  var VER = (function () { var s = document.currentScript, m = s && /[?&]v=([A-Za-z0-9._-]+)/.exec(s.getAttribute('src') || ''); return m ? '?v=' + m[1] : ''; })();
   var MINUS = '−', DASH = '–';
   // The line every result stands beside, in both views.
   var MUST = 'A replay of hypothetical test results. Not a forecast, and not a chance of passing any account.';
@@ -355,6 +362,11 @@
   // 2026-11-21: the starting-balance switch is gone and the loss limit always trails as its kind says; a link that
   // still carries lock= reads as without it.
   var DEF = { s: '', w: '', k: 'eod', t: 300000, l: 200000, dlOn: false, dl: null, cpOn: false, cp: null, md: 0, x: 1, v: 'one' };
+  // asked: the rules on screen were set or confirmed by someone (typed, an example or a kind chosen, "Run the replay"
+  // pressed, or an address that carries a target or a loss limit). Until then the target and loss limit are the
+  // page's own example numbers, and no result is drawn for them (index.html #gate): the example loss limit is above
+  // every record's max drawdown, so its result would open the page on a clean sweep nobody asked about.
+  var asked = false;
   var st = {};
   Object.keys(DEF).forEach(function (k) { st[k] = DEF[k]; });
   // The Live account mode keeps its own state (lv), so the Prop firm account mode and its address are exactly as
@@ -421,10 +433,12 @@
   function writeHash() {
     var p = ['s=' + encodeURIComponent(st.s)];
     if (st.w) p.push('w=' + encodeURIComponent(st.w));
-    p.push('k=' + st.k, 't=' + plain(st.t), 'l=' + plain(st.l));
-    if (st.dlOn && st.dl) p.push('dl=' + plain(st.dl));
-    if (st.cpOn && st.cp) p.push('c=' + st.cp);
-    if (st.md) p.push('md=' + st.md);
+    if (asked) {   // the rules are written once they are someone's, so a reopened address opens on its result
+      p.push('k=' + st.k, 't=' + plain(st.t), 'l=' + plain(st.l));
+      if (st.dlOn && st.dl) p.push('dl=' + plain(st.dl));
+      if (st.cpOn && st.cp) p.push('c=' + st.cp);
+      if (st.md) p.push('md=' + st.md);
+    }
     if (SCALES.length > 1 && st.x !== 1) p.push('x=' + st.x);
     if (st.v === 'compare') p.push('v=compare');
     var h = '#' + p.join('&');
@@ -439,6 +453,7 @@
       var i = kv.indexOf('=');
       if (i > 0) { try { q[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); } catch (e) { q[kv.slice(0, i)] = '\u0000'; } }
     });
+    if ('t' in q || 'l' in q) asked = true;
     if ('s' in q) { if (recs[q.s]) st.s = q.s; else reset.push('strategy'); }
     if ('w' in q) { st.w = q.w; if (withSlugs().join(',') !== q.w) reset.push('strategies traded with it'); st.w = withSlugs().join(','); }
     if ('k' in q) { if (KINDS.some(function (x) { return x.id === q.k; })) st.k = q.k; else reset.push('kind of loss limit'); }
@@ -528,16 +543,57 @@
       num(t.limit) + (t.limit === 1 ? ' was' : ' were') + ' blown.' : 'No start finished under these rules in the tested range.';
   }
 
-  // Why no start was blown, in words. The record's max drawdown is named as the reason only where it can be one: one
-  // strategy alone, no daily loss limit and no consistency rule (each changes the days replayed), the max drawdown at
-  // the multiplier below the loss limit, and no start blown in the harsher order either. Otherwise the plain sentence.
-  function whyLine(rec, k, R, h) {
-    var dd = times(recFig(rec).dd, k);
-    if (!rec.parts && R.dl === null && R.cp === null && dd !== null && dd < R.l && h.limit === 0) {
-      return 'No replay hit the loss limit because the max drawdown in this test (' + moneyFull(dd) + ') is smaller than your limit (' + money(R.l) +
-        '). That describes the test, not your account.';
+  // The largest fall from a high along a record's own day paths, as tested, in whole cents. hi takes every turning
+  // point as a possible high, which is how a Trailing drawdown measures a fall; eod takes only the day closes and the
+  // start, which is how an End-of-day drawdown measures it (the largest fall below any start's own starting balance,
+  // a Static limit's measure, is the same amount: the worst start is the one at the highest close). m is the main
+  // order's paths, a the harsher order's. With no daily loss limit and no consistency rule (each changes the days
+  // replayed), a loss limit above the fall for its kind cannot be hit in that order: every start's own high is one
+  // of these highs. The record's max drawdown is the tester's own figure and is not measured this way, so it is
+  // never given as the reason a limit was or was not hit.
+  function fallOf(dp, tot) {
+    var b = 0, pk = 0, pkE = 0, hi = 0, eod = 0;
+    for (var i = 0; i < dp.length; i++) {
+      for (var p = dp[i], z = 0; z < p.length; z++) {
+        var v = b + p[z];
+        if (pk - v > hi) hi = pk - v;
+        if (pkE - v > eod) eod = pkE - v;
+        if (v > pk) pk = v;
+      }
+      b += tot[i];
+      if (b > pkE) pkE = b;
+    }
+    return { hi: hi, eod: eod };
+  }
+  function falls(rec) { return rec.fl || (rec.fl = { m: fallOf(rec.dp, rec.tot), a: fallOf(rec.dp2, rec.tot) }); }
+  function fallFor(rec, k, kind, alt) { var f = falls(rec)[alt ? 'a' : 'm']; return (kind === 'intraday' ? f.hi : f.eod) * k; }
+  // How the chosen kind of loss limit measures a fall, and the largest the replay found that way (the harsher order's
+  // beside it where it differs).
+  function fallWords(rec, k, kind) {
+    var a = fallFor(rec, k, kind, false), b = fallFor(rec, k, kind, true);
+    return (kind === 'intraday' ? 'A trailing limit follows the highest point the account reached, open trades included: measured from such a high, the largest fall in the replay is ' :
+      kind === 'eod' ? 'An end-of-day limit follows the highest day close: measured from such a close, the largest fall in the replay is ' :
+      'A static limit stays where it starts: the largest fall below a starting balance in the replay is ') +
+      moneyFull(a) + (b !== a ? ' (' + moneyFull(b) + ' if each trade\u2019s best point came before its worst)' : '') + '.';
+  }
+  // Why no start was blown, in words. A reason is given only where it is one: no daily loss limit and no consistency
+  // rule, and the largest fall the replay found for the chosen kind, in both orders, below the loss limit. Otherwise
+  // the plain sentence.
+  function whyLine(rec, k, R) {
+    if (R.dl === null && R.cp === null && fallFor(rec, k, R.kind, false) < R.l && fallFor(rec, k, R.kind, true) < R.l) {
+      return 'No replay hit the loss limit of ' + money(R.l) + '. ' + fallWords(rec, k, R.kind) + ' That describes the test, not your account.';
     }
     return 'No replay hit the loss limit in this test.';
+  }
+  // Starts were blown although the loss limit is above the record's max drawdown at the multiplier: said in words,
+  // with what the record's figure is and the largest fall the replay found for the chosen kind. One strategy alone:
+  // a combined record's max drawdown is worked out from its own day paths.
+  function overLine(rec, k, R, t) {
+    var dd = times(recFig(rec).dd, k);
+    if (rec.parts || !t.limit || dd === null || dd >= R.l) return '';
+    return plural(t.limit, 'replay', 'replays') + ' hit the loss limit of ' + money(R.l) + ', which is above the max drawdown in this test (' + moneyFull(dd) +
+      '). Max drawdown is TradingView Strategy Tester\u2019s own figure. ' +
+      (R.dl === null && R.cp === null ? fallWords(rec, k, R.kind) : 'The replay applies your rules to each day\u2019s ups and downs, where a fall can be larger.');
   }
   // "See where it fails": the loss limit is lowered in whole $100, the kind and every other rule kept, to the first
   // amount at which a start is blown. A lower limit is never harder to hit, so that amount is found by halving the
@@ -573,15 +629,17 @@
   function drawDial(tal, h, kind) {
     var hs = harshShows(tal, h, kind), cl = clean(tal), none = tal.limit === 0 && tal.n > 0;
     var alt = ringWords(tal) + ' ' + avgText(tal) + '.' + (hs ? ' ' + harshLine(tal, h) : '');
-    var segs = segsOf(tal), key = ruleKey(cur.rec, cur.k, cur.rules);
+    var segs = segsOf(tal), key = ruleKey(cur.rec, cur.k, cur.rules), over = overLine(cur.rec, cur.k, cur.rules, tal);
     if (failNote && failNote.key !== key) failNote = null;
+    // No start blown: the sentence that says why leads, above the ring, so the count under it is read with it.
     $('#dial').innerHTML =
+      (none ? '<p class="cx-why cx-why-lead" id="dial-why">' + esc(whyLine(cur.rec, cur.k, cur.rules)) + '</p>' : '') +
       '<div class="cx-dial' + (cl ? ' is-cnt' : '') + '"><svg viewBox="0 0 240 240" role="img" aria-label="' + esc(alt) + '"><defs><filter id="cx-glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter></defs>' +
       '<g class="cx-glow" filter="url(#cx-glow)">' + ring(240, 92, 14, segs, tal.n, false) + '</g>' +
       ring(240, 92, 14, segs, tal.n, true) + '</svg>' +
       '<div class="cx-dial-mid" aria-hidden="true"><b class="cx-big' + (cl ? ' is-cnt' : '') + '" id="big">' + (cl ? cleanText(tal) : rateText(tal)) + '</b><span>' + (cl ? CLEAN_L : 'passed') + '</span></div></div>' +
       '<p class="cx-must cx-must-dial">' + MUST + '</p>' +
-      (none ? '<p class="cx-why" id="dial-why">' + esc(whyLine(cur.rec, cur.k, cur.rules, h)) + '</p>' : '') +
+      (over ? '<p class="cx-why" id="dial-over">' + esc(over) + '</p>' : '') +
       (failNote ? '<p class="cx-why cx-failn" id="fail-note" tabindex="-1">' + esc(failNote.text) + '</p>' : '') +
       (tal.n > 1 ? '<p class="cx-win" id="dial-win">These ' + num(tal.n) + ' starts are ' + num(tal.n) + ' windows of the same backtest days, not ' + num(tal.n) + ' independent tests.</p>' : '') +
       (none && cur.rules.l > 10000 && !failNote ? '<p class="cx-fail"><button type="button" class="cx-jump" id="fail-btn">See where it fails</button></p>' : '') +
@@ -644,7 +702,7 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
       // the grid, the zero line, the target and the starting loss limit
-      ctx.font = '11px "IBM Plex Sans", Arial, sans-serif';
+      ctx.font = '12px "IBM Plex Sans", Arial, sans-serif';
       ctx.textBaseline = 'middle';
       ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.lineWidth = 1;
       for (var g = 1; g < 6; g++) { var gx = padL + w * g / 6; ctx.beginPath(); ctx.moveTo(gx + 0.5, padT); ctx.lineTo(gx + 0.5, padT + h); ctx.stroke(); }
@@ -725,8 +783,12 @@
     function cell(dt, m) {
       if (dt.getUTCMonth() !== m) return '<td class="is-pad"></td>';
       var k = dt.toISOString().slice(0, 10);
-      if ((from && k < from) || (to && k > to)) return '<td class="is-out"><span class="bx-vh">' + esc(day(k)) + ': outside the test</span></td>';
-      if (!(k in by)) return '<td><span class="bx-vh">' + esc(day(k)) + ': no trade closed</span></td>';
+      // a day the record holds is drawn whatever the window says: a trade closed after 18:00 New York on the window's
+      // last date belongs to the next session day, which the record lists
+      if (!(k in by)) {
+        if ((from && k < from) || (to && k > to)) return '<td class="is-out"><span class="bx-vh">' + esc(day(k)) + ': outside the test</span></td>';
+        return '<td><span class="bx-vh">' + esc(day(k)) + ': no trade closed</span></td>';
+      }
       var i = by[k], b = blown[i], dly = dlOn && stop[i] === 1, cm = cap !== null && stop[i] === 2;
       var c = b ? 'blown' : dly ? 'daily' : 'clear';
       var words = day(k) + ': ' + (b ? plural(b, 'account blown', 'accounts blown') + (dly ? '; the daily loss limit also stopped trading that day' : '') :
@@ -865,17 +927,24 @@
     var g = recFig(rec), s = rec.s;
     return s.name + (s.coming_soon === true ? ' (Coming soon)' : '') + (g.rod ? ' \u00b7 Return on drawdown ' + g.rod : '') + (g.dd !== null ? ' \u00b7 Max drawdown ' + moneyFull(g.dd) : '');
   }
-  // The two amounts only. The record's max drawdown is not measured the way the replay applies
-  // the chosen kind of loss limit, so no verdict is drawn from it; the replay, which applies the kind, says how many accounts were blown.
-  function limitLine(g, k) {
-    var x = times(g.dd, k), lim = readMoney(F.limit.value);
+  // The two amounts, and what each measures. The record's max drawdown is the tester's own figure and is not measured
+  // the way the replay applies the chosen kind of loss limit, so no verdict is drawn from it: beside it stands the
+  // largest fall the replay found for that kind (fallWords; left out while a daily loss limit or a consistency rule
+  // changes the days replayed), and the replay says how many accounts were blown.
+  function limitLine(rec, k) {
+    var x = times(recFig(rec).dd, k), lim = readMoney(F.limit.value);
     if (x === null) return '';
-    return 'Max drawdown in the test at ' + k + '\u00d7: ' + moneyFull(x) + '; your loss limit: ' + (lim.err ? DASH : money(lim.c)) +
-      '. The replay shows how many accounts were blown.';
+    var own = 'Max drawdown in the test at ' + k + '\u00d7: ' + moneyFull(x) + (rec.parts ? '' : ', TradingView Strategy Tester\u2019s own figure');
+    // Until the rules are someone's (asked), the loss limit in the box is an example and no replay is on screen: the line
+    // gives the record's own figure and nothing about a limit, a fall or a result.
+    if (!asked) return own + '.';
+    return own +
+      '; your loss limit: ' + (lim.err ? DASH : money(lim.c)) + '. ' + (st.dlOn || st.cpOn ? '' : fallWords(rec, k, st.k) + ' ') +
+      'The replay shows how many accounts were blown.';
   }
-  // The two amounts, under the Loss limit box they are about (index.html #lim-line); none in the compare view.
+  // Under the Loss limit box they are about (index.html #lim-line); none in the compare view.
   function drawLim() {
-    var el = $('#lim-line'), ll = st.v !== 'compare' && recs[st.s] ? limitLine(recFig(curRec()), st.x) : '';
+    var el = $('#lim-line'), ll = st.v !== 'compare' && recs[st.s] ? limitLine(curRec(), st.x) : '';
     el.hidden = !ll;
     el.textContent = ll;
   }
@@ -888,7 +957,7 @@
       ['Return on drawdown', 'rod', g.rod || DASH, g.rod || DASH, '']
     ];
     $('#mx').innerHTML = '<h3 class="cx-mx-h" id="mx-h">' + (rec.parts ? 'Their combined record' : 'Its tested record') + '</h3>' +
-      '<table class="cx-mxt"><thead><tr><td></td><th scope="col">As tested</th><th scope="col">' + atWords(k) + '</th></tr></thead><tbody>' +
+      '<table class="cx-mxt"><caption class="bx-vh">Hypothetical backtest figures, as tested and at ' + k + '\u00d7</caption><thead><tr><td></td><th scope="col">As tested</th><th scope="col">' + atWords(k) + '</th></tr></thead><tbody>' +
       rows.map(function (r) {
         return '<tr data-row="' + r[1] + '"><th scope="row">' + r[0] + '</th><td class="' + r[4] + '">' + r[2] + '</td><td class="' + r[4] + '">' + r[3] + '</td></tr>';
       }).join('') + '</tbody></table>' +
@@ -937,10 +1006,10 @@
       return '<tbody data-slug="' + esc(r.slug) + '"><tr class="cx-cn"><th scope="rowgroup" colspan="5"><button type="button" class="cx-open" data-open="' + esc(r.slug) + '">' + nameSpan(r.rec.s) +
         '<span class="cx-cn-m">' + esc(r.rec.s.market_line || '') + ' · ' + plural(t.n, 'start day', 'start days') + '</span><span class="bx-vh">, open it in the one-strategy view</span></button></th></tr>' +
         '<tr class="cx-cv">' +
-        '<td class="is-t' + (cl ? ' is-cnt' : '') + '"><b>' + (cl ? cleanText(t) : rateText(t)) + '</b><small>' + (cl ? CLEAN_L : t.fin ? num(t.target) + ' passed of ' + num(t.fin) + ' finished' : 'none finished') + '</small>' + bar(t.target, t.fin, cl ? COL.none : COL.target) +
+        '<td class="is-t' + (cl ? ' is-cnt' : '') + '"><b>' + (cl ? cleanText(t) : rateText(t)) + '</b><small>' + (cl ? 'finished' : t.fin ? num(t.target) + ' passed of ' + num(t.fin) + ' finished' : 'none finished') + '</small>' + bar(t.target, t.fin, cl ? COL.none : COL.target) +
           (hs ? '<small class="cx-harsh-s">' + esc(harshShort(r.h)) + '</small>' : '') + '</td>' +
         '<td class="is-l"><b>' + num(t.limit) + '</b><small>' + (t.fin ? pct(t.limit, t.fin) + '% of finished' : 'none finished') + '</small>' + bar(t.limit, t.fin, COL.limit) + '</td>' +
-        '<td class="is-o"><b>' + num(t.open) + '</b><small>not counted</small></td>' +
+        '<td class="is-o"><b>' + num(t.open) + '</b></td>' +
         '<td class="is-m"><b>' + (t.avgC === null ? DASH : num(t.avgC)) + '</b><small>' + (t.avgC === null ? 'none passed' : (t.avgC === 1 ? 'day' : 'days')) + '</small></td>' +
         '<td class="is-d"><b>' + amt(r.dd) + '</b><small>' + (k === 1 ? 'as tested' : 'at ' + k + '\u00d7') + '</small></td></tr></tbody>';
     }).join('');
@@ -958,12 +1027,15 @@
   function capC(rec) { var v = (rec.d.test || {}).start_capital_usd; return typeof v === 'number' && isFinite(v) && v > 0 ? cents(v) : null; }
   function liveSlugs() { return MKTS.map(function (m) { return lv.s[m]; }).filter(function (s) { return s && recs[s]; }); }
   // The range every picked record covers: from the latest test start to the earliest test end. The start dates are the
-  // days any picked record traded in that range; a record that did not trade on a day adds $0 to it.
+  // days any picked record traded in that range; a record that did not trade on a day adds $0 to it. A record's range
+  // is its stated window, widened to its own first and last day where one lies outside it (a trade closed after
+  // 18:00 New York on the window's last date belongs to the next session day), so no day a record holds is left out.
   function liveSpan(slugs) {
     var lo = '', hi = '', set = {};
     slugs.forEach(function (s) {
-      var r = recs[s], t = r.d.test || {}, a = /^\d{4}-\d\d-\d\d$/.test(t.window_from) ? t.window_from : r.dates[0],
-        b = /^\d{4}-\d\d-\d\d$/.test(t.window_to) ? t.window_to : r.dates[r.dates.length - 1];
+      var r = recs[s], t = r.d.test || {}, d0 = r.dates[0], d1 = r.dates[r.dates.length - 1],
+        a = /^\d{4}-\d\d-\d\d$/.test(t.window_from) && t.window_from < d0 ? t.window_from : d0,
+        b = /^\d{4}-\d\d-\d\d$/.test(t.window_to) && t.window_to > d1 ? t.window_to : d1;
       if (a > lo) lo = a;
       if (!hi || b < hi) hi = b;
     });
@@ -976,38 +1048,69 @@
     return b === null ? 2500000 : b;
   }
   // The combined account from a start date: each day's result is the sum of the picked records' results that day.
-  // low is the worst case within the day: the balance before the day plus each record's own lowest point that day (never
-  // above $0), as if they all came at the same moment; the records carry no trade times.
+  // low is the lowest the balance can have stood within the day: the balance before the day plus each record's own
+  // lowest point that day (never above $0), as if they all came at the same moment; the records carry no trade times.
+  // fall is the largest fall from a high within the day, worst case, and a high reached inside a day counts as a high
+  // (as in the prop firm replay). Each record keeps the order of its own day path, in each of the replay's two orders;
+  // what the records do not say is how their moves lie against each other, so on a day more than one traded the worst
+  // case takes them together: the day's low is every record's lowest point at one moment (low), the day's high every
+  // record's highest point at one moment, and the largest fall inside the day every record's own largest fall of the
+  // day at one time. On a day one record traded this is that record's own day path walked. The larger of the two
+  // orders is kept.
   // ks is one multiplier for every record, or one per record in the order of slugs. Each record's own figures
-  // from the start date are kept too: its net result, and its largest drop from a high on day closes (dd) and within the
-  // day (ddL, its own lowest point that day), each at its own multiplier.
+  // from the start date are kept too: its net result, and its largest fall from a high on day closes (dd) and within the
+  // day (ddL, along its own day paths, the larger of the two orders), each at its own multiplier. Where the period
+  // holds every day of a record, that record's ddL is never less than its own max drawdown (the tester's figure) at
+  // the multiplier, and with one record alone the account's fall is not either (rec: true marks it).
+  function walkFall(w, b, p, k) {   // a day path walked from the balance b; w keeps the highest point so far and the largest fall from it
+    for (var z = 0; z < p.length; z++) { var v = b + p[z] * k; if (w.pk - v > w.f) w.f = w.pk - v; if (v > w.pk) w.pk = v; }
+  }
+  function dayFall(p) {   // one day path alone, from 0: its lowest point (never above 0), its highest (never below 0), its largest fall from a high
+    var lo = 0, hi = 0, f = 0;
+    for (var z = 0; z < p.length; z++) { if (hi - p[z] > f) f = hi - p[z]; if (p[z] > hi) hi = p[z]; if (p[z] < lo) lo = p[z]; }
+    return { lo: lo, hi: hi, f: f };
+  }
+  // One day of the account in the worst case: from the balance c, the lows together, the highs together, the falls together.
+  function dayWorst(w, c, lo, hi, f) {
+    if (w.pk - (c + lo) > w.f) w.f = w.pk - (c + lo);
+    if (f > w.f) w.f = f;
+    if (c + hi > w.pk) w.pk = c + hi;
+  }
   function liveRun(slugs, ks, from) {
     var sp = liveSpan(slugs), days = sp.days.filter(function (x) { return x >= from; });
     var per = slugs.map(function (s, j) {
       var r = recs[s], at = {};
       r.dates.forEach(function (x, i) { at[x] = i; });
-      return { r: r, at: at, k: Array.isArray(ks) ? ks[j] : ks, o: 0, own: [], pk: 0, dd: 0, ddL: 0 };
+      return { r: r, at: at, k: Array.isArray(ks) ? ks[j] : ks, o: 0, own: [], pk: 0, dd: 0, n: 0, wa: { pk: 0, f: 0 }, wb: { pk: 0, f: 0 } };
     });
-    var day = [], cum = [], low = [], c = 0;
+    var day = [], cum = [], low = [], c = 0, A = { pk: 0, f: 0 }, B = { pk: 0, f: 0 };
     days.forEach(function (x) {
-      var tot = 0, dip = 0;
+      var tot = 0, dip = 0, a = { lo: 0, hi: 0, f: 0 }, b = { lo: 0, hi: 0, f: 0 };
       per.forEach(function (p) {
         var i = p.at[x], k = p.k;
         if (i !== undefined) {
-          var path = p.r.dp[i], m = 0;
-          for (var z = 0; z < path.length; z++) if (path[z] < m) m = path[z];
-          if (p.pk - (p.o + m * k) > p.ddL) p.ddL = p.pk - (p.o + m * k);
-          tot += p.r.tot[i] * k; dip += m * k; p.o += p.r.tot[i] * k;
+          var da = dayFall(p.r.dp[i]), db = dayFall(p.r.dp2[i]);
+          walkFall(p.wa, p.o, p.r.dp[i], k); walkFall(p.wb, p.o, p.r.dp2[i], k);
+          a.lo += da.lo * k; a.hi += da.hi * k; a.f += da.f * k;
+          b.lo += db.lo * k; b.hi += db.hi * k; b.f += db.f * k;
+          tot += p.r.tot[i] * k; dip += da.lo * k; p.o += p.r.tot[i] * k; p.n++;
           if (p.o > p.pk) p.pk = p.o;
           if (p.pk - p.o > p.dd) p.dd = p.pk - p.o;
         }
         p.own.push(p.o);
       });
+      dayWorst(A, c, a.lo, a.hi, a.f); dayWorst(B, c, b.lo, b.hi, b.f);
       low.push(c + dip); c += tot; day.push(tot); cum.push(c);
     });
-    return { slugs: slugs, ks: per.map(function (p) { return p.k; }), span: sp, days: days, day: day, cum: cum, low: low,
-      own: per.map(function (p) { return p.own; }),
-      per: per.map(function (p) { return { net: p.o, dd: p.dd, ddL: Math.max(p.dd, p.ddL), k: p.k }; }) };
+    var fall = Math.max(A.f, B.f), whole = false;
+    var own = per.map(function (p) {
+      var f = Math.max(p.dd, p.wa.f, p.wb.f), g = times(recFig(p.r).dd, p.k), all = p.n === p.r.dates.length && g !== null;
+      if (all && g > f) f = g;
+      if (all && per.length === 1) { whole = true; if (g > fall) fall = g; }
+      return { net: p.o, dd: p.dd, ddL: f, k: p.k, rec: all };
+    });
+    return { slugs: slugs, ks: per.map(function (p) { return p.k; }), span: sp, days: days, day: day, cum: cum, low: low, fall: fall, rec: whole,
+      own: per.map(function (p) { return p.own; }), per: own };
   }
   // The margin the account needs: each record's most contracts open at once in its test (figures.max_contracts)
   // times its multiplier, added up as if every record held its most at the same moment, times the margin per micro.
@@ -1022,8 +1125,9 @@
     return { parts: parts, micros: micros, c: micros * per, per: per, missing: missing };
   }
   // The starting balance needed not to reach $0: from the start date, the lowest the balance went below the starting
-  // balance; from the worst moment, the largest drop from a high (the start counts as a high). Each on day closes and
-  // within the day, worst case.
+  // balance; from the worst moment, the largest fall from a high (the start counts as a high). Each on day closes and
+  // within the day, worst case; within the day a high reached inside a day counts too (liveRun's fall), so the figure
+  // is never below the one a high on a day close alone would give.
   function liveNeeds(res) {
     var minC = 0, minL = 0, peak = 0, dd = 0, ddL = 0;
     for (var i = 0; i < res.cum.length; i++) {
@@ -1034,7 +1138,7 @@
       if (res.cum[i] > peak) peak = res.cum[i];
       if (peak - res.cum[i] > dd) dd = peak - res.cum[i];
     }
-    return { start: -minC, startL: -minL, dd: dd, ddL: Math.max(dd, ddL) };
+    return { start: -minC, startL: -minL, dd: dd, ddL: Math.max(dd, ddL, res.fall || 0) };
   }
   // The first day the balance reached the floor M (the margin needed; $0 when none is given): on a day close,
   // and within the day in the worst case.
@@ -1318,16 +1422,26 @@
       '<p class="cx-sub-l">Hypothetical backtest, ' + (n ? day(res.days[0]) + ' to ' + day(res.days[n - 1]) + ', ' + plural(n, 'trading day', 'trading days') : 'no trading days') +
       ', from a starting balance of ' + money(B) + '; each strategy ' + sizesWords(ks) + '.</p>' +
       '<dl class="cx-stats cx-st6">' + stat('Ending balance', B + net, '', false) + stat('Net profit', net, '', true) +
-      stat('Max drawdown', nd.dd, 'from a high, on day closes', false) +
+      stat('Largest fall on day closes', nd.dd, 'from a high', false) +
       stat('Average month', avg, 'over ' + plural(mo.length, 'month', 'months') + partWords(mo), true) +
       (best ? stat('Best month', best.v, monthPart(best), true) + stat('Worst month', worst.v, monthPart(worst), true) : '') + '</dl>';
     function cell(c, strong) { return '<td>' + (strong ? '<b>' + moneyFull(c) + '</b>' : moneyFull(c)) + '</td>'; }
     // The most the account fell, shown large; it follows every multiplier.
+    // Under the two figures: what each measures, and the record's own max drawdown beside them, so that no two
+    // drawdown figures for one strategy stand on the page unexplained.
+    var one = slugs.length === 1 ? times(recFig(recs[slugs[0]]).dd, ks[0]) : null;
+    var ddNote = 'On day closes takes each day\u2019s closing balance only. Within the day takes every turning point of each day\u2019s replay as a possible high or low, in whichever of the replay\u2019s two orders gives the larger fall. ' +
+      (slugs.length > 1 ? 'Each strategy\u2019s own record max drawdown is under its name below; record figures do not add up across strategies.' :
+        one === null ? '' : 'The record\u2019s max drawdown, ' + moneyFull(one) + (ks[0] === 1 ? ' as tested' : ' at ' + ks[0] + '\u00d7') +
+          ', is TradingView Strategy Tester\u2019s own figure for the whole test and is measured differently' +
+          (res.rec ? '; the worst case here is never shown below it.' : '; this period starts after the test does, so a figure here can be smaller.'));
     $('#live-dd').innerHTML = '<h3 class="cx-h3">How much the account could have lost</h3>' +
       '<p class="cx-sub-l">The most the account fell from a high in this test, at the multipliers chosen.</p>' +
-      '<dl class="cx-stats cx-ddc">' + stat('On day closes', nd.dd, '', false) + stat('Within the day, worst case', nd.ddL, '', false) + '</dl>';
+      '<dl class="cx-stats cx-ddc">' + stat('On day closes', nd.dd, '', false) + stat('Within the day, worst case', nd.ddL, '', false) + '</dl>' +
+      '<p class="cx-hint" id="live-dd-n">' + esc(ddNote) + '</p>';
     // The balance needed is the margin plus the most the account fell (within the day, worst case); the $0 line
-    // is now the margin needed.
+    // is now the margin needed. The need is the worst moment's figure: one start date can miss the worst stretch of
+    // the period, so its figure is shown as what that one start took, not as a balance needed.
     var mWords = mg.parts.map(function (p) { return p.micros === null ? DASH : num(p.micros); }).join(' + ') +
       (mg.parts.length > 1 ? ' = ' + plural(mg.micros, 'micro', 'micros') : (mg.micros === 1 ? ' micro' : ' micros')) + ', times ' + money(mg.per) + ' a micro';
     var zw = 'With a starting balance of ' + money(B) + ': ' +
@@ -1337,12 +1451,13 @@
         : 'within the day, in the worst case, it would have too.') +
       (z.close || z.low ? ' The figures after that day assume the account kept trading, which it could not have.' : '');
     $('#live-need').innerHTML = '<h3 class="cx-h3">Starting balance needed</h3>' +
-      '<p class="cx-sub-l">For the balance never to fall to the margin the open contracts need, a starting balance has to be more than the margin plus the most the account fell.</p>' +
-      '<table class="cx-need"><thead><tr><td></td><th scope="col">From this start date</th><th scope="col">From the worst moment in the period</th></tr></thead><tbody>' +
-      '<tr><th scope="row">The most it fell<small>within the day, worst case: from the start date, the lowest the balance went below the starting balance; from the worst moment, the largest drop from a high</small></th>' + cell(nd.startL) + cell(nd.ddL) + '</tr>' +
+      '<p class="cx-sub-l">For the balance never to fall to the margin the open contracts need, a starting balance has to be more than the margin plus the most the account fell. One start date can miss the worst stretch of the period, so the balance needed is taken from the worst moment; the other column shows what this one start date took.</p>' +
+      '<table class="cx-need"><caption class="bx-vh">The most the account fell, the margin and their sum, from this start date and from the worst moment in the period</caption>' +
+      '<thead><tr><td></td><th scope="col">From this start date</th><th scope="col">From the worst moment in the period</th></tr></thead><tbody>' +
+      '<tr><th scope="row">The most it fell<small>within the day, worst case: from the start date, the lowest the balance went below the starting balance; from the worst moment, the largest fall from a high, a high inside a day included</small></th>' + cell(nd.startL) + cell(nd.ddL) + '</tr>' +
       '<tr><th scope="row">Margin<small>' + esc(mWords) + '</small></th>' + cell(mg.c) + cell(mg.c) + '</tr>' +
-      '<tr class="cx-need-sum"><th scope="row">Starting balance needed</th>' + cell(nd.startL + mg.c, true) + cell(nd.ddL + mg.c, true) + '</tr></tbody></table>' +
-      '<p class="cx-hint">The margin assumes every strategy holds its most micros at the same moment. The records carry no trade times. So the worst case adds up each strategy\u2019s own lowest point within that day, as if they all came at the same moment.</p>' +
+      '<tr class="cx-need-sum"><th scope="row">Margin plus the fall<small>the worst moment\u2019s is the starting balance needed; the start date\u2019s held for this one start only</small></th>' + cell(nd.startL + mg.c) + cell(nd.ddL + mg.c, true) + '</tr></tbody></table>' +
+      '<p class="cx-hint">The margin assumes every strategy holds its most micros at the same moment. The records carry no trade times. So on a day more than one strategy traded, the worst case takes their moves together: their lowest points of the day at one moment, their highest points at one moment, and each strategy\u2019s own largest fall of the day at the same time as the others\u2019. On a day one strategy traded, it follows that strategy\u2019s own replay.</p>' +
       (mg.missing ? '<p class="cx-hint">A record without its most contracts open at once adds no margin.</p>' : '') +
       '<p class="cx-zero ' + (z.close || z.low ? 'bx-neg' : '') + '">' + esc(zw) + '</p>';
     // Each strategy's own figures from the start date, at its own multiplier, in the stats style of the account.
@@ -1350,12 +1465,15 @@
       '<p class="cx-sub-l">Each strategy on its own from the start date, at its own multiplier.</p><ul class="cx-lpl">' + slugs.map(function (s, i) {
       var r = recs[s], g = res.per[i], q = mg.parts[i], k = g.k;
       var mic = q.micros === null ? DASH : num(q.micros), micS = q.micros === null ? 'not in the record' : (k === 1 ? 'as in its test' : num(q.mc) + ' in its test \u00d7 ' + k);
+      var rdd = times(recFig(r).dd, k);   // the record's own max drawdown, beside the figure from the start date
       return '<li><i style="background:' + LCOL[i] + '" aria-hidden="true"></i><div class="cx-lpb">' + nameSpan(r.s) + '<small>' + esc(mktOf(r)) + ' \u00b7 ' + esc(sizeWords(k)) + '</small>' +
         '<dl class="cx-stats cx-st4">' + stat('Net profit', g.net, '', true) +
-        stat('Max drawdown', g.ddL, 'within the day; ' + moneyFull(g.dd) + ' on day closes', false) +
+        stat('Largest fall from a high', g.ddL, 'from the start date on, within the day, worst case; ' + moneyFull(g.dd) + ' on day closes', false) +
         '<div><dt>Most micros open at once</dt><dd>' + mic + '<small>' + esc(micS) + '</small></dd></div>' +
         '<div><dt>Margin for those</dt><dd>' + (q.micros === null ? DASH : moneyFull(q.micros * mg.per)) + '<small>' + (q.micros === null ? '' : esc(mic + ' \u00d7 ' + money(mg.per))) + '</small></dd></div></dl>' +
-        '<small>' + esc(capFor(r.d)) + '</small></div></li>';
+        '<small>' + esc(capFor(r.d)) + '</small>' +
+        (rdd === null ? '' : '<small class="cx-rdd">' + esc('Record max drawdown over the whole test: ' + moneyFull(rdd) + (k === 1 ? ' as tested' : ' at ' + k + '\u00d7') + ', TradingView Strategy Tester\u2019s own figure.') + '</small>') +
+        '</div></li>';
     }).join('') + '</ul>';
     drawLiveChart();
     liveHash(); done();
@@ -1381,7 +1499,7 @@
     var ctx = cv.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    ctx.font = '11px "IBM Plex Sans", Arial, sans-serif';
+    ctx.font = '12px "IBM Plex Sans", Arial, sans-serif';
     ctx.lineWidth = 1;
     var said = [];
     function hline(v, colr, dash, label) {
@@ -1439,7 +1557,7 @@
       if (soon) line.push('Coming soon, not for sale yet'); else if (priced) line.push((td ? td + ' days free, then ' : '') + month);
       return '<div class="cx-next-i"><p class="cx-next-l">' + esc(line.join(' \u00b7 ')) + '</p><div class="cx-next-b">' +
         (sell ? '<button class="crt-add crt-add-open" type="button" data-crt="add" data-crt-t="strat" data-crt-id="' + esc(slug) + '" aria-label="' +
-          esc('Add ' + s.name + ' to your cart, ' + month) + '">' + esc('Add to cart \u00b7 ' + month) + '</button>' : '') +
+          esc('Add to cart \u00b7 ' + month + ': ' + s.name) + '">' + esc('Add to cart \u00b7 ' + month) + '</button>' : '') +
         '<a class="btn btn-ghost btn-sm" href="../strategies/#' + esc(slug) + '">' + esc('Open ' + s.name + '\u2019s record') + '</a></div></div>';
     }).join('');
     card.hidden = false;
@@ -1469,6 +1587,23 @@
     syncWith();
     if (st.v !== 'compare' && recs[st.s]) drawMx(curRec(), st.x);
     drawLim();
+    // Until the rules are someone's, the result's place holds the gate: no ring, no compare table, no next step.
+    $('#gate').hidden = asked;
+    $('.cx-tabs').hidden = !asked;
+    $('#view-one').hidden = !asked || st.v === 'compare';
+    $('#view-cmp').hidden = !asked || st.v !== 'compare';
+    if (!asked) {
+      var gt = readMoney(F.target.value), gl = readMoney(F.limit.value);
+      $('#gate-nums').textContent = 'The profit target' + (gt.err ? '' : ' (' + money(gt.c) + ')') + ' and the loss limit' + (gl.err ? '' : ' (' + money(gl.c) + ')') +
+        ' in the form are example numbers, not your account\u2019s rules.';
+      out.classList.remove('is-stale');
+      $('#status').textContent = '';
+      $('#msum').hidden = true;
+      writeHash();
+      drawn++;
+      out.setAttribute('data-drawn', String(drawn));
+      return;
+    }
     if (bad.length) {
       out.classList.add('is-stale');
       $('#msum').classList.add('is-stale');
@@ -1481,7 +1616,7 @@
     var R = rulesC(), k = st.x;
     writeHash();
     if (st.v === 'compare') {
-      if (allIn) drawCompare(R, k); else $('#status').textContent = LOADING_ALL;   // drawn when the last record arrives (loadRest)
+      if (allIn) drawCompare(R, k); else { $('#status').textContent = LOADING_ALL; loadAll(); }   // drawn when the last record arrives (loadAll)
     } else {
       var rec = curRec(), res = run(rec, k, R, true);
       cur = { rec: rec, res: res, tal: tally(res, rec.dates), tal2: runHarsh(rec, k, R), rules: R, k: k };
@@ -1590,7 +1725,7 @@
     form.addEventListener('submit', function (e) { e.preventDefault(); });
     form.addEventListener('input', function (e) {
       var id = e.target.id;
-      if (id === 'target' || id === 'limit' || id === 'dl' || id === 'cp' || id === 'md') render(false);
+      if (id === 'target' || id === 'limit' || id === 'dl' || id === 'cp' || id === 'md') { asked = true; render(false); }
     });
     form.addEventListener('change', function (e) {
       var el = e.target;
@@ -1605,9 +1740,9 @@
         });
         return;
       }
-      if (el.name === 'kind') { st.k = el.value; syncSwitches(); render(false); return; }
-      if (el === F.dlOn) { st.dlOn = el.checked; syncSwitches(); render(false); if (el.checked) F.dl.focus(); return; }
-      if (el === F.cpOn) { st.cpOn = el.checked; syncSwitches(); render(false); if (el.checked) F.cp.focus(); return; }
+      if (el.name === 'kind') { asked = true; st.k = el.value; syncSwitches(); render(false); return; }
+      if (el === F.dlOn) { asked = true; st.dlOn = el.checked; syncSwitches(); render(false); if (el.checked) F.dl.focus(); return; }
+      if (el === F.cpOn) { asked = true; st.cpOn = el.checked; syncSwitches(); render(false); if (el.checked) F.cp.focus(); return; }
       if (el === F.scale) { st.x = Number(el.value); render(true); }
     });
     $('#examples').addEventListener('click', function (e) {
@@ -1615,7 +1750,15 @@
       if (!b) return;
       var x = EXAMPLES[Number(b.dataset.ex)];
       F.target.value = plain(x.t); F.limit.value = plain(x.l);
+      asked = true;
       render(false);
+    });
+    // "Run the replay with these numbers": the visitor confirms the numbers in the form; the result takes the gate's place.
+    $('#gate-go').addEventListener('click', function () {
+      asked = true;
+      render(true);
+      var v = st.v === 'compare' ? $('#view-cmp') : $('#view-one');
+      if (!v.hidden) v.focus({ preventScroll: true });
     });
     $('#trio').addEventListener('click', function (e) {
       var b = e.target.closest('button[data-kind]');
@@ -1728,7 +1871,7 @@
   }
   function fetchRec(slug) {   // one request per record; resolves true when the record can be replayed
     if (!pend[slug]) {
-      pend[slug] = fetch(DATA + slug + '.json', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; })
+      pend[slug] = fetch(DATA + slug + '.json' + VER, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; })
         .then(function (d) { return take(stubs[slug].s, d); }, function () { gone[slug] = true; return false; })
         .then(function (ok) { if (!ok) markGone(); return ok; });
     }
@@ -1738,6 +1881,16 @@
   function firstRec(i) {   // the first listed record that loads, tried in order
     if (i >= order.length) return Promise.resolve(false);
     return fetchRec(order[i]).then(function (ok) { return ok || firstRec(i + 1); });
+  }
+  // Every record, asked for once: when "Compare all" is opened (render), which is drawn when the last one arrives.
+  var restP = null;
+  function loadAll() {
+    if (!restP) restP = loadRest().then(function () {
+      allIn = true;
+      document.body.setAttribute('data-all', '1');
+      if (!lv.on && asked && st.v === 'compare') render(false);
+    });
+    return restP;
   }
   function loadRest() {   // every other record, four at a time, in the catalog's order
     var q = order.filter(function (s) { return !pend[s]; }), live = 0;
@@ -1757,7 +1910,7 @@
     if (lv.on) { var m = $('#live-msg'); m.hidden = false; m.textContent = LOADING; } else $('#status').textContent = LOADING;
   }
 
-  window.AFT_CALC = { replay: replay, summary: summary, version: 2 };
+  window.AFT_CALC = { replay: replay, summary: summary, version: 2, loadAll: function () { return loadAll(); } };
   // A coming-soon strategy is listed like the others once it has figures (its data file); without them none is fetched.
   var FIGS = CAT.figures || {};
   var list = (CAT.strategies || []).filter(function (s) {
@@ -1778,14 +1931,6 @@
     build();
     markGone();
     applyNow(true);
-    document.body.setAttribute('data-ready', '1');
-    // The rest follow once the first result is on screen.
-    setTimeout(function () {
-      loadRest().then(function () {
-        allIn = true;
-        document.body.setAttribute('data-all', '1');
-        if (!lv.on && st.v === 'compare') render(false);
-      });
-    }, 0);
+    document.body.setAttribute('data-ready', '1');   // the other records are fetched when chosen, or all of them when "Compare all" is opened
   });
 })();
