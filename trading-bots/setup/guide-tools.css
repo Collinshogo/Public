@@ -42,9 +42,6 @@
 .start.pick .qb{display:block}
 /* one market chosen: its row stands alone in a table of markets */
 .panel.one .row{border-top:0}
-/* the line of the two start-up lines that is the chosen strategy's own */
-.nvt{display:block;margin:0 0 2px;font-size:13px;font-weight:600;color:var(--green)}
-.nv-off,.nv-off strong{color:var(--faint)}
 
 /* ---------- 3 and 4. the contract code writer and the calendar reminders ---------- */
 .tool{border:1px solid var(--line2);border-radius:10px;background:var(--panel);padding:14px 16px 12px;margin:16px 0 0}

@@ -3,14 +3,18 @@
      page, and a coming-soon one that has figures), by one calendar month's return on drawdown (RoDD), for the current
      month in the records and the eleven before it: a year of months at most, the current one first. When a new month
      opens it takes the first place and, once there are twelve, the oldest drops off.
-   - A month's RoDD (2026-11-26: rank by risk, not by dollars): the month's profit over the strategy's
+   - A month's RoDD (rank by risk, not by dollars): the month's profit over the strategy's
      max drawdown in its whole record (data/catalog.js figures, max_drawdown_usd, the drawdown its card states), as a
      whole percent like the site's other RoDD figures. The month's profit in dollars still stands on every line. A
      strategy with no stated drawdown has no RoDD and is placed after those that have one.
-   - Where each figure comes from: the month's entry in the strategy's own data file (data/<slug>.json, months), the same
-     entry its card prints in the Monthly P&L table: the trades closed in that month and no others. Nothing is worked
-     out here but the RoDD, the order, the bar lengths, the moves and the count in profit. A record import changes this page
-     with no edit to it.
+   - Where each figure comes from: one small file, data/months.js (window.AFT_BOTS_MONTHS, its header explains the keys),
+     written from the strategies' records together with them. A month's entry there is the one its card prints in the
+     Monthly P&L table: the trades closed in that month and no others. Nothing is worked out here but the RoDD, the order,
+     the bar lengths, the moves, the count in profit and the line of the worst day. A record import changes this page with
+     no edit to it. A strategy with no entry in that file is not on the boards.
+   - The worst day (lowLine): under each month's count in profit, the lowest day any strategy on that board had in the
+     month, with its name (the link opens that record) and its date, then how many strategy days closed at a loss. A
+     strategy day is one strategy on one day it closed a trade. Two equal worst days: the first by name is the one named.
    - The current month is the newest month that more than half the records have reached, so one early export does not
      open a board of its own and one late record does not hold the page back. A month is a part month when at least
      half of its records stop before the month's last weekday (or start after its first): the board says so and
@@ -26,22 +30,18 @@
      the current month at the far left, and the row slides sideways to the older months (leaderboard.css): a month
      button slides its board to the left edge, the two arrows after the buttons slide the row one board, and the
      buttons of the months in view are the pressed ones. A link to #m-2026-11 opens that month.
-   - While the records load, the page shows the outline of the boards that index.html carries (.lb-skel), in the
+   - Until the data files are in, the page shows the outline of the boards that index.html carries (.lb-skel), in the
      boards' own place and with the month buttons' row above it, so nothing on screen moves when the boards arrive.
-     The catalog holds no monthly figures, so no line of a board can be drawn before the records are in.
    - Every board has its head from the start; its podium and lines are drawn when it is first shown (fill): the month
      picked under 1100 px, and from 1100 px the boards in the row's window and the one on each side of it. A board
      outside the row's window is inert until it is shown: out of the tab order and not read out, like the boards that
-     are not picked under 1100 px.
-   - Each record is asked for with the cache token this script was loaded with (leaderboard.js?v=N). */
+     are not picked under 1100 px. */
 (function () {
   'use strict';
 
   var CAT = window.AFT_BOTS_CATALOG || {};
   var FIGS = CAT.figures || {};
-  var DATA = document.body.dataset.dataBase || '../data/';
-  // The cache token this script was loaded with ("?v=N"), added to every record's address.
-  var VER = (function () { var s = document.currentScript, m = s && /[?&]v=([A-Za-z0-9._-]+)/.exec(s.getAttribute('src') || ''); return m ? '?v=' + m[1] : ''; })();
+  var RECS = (window.AFT_BOTS_MONTHS || {}).std || {};        // the standard records' months, by strategy
   var LIB = '../strategies/';
   var SHOWN = 12;         // boards on the page: a year of months, the current one first
   var MINUS = '−';
@@ -227,10 +227,23 @@
   }
 
   /* ---------- the boards ---------- */
-  var recs = [];          // { s, months: { ym: { pnl_usd, trades } }, from, to, run }
+  var recs = [];          // { s, months: { ym: { pnl_usd, trades, low, on, down, days } }, from, to, run, dd }
 
-  function usable(d) {
-    return !!(d && d.months && d.months.length && d.test && isDay(d.test.window_from) && isDay(d.test.window_to));
+  // One strategy's entry of data/months.js as this page reads it, or null when it cannot be ranked: its dates, and each
+  // month's profit and trades with the worst day (low, on), the losing days (down) and the days with a closed trade.
+  function record(s) {
+    var e = Object.prototype.hasOwnProperty.call(RECS, s.slug) ? RECS[s.slug] : null, t = (e && e.t) || [], months = {}, n = 0;
+    if (!e || !e.m || !isDay(t[0]) || !isDay(t[1])) return null;
+    Object.keys(e.m).forEach(function (ym) {
+      var v = e.m[ym];
+      if (!isYm(ym) || !v || typeof v[0] !== 'number' || !isFinite(v[0])) return;
+      var hasLow = typeof v[2] === 'number' && isFinite(v[2]) && isDay(v[3]);
+      months[ym] = { pnl_usd: v[0], trades: v[1], low: hasLow ? v[2] : null, on: hasLow ? v[3] : '', down: v[4] > 0 ? v[4] : 0, days: v[5] > 0 ? v[5] : 0 };
+      n++;
+    });
+    if (!n) return null;
+    var f = FIGS[s.slug];        // the record's max drawdown: the catalog's figure, the one its card states
+    return { s: s, months: months, from: t[0], to: t[1], run: t[2], dd: f && typeof f.max_drawdown_usd === 'number' ? f.max_drawdown_usd : null };
   }
   function board(ym) {
     var rows = [], none = [], fw = edgeWeekday(ym, false), lw = edgeWeekday(ym, true);
@@ -238,7 +251,7 @@
       var e = r.months[ym];
       if (!e && r.from <= lw && r.to >= fw) e = { pnl_usd: 0, trades: 0 };        // inside its dates with no entry: no trade closed in it
       if (!e) { none.push(r); return; }
-      rows.push({ r: r, v: e.pnl_usd, p: roddOf(e.pnl_usd, r.dd), n: e.trades, late: r.from > fw ? r.from : '', early: r.to < lw ? r.to : '', end: r.to < lw ? r.to : lw });
+      rows.push({ r: r, e: e, v: e.pnl_usd, p: roddOf(e.pnl_usd, r.dd), n: e.trades, late: r.from > fw ? r.from : '', early: r.to < lw ? r.to : '', end: r.to < lw ? r.to : lw });
     });
     // by RoDD, highest first; a line with no RoDD after those with one; then by profit, then by name
     rows.sort(function (a, b) {
@@ -282,7 +295,7 @@
     if (mk) bits.push('<span>' + esc(mk) + '</span>');
     if (pl) bits.push(pl);
     if (tr) bits.push('<span>' + tr + '</span>');
-    return bits.join(withPlan ? ' ' : ' <span class="lb-dot" aria-hidden="true">·</span> ');        // the spaces stand outside the hidden dot, so the link's name reads "MNQ 214 trades"
+    return bits.join(withPlan ? ' ' : ' <span class="lb-dot" aria-hidden="true">·</span> ');        // the spaces stand outside the hidden dot, so the link's name reads as separate words
   }
   // In a part month, the days of the month the record covers: "to Nov 20" (or "from Nov 3", or both).
   function partDays(x) {
@@ -325,6 +338,20 @@
       '<span class="lb-bar" aria-hidden="true"><i class="' + (x.p !== null && x.p < 0 ? 'is-neg' : 'is-pos') + '" style="width:' + w.toFixed(2) + '%"></i></span>' +
       '</a></li>';
   }
+  // Under the count in profit: the month's worst day of any strategy on the board, and how many strategy days lost.
+  function lowLine(b) {
+    var w = null, down = 0, days = 0;
+    b.rows.forEach(function (x) {
+      down += x.e.down || 0;
+      days += x.e.days || 0;
+      if (typeof x.e.low !== 'number') return;
+      var c = cents(x.e.low), k = w ? cents(w.e.low) : 0;
+      if (!w || c < k || (c === k && x.r.s.name < w.r.s.name)) w = x;
+    });
+    if (!w || !days) return '';
+    return '<p class="lb-sub lb-low">Worst day: <a href="' + LIB + '#' + esc(w.r.s.slug) + '">' + esc(w.r.s.name) + '</a>, <b class="' + tone(w.e.low) + '">' + usd(w.e.low) + '</b> on ' + dayShort(w.e.on).replace(' ', '\u00a0') + '. ' +
+      (down ? down.toLocaleString('en-US') + ' of ' + days.toLocaleString('en-US') + ' strategy days closed at a loss.' : 'None of ' + plural(days, 'strategy day', 'strategy days') + ' closed at a loss.') + '</p>';
+  }
   // A board's shell: its section and head. Its podium and lines (boardBody) are drawn when it is first shown (fill).
   function boardHtml(b, i) {
     var id = 'm-' + b.ym, live = i === 0 && b.part;
@@ -337,7 +364,7 @@
     return '<section class="lb-board' + (i === 0 ? ' is-on' : '') + '" id="' + id + '" aria-labelledby="' + id + '-h" data-m="' + b.ym + '"' + (i === 0 ? ' data-main=""' : '') + '>' +
       '<header class="lb-bh"><h2 id="' + id + '-h">' + esc(monthLong(b.ym)) + '</h2>' +
       '<p class="lb-state"' + (live ? ' data-live=""' : '') + '>' + state + '</p>' +
-      '<p class="lb-sub">' + sub.map(esc).join(' <span class="lb-dot" aria-hidden="true">·</span> ') + '</p></header>' +
+      '<p class="lb-sub">' + sub.map(esc).join(' <span class="lb-dot" aria-hidden="true">·</span> ') + '</p>' + lowLine(b) + '</header>' +
       '</section>';
   }
   function boardBody(b) {
@@ -538,22 +565,6 @@
     document.body.setAttribute('data-ready', '1');
   }
 
-  if (!list.length) { fail(); return; }
-  Promise.all(list.map(function (s) {
-    return fetch(DATA + s.slug + '.json' + VER, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; })
-      .then(function (d) { return { s: s, d: d }; }, function () { return { s: s, d: null }; });
-  })).then(function (got) {
-    got.forEach(function (x) {
-      if (!usable(x.d)) return;
-      var months = {};
-      x.d.months.forEach(function (m) {
-        if (m && isYm(m.month) && typeof m.pnl_usd === 'number' && isFinite(m.pnl_usd)) months[m.month] = { pnl_usd: m.pnl_usd, trades: m.trades };
-      });
-      var f = FIGS[x.s.slug];        // the record's max drawdown: the catalog's figure, the one its card states
-      recs.push({ s: x.s, months: months, from: x.d.test.window_from, to: x.d.test.window_to, run: x.d.test.run_date,
-                  dd: f && typeof f.max_drawdown_usd === 'number' ? f.max_drawdown_usd : null });
-    });
-    if (!recs.length) { fail(); return; }
-    build();
-  });
+  recs = list.map(record).filter(Boolean);
+  if (recs.length) build(); else fail();
 })();

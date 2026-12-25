@@ -6,18 +6,22 @@
    - Coming soon: an entry with coming_soon set to true is listed like any other, in the same lists, with the
      tag "Coming soon" beside its name wherever the name shows. It never links to a script page, a checkout or a trial,
      and with a strategy open the bar does not offer its tier.
-     In a plan card its line has no tag; it stands under the released lines, in a box of the card's own headed
-     "Coming soon" (the heading is the mark), and its line still says "Coming soon" to screen readers.
+     In a plan card its line carries an asterisk; with foldSoon (bots-config.js) those lines stand behind one line at the
+     end of the list ("35 more coming soon"). With cardsShown its card is left off the plans page, and the Strategy
+     Library lists it. Its record, and the bar while the record is open, carry "Tell me when it opens", an email to support with its subject written.
    - Tiers and the selection bar: one choice, kept in localStorage. Tiers are bundles: each higher tier
      includes the ones below it (data-rank on each tier card). A tier with no checkout link yet shows
      "Opening soon" in the bar, and that button does nothing.
    - A tier is defined once, by its card in index.html (name, rank, price, its lines) and its checkout key in
-     bots-config.js. Its look follows its place among the tiers, worked out here: the lettering of its title and
+     bots-config.js. With closedPlanRow (bots-config.js) a plan that is not open yet is one thin row under the open ones.
+     Its look follows its place among the tiers, worked out here: the lettering of its title and
      of its strategies' names, the card's finish, the tier pill, the bar and the open strategy's tier line.
      A card with no data-price reads "Price to be set" wherever its price would stand.
    - A tier's list: one line per named strategy, never two side by side: its name, its return on drawdown as a percentage
      and profit factor from the published figures, and its own monthly price; under the list one line says the figures are
-     a hypothetical backtest and over which dates. Every one is shown (no list is cut).
+     a hypothetical backtest and over which dates. Every released one is shown.
+   - The strategy cards: all of them, or the first of the grid (bots-config.js cardsShown) with a button for the other
+     released ones, a link to the Library with every strategy, and the questions after them.
    - The open strategy: every strategy name is a real link (#slug). The hash opens the view in place,
      Back or Close returns to the same spot, and the choice in the bar is never lost. While a strategy
      is open the bar also carries the button that chooses that strategy's tier, so one bar is pinned, not two.
@@ -27,8 +31,10 @@
      over the same money.
    - Performance: drawn from data/<slug>.json (schema aft.strategy-performance/2, or /1 in an older file).
      The four figures are printed exactly as the file's display strings give them. First screen: the chart,
-     the four-figure bar and the monthly P&L. What it is, the test, the hard days and the check scroll below (recordParts,
-     the same three parts in the Strategy Library's open card). */
+     the four-figure bar and the monthly P&L. What it is, how it trades, the test, the hard days and the check scroll below
+     (recordParts, the same parts in the Strategy Library's open card).
+   - How it trades: counts of the record's own trade list from data/extras.js, shown only when they were made from the list
+     the record names (lib() loads a data file the page did not load itself). */
 (function () {
   'use strict';
 
@@ -40,7 +46,7 @@
     return m ? '?v=' + m[1] : '';
   })();
   var CAT = window.AFT_BOTS_CATALOG || {};
-  // 2026-11-21: a coming-soon strategy is a catalog entry like any other that also carries
+  // a coming-soon strategy is a catalog entry like any other that also carries
   // coming_soon: true. It is in the regular lists with the tag "Coming soon" beside its name (soonTag), and in its
   // tier's card when it has a tier. Its figures come only from its own data file; without one it reads as "No figures
   // published yet". Its instrument, when the catalog gives none, is the first word of its market line.
@@ -50,6 +56,10 @@
   (CAT.strategies || []).forEach(function (s) {
     if (isSoon(s) && !s.chip && /^[A-Z0-9]{2,6} · /.test(String(s.market_line))) s.chip = String(s.market_line).split(' · ')[0];
   });
+  // how much the page shows at first (bots-config.js): the cards that stand before the button (0 = every card), the
+  // coming-soon lines of a plan card behind one line, a plan that is not open yet as one thin row
+  var CARDS = typeof CFG.cardsShown === 'number' && CFG.cardsShown > 0 ? Math.floor(CFG.cardsShown) : 0;
+  var FOLD = CFG.foldSoon !== false, ROW = CFG.closedPlanRow !== false;
   var LINKS = CFG.checkout || {};
   var KEY = 'aft-bots-tier';
   var MINUS = '−';
@@ -100,7 +110,7 @@
   // What a day's figure counts, said under every Daily P&L: the second sentence is the leaderboard page's own
   // (leaderboard/index.html, "How this is counted"), word for word.
   var DAY_RULE = 'Each day is the total of the trades closed that day. A trade closed at or after 18:00 (6:00 p.m.) New York time counts toward the next weekday, the futures session it belongs to.';
-  var SHOWN = 2;   // months shown by day, the latest on top (2026-11-20)
+  var SHOWN = 2;   // months shown by day, the latest on top
   // One month of the Monthly P&L list. A record with days gets a button that shows that month's calendar; one without
   // draws exactly as before.
   function monthItem(d, m, words, key) {
@@ -153,13 +163,11 @@
     return '<div class="bx-cals">' + d.months.slice(cut).reverse().map(function (m) { return cal(m, false); }).join('') +
       d.months.slice(0, cut).map(function (m) { return cal(m, true); }).join('') + '</div>';
   }
-  // An open record with day paths links to the account rules calculator with that strategy chosen. The calculator
-  // replays the standard record only, so under a low drawdown record the link and a line under it say so.
+  // An open record with day paths links to the account rules calculator with that strategy chosen, and a low drawdown
+  // record to the calculator's low drawdown mode (m=low).
   function calcLink(d) {
     if (!(d && Array.isArray(d.day_paths) && d.day_paths.length && /^[a-z0-9-]+$/.test(String(d.slug)))) return '';
-    var low = d.mode === 'low_drawdown';
-    return '<p class="bx-calc-l"><a href="/trading-bots/calculator/#s=' + d.slug + '">' + (low ? 'Run the standard record through your account\'s rules' : 'Run it through your account\'s rules') + '</a>' +
-      (low ? '<span class="bx-calc-n">The calculator replays the standard record, not this low drawdown record.</span>' : '') + '</p>';
+    return '<p class="bx-calc-l"><a href="/trading-bots/calculator/#' + (d.mode === 'low_drawdown' ? 'm=low&amp;' : '') + 's=' + d.slug + '">Run it through your account\'s rules</a></p>';
   }
   // A month button: an earlier month shows its calendar in the place after the two (pressing it again, or another
   // month, closes or swaps it); one of the two latest scrolls its calendar into view.
@@ -254,9 +262,37 @@
       + (fd ? '<path class="g fg" d="' + fd + '"/><path class="c fc" d="' + fd + '"/>' : '') + '<path class="g" d="' + md + '"/><path class="c" d="' + md + '"/></svg></span>';
   }
 
+  // "Tell me when it opens", for a plan that is not open yet and for a coming-soon strategy: an email to support with
+  // its subject and one line written. No form, and nothing is sent from the page.
+  function tellHref(name, plan) {
+    return 'mailto:support@allfluencetrading.com?subject=' + encodeURIComponent('Tell me when ' + name + ' opens') +
+      '&body=' + encodeURIComponent('Please tell me when ' + (plan ? 'the ' + name + ' plan' : name) + ' opens.');
+  }
+  function tellLink(name, plan) {
+    return '<a class="btn btn-ghost bx-tell" href="' + esc(tellHref(name, plan)) + '" aria-label="Tell me when it opens: ' + esc(name) + ', by email">Tell me when it opens</a>';
+  }
+
   /* ---------- the Strategies page: its tier cards come from the catalog ---------- */
   var ON_LIST = document.body.dataset.page === 'strategies';
   var DATA = document.body.dataset.dataBase || 'data/';
+  // A generated data file that puts one object on window (key): the object when the page has it, else the file is asked
+  // for once, with this script's cache token. While the page is still being read its own deferred files come first.
+  var libs = {};
+  function lib(file, key) {
+    if (window[key]) return Promise.resolve(window[key]);
+    if (!libs[file]) libs[file] = new Promise(function (ok, no) {
+      function add() {
+        if (window[key]) { ok(window[key]); return; }
+        var s = document.createElement('script');
+        s.src = DATA + file + VER;
+        s.onload = function () { if (window[key]) ok(window[key]); else no(new Error(file)); };
+        s.onerror = function () { delete libs[file]; no(new Error(file)); };
+        document.head.appendChild(s);
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
+    });
+    return libs[file];
+  }
   if (ON_LIST && $('#plan-grid')) {
     $('#plan-grid').innerHTML = (CAT.tiers || []).map(function (t) {
       return '<article class="bx-plan" data-plan="' + esc(t.id) + '" data-name="' + esc(t.name) + '" data-price="' + Number(t.price) + '" data-kind="monthly" data-rank="' + Number(t.rank) + '">' +
@@ -288,12 +324,12 @@
         '<article class="bx-plan bx-life" data-plan="lifetime" data-name="Lifetime" data-price="15000" data-kind="lifetime" data-rank="' + esc(topCard.dataset.rank) + '">' +
         '<div class="bx-life-main"><header><h3 class="bx-wm bx-tname">Lifetime</h3>' +
         '<p class="bx-plan-for">Pay once, with no monthly charge. Every strategy in every plan, and every strategy and update released in future.</p>' +
-        '<p class="bx-life-note">Yours for life, with every update included and ' + esc(topCard.dataset.name) + '\'s support and access.</p>' +
-        // 2026-11-21: Lifetime alone adds these two; no monthly tier offers a call or session
+        '<p class="bx-life-note">Yours for life, with every update included and ' + esc(topCard.dataset.name) + '\'s support and access. "For life" means for as long as All Fluence Trading offers the bots.</p>' +
+        // Lifetime alone adds these two; no monthly tier offers a call or session
         '<ul class="bx-inc bx-life-adds"><li>Premium support</li>' +
         '<li>A one-on-one with the founder: help setting up your strategies and answers to your questions</li></ul></header>' +
-        // Lifetime's four terms, word for word, always shown: no tap opens them
-        '<ul class="bx-life-terms"><li>"For life" means for as long as All Fluence Trading offers the bots.</li><li>Access starts when Whop confirms the transfer (a bank transfer can take a few business days).</li><li>The one-on-one is booked by email after purchase.</li><li>The transfer goes to the bank details Whop shows at checkout; AFT never sends bank details by email or Discord.</li></ul></div>' +
+        // Lifetime's other three terms, word for word, always shown: no tap opens them
+        '<ul class="bx-life-terms"><li>Access starts when Whop confirms the transfer (a bank transfer can take a few business days).</li><li>The one-on-one is booked by email after purchase.</li><li>The transfer goes to the bank details Whop shows at checkout; AFT never sends bank details by email or Discord.</li></ul></div>' +
         '<div class="bx-life-buy"><p class="bx-price"><span class="bx-amt">$15,000</span><span class="bx-per">once</span></p>' + lifeSum(topCard) +
         // how Lifetime is paid, under its price and above its button (the cart, the FAQ and the thanks
         // page say it in the same words)
@@ -419,23 +455,48 @@
   // says so on its card, right above its button. The count comes from the catalog, so the note goes by itself
   // the day one of its strategies is released. bots-config.js sellUnreleasedTiers: true = the plan can still be bought
   // and the note warns; false = the plan is closed: no trial line, its button reads "Not open yet" and does nothing,
-  // and the cart refuses it (cart.js). Every other monthly plan gets its trial line here.
+  // and the cart refuses it (cart.js). A closed plan is one thin row under the open ones (rowPlan) unless bots-config.js
+  // closedPlanRow is false (then a card in the plans' order); either way it has "Tell me when it opens". Every other monthly plan gets its trial line
+  // here, and under it how many released strategies it holds.
   var SELL_EMPTY = CFG.sellUnreleasedTiers !== false, CLOSED = {};
   function releasedIn(p) {
     return (CAT.strategies || []).filter(function (s) { return s && !isSoon(s) && plans[s.tier] && plans[s.tier].kind === 'monthly' && plans[s.tier].rank <= p.rank; }).length;
   }
+  // The released strategies a plan holds: "12 released strategies", and for a plan over others that have some, "30
+  // released strategies: its own 18 and the 12 in Supreme"
+  function releasedOwn(p) {
+    return (CAT.strategies || []).filter(function (s) { return s && !isSoon(s) && s.tier === p.id; }).length;
+  }
+  function holdsWords(p) {
+    var n = releasedIn(p), low = ladder.filter(function (q) { return q.rank < p.rank && releasedOwn(q); }).reverse();
+    return n + ' released ' + (n === 1 ? 'strategy' : 'strategies') + (low.length && releasedOwn(p)
+      ? ': ' + listWords(['its own ' + releasedOwn(p)].concat(low.map(function (q) { return 'the ' + releasedOwn(q) + ' in ' + q.name; }))) : '');
+  }
+  // A closed plan's row: its name, its price, why it is closed, the way to its coming-soon strategies in the Library and
+  // the email link. Its card's other parts stay in the page unshown (the table under the plans is built from them).
+  function rowPlan(p) {
+    var n = (CAT.strategies || []).filter(function (s) { return isSoon(s) && s.tier === p.id; }).length, grid = p.el.parentNode;
+    p.el.classList.add('is-row');
+    p.el.insertAdjacentHTML('beforeend', '<p class="bx-row-say">Not open yet: no ' + esc(p.name) + ' strategy is released.</p><p class="bx-row-do">' +
+      (n ? '<a class="bx-row-l" href="' + (ON_LIST ? '' : 'strategies/') + '?grade=' + grade(p.id) + '&amp;status=soon" aria-label="' + n + ' coming soon: ' + esc(p.name) + ' in the Strategy Library">' + n + ' coming soon</a>' : '') +
+      tellLink(p.name, true) + '</p>');
+    grid.classList.add('has-row');
+    grid.appendChild(p.el);
+  }
   ladder.forEach(function (p) {
     var empty = releasedIn(p) === 0, btn = $('.bx-choose', p.el), pr = $('.bx-price', p.el), w = trialWords(p.price);
     CLOSED[p.id] = empty && !SELL_EMPTY;
+    if (pr && !empty) pr.insertAdjacentHTML('afterend', '<p class="bx-holds">' + esc(holdsWords(p)) + '</p>');
     if (w && pr && !CLOSED[p.id]) pr.insertAdjacentHTML('afterend', '<p class="bx-trial">' + esc(w) + '</p>');
     if (!empty) return;
     p.el.classList.add('is-empty');
+    if (CLOSED[p.id] && ROW) { rowPlan(p); return; }
     if (!btn) return;
     btn.insertAdjacentHTML('beforebegin', '<p class="bx-empty-note" id="bx-empty-' + esc(p.id) + '">' + esc('No ' + p.name + ' strategy is released yet. ' + (SELL_EMPTY
       ? 'Its strategies are coming soon, with no release date. Nothing in ' + p.name + ' can be run today' + (TRIAL ? ', and the ' + TRIAL + ' free days would pass with nothing to run.' : '.')
       : p.name + ' opens when its first one is released.')) + '</p>');
     btn.setAttribute('aria-describedby', 'bx-empty-' + p.id);   // the button is read with the note's reason
-    if (CLOSED[p.id]) { btn.setAttribute('aria-disabled', 'true'); btn.textContent = 'Not open yet'; }
+    if (CLOSED[p.id]) { btn.setAttribute('aria-disabled', 'true'); btn.textContent = 'Not open yet'; btn.insertAdjacentHTML('afterend', tellLink(p.name, true)); }
   });
   var names = {}, tiers = {}, slugs = [], soon = {};
   function onPage(s) { return s && (s.named === true || isSoon(s)) && /^[a-z0-9-]+$/.test(String(s.slug)) && s.name && !document.getElementById(s.slug); }
@@ -450,7 +511,7 @@
   var carded = (CAT.strategies || []).filter(function (s) { return onPage(s) && (inTier(s) || (isSoon(s) && (s.tier === null || s.tier === undefined))); });
   var shown = ON_LIST ? listed : carded;
   shown.forEach(function (s) { names[s.slug] = s.name; tiers[s.slug] = s.tier; slugs.push(s.slug); if (isSoon(s)) soon[s.slug] = s; });
-  // 2026-12-14: a strategy's own buying facts, from three optional catalog fields. contains: the slugs of the strategies
+  // a strategy's own buying facts, from three optional catalog fields. contains: the slugs of the strategies
   // one script holds. inside: the slug of the script that already holds this one. tv_plan: the least TradingView plan it
   // needs, when that is above the lowest paid plan. A name is printed only for a strategy this page lists.
   function listWords(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
@@ -461,7 +522,8 @@
     var held = function (x) { return list(x && x.contains).concat(list(x && x.also_holds)); };   // a book's parts: slugs listed here, and names of parts that are not
     var beside = function (a) { return a.length > 2 ? 'Do not run it beside any of them' : a.length > 1 ? 'Do not run it beside either of them' : 'Do not run both'; };
     var acct = ' on the same account.', put = function (k, a, rest) { if (a.length) out.push({ k: k, v: listWords(a) + '. ' + rest + acct, line: k + ' ' + listWords(a) + '. ' + rest + acct }); };
-    put('Contains', list(s.contains).map(function (x) { return names[x] || ''; }).concat(list(s.also_holds)).filter(Boolean), 'Do not run them beside it');
+    var parts = list(s.contains).map(function (x) { return names[x] || ''; }).concat(list(s.also_holds)).filter(Boolean);
+    put('Contains', parts, (parts.length > 1 ? 'It runs them together as one and does not take every trade each would take alone, so its record is not the sum of theirs. ' : '') + 'Do not run them beside it');
     var books = list(s.inside).map(function (x) { return names[x] || ''; }).filter(Boolean);
     put('Also inside', books, beside(books));
     // Two books that hold a strategy in common would trade it twice.
@@ -471,16 +533,19 @@
     return out;
   }
 
-  // 2026-12-22: a combined script holds several strategies in one script. combines: how many (the catalog's contains
+  // a combined script holds several strategies in one script. combines: how many (the catalog's contains
   // and also_holds together; 0 for a single strategy, and for a script that lists only one). combChip: the chip that
   // says so, "Combines 6 strategies", on a strategy card, in the Library's name cell and over its open card.
+  // combCount: the number it prints; the scripts in NO_COUNT say "several" (0 here).
   // insideWords: for a strategy that combined scripts also hold, "Also inside Continuum, Keystone and Capstone" (the
   // names this page lists). Each describes that one strategy; nothing here says how a plan is assigned.
+  var NO_COUNT = ['causeway', 'floodgate'];
   function combines(s) {
     var n = s ? (Array.isArray(s.contains) ? s.contains.length : 0) + (Array.isArray(s.also_holds) ? s.also_holds.length : 0) : 0;
     return n > 1 ? n : 0;
   }
-  function combChip(s) { var n = combines(s); return n ? '<span class="bx-cmb">Combines ' + n + ' strategies</span>' : ''; }
+  function combCount(s) { return s && NO_COUNT.indexOf(s.slug) >= 0 ? 0 : combines(s); }
+  function combChip(s) { return combines(s) ? '<span class="bx-cmb">Combines ' + (combCount(s) || 'several') + ' strategies</span>' : ''; }
   function insideWords(s) {
     var a = (s && Array.isArray(s.inside) ? s.inside : s && typeof s.inside === 'string' ? [s.inside] : []).map(function (x) { return names[x] || ''; }).filter(Boolean);
     return a.length ? 'Also inside ' + listWords(a) : '';
@@ -492,7 +557,7 @@
     var n = '<span class="bx-sname bx-wm"' + lettering(s) + '>' + esc(s.name) + sheen(s) + '</span>';
     return isSoon(s) ? '<span class="bx-nt">' + n + soonTag(s) + '</span>' : n;
   }
-  // A plan card's line shows the name alone, so the line keeps to one row at every width. 2026-12-20:
+  // A plan card's line shows the name alone, so the line keeps to one row at every width:
   // a coming-soon line carries an asterisk right after its name (inside the name, so it is never cut off) and reads
   // ", coming soon"; the card says once, under its list, what the asterisk means.
   function rowName(s) {
@@ -531,22 +596,22 @@
       '<span class="bx-fg bx-fg-p" data-fig="price"' + (pr ? ' data-v="' + pr + '"' : '') + '>' +
       (pr ? '<span class="bx-vh">, on its own </span>$' + pr.toLocaleString('en-US') + '<span class="bx-fg-u">/mo</span>' : '') + '</span>';
   }
-  // 2026-12-20: a plan card lists its strategies by instrument. Each instrument the plan has a strategy on is a
+  // a plan card lists its strategies by instrument. Each instrument the plan has a strategy on is a
   // group headed by a small box with the instrument's code in its colour and its name beside it (from the catalog's
   // market_line); the instruments stand in one fixed order on every card, an instrument this list does not know after
   // them. Inside a group the released strategies come first, in the catalog's order, then the coming-soon ones, each
-  // with its asterisk (rowName).
+  // with its asterisk (rowName). With FOLD the coming-soon ones stand apart, in the same groups, behind one line under
+  // the released ones ("35 more coming soon. No release dates are promised.").
   var MARKET_ORDER = ['MNQ', 'MGC', 'MES', 'MBT', 'MYM', 'M2K', 'MCL'];
   function marketName(s) { var p = String(s.market_line || '').split(' \u00b7 '); return p.length > 1 ? p.slice(1).join(' \u00b7 ') : ''; }
   function marketPlace(m) { var i = MARKET_ORDER.indexOf(String(m).toUpperCase()); return i < 0 ? MARKET_ORDER.length : i; }
-  // 2026-12-20: the lists are long on a phone, so the figures' column names stand under every
+  // the lists are long on a phone, so the figures' column names stand under every
   // instrument's head, not once over the whole list: whichever group is on screen says what its figures are.
   var FIG_HEAD = '<p class="bx-fh" aria-hidden="true"><span class="bx-fh-rod" title="Return on drawdown in the backtest">Return on drawdown (backtest)</span><span title="Profit factor">PF</span>' +
     '<span><span class="bx-fh-pw">Price</span><span class="bx-fh-pn">Price</span></span><span></span></p>';
-  $$('[data-tier-list]').forEach(function (ul) {
-    var tier = ul.getAttribute('data-tier-list'), groups = [], at = {};
-    named.forEach(function (s) {
-      if (s.tier !== tier) return;
+  function fillList(ul, list) {
+    var groups = [], at = {};
+    list.forEach(function (s) {
       var m = marketCode(s) || '';
       if (!Object.prototype.hasOwnProperty.call(at, m)) { at[m] = groups.length; groups.push({ m: m, name: marketName(s), list: [] }); }
       groups[at[m]].list.push(s);
@@ -568,15 +633,23 @@
       });
       ul.appendChild(li);
     });
+  }
+  $$('[data-tier-list]').forEach(function (ul) {
+    var own = named.filter(function (s) { return s.tier === ul.getAttribute('data-tier-list'); });
+    var later = FOLD ? own.filter(isSoon) : [], now = FOLD ? own.filter(function (s) { return !isSoon(s); }) : own;
+    fillList(ul, now);
+    if (!later.length) return;
+    ul.insertAdjacentHTML('afterend', '<details class="bx-soonf"><summary>' + later.length + (now.length ? ' more' : '') + ' coming soon. No release dates are promised.</summary><ul></ul></details>');
+    fillList($('ul', ul.nextElementSibling), later);
   });
 
-  // 2026-12-22: no saving line and no struck one-by-one total on a plan card.
+  // no saving line and no struck one-by-one total on a plan card.
   function dollars(n) {
     var r = Math.round(n * 100) / 100;
     return '$' + r.toLocaleString('en-US', { minimumFractionDigits: r % 1 ? 2 : 0, maximumFractionDigits: 2 });
   }
 
-  // Every named strategy's line shows in its tier card (2026-11-20: every posted strategy on the page).
+  // Every named strategy's line shows in its tier card (every posted strategy on the page).
   // Over the figures, their column names; under them, one line naming them a hypothetical backtest, with the
   // dates the listed strategies' records cover (a range where their last days differ).
   function span(isos) {
@@ -597,10 +670,11 @@
     return (a[0] === b[0] ? MON[Number(a[1]) - 1] + ' ' + Number(a[2]) : day(u[0])) + (u.length === 2 ? ' or ' : ' to ') + day(u[u.length - 1]);
   }
   // The column names stand in every instrument group (FIG_HEAD) and the dates under the list; a card with a coming-soon strategy says under its list what
-  // the asterisk means (2026-12-20), before the dates.
+  // the asterisk means, before the dates.
   // In a narrow list the lines leave out their "/mo" (bots.css). Its price column's head reads "Price",
   // as on desktop; "$/mo" beside the performance figures read as monthly profit.
-  $$('[data-tier-list]').forEach(function (ul) {
+  // The coming-soon lines behind their own line have both of their own.
+  $$('[data-tier-list],.bx-soonf>ul').forEach(function (ul) {
     var links = $$('.bx-slink', ul);
     var fs = links.map(function (a) { return FIGS[a.getAttribute('href').slice(1)]; }).filter(function (f) { return f && f.window_from && f.window_to; });
     if (!links.length) return;
@@ -627,6 +701,7 @@
   // changes with their width, so a list is measured again whenever its width changes.
   // The widest name takes 97% of its column, not all of it: an exact fit came out a few hundredths of a pixel
   // over after rounding, and the name was cut.
+  // The lines behind "more coming soon" are measured on their own, when that line is opened.
   function fitRows(lists) {
     lists.forEach(function (st) {
       var widest = 0;
@@ -642,8 +717,9 @@
       if (widest > 0) st.style.setProperty('--pr-k', (0.97 / widest).toFixed(5));
     });
   }
-  var rowLists = $$('.bx-strats').filter(function (st) { return !!$('.bx-srow', st); });
+  var rowLists = $$('.bx-strats>ul,.bx-soonf').filter(function (st) { return !!$('.bx-srow', st); });
   fitRows(rowLists);
+  $$('.bx-soonf').forEach(function (f) { f.addEventListener('toggle', function () { if (f.open) fitRows([f]); }); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitRows(rowLists); });
   if (window.ResizeObserver && window.WeakMap) {
     var rowW = new WeakMap(), rowRO = new ResizeObserver(function (es) {
@@ -656,7 +732,7 @@
     });
     rowLists.forEach(function (st) { rowRO.observe(st); });
   }
-  // The strategy cards (2026-11-21): one title line (the name, the market
+  // The strategy cards: one title line (the name, the market
   // code in a small chip, the badge "Tier n" at the right), one line of figures, the equity chart from the record's own
   // turning points with the total profit written on it; the max drawdown and the profit factor bottom left.
   // Every name on the grid takes one size, 16px or, where the widest name does not fit at 16px, the size at which it does
@@ -664,7 +740,7 @@
   // readers.
   function tierNo(s) { return plans[s.tier] ? plans[s.tier].name : gradeWords(s.tier); }   // the plan's name
   function marketCode(s) { return s.chip || String(s.market_line || '').split(' \u00b7 ')[0]; }
-  // 2026-11-21: the grid runs by tier, tier 1 first, and within a tier by return on drawdown, highest
+  // the grid runs by tier, tier 1 first, and within a tier by return on drawdown, highest
   // first; a coming-soon build sits in its tier by the same rule. A card with no tier or no figures comes after the ones
   // that have them; ties keep the catalog's order. Only this grid is ordered so: the Library keeps its own order.
   function byTier(list) {
@@ -685,13 +761,15 @@
     if (from.slice(-4) === to.slice(-4)) from = from.slice(0, -6);
     return '<p class="bx-strat-hypo">Hypothetical backtest · ' + esc(from) + ' to ' + esc(to) + '</p>';
   }
+  function marketVar(s) { var k = MKT[String(marketCode(s)).toUpperCase()]; return k ? ' style="--mc:var(--' + k + ')"' : ''; }
   var stratGrid = $('#strat-grid');
   // The line over the cards counts the cards' released strategies and coming-soon ones (catalog, at load)
   var stratSub = $('#strat-sub');
   if (stratGrid && stratSub) {
     var nLive = carded.filter(function (s) { return !isSoon(s); }).length, nSoon = carded.length - nLive;
-    stratSub.textContent = nLive + (nLive === 1 ? ' strategy is' : ' strategies are') + ' released and on sale.' + (nSoon ? ' The ' + nSoon + ' marked Coming soon ' +
-      (nSoon === 1 ? 'joins its plan when it is' : 'join their plan when they are') + ' released.' : '') + ' No release dates are promised.';
+    stratSub.textContent = nLive + (nLive === 1 ? ' strategy is' : ' strategies are') + ' released and on sale.' + (nSoon ? (CARDS
+      ? ' ' + nSoon + ' more ' + (nSoon === 1 ? 'is' : 'are') + ' coming soon, in the Strategy Library.'
+      : ' The ' + nSoon + ' marked Coming soon ' + (nSoon === 1 ? 'joins its plan when it is' : 'join their plan when they are') + ' released.') : '') + ' No release dates are promised.';
     // The hero's count (index.html, #hero-count; its own words stand when this does not run): the released strategies and
     // how many markets they trade, from the same list.
     var heroCount = $('#hero-count'), mkts = {}, WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
@@ -728,11 +806,14 @@
       limTo.textContent = MONTHS[Number(lim1.slice(5, 7)) - 1] + ' ' + lim1.slice(0, 4);
     }
   }
+  // With CARDS the grid holds the released strategies only, and the ones after the first CARDS (data-more) are out of
+  // sight until the button under the grid is pressed; the Library has every strategy.
+  var gridList = byTier(carded).filter(function (s) { return !CARDS || !isSoon(s); });
   if (stratGrid) {
-    stratGrid.innerHTML = byTier(carded).map(function (s) {
-      return '<a class="bx-strat" href="#' + s.slug + '" data-slug="' + s.slug + '" data-tier="' + esc(s.tier == null ? '' : s.tier) + '" data-lvl="' + finish(s.tier) + '">' +
+    stratGrid.innerHTML = gridList.map(function (s, i) {
+      return '<a class="bx-strat" href="#' + s.slug + '" data-slug="' + s.slug + '"' + (CARDS && i >= CARDS ? ' data-more=""' : '') + ' data-tier="' + esc(s.tier == null ? '' : s.tier) + '" data-lvl="' + finish(s.tier) + '">' +
         '<div class="bx-strat-top"><h3><span class="bx-wm"' + lettering(s) + '>' + esc(s.name) + sheen(s) + '</span>' + (isSoon(s) ? '<span class="bx-vh">, Coming soon</span>' : '') + '</h3>' +
-        '<span class="bx-strat-k">' + esc(marketCode(s)) + '</span>' +
+        '<span class="bx-strat-k"' + marketVar(s) + '>' + esc(marketCode(s)) + '</span>' +   // in its market's own colour
         '<span class="bx-tier" data-lvl="' + finish(s.tier) + '">' + esc(tierNo(s)) + '</span></div>' +
         (combines(s) ? '<p class="bx-strat-kind">' + combChip(s) + '</p>' : '') +   // a combined script says so under its title line
         '<dl class="bx-hl" data-hl="' + s.slug + '"></dl>' +
@@ -760,6 +841,27 @@
   }
   fitNames();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNames);
+  var moreBox = $('#strat-more');
+  if (stratGrid && moreBox && CARDS) {
+    var nMore = Math.max(0, gridList.length - CARDS);
+    var lowest = gridList.slice(CARDS).reduce(function (m, s) { return typeof s.price === 'number' && s.price > 0 && (!m || s.price < m) ? s.price : m; }, 0);
+    moreBox.innerHTML = (nMore ? '<button type="button" class="btn btn-ghost bx-more-b" aria-controls="strat-grid">Show the other ' + nMore + ' released ' + (nMore === 1 ? 'strategy' : 'strategies') + (lowest ? ', from ' + dollars(lowest) + ' a month' : '') + '</button>' : '') +
+      '<p class="bx-more-l"><a href="strategies/">All ' + carded.length + ', with search and filters, in the Strategy Library</a></p>';
+    moreBox.hidden = false;
+    if (nMore) $('.bx-more-b', moreBox).addEventListener('click', function (e) {
+      stratGrid.classList.add('is-all');
+      e.currentTarget.parentNode.removeChild(e.currentTarget);
+      fitNames();
+      var first = $('.bx-strat[data-more]', stratGrid);
+      if (first) first.focus({ preventScroll: true });   // the pressed button is gone: focus goes to the first card it opened
+    });
+    // with a short row of cards the questions stand under them, so that the strategies come sooner on a phone
+    var faq = $('.bx-faq'), cardsSec = stratGrid.closest('section');
+    if (faq && cardsSec) {
+      cardsSec.insertAdjacentHTML('afterend', '<section id="questions"><div class="wrap"><div class="bx-head"><h2>Questions</h2></div></div></section>');
+      $('#questions .wrap').appendChild(faq);
+    }
+  }
 
   var docs = {};                // slug -> loaded data file
   var sel = { plan: null };
@@ -858,6 +960,7 @@
         two = true;
       }
     }
+    if (!window.AFT_CART) bar.classList.toggle('is-away', !p && !openSlug);   // with the cart, the cart says when the bar shows
     document.body.classList.toggle('bx-bar-two', two);   // two buttons: the bar takes a second row on narrow screens
     if (window.AFT_CART) window.AFT_CART.bar(openSlug);   // the cart (cart.js) redraws this bar and the tier buttons
   }
@@ -870,6 +973,7 @@
 
   barBtn.addEventListener('click', function (e) {
     var act = barBtn.dataset.act;
+    if (act === 'tell') return;                              // an email link (cart.js): the browser opens it
     if (act === 'checkout') {
       if (Date.now() - chosenAt < 600) e.preventDefault();   // a double tap on Choose must not run on into checkout
       return;                                                // otherwise the link itself opens the checkout
@@ -941,7 +1045,9 @@
     document.body.classList.remove('noscroll');
     render();
     // focus goes back to what opened the view; a view opened straight from a link goes back to its strategy's card
-    var back = lastTrigger && document.contains(lastTrigger) ? lastTrigger : $('#strat-grid .bx-strat[data-slug="' + was + '"]');
+    // (or, while that card is out of sight, to the button that shows it or the link beside it)
+    var seen = function (x) { return x && x.getClientRects().length > 0 ? x : null; };
+    var back = lastTrigger && document.contains(lastTrigger) ? lastTrigger : seen($('#strat-grid .bx-strat[data-slug="' + was + '"]')) || $('#strat-more button,#strat-more a');
     if (back) back.focus({ preventScroll: true });
     lastTrigger = null;
   }
@@ -1034,10 +1140,10 @@
 
   /* ---------- the performance view: the same parts, in the same order, for every strategy ---------- */
   // A row whose value runs past 40 characters (in practice Profile, Contains and Shares strategies with) is marked
-  // bx-dl-long: on a phone bots.css sets it under its label as a full-width, left-aligned row.
+  // bx-dl-long: on a phone bots.css sets it under its label as a full-width, left-aligned row. A row can ask for it (r[2]).
   function dl(rows) {
     return '<dl class="bx-dl">' + rows.filter(function (r) { return r && r[1]; }).map(function (r) {
-      var long = String(r[1]).replace(/<[^>]*>/g, '').replace(/&[a-z0-9#]+;/gi, '.').length > 40 ? ' class="bx-dl-long"' : '';
+      var long = String(r[1]).replace(/<[^>]*>/g, '').replace(/&[a-z0-9#]+;/gi, '.').length > 40 || r[2] ? ' class="bx-dl-long"' : '';
       return '<dt' + long + '>' + esc(r[0]) + '</dt><dd' + long + '>' + r[1] + '</dd>';
     }).join('') + '</dl>';
   }
@@ -1058,7 +1164,7 @@
     'likely to achieve profits or losses similar to these being shown.</p>';
 
   /* ---------- the record's parts under the first screen: the test, the hard days, the check ---------- */
-  // 2026-12-22: one renderer for the open strategy view and the Strategy Library's open card (strategies.js), so both
+  // one renderer for the open strategy view and the Strategy Library's open card (strategies.js), so both
   // show the same parts from the record that is on screen (in low drawdown mode, the low drawdown record). Every figure
   // here is the record's own or worked out from its own fields; none is a size, a contract count or a second drawdown.
   function cents(v) { return Math.round(Number(v) * 100); }
@@ -1088,6 +1194,7 @@
   //   worst_week    the lowest total of a Monday-to-Sunday week (ISO), by its Monday; null when no week closed down.
   //                 from is the day it is labelled by: its Monday, or the test's first day when the test began later in
   //                 that week (part: true)
+  //   best          the day with the highest total (the first of them, when two are equal)
   //   lowest_month  the lowest of the record's months, a part month left out (edgeWeekday) unless every month is one
   //   below         the most days in a row that closed at or under an earlier high of the running total (the start, zero,
   //                 is the first high); open when that stretch had not ended at the last day
@@ -1096,9 +1203,10 @@
     var days = d.days, n = days.length, t = d.test || {};
     var losing = 0, run = 0, best = { len: 0, from: '', to: '', times: 0 };
     var cum = 0, peak = 0, since = 0, sinceFrom = '', below = { len: 0, from: '', to: '', open: false };
-    var weeks = {}, order = [], i, c;
+    var weeks = {}, order = [], i, c, top = 0;
     for (i = 0; i < n; i++) {
       c = cents(days[i][1]);
+      if (c > cents(days[top][1])) top = i;
       if (c < 0) {
         losing++; run++;
         if (run > best.len) best = { len: run, from: days[i - run + 1][0], to: days[i][0], times: 1 };
@@ -1125,12 +1233,77 @@
     pool.forEach(function (m) { if (!low || cents(m.pnl_usd) < cents(low.usd)) low = { month: m.month, usd: m.pnl_usd, part: !whole.length, left: whole.length > 0 && whole.length < ms.length }; });
     return {
       days: n, losing: losing, losing_pct: Math.round(losing * 100 / n), one_in: losing ? Math.round(n / losing) : 0,
-      run: best, worst_week: worst ? { monday: worst.monday, usd: worst.cents / 100, from: known && worst.monday < t.window_from ? t.window_from : worst.monday,
+      run: best, best: { date: days[top][0], usd: cents(days[top][1]) / 100 }, worst_week: worst ? { monday: worst.monday, usd: worst.cents / 100, from: known && worst.monday < t.window_from ? t.window_from : worst.monday,
         part: known && worst.monday < t.window_from } : null, lowest_month: low, below: below
     };
   }
   function count(n, word) { return n.toLocaleString('en-US') + ' ' + word + (n === 1 ? '' : 's'); }
   function red(n) { return n < 0 ? 'bx-neg' : ''; }   // these tiles are plain; a figure under zero is red, none is green
+  // What the tests take off each trade: "$0.75 per contract" is charged on the way in and on the way out
+  function eachWay(c, short) {
+    var m = /^\$(\d+(?:\.\d+)?) per contract$/.exec(String(c));
+    return m ? c + ', each way' + (short ? '' : ' ($' + (Number(m[1]) * 2).toFixed(2) + ' for a full trade)') : String(c);
+  }
+  // Minutes in words: "45 minutes", "1 hour 4 minutes", "17 hours"
+  function lasting(min) {
+    var n = Math.round(min), h = Math.floor(n / 60), m = n % 60;
+    return [h ? count(h, 'hour') : '', m || !h ? count(m, 'minute') : ''].filter(Boolean).join(' ');
+  }
+  // How it trades (data/extras.js, whose header names each part): long and short trades with their results, the time in a
+  // trade, how trades ended, when they opened in four parts of the New York day, the weekdays without a closed trade, and
+  // the way to the replay for a strategy the replay holds. The counts belong to one trade list: a record that names
+  // another list, a low drawdown record and a strategy with no entry get no box. No size and no single trade is in it.
+  var WHEN = ['18:00 to 3:00', '3:00 to 9:30', '9:30 to 11:30', '11:30 to 18:00'];
+  function howHtml(d, soonRec) {
+    var x = (window.AFT_BOTS_EXTRA || {})[d.slug], sum = String((d.source || {}).trade_list_sha256 || '');
+    function nums(a, n) { return Array.isArray(a) && a.length >= n && a.every(function (v) { return typeof v === 'number' && isFinite(v); }); }
+    if (d.mode || !x || !x.r || sum.indexOf(x.r) !== 0) return '';
+    function side(a) { return nums(a, 2) && esc(count(a[0], 'trade') + ', ') + '<span class="bx-nb ' + tone(a[1]) + '">' + esc(usd(a[1], true)) + '</span>'; }
+    var ends = nums(x.ends, 3) ? [[x.ends[0], 'at the target'], [x.ends[1], 'at the stop'], [x.ends[2], 'closed by a rule']].map(function (p) { return p[0].toLocaleString('en-US') + ' ' + p[1]; }).join(', ') : '';
+    var film = !soonRec && ((window.AFT_REPLAY || {}).strategies || []).some(function (s) { return s && s.s === d.slug; });
+    return '<section class="bx-part bx-howt"><h3>How it trades</h3>' + dl([
+        ['Long', side(x.long)],
+        ['Short', side(x.short)],
+        ['Typical trade lasts', nums(x.open, 2) && esc(lasting(x.open[0]))],
+        ['Longest trade', nums(x.open, 2) && esc(lasting(x.open[1]))],
+        ['How trades ended', esc(ends)],
+        ['Weekdays without a closed trade', nums(x.days, 2) && esc((x.days[1] - x.days[0]).toLocaleString('en-US') + ' of ' + x.days[1].toLocaleString('en-US')), true]
+      ]) + (nums(x.when, 4) ? '<h4 class="bx-when-h">When its trades opened, New York time</h4><ul class="bx-when">' + WHEN.map(function (w, i) {
+        return '<li><span>' + w + '</span><i aria-hidden="true"><b style="width:' + Math.max(0, Math.min(100, x.when[i])) + '%"></b></i><strong>' + x.when[i] + '%</strong></li>';
+      }).join('') + '</ul>' : '') +
+      '<p class="bx-note">Counted from this test\u2019s own list of trades. Hypothetical backtest, not live trading.' +
+      (!soonRec && nums(x.h, 24) && x.h[17] === 0 ? ' On a normal trading day it closes every trade by 16:09 New York time and opens none until 18:00.' : '') + '</p>' +
+      (film ? '<p class="bx-ck-do"><a class="btn btn-ghost bx-watch" href="/trading-bots/?replay=' + d.slug + '#hero-sim">Watch its latest five days</a></p>' : '') + '</section>';
+  }
+  // The box at once when the page has its two data files; else its place, filled when they are in.
+  function howPart(d, soonRec) {
+    if (d.mode || !/^[a-z0-9-]+$/.test(String(d.slug))) return '';
+    if (window.AFT_BOTS_EXTRA && (window.AFT_REPLAY || soonRec)) return howHtml(d, soonRec);
+    Promise.all([lib('extras.js', 'AFT_BOTS_EXTRA'), soonRec ? 0 : lib('replay.js', 'AFT_REPLAY').catch(function () { /* the box stands without its button */ })]).then(function () {
+      $$('[data-how="' + d.slug + '"]').forEach(function (el) { el.outerHTML = howHtml(d, soonRec); });
+    }, function () { /* no box */ });
+    return '<div data-how="' + d.slug + '" hidden></div>';
+  }
+  // On the replay's own page the address may already name this strategy: then the page is read again, so the replay starts on it
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a.bx-watch') : null;
+    if (!a || a.pathname !== location.pathname || a.search !== location.search || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    history.replaceState(null, '', a.href);
+    location.reload();
+  });
+  // A strategy tested at a higher slippage than the combined strategies that contain it says so beside its slippage (an
+  // empty line that is filled once one of theirs is read). Only a record over the usual 2 ticks is compared.
+  function ticks(d) { var m = /^(\d+) ticks?$/.exec(String(d && d.test && d.test.slippage)); return m ? Number(m[1]) : null; }
+  function slipNote(d, own) {
+    var books = own ? [].concat(own.inside || []).filter(function (x) { return names[x] && !soon[x]; }) : [], n = ticks(d);
+    if (d.mode || !books.length || !(n > 2)) return '';
+    getDoc(books[0]).then(function (b) {
+      var k = ticks(b);
+      if (k !== null && k < n) $$('[data-slip="' + d.slug + '"]').forEach(function (el) { el.textContent = 'Tested at a higher slippage than the combined strategies that contain it.'; el.hidden = false; });
+    }, function () { /* no line */ });
+    return '<p class="bx-note" data-slip="' + esc(d.slug) + '" hidden></p>';
+  }
   function hardPart(d) {
     var f = d.figures, wo = d.worked_out, t = d.test || {}, h = hardDays(d);
     var tiles = tile('Trades', f.trades.toLocaleString('en-US'), '', has(f.winners) ? f.winners.toLocaleString('en-US') + ' winners' : '');
@@ -1140,8 +1313,10 @@
         ? tile('Longest losing run', count(h.run.len, 'day'), '', (h.run.len > 1 ? 'in a row, ' : '') + (h.run.times > 1 ? h.run.times + ' times; first ' : '') + dayRange(h.run.from, h.run.to))
         : tile('Longest losing run', 'None', '', 'No losing day in this test');
     }
+    if (has(f.winners) && f.trades >= f.winners) tiles += tile('Trades that did not win', (f.trades - f.winners).toLocaleString('en-US') + ' of ' + f.trades.toLocaleString('en-US'), '', '');
     if (wo && has(wo.worst_day_usd)) tiles += tile('Worst day', usd(wo.worst_day_usd, true), red(wo.worst_day_usd), has(wo.worst_day_date) ? day(wo.worst_day_date) : '');
     if (h) {
+      tiles += tile('Best day', usd(h.best.usd, true), red(h.best.usd), day(h.best.date));
       tiles += h.worst_week ? tile('Worst week', usd(h.worst_week.usd, true), 'bx-neg', 'week of ' + day(h.worst_week.from) + (h.worst_week.part ? ', part week' : ''))
         : tile('Worst week', 'None', '', 'No losing week in this test');
       if (h.lowest_month) tiles += tile(h.lowest_month.left ? 'Lowest full month' : 'Lowest month', usd(h.lowest_month.usd, true), red(h.lowest_month.usd), month(h.lowest_month.month) + (h.lowest_month.part ? ', part month' : ''));
@@ -1149,7 +1324,6 @@
         ? tile('Longest time below a previous high', count(h.below.len, 'day'), '', 'by daily close, ' + dayRange(h.below.from, h.below.to) + (h.below.open ? '; not back at a high when the test ended' : ''))
         : tile('Longest time below a previous high', 'None', '', 'Every day closed at a new high');
     }
-    if (has(f.winners) && f.trades >= f.winners) tiles += tile('Trades that did not win', (f.trades - f.winners).toLocaleString('en-US') + ' of ' + f.trades.toLocaleString('en-US'), '', '');
     var say = '', cap = '';
     if (h) {
       var iso = /^\d{4}-\d{2}-\d{2}$/, span = iso.test(t.window_from) && iso.test(t.window_to) ? (Date.parse(t.window_to) - Date.parse(t.window_from)) / 864e5 : 0;
@@ -1201,7 +1375,7 @@
     if (has(t.timeframe)) set.push(esc(String(t.timeframe).replace(/^(\d+) (minute|hour|day)s?$/, '$1-$2')) + ' chart');
     set.push(esc(day(t.window_from) + ' to ' + day(t.window_to)));
     if (has(t.start_capital_usd)) set.push(esc(usd(t.start_capital_usd, false, false)) + ' start');
-    if (has(t.commission)) set.push('commission ' + esc(t.commission));
+    if (has(t.commission)) set.push('commission ' + esc(eachWay(t.commission, true)));
     if (has(t.slippage)) set.push('slippage ' + esc(t.slippage));
     if (low) set.push('with \u201cRun in low drawdown mode\u201d ticked');
     if (has(run)) set.push('run ' + esc(day(run)));
@@ -1209,11 +1383,11 @@
     var key = (low ? 'lowdd/' : '') + d.slug, csv = '';
     if (Array.isArray(d.days) && d.days.length && /^[a-z0-9-]+$/.test(String(d.slug))) {
       csvDocs[key] = d;
-      csv = '<button type="button" class="btn btn-ghost bx-csv" data-csv="' + esc(key) + '">Download the daily P&amp;L (CSV)</button>';
+      csv = '<button type="button" class="btn btn-ghost bx-csv" data-csv="' + esc(key) + '">Download the daily results (CSV)</button>';
     }
     if (soonRec) {
       return '<section class="bx-part bx-check"><h3>Check it yourself</h3><p class="bx-ck">This strategy is not released, so its record cannot be checked yet.</p>' +
-        settings + (csv ? '<p class="bx-ck-do">' + csv + '</p>' : '') + '</section>';
+        settings + '<p class="bx-ck-do">' + tellLink((own && own.name) || d.name) + csv + '</p></section>';
     }
     var pf = pf2(f), figs = [];
     if (has(show.net_profit)) figs.push('net profit ' + esc(show.net_profit));
@@ -1224,22 +1398,25 @@
     return '<section class="bx-part bx-check"><h3>Check it yourself</h3>' + settings +
       '<p class="bx-ck"><strong>The figures to compare:</strong> ' + figs.join(', ') + '.</p>' +
       '<p class="bx-ck">With access you can run the strategy in TradingView\u2019s Strategy Tester over the same dates. ' +
+      (TRIAL ? 'The free trial is enough: TradingView\u2019s List of Trades then shows every trade of the test with its time, price and result. ' : '') +
       (t.timeframe === '1 minute' ? 'A full-window test on a 1-minute chart needs more history than a standard chart loads; your TradingView plan decides how far back it reaches. ' : '') +
       'Small differences can also come from your data and from bars added since the run date. This record shows what the test did over those dates, not what the strategy will do next.</p>' +
       (tv || csv ? '<p class="bx-ck-do">' + tv + csv + '</p>' : '') +
+      (csv ? '<p class="bx-note">Months and days add up to the net profit. Win rate and profit factor need the List of Trades.</p>' : '') +
       '<p class="bx-note">Found a mismatch? Email <a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a> with the strategy and the dates.</p></section>';
   }
-  // The three parts, for the record d of the catalog entry own (soonRec: a coming-soon strategy, which gets no link).
+  // The parts, for the record d of the catalog entry own (soonRec: a coming-soon strategy, which gets no link). How it
+  // trades and the test share one box of the layout (.bx-duo), so the two pages place the same three boxes.
   function recordParts(d, own, soonRec) {
     var t = d.test, windowWords = day(t.window_from) + ' to ' + day(t.window_to);
-    return '<section class="bx-part"><h3>The test</h3>' + dl([
+    return '<div class="bx-duo">' + howPart(d, soonRec) + '<section class="bx-part"><h3>The test</h3>' + dl([
         ['Tested with', esc(t.tester)],
         ['Symbol', has(t.symbol) && esc(t.symbol)],
         ['Window', esc(windowWords)],
         ['Starting balance', has(t.start_capital_usd) && esc(usd(t.start_capital_usd, false, false))],
-        ['Commission', has(t.commission) && esc(t.commission)],
+        ['Commission', has(t.commission) && esc(eachWay(t.commission))],
         ['Slippage', has(t.slippage) && esc(t.slippage)]
-      ]) + '<p class="bx-lim-l"><a href="' + (document.getElementById('limits') ? '' : '/trading-bots/') + '#limits" data-limits>What this test cannot tell you</a></p></section>' +
+      ]) + slipNote(d, own) + '<p class="bx-lim-l"><a href="' + (document.getElementById('limits') ? '' : '/trading-bots/') + '#limits" data-limits>What this test cannot tell you</a></p></section></div>' +
       hardPart(d) + checkPart(d, own, soonRec);
   }
   // The symbol's Copy button and the daily P&L download, wherever a record's parts are drawn.
@@ -1299,7 +1476,7 @@
       sheetBody.innerHTML = '<div class="bx-nofig">' +
         '<p>No figures are published for ' + esc(d.name) + ' yet.</p>' +
         '<p>Nothing is shown here until a current Strategy Tester record for it is posted. No number is estimated, and none is carried over from another strategy. When it is posted, this view shows the same parts as every other strategy: the chart, the figures, the monthly P&amp;L, the test and the check.</p>' +
-        '</div><div class="bx-more">' + what + '</div>';
+        (isSoon(own) ? '<p class="bx-ck-do">' + tellLink(own.name) + '</p>' : '') + '</div><div class="bx-more">' + what + '</div>';
       return;
     }
 
@@ -1420,7 +1597,7 @@
     box.dataset.w = w; box.dataset.h = hgt;
   }
 
-  // A card's quick highlights (2026-11-18): the record's own display figures, as the Strategy Library
+  // A card's quick highlights: the record's own display figures, as the Strategy Library
   // table prints them, label over figure. The card carries no label words; the sheet and the Strategy Library keep them.
   function highlights(d) {
     if (d.status !== 'figures' || !d.figures || !d.figures.display) return '';
@@ -1448,9 +1625,8 @@
   // inside every day (the record's day_paths, each day's path added to the close before it); where a record's paths do not
   // match its days, the daily closes alone. Faint dollar gridlines labelled on the right ($0 dashed), month names along the
   // bottom, a dot at the last point, a soft green fill. It is drawn at the box's own width and 230/600 of it high, so it is
-  // never stretched and its words keep their size. The total profit is written inside it, bottom right, where a rising
-  // line leaves room; where the line would cross it there, it goes top left (under a coming-soon card's mark, which sits
-  // top left), then the same two places a size smaller, and failing all four the place the line crosses least.
+  // never stretched and its words keep their size. The total profit is written inside it, top left on every card (under a
+  // coming-soon card's mark, which sits there too), a size smaller where the line would cross it.
   function cardPoints(d) {
     var eq = d.equity, dp = d.day_paths, pts = [[0, 0]], base = 0, ok = Array.isArray(dp) && dp.length === eq.length;
     if (ok) {
@@ -1537,12 +1713,12 @@
     }
     return sum;
   }
-  // The total's place: the first of the four where no part of the line comes within 3px of it, else the one the line
-  // crosses least. Each try reads the label's box once; the line itself is the points spark() drew.
+  // The total's size, always in the same corner: the first of the two where no part of the line comes within 3px of it,
+  // else the one the line crosses least. Each try reads the label's box once; the line itself is the points spark() drew.
   function placeTotal(svg, tp, xs, ys, W) {
     var o = svg && svg.getBoundingClientRect(), k = o && o.width > 0 ? W / o.width : 0;
     if (!k) return;
-    var ways = ['', 'is-top', 'is-sm', 'is-sm is-top'], best = null;
+    var ways = ['is-top', 'is-sm is-top'], best = null;
     for (var i = 0; i < ways.length; i++) {
       tp.className = 'bx-spark-tp' + (ways[i] ? ' ' + ways[i] : '');
       var r = tp.getBoundingClientRect();
@@ -1610,7 +1786,7 @@
   });
 
 
-  /* ---------- the page opens on results (2026-12-20) ---------- */
+  /* ---------- the Top strategies block ---------- */
   // Two boards from the catalog's leaders (data/catalog.js; the records tool writes them by the leaderboard's own rule):
   // the newest week in the records and the last full month, three lines each. A line is the strategy's name in its
   // lettering, its return on drawdown for the period (the period's profit over the record's max drawdown, printed as
@@ -1619,9 +1795,9 @@
   // "Backtest · latest week"; the month's follows the calendar in New York, "Backtest · last month" while the board's
   // month is the month before this one, else "Backtest · latest full month". Nothing is typed here; a board with no
   // line is taken away, and with no board the section is.
-  // Under each name stands its instrument's code in small letters, in the instrument's colour (2026-12-20);
+  // Under each name stands its instrument's code in small letters, in the instrument's colour;
   // a week's line that stops early says so beside it.
-  // Each line also carries three figures of the strategy's full backtest (2026-12-20): its max
+  // Each line also carries three figures of the strategy's full backtest: its max
   // drawdown, its win rate and its profit factor, as the strategy's own card prints them; a dash for one the record
   // does not hold. bots.css sets them by the board's width: a labelled line of their own on a narrow board, a column
   // each under the board's row of column labels (index.html, .bx-tb-c) on a wide one. The note under the boards says
@@ -1689,7 +1865,71 @@
     });
     if (!shown) box.hidden = true;
     else if (shown === 1) box.setAttribute('data-one', '');
+    // The note's sentence on RoDD (#rodd-top) with the first line's own two figures; its written words stand without them
+    ['week', 'month'].some(function (kind) {
+      var b = L && L[kind], r0 = b && b.rows && b.rows[0], f = r0 && FIGS[r0.slug], el = $('#rodd-top');
+      var n = f && f.max_drawdown_usd > 0 && typeof r0.pnl_usd === 'number' ? Math.round(r0.pnl_usd / f.max_drawdown_usd * 100) : 0;
+      if (!el || !(n > 0) || !$('.bx-tb[data-board="' + kind + '"] .bx-tr', box)) return false;
+      el.textContent = n.toLocaleString('en-US') + '% RoDD does not mean an account grew ' + n.toLocaleString('en-US') + '%. It means the backtest\'s profit that ' + kind + ' was ' +
+        (n / 100).toFixed(2) + ' times the strategy\'s biggest drop in the whole test.';
+      return true;
+    });
+    // Under the week's lines, the lowest result of the same week among every record on this page (data/months.js, w). It
+    // is shown only when each of those records has its entry and the entry is of the same test, so it never names a wrong one.
+    var lowEl = $('#week-low');
+    if (lowEl && L && L.week && isDay(L.week.from)) lib('months.js', 'AFT_BOTS_MONTHS').then(function (M) {
+      var std = (M && M.std) || {}, low = null;
+      var same = Object.keys(names).every(function (slug) {
+        var f = FIGS[slug], m = std[slug], w = m && m.w;
+        if (!f) return true;
+        if (!m || !m.t || m.t[1] !== f.window_to || m.t[2] !== f.run_date) return false;
+        if (w && w[0] === L.week.from && typeof w[2] === 'number' && (!low || w[2] < low.v)) low = { slug: slug, v: w[2] };
+        return true;
+      });
+      if (!same || !low) { lowEl.hidden = true; return; }
+      lowEl.innerHTML = (low.v < 0 ? 'Worst' : 'Lowest') + ' of the week: <a href="#' + low.slug + '">' + esc(names[low.slug]) + '</a>, <b class="' + tone(low.v) + '">' + esc(usd(low.v, true)) + '</b>';
+    }).catch(function () { lowEl.hidden = true; });
+    else if (lowEl) lowEl.hidden = true;
   })();
+  // What is on sale and from what price, over the plans (#sale-line): the lowest price of a released strategy with its own
+  // checkout, then each open plan's.
+  (function () {
+    var el = $('#sale-line'), own = CFG.strategyCheckout || {}, low = 0;
+    if (!el) return;
+    named.forEach(function (s) { if (!isSoon(s) && typeof s.price === 'number' && s.price > 0 && own[s.slug] && (!low || s.price < low)) low = s.price; });
+    var parts = (low ? ['one strategy from ' + dollars(low) + ' a month'] : []).concat(ladder.filter(function (p) { return !CLOSED[p.id] && p.price && checkoutLink(p.id); })
+      .map(function (p) { return p.name + ' at ' + dollars(p.price); }));
+    if (parts.length) { el.textContent = 'On sale today: ' + parts.join(', ') + '.'; el.hidden = false; }
+  })();
+  // The other companies' prices in "What it costs to run" (bots-config.js otherCosts), in whole dollars: one that has
+  // cents reads "about". An amount that is not set leaves its line without one; the sum is said, to the nearest ten dollars, only with all three and their day.
+  (function () {
+    var c = CFG.otherCosts || {}, sum = $('#cost-sum'), all = ['tradingview', 'data', 'crosstrade'];
+    function ok(k) { return typeof c[k] === 'number' && c[k] > 0; }
+    $$('[data-cost]').forEach(function (el) { var k = el.getAttribute('data-cost'); if (ok(k)) el.textContent = ', ' + (c[k] % 1 ? 'about ' + dollars(Math.round(c[k])) : dollars(c[k])) + ' a month'; });
+    if (sum && all.every(ok) && c.checked) sum.textContent = 'TradingView, its data and CrossTrade come to about ' + dollars(Math.round(all.reduce(function (a, k) { return a + c[k]; }, 0) / 10) * 10) + ' a month together, checked ' + c.checked + '. ';
+  })();
+  // A button that copies the text of another element on the page (the message for a prop firm, #firm-msg)
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('button[data-copy-from]') : null, src = b && document.getElementById(b.getAttribute('data-copy-from'));
+    if (!src || b.textContent === 'Copied') return;
+    var words = b.textContent, said = b.parentNode && $('[role="status"]', b.parentNode), text = src.textContent.trim();
+    function done(ok) {
+      if (!ok) {            // no clipboard: the message is selected, ready to copy by hand
+        var r = document.createRange(), s = window.getSelection && window.getSelection();
+        r.selectNodeContents(src);
+        if (s) { s.removeAllRanges(); s.addRange(r); }
+        if (said) said.textContent = 'The message is selected. Copy it now.';
+        return;
+      }
+      b.textContent = 'Copied';
+      if (said) said.textContent = 'Message copied';
+      setTimeout(function () { b.textContent = words; if (said) said.textContent = ''; }, 2400);
+    }
+    function byHand() { var ok = copyOld(text); b.focus({ preventScroll: true }); done(ok); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, byHand);
+    else byHand();
+  });
 
 
   /* ---------- start ---------- */
@@ -1708,7 +1948,7 @@
       } else if (!e.isIntersecting && s !== null) { boltUse[s]--; b.removeAttribute('data-s'); }
       b.classList.toggle('is-off', !e.isIntersecting);
     }); });
-    // 2026-12-22: the sheen on a lit name is paused the same way while the name is off screen (bots.css, .is-still):
+    // the sheen on a lit name is paused the same way while the name is off screen (bots.css, .is-still):
     // each one is a masked animation, and hundreds of them running at once cost the page its smooth scroll. A name
     // starts still and runs once it is seen.
     var sheenIO = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('is-still', !e.isIntersecting); }); });
@@ -1740,8 +1980,8 @@
   window.AFT_BOTS = { named: named, listed: listed, isSoon: isSoon, soonTag: soonTag, plans: plans, ladder: ladder, nameSpan: nameSpan, grade: grade, finish: finish, esc: esc,
     usd: usd, day: day, tone: tone, dollars: dollars, retPct: retPct, priceWords: priceWords, dayWords: dayWords, monthItem: monthItem, dailyCals: dailyCals,
     calcLink: calcLink, span: span, endWords: endWords, hypoFull: HYPO_FULL, dayRule: DAY_RULE, getDoc: getDoc, pf2: pf2, trialDays: TRIAL, trialWords: trialWords, facts: facts,   // the trial (bots-config.js trialDays)
-    combines: combines, combChip: combChip, insideWords: insideWords,   // combined scripts, for the Library
-    dl: dl, tile: tile, recordParts: recordParts, hardDays: hardDays, profile: profile, about: aboutHtml, daysCsv: daysCsv, csvName: csvName };   // the record's parts, shared with the Library's card
+    combines: combines, combCount: combCount, combChip: combChip, insideWords: insideWords,   // combined scripts, for the Library
+    dl: dl, tile: tile, recordParts: recordParts, hardDays: hardDays, tellHref: tellHref, tellLink: tellLink, eachWay: eachWay, profile: profile, about: aboutHtml, daysCsv: daysCsv, csvName: csvName };   // the record's parts, shared with the Library's card
   // A link from another page to a part of this page (#method, #limits, #about, #how) lands before the strategy cards
   // have their charts; each card then grows and, on a wide screen, pushes that part down the page. Until the reader
   // scrolls, taps or presses a key, the page is put back on that part as the cards fill (once a frame at most).

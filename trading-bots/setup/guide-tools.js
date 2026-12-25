@@ -2,16 +2,17 @@
    1. Tick lines. Every action line (.do > li) gets a real checkbox. The ticks are kept in this browser's localStorage,
       under the key the page names in data-ticks, as a list of line ids ("step-2:3"). Nothing a reader types, pastes or
       copies is read or kept.
-   2. The strategy picker. It fills the guide in for one released strategy, from /trading-bots/data/catalog.js: names and
-      markets only. The choice lives in the address (?s=slug); the page saves nothing.
+   2. The strategy picker. It fills the guide in for one released strategy: names, markets and combined scripts from
+      /trading-bots/data/catalog.js, and the days it traded in the test from data/extras.js (a strategy with no entry
+      there gets no such line). The choice lives in the address (?s=slug); the page saves nothing.
    3. The contract code writer. It joins the market, month and year the reader chooses; it never proposes a month.
-   4. Two calendar reminders, written as .ics files in the browser. Nothing is sent anywhere.
+   4. Two calendar reminders. The files are written by /trading-bots/setup/calendar.js, which the page loads first.
    5. From 900 px, a one-line bar under the top bar while the eight steps are on screen.
    Each part is switched on here and is marked hidden in the page, so without JavaScript the pages read as written. */
 (function () {
   'use strict';
   var d = document;
-  var V = '?v=67';   // the site's cache token (README.md, "Cache token"), for the one file this script may load itself
+  var V = '?v=68';   // the site's cache token (README.md, "Cache token"), for the one file this script may load itself
   function $(s, r) { return (r || d).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)); }
   function el(tag, cls, text) { var e = d.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -186,6 +187,20 @@
       function find(slug) { return all.filter(function (s) { return s.slug === slug; })[0] || null; }
       function market(s) { var m = String(s.market_line || '').split(' \u00b7 ')[1]; return m ? m + ' (' + s.chip + ')' : s.chip; }
 
+      // data/extras.js: days [weekdays with a closed trade, weekdays in the test]
+      function tradedOn(s) {
+        var x = window.AFT_BOTS_EXTRA && window.AFT_BOTS_EXTRA[s.slug], v = x && x.days;
+        if (!Array.isArray(v)) return '';
+        var n = v[0], of = v[1], none = of - n;
+        if (!(n > 0 && of >= n) || n % 1 || of % 1) return '';
+        return 'In its hypothetical backtest, in regular mode, ' + s.name + ' closed a trade on ' + (none ? n + ' of ' + of : 'every one of ' + of) + ' weekdays, holidays included.' +
+          (none ? ' On the other ' + (none === 1 ? 'one' : none) + ' it closed none.' : '');
+      }
+      function combined(s) {
+        var names = by[s.chip].filter(function (x) { return Array.isArray(x.contains) && x.contains.length > 0; }).map(function (x) { return x.name; });
+        return names.length ? (names.length > 1 ? 'The combined scripts' : 'The combined script') + ' for ' + market(s) + ': ' + list(names) + '.' : '';
+      }
+
       function apply(s) {
         sel.value = s ? s.slug : '';
         $$('[data-pk="any"]').forEach(function (e) { e.hidden = !!s; });
@@ -206,19 +221,10 @@
           if (h) a.setAttribute('href', h); else a.removeAttribute('href');
           a.hidden = !!s && !h;
         });
-        // which of the two start-up lines is this strategy's: the first names its strategies, the second is every other one
-        var named = $('[data-nv="named"]'), other = $('[data-nv="other"]');
-        if (named && other) {
-          $$('.nvt').forEach(function (t) { t.parentNode.removeChild(t); });
-          named.classList.remove('nv-off'); other.classList.remove('nv-off');
-          var st = $('strong', named);
-          // a script that combines several strategies gets no tag: its parts may start up either way, so both lines read as written
-          if (s && st && !(Array.isArray(s.contains) && s.contains.length)) {
-            var mine = squash(st.textContent).split(/\s*,\s*|\s+and\s+/).indexOf(s.name) >= 0, yes = mine ? named : other;
-            yes.insertBefore(el('span', 'nvt', 'Applies to ' + s.name), yes.firstChild);
-            (mine ? other : named).classList.add('nv-off');
-          }
-        }
+        // the days with a trade in the test, and the combined scripts of the chosen market
+        var line = s ? tradedOn(s) : '', comb = s ? combined(s) : '';
+        $$('[data-pk-days]').forEach(function (e) { e.textContent = line; e.hidden = !line; });
+        $$('[data-pk-comb]').forEach(function (e) { e.textContent = comb; e.hidden = !comb; });
         // the market boxes of the code writer and the weekly reminder start on this market
         if (s) ['#cb-root', '#rr-root'].forEach(function (q) { var e = $(q); if (e && $('option[value="' + s.chip + '"]', e)) { e.value = s.chip; changed(e); } });
         // the choice lives in the address, and in the links between the two guides
@@ -238,8 +244,7 @@
       pick.hidden = false;
       var q = '';
       try { q = new URLSearchParams(location.search).get('s') || ''; } catch (e) { /* ignore */ }
-      var first = find(q);
-      if (first) apply(first);
+      apply(find(q));
       settle();
     });
   })();
@@ -277,56 +282,27 @@
     cb.hidden = false;
   })();
 
-  /* ---------- 4. calendar reminders: an .ics file written here and handed to the browser as a download ---------- */
-  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  function two(n) { return (n < 10 ? '0' : '') + n; }
-  function ymd(x) { return '' + x.getFullYear() + two(x.getMonth() + 1) + two(x.getDate()); }
-  function longDay(x) { return DAYS[x.getDay()] + ', ' + MONTHS[x.getMonth()] + ' ' + x.getDate() + ', ' + x.getFullYear(); }
-  function today() { var t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); }
+  /* ---------- 4. calendar reminders (the file itself: calendar.js) ---------- */
+  var CAL = window.AFT_CAL;
   function page(hash) { var c = $('link[rel="canonical"]'); return (c && c.href ? c.href : location.origin + location.pathname) + hash; }
-  // ev: uid, day (a Date, the first day), rrule (optional), title, text, url. An all-day event with one notice at 09:00.
-  function ics(ev) {
-    var n = new Date(), stamp = '' + n.getUTCFullYear() + two(n.getUTCMonth() + 1) + two(n.getUTCDate()) + 'T' + two(n.getUTCHours()) + two(n.getUTCMinutes()) + two(n.getUTCSeconds()) + 'Z';
-    var end = new Date(ev.day.getFullYear(), ev.day.getMonth(), ev.day.getDate() + 1);
-    var esc = function (t) { return String(t).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); };
-    var fold = function (l) { var o = ''; while (l.length > 70) { o += l.slice(0, 70) + '\r\n '; l = l.slice(70); } return o + l; };
-    var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//All Fluence Trading//AFT setup guide//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
-      'UID:' + ev.uid + '-' + stamp + '@allfluencetrading.com', 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + ymd(ev.day), 'DTEND;VALUE=DATE:' + ymd(end)];
-    if (ev.rrule) L.push('RRULE:' + ev.rrule);
-    L.push('SUMMARY:' + esc(ev.title), 'DESCRIPTION:' + esc(ev.text + '\n' + ev.url), 'URL:' + ev.url, 'TRANSP:TRANSPARENT',
-      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(ev.title), 'TRIGGER:PT9H', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR');
-    return L.map(fold).join('\r\n') + '\r\n';
-  }
-  function download(name, text) {
-    try {
-      var url = URL.createObjectURL(new Blob([text], { type: 'text/calendar;charset=utf-8' })), a = d.createElement('a');
-      a.href = url; a.download = name; a.style.display = 'none';
-      d.body.appendChild(a); a.click();
-      setTimeout(function () { d.body.removeChild(a); URL.revokeObjectURL(url); }, 1500);
-      return true;
-    } catch (e) { return false; }
-  }
-  var SENT = 'The calendar file is downloading. Open it to add the event. If no file arrives, add the event above to your calendar by hand.';
-  var NOFILE = 'This browser did not make the file. Add the event above to your calendar by hand.';
 
   // 4a. step 6: three days before the day the alert expires
   (function () {
     var box = $('#rx'), when = $('#rx-d'), btn = $('#rx-b'), show = $('#rx-t'), msg = $('#rx-m');
-    if (!box || !when || !btn || !show || !msg) return;
+    if (!CAL || !box || !when || !btn || !show || !msg) return;
     function event() {
       var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(when.value);
       if (!m) return null;
       var exp = new Date(+m[1], +m[2] - 1, +m[3]), day = new Date(+m[1], +m[2] - 1, +m[3] - 3);
       if (isNaN(exp.getTime())) return null;
-      return { uid: 'aft-alert-expiry-' + ymd(exp), exp: exp, day: day, title: box.getAttribute('data-title'),
-        text: 'Your TradingView alert expires on ' + longDay(exp) + '. ' + box.getAttribute('data-text'), url: page('#step-6') };
+      return { uid: 'aft-alert-expiry-' + CAL.ymd(exp), exp: exp, day: day, title: box.getAttribute('data-title'),
+        text: 'Your TradingView alert expires on ' + CAL.longDay(exp) + '. ' + box.getAttribute('data-text'), url: page('#step-6') };
     }
     function draw() {
-      var ev = event(), late = !!ev && ev.day < today();
+      var ev = event(), late = !!ev && ev.day < CAL.today();
       msg.textContent = late ? 'That date is less than three days away: a reminder three days before it would be in the past.' : '';
       show.hidden = !ev || late;
-      if (ev && !late) show.textContent = ev.title + '\n' + longDay(ev.day) + ' (all day)\n' + ev.text + '\n' + ev.url;
+      if (ev && !late) show.textContent = ev.title + '\n' + CAL.longDay(ev.day) + ' (all day)\n' + ev.text + '\n' + ev.url;
       return ev && !late ? ev : null;
     }
     when.addEventListener('input', draw);
@@ -334,7 +310,7 @@
     btn.addEventListener('click', function () {
       if (!when.value) { msg.textContent = 'Choose the date first.'; when.focus(); return; }
       var ev = draw();
-      if (ev) msg.textContent = download('aft-alert-reminder.ics', ics(ev)) ? SENT : NOFILE;
+      if (ev) msg.textContent = CAL.save('aft-alert-reminder.ics', ev);
     });
     box.hidden = false;
   })();
@@ -342,24 +318,24 @@
   // 4b. the contract month: one day a week, in the months the page says that market's contract changes
   (function () {
     var box = $('#rr'), root = $('#rr-root'), wd = $('#rr-day'), btn = $('#rr-b'), show = $('#rr-t'), msg = $('#rr-m'), when = $('#rr-w');
-    if (!box || !root || !wd || !btn || !show || !msg || !when) return;
+    if (!CAL || !box || !root || !wd || !btn || !show || !msg || !when) return;
     var CODES = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
     function event() {
       var o = root.options[root.selectedIndex];
       if (!root.value || !o) return null;
       var months = (o.getAttribute('data-months') || '').split(',').map(Number).filter(function (n) { return n >= 1 && n <= 12; });
-      var day = today(), w = +wd.value, i;
+      var day = CAL.today(), w = +wd.value, i;
       for (i = 0; i < 400; i++) { if (day.getDay() === w && (!months.length || months.indexOf(day.getMonth() + 1) >= 0)) break; day.setDate(day.getDate() + 1); }
       if (i === 400) return null;
       var steps = $$('#roll ol > li').map(function (li, n) { return (n + 1) + '. ' + squash(li.textContent); }).join('\n');
       return { uid: 'aft-contract-check-' + root.value.toLowerCase(), day: day, title: box.getAttribute('data-title'),
         rrule: 'FREQ=WEEKLY;BYDAY=' + CODES[w] + (months.length ? ';BYMONTH=' + months.join(',') : ''),
-        every: 'Every ' + DAYS[w] + (months.length ? ' in ' + list(months.map(function (n) { return MONTHS[n - 1]; })) : ', all year'),
+        every: 'Every ' + CAL.DAYS[w] + (months.length ? ' in ' + list(months.map(function (n) { return CAL.MONTHS[n - 1]; })) : ', all year'),
         text: 'Market: ' + root.value + '.' + (steps ? '\n' + steps : ''), url: page('#roll') };
     }
     function draw() {
       var ev = event();
-      when.textContent = ev ? ev.every + '. The first one is ' + longDay(ev.day) + '.' : '';
+      when.textContent = ev ? ev.every + '. The first one is ' + CAL.longDay(ev.day) + '.' : '';
       show.hidden = !ev;
       if (ev) show.textContent = ev.title + '\n' + ev.every + ' (all day)\n' + ev.text + '\n' + ev.url;
       msg.textContent = '';
@@ -370,7 +346,7 @@
     btn.addEventListener('click', function () {
       var ev = draw();
       if (!ev) { msg.textContent = 'Choose the market first.'; root.focus(); return; }
-      msg.textContent = download('aft-contract-check-' + root.value.toLowerCase() + '.ics', ics(ev)) ? SENT : NOFILE;
+      msg.textContent = CAL.save('aft-contract-check-' + root.value.toLowerCase() + '.ics', ev);
     });
     draw();
     box.hidden = false;

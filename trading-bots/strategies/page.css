@@ -1,0 +1,200 @@
+/* AFT Trading Bots: a strategy's own page (/trading-bots/strategies/<slug>/). Loads after /style.css and ../bots.css and
+   uses their tokens and parts; every rule here is prefixed sp-. The pages are generated files; this one is not.
+   Under 1000 px one column: the name, the backtest, the price card, the parts of the record, and the site's bar at the
+   foot of the screen, which rests while the price card's button is on screen. From 1000 px the price card stands at the right and
+   stays there while the record scrolls, and there is no bar. */
+
+.sp main{background:radial-gradient(70% 520px at 100% 0,rgba(225,25,30,.13),rgba(225,25,30,0) 70%)}
+.sp section{padding:0}
+.sp-grid{padding-top:22px;padding-bottom:44px}
+.sp-a,.sp-b{min-width:0}
+.sp-a{container-type:inline-size}
+
+/* the name */
+.sp-crumb{margin:0 0 12px;color:var(--faint)}
+.sp .sp-crumb a{padding:13px 0}
+.sp h1{margin:0;font-size:inherit;letter-spacing:0}
+.sp h1 .bx-wm{display:block;width:fit-content;max-width:100%;font-size:min(56px,calc(100cqw/(var(--n,9)*.84)));line-height:1.15}
+.sp h1 .bx-wm[data-lvl="plain"]{font-size:min(56px,calc(100cqw/(var(--n,9)*.6)))}
+.sp-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 0;color:var(--text);font-size:16px;font-weight:500;line-height:1.4}
+.sp .bx-mk{font-size:12.5px}
+.sp .bx-tier{font-size:12.5px;font-weight:600;padding:1px 10px}
+.sp-meta-p{color:var(--bright);font-weight:600}
+.sp-lead{max-width:760px;margin:12px 0 0;color:var(--dim);font-size:16px;line-height:1.5}
+.sp .sp-lead a,.sp-list a,.sp-fine a{color:var(--text);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+.sp .sp-lead a:hover,.sp-list a:hover,.sp-fine a:hover{color:var(--bright);text-decoration-color:var(--bright)}
+
+/* the backtest: its label first and large, then the figures, the curve and the ways on */
+.sp-test{margin-top:26px}
+.sp .sp-label{margin:0;font-size:clamp(27px,7.4cqw,40px);font-weight:700;line-height:1.08;color:var(--orange)}
+.sp-cap{margin:6px 0 14px;color:var(--text);font-size:15px;line-height:1.45}
+.sp-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.sp-kpis>div{min-width:0;padding:11px 14px 12px;box-shadow:1px 0 0 var(--line),0 1px 0 var(--line)}
+.sp-kpis dt{margin:0;color:var(--dim);font-size:13.5px;line-height:1.3}
+.sp-kpis dd{margin:3px 0 0;color:var(--bright);font-family:var(--display);font-size:clamp(18px,5.7cqw,29px);font-weight:700;line-height:1.12;letter-spacing:-.025em;white-space:nowrap;font-variant-numeric:tabular-nums}
+@container (max-width:319.98px){.sp-kpis>div{padding-left:11px;padding-right:8px}.sp-kpis dd{font-size:16.5px}}
+@container (min-width:560px){.sp-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.sp-kpis>div{padding:14px 18px 15px}.sp-kpis dd{font-size:clamp(20px,3.6cqw,29px)}}
+
+.sp-chart{margin:12px 0 0;padding:14px 14px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.sp-plot{position:relative;height:clamp(210px,44cqw,330px);margin:4px 46px 34px 0}
+.sp-plot svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible}
+.sp-plot path{vector-effect:non-scaling-stroke}
+.sp-plot .gl{fill:none;stroke:var(--line);stroke-width:1}
+.sp-plot .ln{fill:none;stroke:#3fd88a;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.sp-plot .band{fill:#fff;fill-opacity:.1}
+.sp-plot .hit{fill:#fff;fill-opacity:0}
+.sp-plot .hit:hover{fill-opacity:.05}
+.sp-y,.sp-x{position:absolute;color:var(--faint);font-size:12px;line-height:1;white-space:nowrap}
+.sp-y{left:calc(100% + 8px);transform:translateY(-50%)}
+.sp-x{top:calc(100% + 9px)}
+.sp-dot{position:absolute;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;box-shadow:0 0 0 2px var(--panel);pointer-events:none}
+.sp-dot-e{background:#3fd88a}
+.sp-dot-w{background:var(--loss)}
+.sp-chart figcaption{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--dim);font-size:13px;line-height:1.4}
+.sp-chart figcaption span{display:flex;align-items:center;gap:7px}
+.sp-chart figcaption i{flex:none;width:10px;height:10px;border-radius:50%}
+.sp-chart figcaption .sp-k-line{width:16px;height:2px;border-radius:1px;background:#3fd88a}
+.sp-chart figcaption .sp-k-band{width:14px;border-radius:2px;background:rgba(255,255,255,.2)}
+@container (max-width:559.98px){.sp-x:nth-child(even){display:none}}   /* every other month on a phone */
+
+.sp-note{margin:10px 0 0;color:var(--faint);font-size:13.5px;line-height:1.5}
+.sp-go{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 0;padding:0}
+.sp-go li{margin:0;min-width:0}
+.sp-go a{display:block;height:100%;box-sizing:border-box;min-height:64px;padding:11px 13px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--bg2);color:var(--dim);font-size:13px;line-height:1.35;text-decoration:none;transition:border-color .15s ease}
+.sp-go a:hover{border-color:var(--red-edge);text-decoration:none}
+.sp-go b{display:block;margin:0 0 3px;color:var(--bright);font-size:15px;font-weight:600;line-height:1.3}
+@container (min-width:700px){.sp-go{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.sp-a .bx-hypo-full{max-width:none}
+
+/* the price card */
+.sp-buy{margin-top:26px}
+.sp-buy-in{padding:18px 18px 16px;border:1px solid var(--line2);border-top-color:var(--red-brand);border-radius:14px;background:var(--panel);box-shadow:inset 0 1px 0 var(--red-brand)}
+.sp-price{margin:0;color:var(--dim);font-size:16px}
+.sp-price b{color:var(--bright);font-family:var(--display);font-size:38px;font-weight:700;line-height:1.05;letter-spacing:-.03em}
+.sp-trial{margin:4px 0 0;color:var(--bright);font-size:16px;font-weight:600}
+.sp .sp-add{display:flex;width:100%;min-height:52px;margin:14px 0 0;padding:12px 14px;border-color:var(--red-edge);background:var(--red-btn);font-size:16.5px}
+.sp .sp-add:hover{border-color:var(--red-edge);background:var(--red-btn-hover)}
+.sp .sp-add.is-in{border-color:var(--win);background:transparent;color:#7fe0ad}
+/* once it is in the cart the way to the cart stands under the button */
+.sp-view{display:none;width:100%;min-height:48px;margin:8px 0 0;font-size:15.5px}
+.sp-add.is-in~.sp-view{display:flex}
+@media (scripting:none){.sp .sp-add{display:none}}   /* without JavaScript the link under it leads to the checkout */
+.sp-soon{margin:12px 0 0;color:var(--text);font-size:15px}
+.sp-fine{margin:12px 0 0;color:var(--dim);font-size:13.5px;line-height:1.5}
+.sp-plans{margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--line)}
+.sp-plans h2{margin:0 0 2px;font-family:var(--sans);font-size:14px;font-weight:600;letter-spacing:0;line-height:1.4;color:var(--dim)}
+.sp-plans ul{list-style:none;margin:0;padding:0}
+.sp-plans li{margin:0}
+.sp-plans li+li{border-top:1px solid var(--line)}
+.sp-plans a{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:7px 0;color:var(--text);font-size:15px;text-decoration:none}
+.sp-plans a:hover span{color:var(--bright)}
+.sp-plans b{color:var(--bright);font-weight:600;white-space:nowrap}
+.sp-plans small{color:var(--dim);font-size:13px;font-weight:400}
+.sp-plans span small{display:block;line-height:1.3}
+
+/* the record's parts */
+.sp-b{container-type:inline-size}
+.sp-sec{margin-top:46px}
+.sp-sec h2,.sp-more h2{margin:0 0 10px;font-size:clamp(25px,3.2vw,32px);line-height:1.1}
+.sp h3{margin:0 0 12px;font-family:var(--sans);font-size:15px;font-weight:600;letter-spacing:0;line-height:1.35;color:var(--bright)}
+.sp-sec>h2+.sp-note{margin:0 0 14px}
+.sp-text{max-width:720px;margin:0 0 14px;font-size:16px;line-height:1.5}
+.sp-say{max-width:760px;margin:14px 0 0;font-size:16px;line-height:1.5}
+.sp-links{display:flex;flex-wrap:wrap;gap:0 22px;margin:8px 0 0}
+.sp .sp-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--bright);font-size:15.5px;font-weight:600;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+.sp .sp-links a:hover{text-decoration-color:var(--bright)}
+
+/* month by month: a line under each result, as long as the month's share of the largest */
+.sp-months{width:100%;margin:0;border-collapse:collapse;font-size:15px;line-height:1.3;font-variant-numeric:tabular-nums}
+.sp-months th,.sp-months td{padding:9px 0 9px 14px;border-top:1px solid var(--line);text-align:right;font-weight:400;vertical-align:top;white-space:nowrap}
+.sp-months th:first-child{padding-left:0;text-align:left}
+.sp-months th:nth-child(2),.sp-months td:nth-child(2){text-align:left}
+.sp-months thead th{padding-top:0;border-top:0;color:var(--dim);font-size:13px;vertical-align:bottom;white-space:normal}
+.sp-months tbody th{color:var(--text)}
+.sp-months small{display:block;color:var(--faint);font-size:12px}
+.sp-months b{font-weight:600}
+.sp-months i{display:block;height:4px;margin:5px 0 0;border-radius:0 2px 2px 0;background:var(--win)}
+.sp-months i.is-loss{background:var(--loss)}
+.sp-months td:nth-child(2){width:40%}
+@container (max-width:479.98px){
+  .sp-months{font-size:14px}
+  .sp-months th,.sp-months td{padding-left:8px}
+  .sp-months .sp-tr{display:none}
+  .sp-months td:nth-child(2){width:36%}
+}
+/* the narrowest phones: a smaller size, so no amount leaves its column */
+@container (max-width:319.98px){
+  .sp-months{font-size:12.5px}
+  .sp-months th,.sp-months td{padding-left:6px}
+  .sp-months thead th,.sp-months small{font-size:12px}
+  .sp-months td:nth-child(2){width:auto}
+}
+
+/* the tiles (bots.css .bx-tile) */
+.sp-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sp-tiles .bx-tile b{font-size:20px;white-space:normal;overflow-wrap:anywhere}
+.sp-tiles .bx-tile small{color:var(--dim)}
+.sp-tiles .sp-wide{grid-column:span 2}
+@container (min-width:620px){.sp-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.sp-tiles .bx-tile b{font-size:22px}}
+
+/* how it trades */
+.sp-two{display:grid;gap:8px;margin:8px 0}
+@container (min-width:620px){.sp-two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sp-box{min-width:0;padding:15px 16px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.sp-box>p{margin:12px 0 0;color:var(--text);font-size:15px;line-height:1.45}
+.sp-bars{list-style:none;display:grid;gap:12px;margin:0;padding:0}
+.sp-bars li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;margin:0;color:var(--text);font-size:14.5px;line-height:1.35}
+.sp-bars b{color:var(--bright);font-weight:600;font-variant-numeric:tabular-nums}
+.sp-bars small{color:var(--dim);font-size:13px;font-weight:400}
+.sp-bars i{display:block;flex:none;height:6px;margin-top:6px;border-radius:0 3px 3px 0;background:#6f7fd6}
+.sp-bars li::after{content:"";flex:0 0 100%;order:1}
+.sp-bars i{order:2}
+.sp-hours{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));align-items:end;gap:2px;height:96px;border-bottom:1px solid var(--line2)}
+.sp-hours i{display:block;min-height:0;border-radius:3px 3px 0 0;background:#6f7fd6}
+.sp-hours i:hover{background:#93a0ea}
+.sp-axis{position:relative;height:22px;color:var(--faint);font-size:12px}
+.sp-axis span{position:absolute;top:6px;line-height:1;white-space:nowrap}
+.sp-when{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin:12px 0 0;padding:0}
+.sp-when li{margin:0;color:var(--dim);font-size:13.5px;line-height:1.35}
+.sp-when span{display:block}
+.sp-when b{color:var(--bright);font-family:var(--display);font-size:20px;font-weight:600}
+@container (min-width:620px){.sp-when{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* running it */
+.sp-list{max-width:760px;margin:0;padding:0 0 0 18px;font-size:16px;line-height:1.5}
+.sp-list li{margin:0 0 10px}
+
+/* the other strategies of its market */
+.sp .sp-more{padding:44px 0 52px;border-top:1px solid var(--line);background:var(--bg2)}
+.sp-others{list-style:none;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:0;padding:0}
+.sp-others li{margin:0;min-width:0}
+.sp-others a{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px 12px;height:100%;box-sizing:border-box;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);text-decoration:none;transition:border-color .15s ease}
+.sp-others a:hover{border-color:var(--red-edge);text-decoration:none}
+.sp-others .bx-wm{grid-column:1/-1;width:fit-content;max-width:100%;font-size:17px;line-height:1.3}
+.sp-o-m{display:flex;flex-wrap:wrap;gap:6px}
+.sp-o-p{color:var(--dim);font-size:14px;white-space:nowrap}
+@media(max-width:359.98px){.sp-others a{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:640px){.sp-others{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@media(min-width:1000px){.sp-others{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* the bar at the foot of the screen, under 1000 px */
+.sp .bx-bar{transition:transform .2s ease,visibility .2s}
+.sp .bx-bar.is-off{transform:translateY(100%);visibility:hidden}
+@media(prefers-reduced-motion:reduce){.sp .bx-bar{transition:none}}
+
+@media(min-width:1000px){
+  .bots.sp{padding-bottom:0}
+  .sp .bx-bar{display:none}
+  .sp-grid{display:grid;grid-template-columns:minmax(0,1fr) 312px;grid-template-rows:auto 1fr;column-gap:40px;padding-top:44px;padding-bottom:72px}
+  .sp-a,.sp-b{grid-column:1}
+  .sp-buy{grid-column:2;grid-row:1/3;margin:0}
+  .sp-buy-in{position:sticky;top:85px}
+  .sp-meta{font-size:17px}
+  .sp-meta-p{display:none}   /* the price stands in the card beside it */
+  .sp-lead{font-size:17px}
+  .sp-test{margin-top:32px}
+  .sp-sec{margin-top:60px}
+}
+
+/* phones: every link in running text is at least 44 px apart to tap or has the room of its line */
+@media(max-width:559.98px){.sp .sp-lead a,.sp-list a,.sp-fine a{padding:4px 0}.sp-lead,.sp-list{line-height:1.65}}

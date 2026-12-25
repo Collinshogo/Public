@@ -2,9 +2,9 @@
    Loads after bots.css and uses the page's own tokens. The hero's layout is the .bx-hero rules; the panel is
    prefixed hs-.
 
-   The hero. Under 900 px one column: the title, the panel, the lead, the buttons, the hypothetical line; there the
-   hero also stands first on the page, above the results block that precedes it in the markup, so the title and the
-   whole panel are on a phone's first screen. From 900 px two columns inside the page's content width: the words on
+   The hero stands first in the markup. Under 900 px it is one column: the title, the panel, the lead, the buttons, the
+   hypothetical line; there it is always the first thing on the page, so the title and the whole panel are on a phone's
+   first screen (from 900 px the class tops-first on <main> puts the results block before it, bots.css). From 900 px two columns inside the page's content width: the words on
    the left, the panel on the right, each centred on the other's height, and the hero is no taller than the taller
    of the two. With no panel (.is-solo: no data, or no script) the words keep one column and the line about the
    replay is not shown. */
@@ -14,6 +14,13 @@
 .bx-hero-in .bx-lead{grid-area:l}
 .bx-hero-in .bx-cta{grid-area:c;margin:0;align-self:start}
 .bx-hero-in .bx-hyp{grid-area:h;margin:14px 0 0;font-size:12.5px;line-height:1.4;color:var(--dim)}
+.bx-hyp p{margin:0}
+.bx-hyp details{margin:0;padding:0;border:0}
+.bx-hyp summary{display:inline-block;padding:9px 22px 9px 0;color:var(--text);font:600 13px/1.4 var(--sans);letter-spacing:0;cursor:pointer}
+.bx-hyp summary::after{top:6px;right:0;font-size:18px}
+.bx-hyp ul{margin:0 0 4px;padding:0 0 0 16px;list-style:disc}
+.bx-hyp li{margin:0 0 6px}
+.bots .bx-hyp a{color:var(--text);text-decoration:underline;text-underline-offset:3px}
 .hs{grid-area:v;margin:0 0 22px}
 .hs[hidden]{display:none}
 .bx-hero-in.is-solo .bx-hyp{display:none}
@@ -36,7 +43,7 @@
 }
 @media(min-width:900px){
   .bx-hero{padding:28px 0 30px}
-  .bx-hero-in{grid-template-columns:minmax(0,1fr) minmax(0,clamp(440px,47%,548px));grid-template-rows:1fr auto auto auto auto 1fr;
+  .bx-hero-in{grid-template-columns:minmax(0,1fr) minmax(0,clamp(460px,53%,640px));grid-template-rows:1fr auto auto auto auto 1fr;
     grid-template-areas:". v" "t v" "l v" "c v" "h v" ". v";column-gap:clamp(28px,4.4vw,64px)}
   .bx-hero-in h1{font-size:clamp(38px,4.5vw,60px);margin-bottom:16px}
   .bx-hero-in .bx-lead{margin-bottom:22px}
@@ -47,11 +54,9 @@
 @media(min-width:900px) and (max-width:1199.98px){.bx-hero-in .bx-lead{font-size:17.5px}}
 
 /* The panel: a card in the page's dark panel style, of a fixed height at each width, so nothing in it or under it
-   moves while it runs. Every line has its place kept: the figures are tabular, the note keeps its lines and each
-   day's slot keeps its height before its result is in. Its parts are laid out by the panel's own width (a container
-   query on the room inside it): compact under 400 px, regular from there, a taller chart from 600 px (one column
-   on a tablet, where the panel is as wide as the column). */
-.hs{container:hs/inline-size;box-sizing:border-box;display:block;width:100%;max-width:548px;min-width:0;padding:10px 12px;
+   moves while it runs. Every line has its place kept: the figures are tabular and the note keeps its lines. Its parts are laid out by the panel's own width (a container
+   query on the room inside it): compact under 400 px, regular from there, a taller chart from 600 px. */
+.hs{container:hs/inline-size;box-sizing:border-box;display:block;width:100%;max-width:640px;min-width:0;padding:10px 12px;
   border:1px solid var(--line2);border-top-color:var(--red-brand);border-radius:14px;background:var(--panel);
   box-shadow:inset 0 1px 0 var(--red-brand),0 26px 50px -30px rgba(0,0,0,.85);color:var(--text);font-family:var(--sans);
   --hs-up:var(--win,#34c27a);--hs-dn:var(--loss,#ff6b6b)}
@@ -63,9 +68,13 @@
 /* the top line: what the panel is, always in view, and which strategy of how many */
 .hs-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;height:18px;white-space:nowrap}
 .hs-k{color:var(--red-soft);font-size:12px;font-weight:700;line-height:1;letter-spacing:.06em;text-transform:uppercase}
+.hs-sl{display:none}
+@container hs (max-width:359.98px){.hs-of{display:none}.hs-sl{display:inline}}
+@container hs (max-width:300px){.hs-nl{display:none}}
 .hs-pos{color:var(--dim);font-size:12px;font-weight:500;line-height:1;font-variant-numeric:tabular-nums}
+@container hs (min-width:300.02px) and (max-width:359.98px){.hs-k{font-size:11px;letter-spacing:.01em}}
 
-/* the strategy, the day and the running result */
+/* the strategy, the day, and the time on the chart or, when the day is over, its result */
 .hs-top{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"id id" "date val";align-items:center;column-gap:12px;margin-top:6px}
 .hs-id{grid-area:id;display:flex;align-items:center;gap:8px;min-width:0;height:24px}
 .hs-name{display:block;min-width:0}
@@ -73,65 +82,48 @@
 .hs-name .bx-sname.bx-wm[data-lvl="plain"]{font-size:clamp(13.5px,5.2cqw,17.5px);letter-spacing:-.01em}
 .hs-mk{flex:none;padding:1px 6px;border:1px solid var(--line2);border-radius:6px;color:var(--mc,var(--dim));font-size:12px;font-weight:700;
   line-height:1.45;letter-spacing:.08em}
-.hs-mk:empty{display:none}
+.hs-mk:empty,.hs-in:empty{display:none}
+.hs-in{flex:none;color:var(--dim);font-size:12px;font-weight:600;line-height:1.45;white-space:nowrap}
 .hs-date{grid-area:date;height:28px;color:var(--dim);font-size:12.5px;line-height:28px;white-space:nowrap;font-variant-numeric:tabular-nums}
-/* the running result keeps one width whatever it reads (a longer figure grows to its left), so nothing beside it moves */
+/* the readout keeps one width whatever it reads (a longer figure grows to its left), so nothing beside it moves */
 /* the five days' dates at their summary ("Dec 14-18, 2026"): the year only where the line has the room beside the result */
-.hs-yr{display:none}
+.hs-yr,.hs-ny{display:none}
 @container hs (min-width:300px){.hs-yr{display:inline}}
+@container hs (min-width:310px){.hs-ny{display:inline}}
 .hs-val{grid-area:val;display:flex;justify-content:flex-end;width:6.5em;height:28px;color:var(--bright);font-family:var(--display);font-size:22px;font-weight:800;line-height:28px;
   letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hs-val.is-clock{color:var(--dim)}
 
-/* the chart: the day's running result from 0, a zero line and a light grid, the scale's values at its right */
-.hs-chart{position:relative;box-sizing:border-box;height:90px;margin-top:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg2);overflow:hidden;contain:strict}
-.hs-svg{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
-.hs-gl{stroke:rgba(255,255,255,.055);stroke-width:1;shape-rendering:crispEdges}
-.hs-zl{stroke:rgba(255,255,255,.3);stroke-width:1;shape-rendering:crispEdges}
-.hs-ax{stroke:var(--line);stroke-width:1;shape-rendering:crispEdges}
-.hs-yl{fill:var(--dim);font-family:var(--sans);font-size:10px;font-weight:500;font-variant-numeric:tabular-nums}
-.hs-yl.is-zero{fill:var(--text)}
-.hs-ln{fill:none;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
-.hs-ln.hs-up{stroke:var(--hs-up)}
-.hs-ln.hs-dn{stroke:var(--hs-dn)}
-.is-zero .hs-ln{stroke:var(--dim)}
-.hs-ar{stroke:none;fill-opacity:.1}
-.hs-ar.hs-up{fill:var(--hs-up)}
-.hs-ar.hs-dn{fill:var(--hs-dn)}
-.hs-gd{stroke:currentColor;stroke-width:1;stroke-dasharray:2 3;stroke-opacity:.5;shape-rendering:crispEdges}
-.hs-hh{fill:currentColor;fill-opacity:.2}
-.hs-hd{fill:currentColor;stroke:var(--bg2);stroke-width:1.5}
-.hs-head{color:var(--bright)}
+/* the chart: drawn on a canvas by hero-sim.js (the candles, the trades' boxes, the price scale and the time axis) */
+.hs-chart{position:relative;box-sizing:border-box;height:224px;margin-top:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg2);overflow:hidden;contain:strict}
+.hs-chart canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+@media(max-width:559.98px) and (max-height:720px){.hs-chart{height:168px}}   /* a short phone screen: the days stay in view under the chart */
 
-/* the note: which day is being drawn, then how it closed, then the five days together. Two lines are kept where
-   the longest note needs them. (.hs .hs-note and .hs .hs-week: so their top margins stand over the reset above) */
+/* the note: the trade that has just opened, with its target and stop, or how the last one closed; the day's trades when
+   it is over; then the five days together. Two lines are kept where the longest note needs them. (.hs .hs-note and
+   .hs .hs-week: so their top margins stand over the reset above) */
 .hs .hs-note{display:flex;flex-wrap:wrap;align-content:center;column-gap:.9em;height:32px;margin-top:4px;overflow:hidden;color:var(--dim);font-size:12px;font-weight:500;line-height:16px;
   font-variant-numeric:tabular-nums}
 .hs-note span,.hs-note b{white-space:nowrap}
 .hs-note b{font-weight:600}
 .hs-note .hs-nt{color:var(--text)}
-/* the dot between the five days' sum and their count stands in the gap before the count; where the count takes a
-   line of its own the dot is left of the note's edge and is not seen */
-.hs-nc{position:relative}
-.hs-nc::before{content:"\b7";position:absolute;left:-.6em}
 
-/* the five days: one slot a day, its weekday and date, and its result once the day has closed. The slot of the day
-   being drawn has a brighter edge and a thin line along its foot that runs with the drawing. The result is written
-   twice: to the cent where the slot has the room (.hs-rx, a wide panel), in whole dollars where it has not (.hs-rw) */
+/* the five days: one button a day, with its weekday, date and result; pressed, it shows that day. The day on the chart
+   has a brighter edge and a thin line along its foot that runs with the drawing. The result is written twice: to the
+   cent where the slot has the room (.hs-rx, a wide panel), in whole dollars where it has not (.hs-rw) */
 .hs .hs-week{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:4px}
-.hs-week li{position:relative;box-sizing:border-box;height:38px;padding:4px 1px 0;border:1px solid var(--line);border-radius:7px;overflow:hidden;text-align:center;
-  white-space:nowrap;font-variant-numeric:tabular-nums}
+.hs-week li{position:relative;box-sizing:border-box;height:44px;border:1px solid var(--line);border-radius:7px;overflow:hidden;font-variant-numeric:tabular-nums}
 .hs-week li.is-none{visibility:hidden}
-.hs-wd{display:block;color:var(--dim);font-size:12px;font-weight:500;line-height:13px}
+.hs-week button{display:block;box-sizing:border-box;width:100%;height:100%;margin:0;padding:0 1px;border:0;border-radius:6px;background:none;color:inherit;font-family:inherit;text-align:center;white-space:nowrap;
+  cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hs-week button:hover{background:rgba(255,255,255,.05)}
+.hs-week button:focus-visible{outline:2px solid var(--bright);outline-offset:-3px}
+.hs-wd{display:block;color:var(--dim);font-size:12px;font-weight:500;line-height:14px}
 .hs-mo,.hs-rx{display:none}
 .hs-r{display:block;margin-top:1px;color:var(--text);font-size:12px;font-weight:600;line-height:14px;letter-spacing:-.01em}
-.hs-week li.is-cur{border-color:#565c7c}
+.hs-week li::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--bright);transform:scaleX(var(--p,0));transform-origin:0 50%}
+.hs-week li.is-cur{border-color:#767d9f;background:rgba(255,255,255,.06)}
 .hs-week li.is-cur .hs-wd{color:var(--bright)}
-.hs-week li::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--dim);transform:scaleX(var(--p,0));transform-origin:0 50%}
-.hs-week li.is-pos{border-color:rgba(52,194,122,.4);background:rgba(52,194,122,.07)}
-.hs-week li.is-neg{border-color:rgba(255,107,107,.4);background:rgba(255,107,107,.07)}
-.hs-week li.is-flat{border-color:var(--line2)}
-.hs-week li.is-pos::after{background:var(--hs-up)}
-.hs-week li.is-neg::after{background:var(--hs-dn)}
 .hs-week li.is-pos .hs-r{color:var(--hs-up)}
 .hs-week li.is-neg .hs-r{color:var(--hs-dn)}
 
@@ -163,11 +155,10 @@
   .hs-name .bx-sname.bx-wm{font-size:clamp(14px,3.5cqw,17px)}
   .hs-name .bx-sname.bx-wm[data-lvl="plain"]{font-size:clamp(14.5px,3.6cqw,17.5px)}
   .hs-val{height:48px;font-size:clamp(26px,6.1cqw,31px);line-height:48px}
-  .hs-chart{height:150px;margin-top:10px}
-  .hs-yl{font-size:11px}
+  .hs-chart{height:300px;margin-top:10px}
   .hs .hs-note{height:18px;margin-top:8px;font-size:13px;line-height:18px}
   .hs .hs-week{gap:6px;margin-top:8px}
-  .hs-week li{height:46px;padding-top:6px}
+  .hs-week li{height:46px}
   .hs-wd{line-height:15px}
   .hs-mo{display:inline}
   .hs-r{font-size:13px;line-height:17px}
@@ -180,11 +171,12 @@
   .hs-rw{display:none}
 }
 @container hs (min-width:600px){
-  .hs-chart{height:200px}
+  .hs-chart{height:340px}
 }
 /* the narrowest phones: the top line's letters stand closer and the slots' figures are a little smaller, so each fits */
 @container hs (max-width:270px){
-  .hs-k{letter-spacing:0}
+  .hs-bar{gap:6px}
+  .hs-k{font-size:11px;letter-spacing:0}
   .hs-week{gap:3px}
   .hs-r{font-size:10.5px;letter-spacing:-.02em}
 }

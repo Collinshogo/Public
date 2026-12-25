@@ -13,6 +13,8 @@ All Fluence Trading (AFT), run by shogotrades, makes the AFT Trading Bots, autom
 - **AFT Strategy Leaderboard:** https://allfluencetrading.com/trading-bots/leaderboard/ (the same strategies ranked by return on drawdown (RoDD: the month's profit divided by the strategy's max drawdown over its whole record) for each of the last twelve months, with each month's profit shown, the current month first; hypothetical backtests)
 - **Setup guide:** https://allfluencetrading.com/trading-bots/setup/
 - **Trading bot risk calculator:** https://allfluencetrading.com/trading-bots/calculator/
+- **What it really costs:** https://allfluencetrading.com/trading-bots/costs/ (the first 90 days of a plan or a strategy: AFT, TradingView with its real-time data and CrossTrade, and the account balance the hypothetical backtest needed)
+- **Billing, access and canceling:** https://allfluencetrading.com/trading-bots/billing/
 - **Membership and reviews:** https://whop.com/aft-official/
 - **Contact:** support@allfluencetrading.com
 

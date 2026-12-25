@@ -3,10 +3,15 @@
    - It replays one strategy's published hypothetical results through the rules a visitor types: from every day of the
      test with a closed trade an account starts at 0, takes the days in order and ends when it reaches the profit target
      or hits the loss limit; a start the test ended first did not finish and is left out of the percentage passed.
-   - A daily loss limit and a consistency rule never end an account: each stops the day it reaches.
+   - A daily loss limit and a consistency rule that stops the day never end an account: each stops the day it reaches.
+     The other consistency rule, the best day's share of the total profit, stops nothing: the account passes on the first
+     day its profit is at the target and no single day made more than that share of it, and trades on until then.
    - The data: each record's "days" ([date, total]) and "day_paths" (for the same days, each day's running result from
      its start as its turning points, ending at the day's total), written when the record is published. A record
      without them is not offered. The replay walks each day's path, so the floors and both stops are exact.
+   - Low drawdown mode (the switch, m=low in the address) replays each strategy's low drawdown record instead: the list
+     and its figures are ../data/lowdd.js, the records ../data/lowdd/<slug>.json, in the same shape. The two sets are
+     kept apart (STD and LOW), the mode offers only strategies that have such a record, and it draws no balance curve.
    - Loading: the pickers are filled from the catalog at once (names, markets and figures); only the chosen strategy's
      record, and any the address names, is fetched before the first result is drawn. Another record is fetched when
      its strategy is chosen. The rest are fetched, four at a time, only when "Compare all" is opened, which waits for
@@ -17,9 +22,13 @@
      An address that carries a target or a loss limit was set by someone, so it opens on its result as before.
    - The replay works in whole cents. The publishing tool carries the same replay and summary in Python (replay(),
      summary()); the page's results were checked against them over a grid of rules for every record. Change one, change
-     both.
+     both. The best-day consistency rule (bd) and the shuffled orders are this page's only.
    - What the visitor chose is kept in the address after # so a view can be reopened. A value there that is not usable is
-     reset to its starting value, and the page says which.
+     reset to its starting value, and the page says which. The keys: s the strategy, w the ones traded with it, m=low low
+     drawdown mode, k the kind of loss limit, t the target, l the loss limit, dl the daily loss limit, c the consistency
+     rule that stops the day at a share of the target, cb the best day's largest share of the total profit, md the
+     required days, mc the most micros the account allows, x the multiplier, v=compare. The Live account's keys stand
+     above readLive(). A key keeps its meaning for good: addresses are shared.
    - The picker names each strategy's return on drawdown and max drawdown; a panel under the picker and the size
      control shows the record as tested and at the chosen multiple (the record's amounts times n, to the cent) and its max
      drawdown against the loss limit typed; the compare view shows each max drawdown at the multiple. The form is shorter:
@@ -40,6 +49,11 @@
   var MINUS = '−', DASH = '–';
   // The line every result stands beside, in both views.
   var MUST = 'A replay of hypothetical test results. Not a forecast, and not a chance of passing any account.';
+  // One strategy to an account: the page offers no way to add a second one. true puts back the pickers for the other
+  // markets, in both account types, with their own sentences. An address that names several strategies opens with their
+  // combined figures either way, under the line SHARE_ONE.
+  var MULTI = false;
+  var SHARE_ONE = 'These would share one account. We say one strategy per prop firm: several can accidentally hedge each other.';
   // The multiples of the tested results. The control stays (SCALES = [1] would remove it).
   var SCALES = [1, 2, 3, 4, 5];
   // The kinds of loss limit, by name and in order. The ids are also the address keys.
@@ -79,6 +93,7 @@
   function pct(a, n) { return n ? halfUp(100 * a, n) : 0; }   // whole per cent, half up
   function num(n) { return n.toLocaleString('en-US'); }
   function plural(n, one, many) { return num(n) + ' ' + (n === 1 ? one : many); }
+  function listOf(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
   function daysWords(v) { return (v % 1 ? v.toFixed(1) : String(v)) + (v === 1 ? ' day' : ' days'); }
   function tenths(t) { return (t / 10).toFixed(1); }   // an average in tenths, "47.3"
   // The whole per cent as shown: never 100 while a start was blown, never 0 while one passed (the rounding would hide it).
@@ -128,7 +143,7 @@
   }
   function nameBolt(s) { var i = rungOf(s); return i >= 0 && i === LAD.length - 1; }
   function colour(c) { return /^#[0-9a-f]{3,8}$/i.test(String(c)); }
-  // 2026-11-22: a name's colours are its market's, as bots.js palette() has them
+  // a name's colours are its market's, as bots.js palette() has them
   // (bots.css: --mnq, --mgc, --mes, each with its light and end stops, on .bots); only a strategy on another
   // market keeps its own three colours from the catalog. marketCode() is bots.js's as it is.
   var MKT = { MNQ: 'mnq', MGC: 'mgc', MES: 'mes', MYM: 'mym', M2K: 'm2k', MCL: 'mcl', MBT: 'mbt' };
@@ -242,21 +257,24 @@
     for (var i = 0; i < dp.length; i++) stop[i] = walkDay(dp[i], D, C);
     return { stop: stop };
   }
-  // R: kind, t (target), l (limit), lock (always false from the page), dl (daily limit or null), cp (consistency per cent or null), md (minimum days).
+  // R: kind, t (target), l (limit), lock (always false from the page), dl (daily limit or null), cp (the share of the target
+  // that stops a day, per cent, or null), bd (the best day's largest share of the total profit, per cent, or null), md (minimum days).
   // dp: each day's path of turning points (cents, already scaled), ending at the day's total. Within a day the
   // running result x moves in straight steps from 0 through each point; the balance is b + x. The floor: Static -l;
   // End-of-day drawdown the highest end-of-day balance so far minus l, fixed during the day; Trailing drawdown the highest
   // balance reached so far minus l; with lock, the two trailing floors never above 0. On a step down the account
   // ends where b + x meets the floor, and the day stops where x meets -dl: the level met first applies, the account at a
   // tie. On a step up the day stops where x meets the cap. A stopped day ends at its level; then the target is checked.
-  // Returns {code: Int8Array (0 target, 1 limit, 2 open), len: the days traded to that end, days: the days stopped by each
-  // rule (each walked alone), paths when asked: each start's balance at the start (0), after each day, and at its end (the
+  // With bd the target is not enough: the start also needs its best day so far to be at most that share of its profit, and
+  // trades on until both hold. held marks a start that stood at the target at least once with a larger best day.
+  // Returns {code: Int8Array (0 target, 1 limit, 2 open), len: the days traded to that end, held, days: the days stopped by
+  // each rule (each walked alone), paths when asked: each start's balance at the start (0), after each day, and at its end (the
   // floor it met)}.
   function replayC(dp, R, withPaths) {
     var n = dp.length, code = new Int8Array(n), len = new Int32Array(n), paths = withPaths ? new Array(n) : null;
-    var D = R.dl, C = capOf(R), L = R.l, kind = R.kind, lock = R.lock;
+    var D = R.dl, C = capOf(R), L = R.l, kind = R.kind, lock = R.lock, Q = typeof R.bd === 'number' ? R.bd : null, held = new Int8Array(n);
     for (var s = 0; s < n; s++) {
-      var b = 0, eod = 0, hi = 0, end = 2, i, path = withPaths ? [0] : null, last = 0;
+      var b = 0, eod = 0, hi = 0, top = 0, end = 2, i, path = withPaths ? [0] : null, last = 0;
       for (i = s; i < n; i++) {
         var p = dp[i], x = 0, fl = 0, ended = false, j, v, acc;
         if (kind === 'fixed') fl = -L;
@@ -278,14 +296,85 @@
         if (ended) { end = 1; last = fl; break; }
         b += x;
         if (b > eod) eod = b;
+        if (x > top) top = x;
         if (path) path.push(b);
-        if (b >= R.t && i - s + 1 >= R.md) { end = 0; break; }
+        if (b >= R.t && i - s + 1 >= R.md) {
+          if (Q === null || 100 * top <= Q * b) { end = 0; break; }
+          held[s] = 1;
+        }
       }
       code[s] = end;
       len[s] = end === 2 ? n - s : i - s + 1;
       if (path) { if (end === 1) path.push(last); paths[s] = path; }
     }
-    return { code: code, len: len, days: stopDays(dp, R), paths: paths };
+    return { code: code, len: len, held: held, days: stopDays(dp, R), paths: paths };
+  }
+  // The same replay on the days in random orders. Within a day only four amounts matter to a start: its lowest point,
+  // its highest, its largest fall from a high inside the day, and where it ends, each with the day's own stops applied
+  // (walkDay's levels). From them a start is carried through a day in one step, with the same ends as replayC, so a
+  // thousand orders take a moment. The order comes from a fixed seed: the same rules always give the same answer. Only
+  // the order of the tested days changes; no day is added, left out or altered.
+  var SHUF_N = 1000, SHUF_SEED = 20260101;
+  function dayBits(p, D, C) {
+    var x = 0, lo = 0, hi = 0, f = 0;
+    for (var j = 0; j < p.length; j++) {
+      var v = p[j];
+      if (v < x) {
+        var halt = D !== null && v <= -D;
+        x = halt ? -D : v;
+        if (hi - x > f) f = hi - x;
+        if (x < lo) lo = x;
+        if (halt) break;
+      } else if (v > x) {
+        if (C !== null && v >= C) { x = C; if (x > hi) hi = x; break; }
+        x = v;
+        if (x > hi) hi = x;
+      }
+    }
+    return [lo, hi, f, x];
+  }
+  function shuffler(dp, R) {
+    var n = dp.length, C = capOf(R), T = R.t, L = R.l, md = R.md, Q = typeof R.bd === 'number' ? R.bd : null, kind = R.kind;
+    var lo = new Float64Array(n), hi = new Float64Array(n), fa = new Float64Array(n), en = new Float64Array(n), ord = new Int32Array(n), h = SHUF_SEED, i;
+    for (i = 0; i < n; i++) { var q = dayBits(dp[i], R.dl, C); lo[i] = q[0]; hi[i] = q[1]; fa[i] = q[2]; en[i] = q[3]; ord[i] = i; }
+    function rnd() { h = (h + 0x6D2B79F5) | 0; var t = Math.imul(h ^ (h >>> 15), 1 | h); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+    function pass() {   // every start through the present order: [passed, blown]
+      var ok = 0, out = 0;
+      for (var s = 0; s < n; s++) {
+        var b = 0, eod = 0, top = 0, pk = 0;
+        for (var k = s; k < n; k++) {
+          var d = ord[k];
+          if (kind === 'intraday' ? (pk - b - lo[d] >= L || fa[d] >= L) : b + lo[d] <= (kind === 'eod' ? eod : 0) - L) { out++; break; }
+          if (b + hi[d] > pk) pk = b + hi[d];
+          b += en[d];
+          if (b > eod) eod = b;
+          if (en[d] > top) top = en[d];
+          if (b >= T && k - s + 1 >= md && (Q === null || 100 * top <= Q * b)) { ok++; break; }
+        }
+      }
+      return [ok, out];
+    }
+    return { pass: pass, next: function () {   // the next random order (Fisher-Yates, from the order before it)
+      for (var a = n - 1; a > 0; a--) { var z = Math.floor(rnd() * (a + 1)), t = ord[a]; ord[a] = ord[z]; ord[z] = t; }
+      return pass();
+    } };
+  }
+  // What the shuffled orders came to: the shares passed of the finished starts, sorted, one per order in which any finished.
+  function shufSum(list) {
+    var r = [], blown = 0;
+    list.forEach(function (e) { if (e[0] + e[1]) { r.push(e[0] / (e[0] + e[1])); if (e[1]) blown++; } });
+    r.sort(function (a, b) { return a - b; });
+    return { n: list.length, fin: r.length, blown: blown, min: r.length ? r[0] : null,
+      low: r.length ? r[Math.max(0, Math.ceil(r.length / 20) - 1)] : null, mid: r.length ? r[(r.length - 1) >> 1] : null };
+  }
+  function shufPct(v) { var p = Math.floor(100 * v + 0.5); return (v < 1 && p === 100 ? 99 : v > 0 && p === 0 ? 1 : p) + '%'; }   // as shownRate
+  function shufWords(z) {
+    var a = 'The same days in random order, ' + num(z.n) + ' times: ';
+    if (!z.fin) return a + 'no start finished under these rules.';
+    if (!z.blown) return a + 'no start was blown in any of them.';
+    if (z.low === 1) return a + 'a start was blown in ' + num(z.blown) + ' of them. The lowest result was ' + shufPct(z.min) + ' passed.';
+    if (z.mid === 1) return a + 'the middle result had no start blown; in the worst twentieth, ' + shufPct(z.low) + ' passed or fewer.';
+    return a + 'the middle result was ' + shufPct(z.mid) + ' passed; in the worst twentieth, ' + shufPct(z.low) + ' or fewer.';
   }
   var DAY_MS = 864e5;
   // The calendar days a start ran, its start day and its end day both counted (len: its trading days).
@@ -302,9 +391,10 @@
     reach.sort(function (a, b) { return a - b; });
     reachC.sort(function (a, b) { return a - b; });
     function mid(r) { return m ? (m % 2 ? r[(m - 1) / 2] : (r[m / 2 - 1] + r[m / 2]) / 2) : null; }
-    var m = reach.length, fin = c[0] + c[1], med = mid(reach);
+    var m = reach.length, fin = c[0] + c[1], med = mid(reach), hd = [0, 0, 0];
+    if (res.held) for (i = 0; i < res.held.length; i++) if (res.held[i]) hd[res.code[i]]++;   // the starts the best-day rule held at the target, by how they ended
     return { n: res.code.length, target: c[0], limit: c[1], open: c[2], fin: fin, rate: fin ? halfUp(100 * c[0], fin) : null,
-      avgT: m ? halfUp(10 * sumT, m) : null, avgC: m ? halfUp(sumC, m) : null, reach: reach, median: med, reachC: reachC, medianC: mid(reachC), sd: sd, sc: sc };
+      avgT: m ? halfUp(10 * sumT, m) : null, avgC: m ? halfUp(sumC, m) : null, reach: reach, median: med, reachC: reachC, medianC: mid(reachC), sd: sd, sc: sc, held: hd };
   }
   function cents(v) { return Math.round(v * 100); }
   // The same replay with the reference's arguments (dollars), for the check against the publishing tool's replay.
@@ -313,7 +403,7 @@
     return {
       dp: paths.map(function (p) { return p.map(function (v) { return cents(v) * k; }); }),
       R: { kind: rules.kind, t: cents(rules.target), l: cents(rules.limit), lock: rules.lock === true,
-        dl: rules.daily == null ? null : cents(rules.daily), cp: rules.consistency == null ? null : rules.consistency, md: rules.min_days || 0 }
+        dl: rules.daily == null ? null : cents(rules.daily), cp: rules.consistency == null ? null : rules.consistency, bd: rules.best_day == null ? null : rules.best_day, md: rules.min_days || 0 }
     };
   }
   function replay(days, paths, rules) {
@@ -334,8 +424,13 @@
   // order is every listed strategy, in the catalog's order; recs holds the records that have arrived. Until its record
   // arrives a strategy is known by its stub: the catalog's own entry and figures, enough for a picker's text and its
   // market. gone marks a record that did not load or cannot be replayed; pend holds each record's request.
-  var stubs = {}, gone = {}, pend = {}, allIn = false;
-  function known(slug) { return recs[slug] || stubs[slug] || null; }
+  var stubs = {}, gone = {}, pend = {};
+  // The standard records, and the low drawdown records beside them (the same strategies' second records). all: every one
+  // has been asked for and has arrived; rest: that request. The Live account always replays the standard records.
+  var STD = { dir: '', low: false, recs: recs, stubs: stubs, gone: gone, pend: pend, all: false, rest: null };
+  var LOW = { dir: 'lowdd/', low: true, recs: {}, stubs: {}, gone: {}, pend: {}, all: false, rest: null };
+  function bk() { return st.m === 'low' ? LOW : STD; }   // the set the Prop firm account mode replays
+  function known(slug, b) { b = b || STD; return b.recs[slug] || b.stubs[slug] || null; }
   var LOADING = 'Loading this strategy\u2019s record\u2026', LOADING_ALL = 'Loading the other records\u2026';
   function pathsOk(ps, d) {
     if (!Array.isArray(ps) || d.days.length !== ps.length) return false;
@@ -359,9 +454,11 @@
   function runHarsh(rec, k, R) { return tally(replayC(scaled(rec, k).dp2, R, false), rec.dates); }
 
   /* ---------- the rules: inputs, checks and the address ---------- */
-  // 2026-11-21: the starting-balance switch is gone and the loss limit always trails as its kind says; a link that
+  // the starting-balance switch is gone and the loss limit always trails as its kind says; a link that
   // still carries lock= reads as without it.
-  var DEF = { s: '', w: '', k: 'eod', t: 300000, l: 200000, dlOn: false, dl: null, cpOn: false, cp: null, md: 0, x: 1, v: 'one' };
+  // cm: which consistency rule cp belongs to ('best' the best day's share of the total profit, 'stop' the share of the
+  // target that stops the day). mc: the most micros the account allows, null when none is given.
+  var DEF = { s: '', w: '', m: '', k: 'eod', t: 300000, l: 200000, dlOn: false, dl: null, cpOn: false, cm: 'best', cp: null, md: 0, mc: null, x: 1, v: 'one' };
   // asked: the rules on screen were set or confirmed by someone (typed, an example or a kind chosen, "Run the replay"
   // pressed, or an address that carries a target or a loss limit). Until then the target and loss limit are the
   // page's own example numbers, and no result is drawn for them (index.html #gate): the example loss limit is above
@@ -375,8 +472,8 @@
   function perMkt(v) { var o = {}; MKTS.forEach(function (m) { o[m] = v; }); return o; }   // one value for every market
   var HAS = {};   // market -> a loaded record trades it (set in build()); a market with none shows no picker
   var lv = { on: false, s: perMkt(''), d: '', b: null, bSet: false,   // bSet: a starting balance was typed
-    x: perMkt(1), m: 20000, mSet: false };   // a multiplier per market; the margin per micro (mSet: typed)
-  var MPM = 20000;   // $200 of margin per micro contract by default (2026-11-21), based on Tradovate's margins
+    x: perMkt(1), m: 20000, mSet: false, oc: 0 };   // a multiplier per market; the margin per micro (mSet: typed); other monthly costs
+  var MPM = 20000;   // $200 of margin per micro contract by default, based on Tradovate's margins
   var MAXC = 1000000000;   // $10,000,000
   // A box's text to whole cents: digits with at most two decimals, a $ and commas allowed. Anything else says why.
   function readMoney(text) {
@@ -425,19 +522,27 @@
     var m = readWhole(F.md.value, 0, 999, 'a number of days (0 for none)');
     errShow('md', m.err);
     if (m.err) bad.push('Required days to pass'); else st.md = m.c;
+    if (String(F.mc.value).trim() === '') { st.mc = null; errShow('mc', ''); }   // an empty box is no limit
+    else {
+      var q = readWhole(F.mc.value, 1, 9999, '');
+      errShow('mc', q.err);
+      if (q.err) bad.push('Most micros your account allows'); else st.mc = q.c;
+    }
     return bad;
   }
   function rulesC() {
-    return { kind: st.k, t: st.t, l: st.l, lock: false, dl: st.dlOn ? st.dl : null, cp: st.cpOn ? st.cp : null, md: st.md };
+    return { kind: st.k, t: st.t, l: st.l, lock: false, dl: st.dlOn ? st.dl : null, cp: st.cpOn && st.cm === 'stop' ? st.cp : null, bd: st.cpOn && st.cm !== 'stop' ? st.cp : null, md: st.md };
   }
   function writeHash() {
     var p = ['s=' + encodeURIComponent(st.s)];
     if (st.w) p.push('w=' + encodeURIComponent(st.w));
+    if (st.m === 'low') p.push('m=low');
     if (asked) {   // the rules are written once they are someone's, so a reopened address opens on its result
       p.push('k=' + st.k, 't=' + plain(st.t), 'l=' + plain(st.l));
       if (st.dlOn && st.dl) p.push('dl=' + plain(st.dl));
-      if (st.cpOn && st.cp) p.push('c=' + st.cp);
+      if (st.cpOn && st.cp) p.push((st.cm === 'stop' ? 'c=' : 'cb=') + st.cp);
       if (st.md) p.push('md=' + st.md);
+      if (st.mc) p.push('mc=' + st.mc);
     }
     if (SCALES.length > 1 && st.x !== 1) p.push('x=' + st.x);
     if (st.v === 'compare') p.push('v=compare');
@@ -454,7 +559,9 @@
       if (i > 0) { try { q[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); } catch (e) { q[kv.slice(0, i)] = '\u0000'; } }
     });
     if ('t' in q || 'l' in q) asked = true;
-    if ('s' in q) { if (recs[q.s]) st.s = q.s; else reset.push('strategy'); }
+    if ('m' in q) { if (q.m === 'low' && LOWN) st.m = 'low'; else reset.push('low drawdown mode'); }
+    // in low drawdown mode a listed strategy without such a record stays chosen, and the page says it has none
+    if ('s' in q) { if (st.m === 'low' ? !!stubs[q.s] : !!recs[q.s]) st.s = q.s; else reset.push('strategy'); }
     if ('w' in q) { st.w = q.w; if (withSlugs().join(',') !== q.w) reset.push('strategies traded with it'); st.w = withSlugs().join(','); }
     if ('k' in q) { if (KINDS.some(function (x) { return x.id === q.k; })) st.k = q.k; else reset.push('kind of loss limit'); }
     [['t', 't', 'profit target'], ['l', 'l', 'loss limit']].forEach(function (a) {
@@ -463,13 +570,17 @@
       if (r.err) reset.push(a[2]); else st[a[1]] = r.c;
     });
     if ('dl' in q) { var d = readMoney(q.dl); if (d.err) reset.push('daily loss limit'); else { st.dlOn = true; st.dl = d.c; } }
-    if ('c' in q) { var c = readWhole(q.c, 1, 100, ''); if (c.err) reset.push('consistency rule'); else { st.cpOn = true; st.cp = c.c; } }
+    if ('c' in q) { var c = readWhole(q.c, 1, 100, ''); if (c.err) reset.push('consistency rule'); else { st.cpOn = true; st.cm = 'stop'; st.cp = c.c; } }
+    else if ('cb' in q) { var cb = readWhole(q.cb, 1, 100, ''); if (cb.err) reset.push('consistency rule'); else { st.cpOn = true; st.cm = 'best'; st.cp = cb.c; } }
     if ('md' in q) { var m = readWhole(q.md, 0, 999, ''); if (m.err) reset.push('required days to pass'); else st.md = m.c; }
+    if ('mc' in q) { var mc = readWhole(q.mc, 1, 9999, ''); if (mc.err) reset.push('most micros your account allows'); else st.mc = mc.c; }
     if ('x' in q) { var x = Number(q.x); if (SCALES.indexOf(x) >= 0 && /^\d$/.test(q.x)) st.x = x; else reset.push('multiplier'); }
     if ('v' in q) { if (q.v === 'compare' || q.v === 'one') st.v = q.v; else reset.push('view'); }
     return reset;
   }
   function fillControls() {
+    if (F.low) F.low.checked = st.m === 'low';
+    fillPicks();
     F.pick.value = st.s;
     F.target.value = plain(st.t);
     F.limit.value = plain(st.l);
@@ -478,7 +589,9 @@
     F.dl.value = st.dl ? plain(st.dl) : '';
     F.cpOn.checked = st.cpOn;
     F.cp.value = st.cp ? String(st.cp) : '';
+    document.querySelectorAll('input[name="cm"]').forEach(function (r) { r.checked = r.value === st.cm; });
     F.md.value = String(st.md);
+    F.mc.value = st.mc ? String(st.mc) : '';
     if (F.scale) F.scale.value = String(st.x);
     syncSwitches();
   }
@@ -495,6 +608,7 @@
     if (st.dlOn) on.push('daily loss limit');
     if (st.cpOn) on.push('consistency');
     if (st.md) on.push('required days to pass');
+    if (st.mc) on.push('most micros');
     $('#more-n').textContent = on.length ? on.length + ' on: ' + on.join(', ') : '';
   }
 
@@ -567,6 +681,7 @@
   }
   function falls(rec) { return rec.fl || (rec.fl = { m: fallOf(rec.dp, rec.tot), a: fallOf(rec.dp2, rec.tot) }); }
   function fallFor(rec, k, kind, alt) { var f = falls(rec)[alt ? 'a' : 'm']; return (kind === 'intraday' ? f.hi : f.eod) * k; }
+  function fallMost(rec, k, kind) { return Math.max(fallFor(rec, k, kind, false), fallFor(rec, k, kind, true)); }   // the larger of the two orders
   // How the chosen kind of loss limit measures a fall, and the largest the replay found that way (the harsher order's
   // beside it where it differs).
   function fallWords(rec, k, kind) {
@@ -581,7 +696,8 @@
   // the plain sentence.
   function whyLine(rec, k, R) {
     if (R.dl === null && R.cp === null && fallFor(rec, k, R.kind, false) < R.l && fallFor(rec, k, R.kind, true) < R.l) {
-      return 'No replay hit the loss limit of ' + money(R.l) + '. ' + fallWords(rec, k, R.kind) + ' That describes the test, not your account.';
+      return 'No replay hit the loss limit of ' + money(R.l) + '. ' + fallWords(rec, k, R.kind) + ' Room left under your limit: ' + moneyFull(R.l - fallMost(rec, k, R.kind)) +
+        '. That describes the test, not your account.';
     }
     return 'No replay hit the loss limit in this test.';
   }
@@ -595,11 +711,18 @@
       '). Max drawdown is TradingView Strategy Tester\u2019s own figure. ' +
       (R.dl === null && R.cp === null ? fallWords(rec, k, R.kind) : 'The replay applies your rules to each day\u2019s ups and downs, where a fall can be larger.');
   }
-  // "See where it fails": the loss limit is lowered in whole $100, the kind and every other rule kept, to the first
-  // amount at which a start is blown. A lower limit is never harder to hit, so that amount is found by halving the
-  // range rather than by walking it. Nothing is added to the test: the same days, the same paths.
-  function ruleKey(rec, k, R) { return [(rec.parts || [rec.s.slug]).join('+'), k, R.kind, R.t, R.l, R.dl, R.cp, R.md].join('|'); }
-  var failNote = null;   // {key, text}: what the last search found, shown with the result it belongs to
+  // Where a result without a blown start begins to fail: the loss limit is lowered in whole $100, the kind and every
+  // other rule kept, to the first amount at which a start is blown. A lower limit is never harder to hit, so that amount
+  // is found by halving the range rather than by walking it. Nothing is added to the test: the same days, the same
+  // paths. The line under such a result always gives it, and "See where it fails" sets the loss limit there.
+  function ruleKey(rec, k, R) { return [rec.low ? 'low' : '', (rec.parts || [rec.s.slug]).join('+'), k, R.kind, R.t, R.l, R.dl, R.cp, R.bd, R.md].join('|'); }
+  var failNote = null;   // {key, text, back}: what "See where it fails" set, shown with the result it belongs to, and the limit before it
+  var failLast = { key: '', f: null };
+  function failFor(rec, k, R) {
+    var key = ruleKey(rec, k, R);
+    if (failLast.key !== key) failLast = { key: key, f: failAt(rec, k, R) };
+    return failLast.f;
+  }
   function failAt(rec, k, R) {
     function at(u) { return tally(run(rec, k, Object.assign({}, R, { l: u * 10000 }), false), rec.dates); }
     var a = 1, b = Math.floor((R.l - 1) / 10000), best = b >= 1 ? at(1) : null;
@@ -611,47 +734,138 @@
     return { l: a * 10000, t: best };
   }
   function seeFail() {
-    if (!cur) return;
-    var f = failAt(cur.rec, cur.k, cur.rules);
-    if (f) {
-      failNote = { key: ruleKey(cur.rec, cur.k, Object.assign({}, cur.rules, { l: f.l })),
-        text: 'At a ' + money(f.l) + ' loss limit, ' + num(f.t.limit) + ' of ' + plural(f.t.fin, 'finished replay', 'finished replays') + ' hit the limit.' };
-      F.limit.value = plain(f.l);
-      render(false);
-    } else {
-      failNote = { key: ruleKey(cur.rec, cur.k, cur.rules), text: 'No replay hit the loss limit at any amount from ' + money(cur.rules.l) + ' down to $100.' };
-      drawDial(cur.tal, cur.tal2, cur.rules.kind);
-    }
+    var f = cur ? failFor(cur.rec, cur.k, cur.rules) : null;
+    if (!f) return;
+    failNote = { key: ruleKey(cur.rec, cur.k, Object.assign({}, cur.rules, { l: f.l })), back: cur.rules.l,
+      text: 'At a ' + money(f.l) + ' loss limit, ' + num(f.t.limit) + ' of ' + plural(f.t.fin, 'finished replay', 'finished replays') + ' hit the limit.' };
+    F.limit.value = plain(f.l);
+    render(false);
     var n = $('#fail-note');
     if (n) n.focus();
   }
+  function failBack() {   // the loss limit as it was before "See where it fails"
+    if (!failNote || !failNote.back) return;
+    F.limit.value = plain(failNote.back);
+    failNote = null;
+    render(false);
+    var n = $('#fail-btn');
+    if (n) n.focus();
+  }
+  function failLine(rec, k, R, h) {   // h: the harsher order's result; where that one has blown starts already, the line says it is the main order's
+    if (R.l <= 10000) return '';
+    var f = failFor(rec, k, R);
+    return '<li id="dial-fail">' + esc(f ? (h.limit ? 'In the main result it starts to fail at a ' : 'It starts to fail at a ') + money(f.l) + ' limit: ' + num(f.t.limit) + ' of ' + num(f.t.fin) + ' blown.' :
+      'No replay hit the loss limit at any amount from ' + money(R.l) + ' down to $100.') +
+      (f ? ' <button type="button" class="cx-jump" id="fail-btn">See where it fails</button>' : '') + '</li>';
+  }
+
+  // The same days in random order, under every result (shuffler, above). It runs in short turns after the result is
+  // drawn, so typing is never held up; a result already worked out is written at once.
+  var shufRun = 0, shufLast = { key: '', text: '' };
+  function drawShuf(rec, k, R, tal) {
+    var go = ++shufRun, key = ruleKey(rec, k, R), el = $('#dial-shuf');
+    if (!el || shufLast.key === key || tal.n < 2) return;
+    setTimeout(function () {
+      if (go !== shufRun) return;
+      var sh = shuffler(scaled(rec, k).dp, R), list = [];
+      (function turn() {
+        if (go !== shufRun) return;
+        var t0 = Date.now();
+        while (list.length < SHUF_N && Date.now() - t0 < 14) list.push(sh.next());
+        if (list.length < SHUF_N) { setTimeout(turn, 0); return; }
+        shufLast = { key: key, text: shufWords(shufSum(list)) };
+        el = $('#dial-shuf');
+        if (el) { el.textContent = shufLast.text; el.removeAttribute('data-wait'); }
+      })();
+    }, 60);
+  }
+  function shufLine(rec, k, R, tal) {
+    if (tal.n < 2) return '';
+    var ok = shufLast.key === ruleKey(rec, k, R);
+    return '<li id="dial-shuf"' + (ok ? '' : ' data-wait=""') + '>' + esc(ok ? shufLast.text : 'The same days in random order, ' + num(SHUF_N) + ' times: one moment\u2026') + '</li>';
+  }
+
+  // The most micros a result had open at once: each record's own figure (figures.max_contracts) times the multiplier. With
+  // several strategies the figures are added up, as if each held its most at the same moment. miss: a record without one.
+  function microsOf(rec, k) {
+    var b = bk(), sum = 0, miss = 0, slugs = rec.parts || [rec.s.slug];
+    slugs.forEach(function (x) { var c = mcOf(b.recs[x]); if (c === null) miss++; else sum += c; });
+    return { n: miss === slugs.length ? null : sum * k, one: sum, k: k, many: slugs.length > 1, miss: miss };
+  }
+  function microsOver(m) { return st.mc !== null && m.n !== null && m.n > st.mc; }
+  function microsLine(m) {
+    if (m.n === null) return '';
+    return '<li id="dial-mc">' + esc((m.many ? 'Most micros open at once: up to ' + num(m.n) + ', if each held its most at the same moment' : 'Most micros open at once in the test: ' + num(m.one)) +
+      (!m.many && m.k > 1 ? ' as tested, ' + num(m.n) + ' at ' + m.k + '\u00d7' : '') + (m.many && m.k > 1 ? ', at ' + m.k + '\u00d7' : '') + '.' +
+      (st.mc !== null && !microsOver(m) ? ' Your limit: ' + num(st.mc) + '. Check the cap for each market.' : '')) + '</li>';
+  }
+  function overWords(m) {
+    return (m.many ? 'Up to ' + num(m.n) + ' micros open at once is over your limit of ' + num(st.mc) + '. Your firm can reject orders above it, so this result may not hold.' :
+      'Over your limit of ' + num(st.mc) + '. Your firm can reject orders above it, so this result does not hold.') + ' Check the cap for each market.';
+  }
+
+  // A strategy made of parts can hold several trades at once; the day paths take them one after another. What that
+  // means for a Trailing limit is said under a Trailing result, and under the three kinds while another is chosen.
+  function hasParts(s) { return [].concat(s.contains || [], s.also_holds || []).length > 0; }
+  function trailWords(rec) {
+    var ss = (rec.parts || [rec.s.slug]).map(function (x) { return stubs[x].s; });
+    if (ss.length === 1 && !hasParts(ss[0])) return '';
+    return ss.length === 1 ? ss[0].name + ' can hold several trades at once. This replay counts them one after another, so a real trailing limit can move further than shown here.' :
+      'Together they can hold several trades at once. The records carry no trade times, so a real trailing limit can move further than shown here.';
+  }
+
+  // "Copy link to this result": the address holds every rule, so the link opens on the same result.
+  function copyHtml(id, what) {
+    return '<p class="cx-copy"><button type="button" class="btn btn-ghost btn-sm" data-copy="">Copy link to this ' + what + '</button> <span role="status" id="' + id + '"></span></p>';
+  }
+  function copyLink(btn) {
+    var out = btn.parentNode.querySelector('[role="status"]'), url = location.href;
+    function say(ok) { if (out) out.textContent = ok ? 'Link copied.' : 'Copy it from the address bar.'; }
+    function byHand() {
+      var t = document.createElement('textarea'), ok = false;
+      t.value = url; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:0;top:0;opacity:0';
+      document.body.appendChild(t); t.select();
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(t);
+      btn.focus({ preventScroll: true });
+      say(ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { say(true); }, byHand);
+    else byHand();
+  }
 
   function drawDial(tal, h, kind) {
-    var hs = harshShows(tal, h, kind), cl = clean(tal), none = tal.limit === 0 && tal.n > 0;
+    var hs = harshShows(tal, h, kind), cl = clean(tal), none = tal.limit === 0 && tal.n > 0, rec = cur.rec, k = cur.k, R = cur.rules;
     var alt = ringWords(tal) + ' ' + avgText(tal) + '.' + (hs ? ' ' + harshLine(tal, h) : '');
-    var segs = segsOf(tal), key = ruleKey(cur.rec, cur.k, cur.rules), over = overLine(cur.rec, cur.k, cur.rules, tal);
+    var segs = segsOf(tal), key = ruleKey(rec, k, R), over = overLine(rec, k, R, tal), mc = microsOf(rec, k), big = microsOver(mc), tw = kind === 'intraday' ? trailWords(rec) : '';
     if (failNote && failNote.key !== key) failNote = null;
-    // No start blown: the sentence that says why leads, above the ring, so the count under it is read with it.
+    // Over the most micros the account allows: that stands first and the ring is gray. No start blown: the sentence that
+    // says why leads, above the ring (on a wide card at the head of the right column), so the count is read with it. The ring stands with its three counts and the
+    // time; beside it, under it on a phone, what the result does not say by itself (where it fails, the days in other
+    // orders, the micros, the trades held together) and the link to it.
     $('#dial').innerHTML =
-      (none ? '<p class="cx-why cx-why-lead" id="dial-why">' + esc(whyLine(cur.rec, cur.k, cur.rules)) + '</p>' : '') +
-      '<div class="cx-dial' + (cl ? ' is-cnt' : '') + '"><svg viewBox="0 0 240 240" role="img" aria-label="' + esc(alt) + '"><defs><filter id="cx-glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter></defs>' +
+      (big ? '<p class="cx-over" id="dial-cap">' + esc(overWords(mc)) + '</p>' : '') +
+      '<div class="cx-d2' + (none ? ' has-why' : '') + '">' + (none ? '<p class="cx-why cx-why-lead" id="dial-why">' + esc(whyLine(rec, k, R)) + '</p>' : '') +
+      '<div class="cx-d-ring"><div class="cx-dial' + (cl ? ' is-cnt' : '') + (big ? ' is-over' : '') + '"><svg viewBox="0 0 240 240" role="img" aria-label="' + esc(alt) + '"><defs><filter id="cx-glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter></defs>' +
       '<g class="cx-glow" filter="url(#cx-glow)">' + ring(240, 92, 14, segs, tal.n, false) + '</g>' +
       ring(240, 92, 14, segs, tal.n, true) + '</svg>' +
       '<div class="cx-dial-mid" aria-hidden="true"><b class="cx-big' + (cl ? ' is-cnt' : '') + '" id="big">' + (cl ? cleanText(tal) : rateText(tal)) + '</b><span>' + (cl ? CLEAN_L : 'passed') + '</span></div></div>' +
       '<p class="cx-must cx-must-dial">' + MUST + '</p>' +
-      (over ? '<p class="cx-why" id="dial-over">' + esc(over) + '</p>' : '') +
-      (failNote ? '<p class="cx-why cx-failn" id="fail-note" tabindex="-1">' + esc(failNote.text) + '</p>' : '') +
-      (tal.n > 1 ? '<p class="cx-win" id="dial-win">These ' + num(tal.n) + ' starts are ' + num(tal.n) + ' windows of the same backtest days, not ' + num(tal.n) + ' independent tests.</p>' : '') +
-      (none && cur.rules.l > 10000 && !failNote ? '<p class="cx-fail"><button type="button" class="cx-jump" id="fail-btn">See where it fails</button></p>' : '') +
       '<ul class="cx-legend cx-dial-leg cx-out-leg" id="dial-leg" aria-hidden="true">' +
         legendItem(cl ? COL.none : COL.target, 'Passed <b data-n="target">' + num(tal.target) + '</b>') +
         legendItem(COL.limit, 'Blown <b data-n="limit">' + num(tal.limit) + '</b>') +
         legendItem(COL.open, 'In progress <b data-n="open">' + num(tal.open) + '</b>') + '</ul>' +
       '<p class="cx-avg" id="dial-avg">' + esc(avgText(tal)) + '</p>' +
-      (hs ? '<p class="cx-harsh" id="dial-harsh">' + esc(harshLine(tal, h)) + '</p>' : '');
+      (hs ? '<p class="cx-harsh" id="dial-harsh">' + esc(harshLine(tal, h)) + '</p>' : '') + '</div><div class="cx-d-say">' +
+      (failNote ? '<p class="cx-failn" id="fail-note" tabindex="-1">' + esc(failNote.text) + ' <button type="button" class="cx-jump" id="fail-back">Back to ' + money(failNote.back) + '</button></p>' : '') +
+      '<ul class="cx-facts">' + (over ? '<li id="dial-over">' + esc(over) + '</li>' : '') + (none ? failLine(rec, k, R, h) : '') + shufLine(rec, k, R, tal) +
+        (tal.n > 1 ? '<li id="dial-win">These ' + num(tal.n) + ' starts are ' + num(tal.n) + ' windows of the same backtest days, not ' + num(tal.n) + ' independent tests.</li>' : '') +
+        microsLine(mc) + (tw ? '<li id="dial-trail">' + esc(tw) + '</li>' : '') + '</ul>' +
+      copyHtml('copy-one', 'result') + '</div></div>';
     var dial = $('#dial .cx-dial');
     if (!still() && tal.fin) { dial.classList.add('is-in'); requestAnimationFrame(function () { requestAnimationFrame(function () { dial.classList.remove('is-in'); }); }); }
     if (!cl) countUp($('#big'), shownRate(tal), '%');
+    drawShuf(rec, k, R, tal);
   }
 
   function drawTrio(rec, k, rules) {
@@ -668,6 +882,10 @@
         '<span class="cx-mini-n">' + (t.avgC === null ? 'Average ' + DASH : 'Average ' + plural(t.avgC, 'day', 'days')) + '</span>' +
         (hs ? '<span class="cx-mini-n cx-harsh-s">' + esc(harshShort(h)) + '</span>' : '') + '</button>';
     }).join('');
+    $('#trio').classList.toggle('is-over', microsOver(microsOf(rec, k)));
+    var tw = rules.kind === 'intraday' ? '' : trailWords(rec), tn = $('#trio-n');   // under Trailing it stands under the ring
+    tn.hidden = !tw;
+    tn.textContent = tw ? 'Trailing drawdown: ' + tw : '';
   }
 
   // Every start: one thin line per start day, balance after each trading day, coloured by how it ended.
@@ -823,19 +1041,34 @@
     return '<svg class="cx-bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="100" height="10" rx="0" class="cx-bar-bg"/>' +
       '<rect x="0" y="0" width="' + w.toFixed(2) + '" height="10" fill="' + c + '"/></svg>';
   }
-  // The days a daily loss limit or a consistency rule stopped, shown only when one of them is on.
-  function drawStops(tal, R) {
-    var el = $('#stops'), pair = $('#pair');
-    if (R.dl === null && R.cp === null) { el.hidden = true; el.innerHTML = ''; pair.classList.add('is-one'); return; }
-    var lines = '';
-    if (R.dl !== null) lines += '<li><span class="cx-bl">Daily loss limit</span>' + bar(tal.sd, tal.n, '#8ea0ff') + '<b data-n="sd">' + num(tal.sd) + '</b></li>';
-    if (R.cp !== null) lines += '<li><span class="cx-bl">Consistency rule</span>' + bar(tal.sc, tal.n, '#8ea0ff') + '<b data-n="sc">' + num(tal.sc) + '</b></li>';
-    var words = [];
-    if (R.dl !== null) words.push('The daily loss limit stopped trading on ' + num(tal.sd) + ' of ' + plural(tal.n, 'tested day', 'tested days') + '.');
-    if (R.cp !== null) words.push('The consistency rule stopped trading on ' + num(tal.sc) + ' of ' + plural(tal.n, 'tested day', 'tested days') + '.');
-    words.push('A stopped day ends at that amount; the account trades again the next day.');
-    el.innerHTML = '<h3 class="cx-h3">Days stopped early</h3>' + words.map(function (s) { return '<p class="cx-sub-l">' + esc(s) + '</p>'; }).join('') +
-      '<ul class="cx-bars" aria-hidden="true">' + lines + '</ul>';
+  // The days a daily loss limit or a consistency rule stopped, and what the best-day rule held back; shown only when one
+  // of them is on.
+  function drawStops(tal, R, rec, k) {
+    var el = $('#stops'), pair = $('#pair'), html = '', lines = '', words = [];
+    if (R.dl === null && R.cp === null && R.bd === null) { el.hidden = true; el.innerHTML = ''; pair.classList.add('is-one'); return; }
+    if (R.dl !== null || R.cp !== null) {
+      if (R.dl !== null) lines += '<li><span class="cx-bl">Daily loss limit</span>' + bar(tal.sd, tal.n, '#8ea0ff') + '<b data-n="sd">' + num(tal.sd) + '</b></li>';
+      if (R.cp !== null) lines += '<li><span class="cx-bl">Consistency rule</span>' + bar(tal.sc, tal.n, '#8ea0ff') + '<b data-n="sc">' + num(tal.sc) + '</b></li>';
+      if (R.dl !== null) words.push('The daily loss limit stopped trading on ' + num(tal.sd) + ' of ' + plural(tal.n, 'tested day', 'tested days') + '.');
+      if (R.cp !== null) words.push('The consistency rule stopped trading on ' + num(tal.sc) + ' of ' + plural(tal.n, 'tested day', 'tested days') + '.');
+      words.push('A stopped day ends at that amount; the account trades again the next day.');
+      html += '<h3 class="cx-h3">Days stopped early</h3>' + words.map(function (s) { return '<p class="cx-sub-l">' + esc(s) + '</p>'; }).join('') +
+        '<p class="cx-sub-l cx-by-hand">The replay does this by itself. The bot does not: something has to stop it, such as a <a href="../setup/copy-trading/#monitor-1">CrossTrade monitor</a> on that account (Pro plan). It may have to be started again by hand, and it can close a trade later than the exact amount.</p>' +
+        '<ul class="cx-bars" aria-hidden="true">' + lines + '</ul>';
+    }
+    if (R.bd !== null) {
+      var h = tal.held, held = h[0] + h[1] + h[2], at = tal.target + h[1] + h[2];   // at: every start that stood at the target at least once
+      var off = tally(run(rec, k, Object.assign({}, R, { bd: null }), false), rec.dates), then = [];
+      if (h[0]) then.push(num(h[0]) + ' passed later');
+      if (h[1]) then.push(num(h[1]) + (h[1] === 1 ? ' was blown' : ' were blown'));
+      if (h[2]) then.push(num(h[2]) + (h[2] === 1 ? ' was' : ' were') + ' still in progress when the test ended');
+      words = !at ? ['No start reached the target, so the rule had nothing to hold back.'] :
+        !held ? ['At the target, none of the ' + plural(at, 'start', 'starts') + ' had one day above ' + R.bd + '% of its total profit. The rule changed nothing.'] :
+        ['At the target, ' + num(held) + ' of ' + plural(at, 'start', 'starts') + ' had one day above ' + R.bd + '% of its total profit. ' + (held === 1 ? 'It' : 'They') + ' traded on: ' + listOf(then) + '.',
+          'Average with the rule: ' + (tal.avgC === null ? DASH : plural(tal.avgC, 'day', 'days')) + '; without it: ' + (off.avgC === null ? DASH : num(off.avgC)) + '.'];
+      html += '<h3 class="cx-h3' + (html ? ' cx-h3-2' : '') + '">The best day and the consistency rule</h3>' + words.map(function (s, i) { return '<p class="cx-sub-l" id="bd-' + i + '">' + esc(s) + '</p>'; }).join('');
+    }
+    el.innerHTML = html;
     el.hidden = false;
     pair.classList.remove('is-one');
   }
@@ -912,17 +1145,33 @@
   // option keeps name, return on drawdown and max drawdown; nothing depends on knowing when the list opens or closes. The chosen
   // strategy's figures are in the record panel under the picker.
   function pickName(rec) { return rec.s.name + (rec.s.coming_soon === true ? ' (Coming soon)' : ''); }
-  function selTexts(sel) {
+  function selTexts(sel, b) {   // b: the set of records the picker chooses from (the standard one when none is given)
     var o = sel.options;
+    b = b || STD;
     for (var i = 0; i < o.length; i++) {
-      var v = o[i].value, r = known(v), off = gone[v] === true;
-      if (!r) continue;
+      var v = o[i].value, r = known(v, b), off = b.gone[v] === true;
+      if (!r) { if (stubs[v]) o[i].text = stubs[v].s.name + (i === sel.selectedIndex ? '' : NO_LOW); continue; }   // chosen: the line under the picker says it
       var t = off ? r.s.name + ' (no record)' : (i !== sel.selectedIndex ? optText(r) : pickName(r));
       if (o[i].text !== t) o[i].text = t;
       if (o[i].disabled !== off) o[i].disabled = off;
     }
   }
-  function pickTexts() { selTexts(F.pick); }
+  function pickTexts() { selTexts(F.pick, bk()); }
+  // The strategy picker and the other markets' pickers list the chosen set's strategies. In low drawdown mode that is
+  // the ones with such a record; a chosen strategy without one stays in the list and says so.
+  var NO_LOW = ' (no low drawdown record)', pickKey = null;
+  function optsOf(slugs, b) { return slugs.map(function (x) { return '<option value="' + esc(x) + '">' + esc(known(x, b) ? optText(known(x, b)) : stubs[x].s.name + NO_LOW) + '</option>'; }).join(''); }
+  function fillPicks() {
+    var b = bk(), odd = st.s && !b.stubs[st.s] ? st.s : '', key = (b.low ? 'low|' : '|') + odd;
+    if (key === pickKey) return;
+    pickKey = key;
+    F.pick.innerHTML = optsOf(order.filter(function (x) { return !!b.stubs[x] || x === odd; }), b);
+    MKTS.forEach(function (m) {
+      F['wp' + m].innerHTML = '<option value="">None</option>' + optsOf(order.filter(function (x) { return !!b.stubs[x] && mktOf(known(x)) === m; }), b);
+    });
+    if (st.s) F.pick.value = st.s;
+    pickTexts();
+  }
   function optText(rec) {
     var g = recFig(rec), s = rec.s;
     return s.name + (s.coming_soon === true ? ' (Coming soon)' : '') + (g.rod ? ' \u00b7 Return on drawdown ' + g.rod : '') + (g.dd !== null ? ' \u00b7 Max drawdown ' + moneyFull(g.dd) : '');
@@ -939,12 +1188,12 @@
     // gives the record's own figure and nothing about a limit, a fall or a result.
     if (!asked) return own + '.';
     return own +
-      '; your loss limit: ' + (lim.err ? DASH : money(lim.c)) + '. ' + (st.dlOn || st.cpOn ? '' : fallWords(rec, k, st.k) + ' ') +
+      '; your loss limit: ' + (lim.err ? DASH : money(lim.c)) + '. ' + (st.dlOn || (st.cpOn && st.cm === 'stop') ? '' : fallWords(rec, k, st.k) + ' ') +
       'The replay shows how many accounts were blown.';
   }
   // Under the Loss limit box they are about (index.html #lim-line); none in the compare view.
   function drawLim() {
-    var el = $('#lim-line'), ll = st.v !== 'compare' && recs[st.s] ? limitLine(curRec(), st.x) : '';
+    var el = $('#lim-line'), ll = st.v !== 'compare' && bk().recs[st.s] ? limitLine(curRec(), st.x) : '';
     el.hidden = !ll;
     el.textContent = ll;
   }
@@ -956,7 +1205,7 @@
       ['Avg per month', 'mon', amt(g.mon, true), amt(times(g.mon, k), true), tone(g.mon)],
       ['Return on drawdown', 'rod', g.rod || DASH, g.rod || DASH, '']
     ];
-    $('#mx').innerHTML = '<h3 class="cx-mx-h" id="mx-h">' + (rec.parts ? 'Their combined record' : 'Its tested record') + '</h3>' +
+    $('#mx').innerHTML = '<h3 class="cx-mx-h" id="mx-h">' + (rec.low ? (rec.parts ? 'Their combined low drawdown records' : 'Its low drawdown record') : rec.parts ? 'Their combined record' : 'Its tested record') + '</h3>' +
       '<table class="cx-mxt"><caption class="bx-vh">Hypothetical backtest figures, as tested and at ' + k + '\u00d7</caption><thead><tr><td></td><th scope="col">As tested</th><th scope="col">' + atWords(k) + '</th></tr></thead><tbody>' +
       rows.map(function (r) {
         return '<tr data-row="' + r[1] + '"><th scope="row">' + r[0] + '</th><td class="' + r[4] + '">' + r[2] + '</td><td class="' + r[4] + '">' + r[3] + '</td></tr>';
@@ -972,22 +1221,34 @@
   }
 
   /* ---------- the compare view ---------- */
-  // The percentage passed (of finished starts, headed Passed), accounts blown, did not finish, average days.
-  var sortBy = { key: 'rate', dir: -1 };
+  // The percentage passed (of finished starts, headed Passed), accounts blown, did not finish, average days, and the
+  // largest fall measured the way the chosen kind of loss limit measures it (fallMost: the larger of the replay's two
+  // orders) with the room left under the limit typed. A daily loss limit or a consistency rule that stops the day changes
+  // the days replayed, so while one is on the fall stands without the room. The table opens on the smallest fall first:
+  // under a loss limit most strategies pass, the room left is what tells them apart.
+  // As it opens, the released strategies come first and the coming-soon ones stand after them under a heading of their
+  // own (split); a sort by any heading takes them together.
+  var sortBy = { key: 'fall', dir: 1, split: true };
   var COLS = [
     { key: 'rate', label: 'Passed' },
     { key: 'limit', label: 'Blown' },
     { key: 'open', label: 'In progress' },
     { key: 'avg', label: 'Average days' },
-    { key: 'dd', label: 'Max drawdown' }   // at the chosen multiple
+    { key: 'fall', label: 'Largest fall', sub: 'the way your limit counts it' }   // at the chosen multiple
   ];
   function nullLast(x, y, dir) { return x === null && y === null ? 0 : x === null ? 1 : y === null ? -1 : dir * (x - y); }
   function drawCompare(R, k) {
-    var rows = order.filter(function (slug) { return !!recs[slug]; }).map(function (slug) {
-      var rec = recs[slug], t = tally(run(rec, k, R, false), rec.dates), h = runHarsh(rec, k, R);
-      return { slug: slug, rec: rec, t: t, h: h, rate: t.rate, limit: t.fin ? t.limit / t.fin : null, open: t.open, avg: t.avgC, dd: times(recFig(rec).dd, k) };
+    var b = bk(), noStops = R.dl === null && R.cp === null;
+    $('#cmp-h').textContent = b.low ? 'Every low drawdown record under these rules' : 'Every strategy under these rules';
+    $('#cmp-low').hidden = !b.low;
+    $('#cmp-room').textContent = noStops ? 'Room left is your loss limit less that fall.' : 'Your daily loss limit or consistency rule changes the days, so the room left under your limit is not given.';
+    var rows = order.filter(function (slug) { return !!b.recs[slug]; }).map(function (slug) {
+      var rec = b.recs[slug], t = tally(run(rec, k, R, false), rec.dates), h = runHarsh(rec, k, R);
+      return { slug: slug, rec: rec, t: t, h: h, rate: t.rate, limit: t.fin ? t.limit / t.fin : null, open: t.open, avg: t.avgC, fall: fallMost(rec, k, R.kind), over: microsOver(microsOf(rec, k)) };
     });
+    function soon(r) { return r.rec.s.coming_soon === true; }
     rows.sort(function (a, b) {
+      if (sortBy.split && soon(a) !== soon(b)) return soon(a) ? 1 : -1;
       if (sortBy.key === 'name') return sortBy.dir * a.rec.s.name.localeCompare(b.rec.s.name);
       return nullLast(a[sortBy.key], b[sortBy.key], sortBy.dir) ||
         (sortBy.key === 'rate' ? nullLast(a.avg, b.avg, 1) : 0) || a.rec.s.name.localeCompare(b.rec.s.name);
@@ -995,23 +1256,24 @@
     $('#cmp-head').innerHTML = COLS.map(function (c) {
       var on = sortBy.key === c.key;
       return '<th scope="col"' + (on ? ' aria-sort="' + (sortBy.dir > 0 ? 'ascending' : 'descending') + '"' : '') + '><button type="button" data-sort="' + c.key + '">' + c.label +
-        '<span class="cx-arr" aria-hidden="true">' + (on ? (sortBy.dir > 0 ? '▲' : '▼') : '') + '</span></button></th>';
+        '<span class="cx-arr" aria-hidden="true">' + (on ? (sortBy.dir > 0 ? '▲' : '▼') : '') + '</span>' + (c.sub ? '<small>' + c.sub + '</small>' : '') + '</button></th>';
     }).join('');
     $('#cmp-sort').innerHTML = '<button type="button" class="cx-sortname" data-sort="name" aria-pressed="' + (sortBy.key === 'name') + '">Sort by name' +
       (sortBy.key === 'name' ? (sortBy.dir > 0 ? ', A to Z' : ', Z to A') : '') + '</button>';
     var tb = document.querySelectorAll('#cmp tbody');
     Array.prototype.forEach.call(tb, function (x) { x.parentNode.removeChild(x); });
-    var html = rows.map(function (r) {
+    var html = rows.map(function (r, i) {
+      var head = sortBy.split && soon(r) && i && !soon(rows[i - 1]) ? '<tbody class="cx-cmp-soon"><tr><th scope="colgroup" colspan="5">Coming soon, not for sale yet</th></tr></tbody>' : '';
       var t = r.t, hs = harshShows(t, r.h, R.kind), cl = clean(t);   // none blown: the count, in white, as on the ring
-      return '<tbody data-slug="' + esc(r.slug) + '"><tr class="cx-cn"><th scope="rowgroup" colspan="5"><button type="button" class="cx-open" data-open="' + esc(r.slug) + '">' + nameSpan(r.rec.s) +
-        '<span class="cx-cn-m">' + esc(r.rec.s.market_line || '') + ' · ' + plural(t.n, 'start day', 'start days') + '</span><span class="bx-vh">, open it in the one-strategy view</span></button></th></tr>' +
+      return head + '<tbody data-slug="' + esc(r.slug) + '"><tr class="cx-cn"><th scope="rowgroup" colspan="5"><button type="button" class="cx-open" data-open="' + esc(r.slug) + '">' + nameSpan(r.rec.s) +
+        '<span class="cx-cn-m">' + esc(r.rec.s.market_line || '') + ' · ' + plural(t.n, 'start day', 'start days') + '</span>' + (r.over ? '<span class="cx-cn-over">Over the most micros your account allows</span>' : '') + '<span class="bx-vh">, open it in the one-strategy view</span></button></th></tr>' +
         '<tr class="cx-cv">' +
         '<td class="is-t' + (cl ? ' is-cnt' : '') + '"><b>' + (cl ? cleanText(t) : rateText(t)) + '</b><small>' + (cl ? 'finished' : t.fin ? num(t.target) + ' passed of ' + num(t.fin) + ' finished' : 'none finished') + '</small>' + bar(t.target, t.fin, cl ? COL.none : COL.target) +
           (hs ? '<small class="cx-harsh-s">' + esc(harshShort(r.h)) + '</small>' : '') + '</td>' +
         '<td class="is-l"><b>' + num(t.limit) + '</b><small>' + (t.fin ? pct(t.limit, t.fin) + '% of finished' : 'none finished') + '</small>' + bar(t.limit, t.fin, COL.limit) + '</td>' +
         '<td class="is-o"><b>' + num(t.open) + '</b></td>' +
         '<td class="is-m"><b>' + (t.avgC === null ? DASH : num(t.avgC)) + '</b><small>' + (t.avgC === null ? 'none passed' : (t.avgC === 1 ? 'day' : 'days')) + '</small></td>' +
-        '<td class="is-d"><b>' + amt(r.dd) + '</b><small>' + (k === 1 ? 'as tested' : 'at ' + k + '\u00d7') + '</small></td></tr></tbody>';
+        '<td class="is-d"><b>' + amt(r.fall) + '</b>' + (!noStops ? '' : r.fall < R.l ? '<small>room left: ' + moneyFull(R.l - r.fall) + '</small>' : '<small class="is-none">no room left</small>') + '</td></tr></tbody>';
     }).join('');
     $('#cmp').insertAdjacentHTML('beforeend', html);
   }
@@ -1030,8 +1292,8 @@
   // days any picked record traded in that range; a record that did not trade on a day adds $0 to it. A record's range
   // is its stated window, widened to its own first and last day where one lies outside it (a trade closed after
   // 18:00 New York on the window's last date belongs to the next session day), so no day a record holds is left out.
-  function liveSpan(slugs) {
-    var lo = '', hi = '', set = {};
+  function liveSpan(slugs, b) {   // b: the set of records (the standard one when none is given)
+    var lo = '', hi = '', set = {}, recs = (b || STD).recs;
     slugs.forEach(function (s) {
       var r = recs[s], t = r.d.test || {}, d0 = r.dates[0], d1 = r.dates[r.dates.length - 1],
         a = /^\d{4}-\d\d-\d\d$/.test(t.window_from) && t.window_from < d0 ? t.window_from : d0,
@@ -1150,6 +1412,42 @@
     }
     return z;
   }
+  // Every start day in the range against one balance: how many would have stopped, their balance falling to the floor M (the
+  // margin needed) on that day or a later one, on a day close or within the day in the worst case.
+  function liveStops(res, B, M) {
+    var n = res.days.length, low = Infinity, c = 0;
+    for (var i = n - 1; i >= 0; i--) {   // low: the lowest the running result went from day i to the end
+      low = Math.min(low, res.low[i], res.cum[i]);
+      if (B + low - (i ? res.cum[i - 1] : 0) <= M) c++;
+    }
+    return { n: n, stop: c };
+  }
+  // What the strategies in the account cost a month: the cheaper of their prices together and the smallest open plan that
+  // holds them all (the cart's own rule), from the catalog. A strategy that is not for sale yet has no price here.
+  function planCost(slugs) {
+    var cfg = window.AFT_BOTS_CONFIG || {}, ss = slugs.map(function (x) { return stubs[x].s; });
+    var sale = ss.filter(function (x) { return x.coming_soon !== true && typeof x.price === 'number' && x.price > 0; });
+    var o = { c: 0, words: '', sum: false, soon: ss.filter(function (x) { return sale.indexOf(x) < 0; }).map(function (x) { return x.name; }) };
+    if (!sale.length) return o;
+    var need = 0, plan = null;
+    sale.forEach(function (x) { var g = rungOf(x); o.c += cents(x.price); need = Math.max(need, g < 0 ? Infinity : g); });
+    LAD.forEach(function (t, i) {
+      if (plan || i < need || typeof t.price !== 'number') return;
+      if (cfg.sellUnreleasedTiers !== false || (CAT.strategies || []).some(function (x) { var g = rungOf(x); return x.coming_soon !== true && g >= 0 && g <= i; })) plan = t;
+    });
+    if (plan && cents(plan.price) <= o.c) { o.c = cents(plan.price); o.words = 'the ' + plan.name + ' plan, which holds ' + (sale.length > 1 ? 'them all' : 'it') + ','; }
+    else { o.words = listOf(sale.map(function (x) { return x.name; })); o.sum = sale.length > 1; }
+    return o;
+  }
+  // The months a period is billed for: one from its first day, and one more each time that day of the month comes again.
+  function monthsIn(a, z) {
+    var y = Number(a.slice(0, 4)), m = Number(a.slice(5, 7)) - 1, d = Number(a.slice(8, 10)), n = 0;
+    for (;;) {
+      n++;
+      var last = new Date(Date.UTC(y, m + n + 1, 0)).getUTCDate();
+      if (new Date(Date.UTC(y, m + n, Math.min(d, last))).toISOString().slice(0, 10) > z) return n;
+    }
+  }
   function liveMonths(res) {
     var m = {}, keys = [];
     res.days.forEach(function (x, i) { var k = x.slice(0, 7); if (!(k in m)) { m[k] = 0; keys.push(k); } m[k] += res.day[i]; });
@@ -1190,7 +1488,7 @@
   }
   function liveKs(slugs) { return slugs.map(function (s) { return lv.x[mktOf(recs[s])] || 1; }); }
 
-  /* ---------- 2026-11-23: strategies on other markets traded with the chosen one, in one prop firm account ---------- */
+  /* ---------- strategies on other markets traded with the chosen one, in one prop firm account ---------- */
   // The picked records over the range they all cover (liveSpan), each as tested: each day's result is the sum of
   // their results that day. The records carry no trade times, so within a day each record's turning points are spread
   // evenly over the day and the account's running result is their sum at every one of those moments (each record's line
@@ -1198,7 +1496,7 @@
   // first and their lowest points together after it. A day only one of them traded keeps that record's own two paths.
   var combos = {};
   function withSlugs() {
-    var main = recs[st.s], mm = main ? mktOf(main) : '', got = {};
+    var recs = bk().recs, main = recs[st.s] || stubs[st.s], mm = main ? mktOf(main) : '', got = {};
     String(st.w || '').split(',').forEach(function (s) {
       var r = recs[s], m = r ? mktOf(r) : '';
       if (r && m && m !== mm && !got[m]) got[m] = s;
@@ -1222,9 +1520,9 @@
     return out;
   }
   function comboRec(slugs) {
-    var key = slugs.join('+');
+    var b0 = bk(), recs = b0.recs, key = (b0.low ? 'low:' : '') + slugs.join('+');
     if (combos[key]) return combos[key];
-    var sp = liveSpan(slugs), parts = slugs.map(function (s) {
+    var sp = liveSpan(slugs, b0), parts = slugs.map(function (s) {
       var r = recs[s], at = {};
       r.dates.forEach(function (x, i) { at[x] = i; });
       return { r: r, at: at };
@@ -1254,7 +1552,7 @@
     });
     var nm = Object.keys(mo).length, all = function (f) { return slugs.every(function (s) { return !!((recs[s].d.test || {})[f]); }); };
     var rec = {
-      parts: slugs,
+      parts: slugs, low: b0.low,
       s: { name: slugs.map(function (s) { return recs[s].s.name; }).join(' + '),
         market_line: slugs.map(function (s) { return marketCode(recs[s].s) || mktOf(recs[s]); }).join(' + ') + ' \u00b7 one account' },
       d: { label: { text: 'Hypothetical backtests, traded together' },
@@ -1266,29 +1564,43 @@
     combos[key] = rec;
     return rec;
   }
-  function curRec() { var w = withSlugs(); return w.length && recs[st.s] ? comboRec([st.s].concat(w)) : recs[st.s]; }
+  function curRec() { var w = withSlugs(), recs = bk().recs; return w.length && recs[st.s] ? comboRec([st.s].concat(w)) : recs[st.s]; }
   function syncWith() {
-    var mm = recs[st.s] ? mktOf(recs[st.s]) : '', w = withSlugs(), by = {};
+    var b = bk(), recs = b.recs, mm = stubs[st.s] ? mktOf(recs[st.s] || stubs[st.s]) : '', w = withSlugs(), by = {};
     w.forEach(function (s) { by[mktOf(recs[s])] = s; });
     MKTS.forEach(function (m) {
       var sel = F['wp' + m];
       if (!sel) return;
       sel.closest('.cx-inl').hidden = m === mm || !HAS[m];
       sel.value = by[m] || '';
-      selTexts(sel);
+      selTexts(sel, b);
     });
     st.w = w.join(',');
     if ($('#with-n')) $('#with-n').textContent = w.length ? '\u00b7 ' + w.length + ' chosen' : '';
   }
   window.AFT_CALC_LIVE = { run: function (slugs, ks, from) { return liveRun(slugs, ks, from); }, needs: liveNeeds, zero: liveZero, span: liveSpan,
-    margin: liveMargin };
+    margin: liveMargin, stops: liveStops, cost: planCost, months: monthsIn };
 
   var liveCur = null, TEXTP = null, ldOut = '';
   var LCOL = ['#8ea0ff', '#f5c542', '#c58cff', '#19e6f7', '#8ae234', '#8ea4bd'];   // one per strategy held, in MKTS order: as many as MKTS
   // The count is the markets that have a strategy to pick, in words: three until a strategy on a fourth market is listed.
   var NUMW = ['', 'one', 'two', 'three', 'four', 'five', 'six'];
+  // The Live account's picker: one strategy and its multiplier. An address that names several shows them as the picker's
+  // first line, and choosing a strategy puts it there alone.
+  var oneKey = null;
+  function fillOne() {
+    var slugs = liveSlugs(), first = slugs.length === 1 ? '' : slugs.length ? listOf(slugs.map(function (x) { return stubs[x].s.name; })) : 'Choose a strategy';
+    if (oneKey !== first) {
+      oneKey = first;
+      F.l1.innerHTML = (first ? '<option value="">' + esc(first) + '</option>' : '') + optsOf(order, STD);
+    }
+    F.l1.value = slugs.length === 1 ? slugs[0] : '';
+    selTexts(F.l1);
+    F.l1x.hidden = slugs.length > 1;   // several from an address keep the multipliers the address gave them
+    F.l1x.value = String(slugs.length === 1 ? lv.x[mktOf(recs[slugs[0]])] : 1);
+  }
   function pickWords() { var n = MKTS.filter(function (m) { return HAS[m]; }).length; return 'Choose up to ' + (NUMW[n] || String(n)) + ' strategies, one per market'; }
-  function leadLive() { return pickWords() + ', and see how one account holding them all would have gone from a start date.'; }
+  function leadLive() { return !MULTI ? 'Choose a strategy, and see how one account would have gone from a start date.' : pickWords() + ', and see how one account holding them all would have gone from a start date.'; }
   // The start date is the browser's calendar, limited to the first and last tested days every chosen record
   // covers. lv.d keeps the date as chosen (the address carries it); a date on which no chosen strategy
   // traded starts on the next tested day, and the note under the box says so.
@@ -1299,13 +1611,13 @@
     F.ld.min = a; F.ld.max = z;
     F.ld.value = lv.d || a;
     F.ld.disabled = !n;
-    $('#ld-cap').textContent = n ? 'Any date from ' + day(a) + ' to ' + day(z) + ', the range every chosen record covers. A date with no trading starts on the next tested day.' : '';
+    $('#ld-cap').textContent = n ? 'Any date from ' + day(a) + ' to ' + day(z) + ', the range ' + (slugs.length > 1 ? 'every chosen record covers' : 'of its record') + '. A date with no trading starts on the next tested day.' : '';
     var from = '', note = '';
     if (n) {
       from = a;
       for (var i = 0; i < n; i++) if (sp.days[i] >= (lv.d || a)) { from = sp.days[i]; break; }
       if (ldOut) note = day(ldOut) + ' is outside that range, so the start date is set to ' + wday(lv.d || a) + '.';
-      else if (lv.d && from !== lv.d) note = 'No chosen strategy traded on ' + wday(lv.d) + ', so the replay starts on the next tested day, ' + wday(from) + '.';
+      else if (lv.d && from !== lv.d) note = (slugs.length > 1 ? 'No chosen strategy traded' : stubs[slugs[0]].s.name + ' did not trade') + ' on ' + wday(lv.d) + ', so the replay starts on the next tested day, ' + wday(from) + '.';
     }
     ldOut = '';
     var el = $('#ld-note');
@@ -1323,29 +1635,33 @@
     $('#rules-h').textContent = lv.on ? 'Your live account' : TEXTP.h2;
     lead.textContent = lv.on ? leadLive() : TEXTP.lead;
     MKTS.forEach(function (m) { F['lp' + m].value = lv.s[m]; lpTexts(F['lp' + m]); F['lx' + m].value = String(lv.x[m]); });
+    fillOne();
     var slugs = liveSlugs();
     fillLiveDates(slugs);
     F.lb.value = plain(lv.bSet && lv.b ? lv.b : liveDefB(slugs));
     F.lm.value = plain(lv.mSet && lv.m ? lv.m : MPM);
+    F.oc.value = lv.oc ? plain(lv.oc) : '';
     errShow('lb', '');
+    errShow('oc', '');
     errShow('lm', '');
   }
   function liveHash() {
     var p = ['a=live', 'ls=' + liveSlugs().map(encodeURIComponent).join(',')];
     if (lv.d && liveCur && liveCur.res.span.days[0] !== lv.d) p.push('ld=' + lv.d);
     if (lv.bSet && lv.b) p.push('lb=' + plain(lv.b));
-    MKTS.forEach(function (m) { if (HAS[m] && lv.x[m] !== 1) p.push('x' + m + '=' + lv.x[m]); });   // a multiplier per market that has a picker
+    MKTS.forEach(function (m) { if (HAS[m] && lv.x[m] !== 1 && (MULTI || lv.s[m])) p.push('x' + m + '=' + lv.x[m]); });   // a multiplier per market that has a picker
     if (lv.mSet && lv.m && lv.m !== MPM) p.push('mm=' + plain(lv.m));
+    if (lv.oc) p.push('oc=' + plain(lv.oc));
     var h = '#' + p.join('&');
     if (location.hash !== h) { try { history.replaceState(null, '', h); } catch (e) { /* the view still works */ } }
   }
   // The address in the Live account mode: a=live, ls (the strategies), ld (the start date), lb (the starting balance),
-  // x plus a market's code, such as xMNQ (each market's multiplier; an older link's one x applies to every market) and mm (the
-  // margin per micro contract). Without a=live the page is the Prop firm account mode, exactly as before.
+  // x plus a market's code, such as xMNQ (each market's multiplier; an older link's one x applies to every market), mm (the
+  // margin per micro contract) and oc (other monthly costs). Without a=live the page is the Prop firm account mode, exactly as before.
   function readLive() {
     var raw = location.hash.replace(/^#/, ''), q = {}, reset = [];
     lv.on = false; lv.s = perMkt(''); lv.d = ''; lv.b = null; lv.bSet = false;
-    lv.x = perMkt(1); lv.m = MPM; lv.mSet = false;
+    lv.x = perMkt(1); lv.m = MPM; lv.mSet = false; lv.oc = 0;
     raw.split('&').forEach(function (kv) {
       var i = kv.indexOf('=');
       if (i > 0) { try { q[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); } catch (e) { q[kv.slice(0, i)] = '\u0000'; } }
@@ -1374,13 +1690,23 @@
       if (/^\d$/.test(v) && SCALES.indexOf(Number(v)) >= 0) lv.x[m] = Number(v); else reset.push(m + ' multiplier');
     });
     if ('mm' in q) { var mm = readMoney(q.mm); if (mm.err) reset.push('margin per micro contract'); else { lv.m = mm.c; lv.mSet = true; } }
+    if ('oc' in q) { var oc = readMoney(q.oc); if (oc.err) reset.push('other monthly costs'); else lv.oc = oc.c; }
     return reset;
   }
+  // The Live account opens on the strategy the Prop firm account had. It replays the standard records, so after low
+  // drawdown mode that record may still have to be fetched.
   function setAcct(on) {
+    var pre = on && !liveSlugs().length && stubs[st.s] ? st.s : '';
     lv.on = on;
-    if (on && !liveSlugs().length && recs[st.s] && mktOf(recs[st.s])) lv.s[mktOf(recs[st.s])] = st.s;
-    fillLive();
-    if (on) render(true); else setView(st.v, false);
+    function go() {
+      if (lv.on !== on) return;
+      if (pre && recs[pre] && mktOf(recs[pre]) && !liveSlugs().length) lv.s[mktOf(recs[pre])] = pre;
+      fillLive();
+      if (on) render(true); else setView(st.v, false);
+    }
+    if (!pre || recs[pre] || gone[pre]) { go(); return; }
+    fillLive(); waiting();
+    fetchRec(pre, STD).then(go);
   }
   function stat(label, c, small, signed) {
     return '<div><dt>' + label + '</dt><dd class="' + (signed ? tone(c) : '') + '">' + moneyFull(c, signed) + (small ? '<small>' + esc(small) + '</small>' : '') + '</dd></div>';
@@ -1393,16 +1719,19 @@
     function done() { drawn++; out.setAttribute('data-drawn', String(drawn)); }
     if (!slugs.length) {
       liveCur = null;
-      msg.hidden = false; msg.textContent = 'Choose at least one strategy above.';
+      $('#live-stop').hidden = true; $('#live-stop').textContent = '';
+      msg.hidden = false; msg.textContent = MULTI ? 'Choose at least one strategy above.' : 'Choose a strategy above.';
       $('#live-res').hidden = true;
       liveHash(); done();
       return;
     }
-    var b = readMoney(F.lb.value), mm = readMoney(F.lm.value), wait = [];
+    var b = readMoney(F.lb.value), mm = readMoney(F.lm.value), oc = /^[\s$]*(0+(\.0{0,2})?)?\s*$/.test(F.oc.value) ? { c: 0 } : readMoney(F.oc.value), wait = [];
     errShow('lb', b.err);
     errShow('lm', mm.err);
+    errShow('oc', oc.err);
     if (b.err) wait.push('Starting balance');
     if (mm.err) wait.push('Margin per micro contract');
+    if (oc.err) wait.push('Other monthly costs');
     if (wait.length) {
       out.classList.add('is-stale');
       msg.hidden = false; msg.textContent = 'The results wait for: ' + wait.join(', ') + '. Fix the box' + (wait.length > 1 ? 'es' : '') + ' above to see them again.';
@@ -1410,21 +1739,53 @@
     }
     if (lv.bSet) lv.b = b.c;
     if (lv.mSet) lv.m = mm.c;
+    lv.oc = oc.c;
     msg.hidden = true; msg.textContent = '';
     $('#live-res').hidden = false;
+    $('#live-share').hidden = MULTI || slugs.length < 2;
+    $('#live-share').textContent = SHARE_ONE;
+    Array.prototype.forEach.call(document.querySelectorAll('#view-live .cx-many'), function (x) { x.hidden = slugs.length < 2; });
     var res = liveRun(slugs, ks, sp0.from), B = b.c, n = res.days.length, mg = liveMargin(slugs, ks, mm.c);
     var net = n ? res.cum[n - 1] : 0, nd = liveNeeds(res), z = liveZero(res, B, mg.c), mo = liveParts(liveMonths(res), res);
-    liveCur = { res: res, B: B, mg: mg };
+    // The first day the balance fell to the margin needed, and whether only the worst case took it there: on a day more
+    // than one strategy traded, their lowest points of the day at one moment. From that day there is no account, so no
+    // ending balance, net profit or month is given, and the line of the balance ends there.
+    var at = z.low || z.close, worstOnly = !!at && slugs.length > 1 && z.close !== at, iAt = at ? res.days.indexOf(at) : -1;
+    liveCur = { res: res, B: B, mg: mg, stop: iAt };
+    var names = listOf(slugs.map(function (x) { return stubs[x].s.name; })), need = nd.ddL + mg.c;
+    var all = liveStops(res.days[0] === sp0.days[0] ? res : liveRun(slugs, ks, ''), B, mg.c), stopEl = $('#live-stop');
+    var fromWords = 'From ' + (all.stop === all.n ? 'every one of the ' + num(all.n) : num(all.stop) + ' of the ' + num(all.n)) + ' start days, ' + money(B) + ' would have stopped' + (slugs.length > 1 ? ' in the worst case' : '') + '.';
+    var stopT = '', okT = '';
+    if (at) stopT = money(B) + ' would not have been enough for ' + names + '. In this test' + (worstOnly ? ', in the worst case,' : '') + ' the account would have stopped on ' + day(at) +
+      (B <= mg.c ? ': the balance was not above the margin the contracts needed, ' + moneyFull(mg.c) : '') + '. The balance this test needed: more than ' + moneyFull(need) + '.';
+    else if (all.stop) okT = 'This start got through. ' + fromWords;
+    else if (B <= need) okT = 'This start got through. In the worst case this test needed a balance of more than ' + moneyFull(need) + '.';
+    if (stopEl.textContent !== stopT) stopEl.textContent = stopT;
+    stopEl.hidden = !stopT;
+    // What the plan costs beside the balance: the period's months at the catalog's price, and the other costs typed.
+    var pc = planCost(slugs), months = n ? monthsIn(res.days[0], res.days[n - 1]) : 0, paid = (pc.c + oc.c) * months;
+    var mw = plural(months, 'month', 'months');
+    var costT = (pc.c ? pc.words + ' at ' + money(pc.c) + ' a month' + (pc.sum ? ' together' : '') + ', ' + money(pc.c * months) + ' over ' + mw + (months === 12 ? '' : ' (' + money(pc.c * 12) + ' a year)') : '') +
+      (pc.c && oc.c ? ', and ' : '') + (oc.c ? 'your other costs of ' + money(oc.c) + ' a month, ' + money(oc.c * months) + (pc.c ? '' : ' over ' + mw) : '');
+    var soonT = pc.soon.length ? listOf(pc.soon) + (pc.soon.length > 1 ? ' are' : ' is') + ' not for sale yet, so no price for ' + (pc.soon.length > 1 ? 'them' : 'it') + ' is counted.' : '';
+    var costP = '<p class="cx-cost" id="live-cost">' + (costT ? (at ? 'On top of the balance: ' : 'The difference: ') + esc(costT) + '. ' : '') + (soonT ? esc(soonT) + ' ' : '') + '<a href="../costs/">What it really costs</a></p>';
     var best = null, worst = null;
     mo.forEach(function (x) { if (best === null || x.v > best.v) best = x; if (worst === null || x.v < worst.v) worst = x; });
     var avg = mo.length ? (net < 0 ? -1 : 1) * halfUp(Math.abs(net), mo.length) : 0;
     $('#live-sum').innerHTML = '<h3 class="cx-h3">The account</h3>' +
       '<p class="cx-sub-l">Hypothetical backtest, ' + (n ? day(res.days[0]) + ' to ' + day(res.days[n - 1]) + ', ' + plural(n, 'trading day', 'trading days') : 'no trading days') +
-      ', from a starting balance of ' + money(B) + '; each strategy ' + sizesWords(ks) + '.</p>' +
-      '<dl class="cx-stats cx-st6">' + stat('Ending balance', B + net, '', false) + stat('Net profit', net, '', true) +
-      stat('Largest fall on day closes', nd.dd, 'from a high', false) +
-      stat('Average month', avg, 'over ' + plural(mo.length, 'month', 'months') + partWords(mo), true) +
-      (best ? stat('Best month', best.v, monthPart(best), true) + stat('Worst month', worst.v, monthPart(worst), true) : '') + '</dl>';
+      ', from a starting balance of ' + money(B) + (slugs.length > 1 ? '; each strategy ' : '; the strategy ') + sizesWords(ks) + '.</p>' +
+      (at ? '<dl class="cx-stats cx-st3">' + stat('Starting balance', B, '', false) + stat('Margin needed', mg.c, 'for the most contracts open at once', false) +
+          '<div><dt>Balance this test needed</dt><dd>' + moneyFull(need) + '<small>more than this: the margin plus the most the account fell</small></dd></div></dl>' +
+          '<p class="cx-cost">' + esc(fromWords) + '</p>' + costP
+        : (okT ? '<p class="cx-note cx-got" id="live-got">' + esc(okT) + '</p>' : '') +
+          '<dl class="cx-stats cx-end">' + stat('Ending balance', B + net, '', false) +
+          (paid ? stat(pc.c ? (oc.c ? 'After the plan and other costs' : 'After the plan') : 'After your other costs', B + net - paid, '', false) : '') + '</dl>' + costP +
+          '<dl class="cx-stats cx-st5">' + stat('Net profit', net, '', true) +
+          stat('Largest fall on day closes', nd.dd, 'from a high', false) +
+          stat('Average month', avg, 'over ' + plural(mo.length, 'month', 'months') + partWords(mo), true) +
+          (best ? stat('Best month', best.v, monthPart(best), true) + stat('Worst month', worst.v, monthPart(worst), true) : '') + '</dl>') +
+      copyHtml('copy-live', 'result');
     function cell(c, strong) { return '<td>' + (strong ? '<b>' + moneyFull(c) + '</b>' : moneyFull(c)) + '</td>'; }
     // The most the account fell, shown large; it follows every multiplier.
     // Under the two figures: what each measures, and the record's own max drawdown beside them, so that no two
@@ -1436,7 +1797,7 @@
           ', is TradingView Strategy Tester\u2019s own figure for the whole test and is measured differently' +
           (res.rec ? '; the worst case here is never shown below it.' : '; this period starts after the test does, so a figure here can be smaller.'));
     $('#live-dd').innerHTML = '<h3 class="cx-h3">How much the account could have lost</h3>' +
-      '<p class="cx-sub-l">The most the account fell from a high in this test, at the multipliers chosen.</p>' +
+      '<p class="cx-sub-l">The most the account fell from a high in this test, at the ' + (slugs.length > 1 ? 'multipliers' : 'multiplier') + ' chosen' + (at ? ', had it kept trading to the end' : '') + '.</p>' +
       '<dl class="cx-stats cx-ddc">' + stat('On day closes', nd.dd, '', false) + stat('Within the day, worst case', nd.ddL, '', false) + '</dl>' +
       '<p class="cx-hint" id="live-dd-n">' + esc(ddNote) + '</p>';
     // The balance needed is the margin plus the most the account fell (within the day, worst case); the $0 line
@@ -1449,7 +1810,7 @@
         : 'on day closes the balance would have stayed above the margin needed (' + moneyFull(mg.c) + ')') + '; ' +
       (z.low ? (z.close ? 'within the day, in the worst case, on ' + day(z.low) + '.' : 'within the day, in the worst case, it would have fallen to it on ' + day(z.low) + '.')
         : 'within the day, in the worst case, it would have too.') +
-      (z.close || z.low ? ' The figures after that day assume the account kept trading, which it could not have.' : '');
+      (at ? ' The falls above are for the whole period, as if the account had kept trading, which it could not have.' : '');
     $('#live-need').innerHTML = '<h3 class="cx-h3">Starting balance needed</h3>' +
       '<p class="cx-sub-l">For the balance never to fall to the margin the open contracts need, a starting balance has to be more than the margin plus the most the account fell. One start date can miss the worst stretch of the period, so the balance needed is taken from the worst moment; the other column shows what this one start date took.</p>' +
       '<table class="cx-need"><caption class="bx-vh">The most the account fell, the margin and their sum, from this start date and from the worst moment in the period</caption>' +
@@ -1457,17 +1818,17 @@
       '<tr><th scope="row">The most it fell<small>within the day, worst case: from the start date, the lowest the balance went below the starting balance; from the worst moment, the largest fall from a high, a high inside a day included</small></th>' + cell(nd.startL) + cell(nd.ddL) + '</tr>' +
       '<tr><th scope="row">Margin<small>' + esc(mWords) + '</small></th>' + cell(mg.c) + cell(mg.c) + '</tr>' +
       '<tr class="cx-need-sum"><th scope="row">Margin plus the fall<small>the worst moment\u2019s is the starting balance needed; the start date\u2019s held for this one start only</small></th>' + cell(nd.startL + mg.c) + cell(nd.ddL + mg.c, true) + '</tr></tbody></table>' +
-      '<p class="cx-hint">The margin assumes every strategy holds its most micros at the same moment. The records carry no trade times. So on a day more than one strategy traded, the worst case takes their moves together: their lowest points of the day at one moment, their highest points at one moment, and each strategy\u2019s own largest fall of the day at the same time as the others\u2019. On a day one strategy traded, it follows that strategy\u2019s own replay.</p>' +
+      (slugs.length < 2 ? '' : '<p class="cx-hint">The margin assumes every strategy holds its most micros at the same moment. The records carry no trade times. So on a day more than one strategy traded, the worst case takes their moves together: their lowest points of the day at one moment, their highest points at one moment, and each strategy\u2019s own largest fall of the day at the same time as the others\u2019. On a day one strategy traded, it follows that strategy\u2019s own replay.</p>') +
       (mg.missing ? '<p class="cx-hint">A record without its most contracts open at once adds no margin.</p>' : '') +
       '<p class="cx-zero ' + (z.close || z.low ? 'bx-neg' : '') + '">' + esc(zw) + '</p>';
     // Each strategy's own figures from the start date, at its own multiplier, in the stats style of the account.
-    $('#live-picks').innerHTML = '<h3 class="cx-h3">The strategies in the account</h3>' +
-      '<p class="cx-sub-l">Each strategy on its own from the start date, at its own multiplier.</p><ul class="cx-lpl">' + slugs.map(function (s, i) {
+    $('#live-picks').innerHTML = '<h3 class="cx-h3">' + (slugs.length > 1 ? 'The strategies' : 'The strategy') + ' in the account</h3>' +
+      '<p class="cx-sub-l">' + (slugs.length > 1 ? 'Each strategy on its own from the start date, at its own multiplier.' : 'Its own figures from the start date, at the multiplier chosen.') + '</p><ul class="cx-lpl">' + slugs.map(function (s, i) {
       var r = recs[s], g = res.per[i], q = mg.parts[i], k = g.k;
       var mic = q.micros === null ? DASH : num(q.micros), micS = q.micros === null ? 'not in the record' : (k === 1 ? 'as in its test' : num(q.mc) + ' in its test \u00d7 ' + k);
       var rdd = times(recFig(r).dd, k);   // the record's own max drawdown, beside the figure from the start date
       return '<li><i style="background:' + LCOL[i] + '" aria-hidden="true"></i><div class="cx-lpb">' + nameSpan(r.s) + '<small>' + esc(mktOf(r)) + ' \u00b7 ' + esc(sizeWords(k)) + '</small>' +
-        '<dl class="cx-stats cx-st4">' + stat('Net profit', g.net, '', true) +
+        '<dl class="cx-stats cx-st4' + (at ? ' cx-st3' : '') + '">' + (at ? '' : stat('Net profit', g.net, '', true)) +   // no profit for an account that stopped
         stat('Largest fall from a high', g.ddL, 'from the start date on, within the day, worst case; ' + moneyFull(g.dd) + ' on day closes', false) +
         '<div><dt>Most micros open at once</dt><dd>' + mic + '<small>' + esc(micS) + '</small></dd></div>' +
         '<div><dt>Margin for those</dt><dd>' + (q.micros === null ? DASH : moneyFull(q.micros * mg.per)) + '<small>' + (q.micros === null ? '' : esc(mic + ' \u00d7 ' + money(mg.per))) + '</small></dd></div></dl>' +
@@ -1480,18 +1841,23 @@
   }
   function drawLiveChart() {
     if (!liveCur) return;
-    var box = $('#live-lines'), cv = $('#live-c'), r = liveCur.res, B = liveCur.B, n = r.days.length, W = box.clientWidth;
+    // An account that would have stopped: every line ends on that day, the account's at the margin it fell to.
+    var box = $('#live-lines'), cv = $('#live-c'), r = liveCur.res, B = liveCur.B, M = liveCur.mg.c, n = r.days.length, W = box.clientWidth;
+    var stop = liveCur.stop, upTo = stop >= 0 ? stop + 1 : n, acct = r.cum.slice(0, upTo);
+    if (stop >= 0) acct[stop] = Math.min(B, M) - B;
     var names = r.slugs.map(function (s) { return recs[s].s.name; });
-    $('#live-legend').innerHTML = legendItem('#ffffff', 'The account', 'is-mid') + names.map(function (nm, i) { return legendItem(LCOL[i], esc(nm) + ' on its own'); }).join('') +
-      legendItem('rgba(216,219,230,0.6)', 'Starting balance');
-    $('#live-chart-sub').textContent = 'The balance after each trading day. The faint lines are each strategy on its own from the same starting balance.';
+    $('#live-legend').innerHTML = legendItem('#ffffff', 'The account', 'is-mid') + (names.length < 2 ? [] : names).map(function (nm, i) { return legendItem(LCOL[i], esc(nm) + ' on its own'); }).join('') +
+      legendItem('rgba(216,219,230,0.6)', 'Starting balance') + (stop >= 0 ? legendItem(COL.limit, 'Margin needed') : '');
+    $('#live-chart-sub').textContent = (stop >= 0 ? 'The balance after each trading day, to the day the account would have stopped, ' + day(r.days[stop]) + '.' : 'The balance after each trading day.') +
+      (names.length < 2 ? '' : ' The faint lines are each strategy on its own from the same starting balance.');
     if (!W || !n) return;
     var H = W < 560 ? 250 : 320, dpr = window.devicePixelRatio || 1, i, j;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     cv.style.width = W + 'px'; cv.style.height = H + 'px';
     var lo = B, hi = B;
     function seen(v) { if (v < lo) lo = v; if (v > hi) hi = v; }
-    for (i = 0; i < n; i++) { seen(B + r.cum[i]); for (j = 0; j < r.own.length; j++) seen(B + r.own[j][i]); }
+    if (stop >= 0) seen(M);
+    for (i = 0; i < upTo; i++) { seen(B + acct[i]); if (r.own.length > 1) for (j = 0; j < r.own.length; j++) seen(B + r.own[j][i]); }
     var span = hi - lo || 1; lo -= span * 0.06; hi += span * 0.06; span = hi - lo;
     var padL = 76, padR = 10, padT = 12, padB = 24, w = W - padL - padR, h = H - padT - padB;
     function X(d) { return padL + w * d / n; }
@@ -1511,6 +1877,7 @@
       ctx.fillStyle = colr; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(label, padL - 6, y);
     }
     hline(B, 'rgba(216,219,230,0.6)', [5, 4], money(B));
+    if (stop >= 0) hline(M, COL.limit, [5, 4], money(M));
     hline(0, COL.limit, [5, 4], '$0');
     hline(hi - span * 0.06, '#9a9fb3', [1, 5], money(Math.round((hi - span * 0.06) / 100) * 100));   // whole dollars
     hline(lo + span * 0.06, '#9a9fb3', [1, 5], money(Math.round((lo + span * 0.06) / 100) * 100));
@@ -1520,14 +1887,22 @@
     function line(vals, colr, width, alpha) {
       ctx.globalAlpha = alpha; ctx.strokeStyle = colr; ctx.lineWidth = width;
       ctx.beginPath(); ctx.moveTo(X(0), Y(B));
-      for (var d = 0; d < n; d++) ctx.lineTo(X(d + 1), Y(B + vals[d]));
+      for (var d = 0; d < upTo; d++) ctx.lineTo(X(d + 1), Y(B + vals[d]));
       ctx.stroke(); ctx.globalAlpha = 1;
     }
     if (r.own.length > 1) r.own.forEach(function (o, q) { line(o, LCOL[q], 1.3, 0.5); });
-    else line(r.own[0], LCOL[0], 1.3, 0.5);
     ctx.shadowColor = 'rgba(255,255,255,0.55)'; ctx.shadowBlur = 8;
-    line(r.cum, '#ffffff', 2.5, 1);
+    line(acct, '#ffffff', 2.5, 1);
     ctx.shadowBlur = 0;
+    if (stop >= 0) {   // the day it stopped: a red dot and its date, on whichever side has the room
+      var sx = X(stop + 1), sy = Y(B + acct[stop]), right = sx < padL + w * 0.6;
+      ctx.fillStyle = COL.limit; ctx.beginPath(); ctx.arc(sx, sy, 4.5, 0, 2 * Math.PI); ctx.fill();
+      ctx.font = '600 13px "IBM Plex Sans", Arial, sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = right ? 'left' : 'right';
+      ctx.fillText('Stopped ' + day(r.days[stop]), sx + (right ? 10 : -10), Math.max(padT + 8, sy - 12));
+      cv.setAttribute('aria-label', 'The account\u2019s balance from ' + day(r.days[0]) + ': it starts at ' + money(B) + ' and would have stopped on ' + day(r.days[stop]) +
+        ', when it was no longer above the margin needed, ' + moneyFull(M) + '.');
+      return;
+    }
     var mn = r.cum.reduce(function (a, v) { return Math.min(a, v); }, 0);
     cv.setAttribute('aria-label', 'The account\u2019s balance from ' + day(r.days[0]) + ' to ' + day(r.days[n - 1]) + ': it starts at ' + money(B) +
       ', ends at ' + moneyFull(B + r.cum[n - 1]) + ', and its lowest day close is ' + moneyFull(B + mn) + '.');
@@ -1543,13 +1918,13 @@
   var nextKey = null;
   function usd(n) { return '$' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
   function drawNext(rec) {
-    var el = $('#cx-next'), card = $('#next-card'), slugs = rec.parts || [rec.s.slug], key = slugs.join('+');
+    var el = $('#cx-next'), card = $('#next-card'), slugs = rec.parts || [rec.s.slug], key = (rec.low ? 'low:' : '') + slugs.join('+');
     if (!el || !card || key === nextKey) return;
     nextKey = key;
     var cfg = window.AFT_BOTS_CONFIG || {}, links = cfg.strategyCheckout || {};
     var td = typeof cfg.trialDays === 'number' && cfg.trialDays > 0 ? Math.floor(cfg.trialDays) : 0;
     el.innerHTML = slugs.map(function (slug) {
-      var s = recs[slug].s, soon = s.coming_soon === true, tid = tierOf(s), tier = LAD.filter(function (x) { return x.id === tid; })[0];
+      var s = stubs[slug].s, soon = s.coming_soon === true, tid = tierOf(s), tier = LAD.filter(function (x) { return x.id === tid; })[0];
       var priced = typeof s.price === 'number' && s.price > 0, month = priced ? usd(s.price) + ' a month' : '';
       var sell = !soon && s.named === true && priced && /^https:\/\/whop\.com\/checkout\/plan_[A-Za-z0-9]+\/?$/.test(String(links[slug] || ''));
       var line = [s.name];
@@ -1558,7 +1933,7 @@
       return '<div class="cx-next-i"><p class="cx-next-l">' + esc(line.join(' \u00b7 ')) + '</p><div class="cx-next-b">' +
         (sell ? '<button class="crt-add crt-add-open" type="button" data-crt="add" data-crt-t="strat" data-crt-id="' + esc(slug) + '" aria-label="' +
           esc('Add to cart \u00b7 ' + month + ': ' + s.name) + '">' + esc('Add to cart \u00b7 ' + month) + '</button>' : '') +
-        '<a class="btn btn-ghost btn-sm" href="../strategies/#' + esc(slug) + '">' + esc('Open ' + s.name + '\u2019s record') + '</a></div></div>';
+        '<a class="btn btn-ghost btn-sm" href="../strategies/' + (rec.low ? '?mode=low' : '') + '#' + esc(slug) + '">' + esc('Open ' + s.name + '\u2019s record') + '</a></div></div>';
     }).join('');
     card.hidden = false;
     if (window.AFT_CART && typeof window.AFT_CART.refresh === 'function') window.AFT_CART.refresh();
@@ -1567,7 +1942,8 @@
   // The method note names the
   // daily loss limit only while one is set, and the consistency rule only while it is on; with both on it reads as before.
   function howRules(R) {
-    var w = 'The loss limit is Static, a Trailing drawdown or an End-of-day drawdown, as chosen above.';
+    var w = 'The loss limit is Static, a Trailing drawdown or an End-of-day drawdown, as chosen above.' +
+      (R.bd === null ? '' : ' With the consistency rule on, a start passes on the first day its profit is at the target and no single day made more than ' + R.bd + '% of that profit. Until then it trades on, and it can still be blown.');
     if (R.dl !== null && R.cp !== null) return w + ' A daily loss limit stops that day at the limit, and a consistency rule stops a day at its share of the target; the account trades again the next day.';
     if (R.dl !== null) return w + ' A daily loss limit stops that day at the limit; the account trades again the next day.';
     if (R.cp !== null) return w + ' A consistency rule stops a day at its share of the target; the account trades again the next day.';
@@ -1582,15 +1958,23 @@
     var bad = readAll();
     var out = $('#out');
     moreCount();
-    if (bad.some(function (b) { return /^(Daily|Consistency|Required)/.test(b); })) $('#more').open = true;
+    if (bad.some(function (b) { return /^(Daily|Consistency|Required|Most)/.test(b); })) $('#more').open = true;
+    fillPicks();
     pickTexts();
     syncWith();
-    if (st.v !== 'compare' && recs[st.s]) drawMx(curRec(), st.x);
+    var book = bk(), one = st.v !== 'compare', miss = !book.recs[st.s];   // miss: low drawdown mode, and the chosen strategy has no such record
+    if (!miss && one) drawMx(curRec(), st.x);
+    $('#mx').hidden = miss || !one;
     drawLim();
+    var noLowT = miss && st.s ? stubs[st.s].s.name + (book.stubs[st.s] ? '\'s low drawdown record could not be loaded.' : ' has no low drawdown record.') : '';
+    $('#pick-low').hidden = !noLowT; $('#pick-low').textContent = noLowT;
+    $('#no-low').hidden = !miss || !one;
+    $('#no-low-h').textContent = noLowT;
+    if (miss) $('#pick-cap').textContent = '';
     // Until the rules are someone's, the result's place holds the gate: no ring, no compare table, no next step.
-    $('#gate').hidden = asked;
+    $('#gate').hidden = asked || (miss && one);
     $('.cx-tabs').hidden = !asked;
-    $('#view-one').hidden = !asked || st.v === 'compare';
+    $('#view-one').hidden = !asked || !one || miss;
     $('#view-cmp').hidden = !asked || st.v !== 'compare';
     if (!asked) {
       var gt = readMoney(F.target.value), gl = readMoney(F.limit.value);
@@ -1599,6 +1983,7 @@
       out.classList.remove('is-stale');
       $('#status').textContent = '';
       $('#msum').hidden = true;
+      $('#pick-cap').textContent = '';
       writeHash();
       drawn++;
       out.setAttribute('data-drawn', String(drawn));
@@ -1616,30 +2001,34 @@
     var R = rulesC(), k = st.x;
     writeHash();
     if (st.v === 'compare') {
-      if (allIn) drawCompare(R, k); else { $('#status').textContent = LOADING_ALL; loadAll(); }   // drawn when the last record arrives (loadAll)
-    } else {
-      var rec = curRec(), res = run(rec, k, R, true);
+      if (book.all) drawCompare(R, k); else { $('#status').textContent = LOADING_ALL; loadAll(book); }   // drawn when the last record arrives (loadAll)
+    } else if (!miss) {
+      var rec = curRec(), res = run(rec, k, R, !rec.low);
       cur = { rec: rec, res: res, tal: tally(res, rec.dates), tal2: runHarsh(rec, k, R), rules: R, k: k };
-      $('#one-name').innerHTML = (rec.parts ? rec.parts.map(function (s) { return nameSpan(recs[s].s); }).join('<span class="cx-plus"> + </span>') : nameSpan(rec.s)) + '<span class="cx-name-m">' + esc(rec.s.market_line || '') + '</span>';
+      $('#one-name').innerHTML = (rec.parts ? rec.parts.map(function (s) { return nameSpan(stubs[s].s); }).join('<span class="cx-plus"> + </span>') : nameSpan(rec.s)) + '<span class="cx-name-m">' + esc(rec.s.market_line || '') + (rec.low ? ' \u00b7 low drawdown mode' : '') + '</span>';
       $('#label').textContent = rec.d.label && rec.d.label.text ? rec.d.label.text : 'Hypothetical backtest';
       $('#pick-cap').textContent = capFor(rec.d);
+      $('#share-one').hidden = MULTI || !rec.parts;
+      if (rec.parts) { $('#share-t').textContent = SHARE_ONE; $('#share-b').textContent = 'Show ' + stubs[st.s].s.name + ' alone'; }
       drawDial(cur.tal, cur.tal2, R.kind);
       drawTrio(rec, k, R);
-      drawLines(animate);
+      $('#lines-card').hidden = !!rec.low;   // low drawdown mode shows figures only, no balance curve
+      if (!rec.low) drawLines(animate);
       drawCals();
-      drawStops(cur.tal, R);
+      drawStops(cur.tal, R, rec, k);
       drawHist(cur.tal);
       drawWL(rec, k);
       drawNext(rec);
       $('#how-rules').textContent = howRules(R);
-      var t = cur.tal, cl = clean(t);
+      var t = cur.tal, cl = clean(t), mcs = microsOf(rec, k), ff = cl && !cur.tal2.limit && R.l > 10000 ? failFor(rec, k, R) : null;
       $('#msum').classList.toggle('is-cnt', cl);
-      $('#msum').innerHTML = '<span class="cx-msum-mx">' + mxShort(rec, k) + '</span><b>' + (cl ? cleanText(t) : rateText(t)) + '</b> ' + (cl ? CLEAN_L : 'passed') + ' · ' + oc(cl ? COL.none : COL.target, t.target, 'passed') + ' · ' + oc(COL.limit, t.limit, 'blown') + ' · ' +
+      $('#msum').classList.toggle('is-over', microsOver(mcs));
+      $('#msum').innerHTML = (microsOver(mcs) ? '<span class="cx-msum-over">' + esc(overWords(mcs)) + '</span>' : '') + '<span class="cx-msum-mx">' + mxShort(rec, k) + '</span><b>' + (cl ? cleanText(t) : rateText(t)) + '</b> ' + (cl ? CLEAN_L : 'passed') + ' · ' + oc(cl ? COL.none : COL.target, t.target, 'passed') + ' · ' + oc(COL.limit, t.limit, 'blown') + ' · ' +
         oc(COL.open, t.open, 'in progress') + ' · ' + (t.avgC === null ? 'no average time' : 'average ' + plural(t.avgC, 'day', 'days')) +
-        (harshShows(t, cur.tal2, R.kind) ? ' · <span class="cx-harsh-s">' + esc(harshShort(cur.tal2)) + '</span>' : '') + '. <button type="button" class="cx-jump">See full results <span aria-hidden="true">\u2193</span></button>' +
+        (harshShows(t, cur.tal2, R.kind) ? ' · <span class="cx-harsh-s">' + esc(harshShort(cur.tal2)) + '</span>' : '') + (ff ? ' · starts to fail at a ' + money(ff.l) + ' limit' : '') + '. <button type="button" class="cx-jump">See full results <span aria-hidden="true">\u2193</span></button>' +
         '<span class="cx-must cx-must-s">' + MUST + '</span>';
     }
-    $('#msum').hidden = st.v === 'compare';
+    $('#msum').hidden = !one || miss;
     drawn++;
     out.setAttribute('data-drawn', String(drawn));
     if (t0) out.setAttribute('data-ms', (performance.now() - t0).toFixed(1));
@@ -1651,17 +2040,14 @@
     $('#tab-cmp').setAttribute('aria-selected', String(!one)); $('#tab-cmp').tabIndex = one ? -1 : 0;
     $('#view-one').hidden = !one; $('#view-cmp').hidden = one;
     $('#pick-fld').hidden = !one;
-    if ($('#with-det')) $('#with-det').hidden = !one;
-    $('#mx').hidden = !one;
+    if ($('#with-det')) $('#with-det').hidden = !one || !MULTI;
     render(one);
     if (focus) (one ? $('#tab-one') : $('#tab-cmp')).focus();
   }
 
   /* ---------- start ---------- */
   function build() {
-    F = { pick: $('#pick'), target: $('#target'), limit: $('#limit'), dlOn: $('#dl-on'), dl: $('#dl'), cpOn: $('#cp-on'), cp: $('#cp'), md: $('#md'), scale: null };
-    F.pick.innerHTML = order.map(function (slug) { return '<option value="' + esc(slug) + '">' + esc(optText(known(slug))) + '</option>'; }).join('');
-    pickTexts();   // the chosen option's text is the name; it follows every change
+    F = { pick: $('#pick'), target: $('#target'), limit: $('#limit'), dlOn: $('#dl-on'), dl: $('#dl'), cpOn: $('#cp-on'), cp: $('#cp'), md: $('#md'), mc: $('#mc'), low: $('#low'), scale: null };
     F.pick.addEventListener('change', function () { pickTexts(); });
     $('#kinds').innerHTML = KINDS.map(function (kd) {
       return '<label class="cx-sgo"><input type="radio" name="kind" value="' + kd.id + '" aria-describedby="kind-note"><span>' + esc(kd.name) + '</span></label>';
@@ -1670,24 +2056,45 @@
       return '<button type="button" class="btn btn-ghost btn-sm" data-ex="' + i + '" aria-label="Example numbers, ' + esc(e.label) + ': target ' + money(e.t) + ', loss limit ' + money(e.l) + '">' + esc(e.label.replace(' account', '')) + '<small>' + money(e.t) + ' / ' + money(e.l) + '</small></button>';
     }).join('');
     // the Account type choice and the Live account mode's boxes
-    F.acct = $('#acct'); F.ld = $('#ld'); F.lb = $('#lb'); F.lm = $('#lm');
+    F.acct = $('#acct'); F.ld = $('#ld'); F.lb = $('#lb'); F.lm = $('#lm'); F.oc = $('#oc');
+    $('#low-fld').hidden = !LOWN;   // no low drawdown record listed, no switch
     MKTS.forEach(function (m) { HAS[m] = order.some(function (s) { return mktOf(known(s)) === m; }); });
-    $('#live-pick legend').textContent = pickWords();
-    MKTS.forEach(function (m) {   // 2026-11-23: the prop firm account's other markets
-      var sel = F['wp' + m] = $('#wp-' + m);
-      sel.innerHTML = '<option value="">None</option>' + order.filter(function (s) { return mktOf(known(s)) === m; }).map(function (s) {
-        return '<option value="' + esc(s) + '">' + esc(optText(known(s))) + '</option>';
-      }).join('');
+    $('#live-pick').hidden = !MULTI; $('#live-one').hidden = MULTI;
+    if (MULTI) {
+      $('#live-pick legend').textContent = pickWords();
+      $('#live-pick-n').textContent = 'One strategy per market, all in the same account. Each trades at its tested size times the multiplier beside it.';
+      $('#with-n2').textContent = 'One account trades them all at once: every day counts all of their trades together, so the target, the loss limit and the drawdown apply to the combined balance.';
+    }
+    F.l1 = $('#l1'); F.l1x = $('#l1x');
+    F.l1x.innerHTML = SCALES.map(function (x) { return '<option value="' + x + '">' + (x === 1 ? 'As tested' : x + ' \u00d7 tested') + '</option>'; }).join('');
+    F.l1x.addEventListener('change', function () { liveSlugs().forEach(function (x) { lv.x[mktOf(recs[x])] = Number(F.l1x.value); }); render(true); });
+    F.l1.addEventListener('change', function () {
+      var v = F.l1.value;
+      function go() {
+        var k = Number(F.l1x.value) || 1, m = mktOf(recs[v]);
+        lv.s = perMkt(''); lv.x = perMkt(1);
+        if (m) { lv.s[m] = v; lv.x[m] = k; }
+        fillOne();
+        if (!lv.bSet) F.lb.value = plain(liveDefB(liveSlugs()));
+        render(true);
+      }
+      if (!v) return;
+      if (recs[v]) { go(); return; }
+      waiting();   // its record has not arrived yet
+      fetchRec(v, STD).then(function (ok) { if (F.l1.value !== v) return; if (ok) go(); else { fillOne(); render(true); } });
+    });
+    MKTS.forEach(function (m) {   // the prop firm account's other markets
+      var sel = F['wp' + m] = $('#wp-' + m);   // its options: fillPicks
       sel.addEventListener('change', function () {
-        var v = sel.value;
+        var v = sel.value, b = bk();
         function go() {
-          var w = withSlugs().filter(function (s) { return mktOf(recs[s]) !== m; });
+          var w = withSlugs().filter(function (s) { return mktOf(b.recs[s]) !== m; });
           if (sel.value) w.push(sel.value);
           st.w = w.join(','); st.w = withSlugs().join(','); render(true);
         }
-        if (!v || recs[v]) { go(); return; }
+        if (!v || b.recs[v]) { go(); return; }
         waiting();   // its record has not arrived yet: it is fetched now, ahead of the rest
-        fetchRec(v).then(function (ok) { if (sel.value !== v) return; if (!ok) sel.value = ''; go(); });
+        fetchRec(v, b).then(function (ok) { if (sel.value !== v || b !== bk()) return; if (!ok) sel.value = ''; go(); });
       });
     });
     MKTS.forEach(function (m) {
@@ -1705,7 +2112,7 @@
         function go() { lv.s[m] = sel.value; lpTexts(sel); if (!lv.bSet) F.lb.value = plain(liveDefB(liveSlugs())); render(true); }
         if (!v || recs[v]) { go(); return; }
         waiting();
-        fetchRec(v).then(function (ok) { if (sel.value !== v) return; if (!ok) sel.value = lv.s[m] || ''; go(); });
+        fetchRec(v, STD).then(function (ok) { if (sel.value !== v) return; if (!ok) sel.value = lv.s[m] || ''; go(); });
       });
     });
     F.acct.addEventListener('change', function () { setAcct(F.acct.value === 'live'); });
@@ -1716,6 +2123,7 @@
     });
     F.lb.addEventListener('input', function () { lv.bSet = true; render(false); });
     F.lm.addEventListener('input', function () { lv.mSet = true; render(false); });
+    F.oc.addEventListener('input', function () { render(false); });
     if (SCALES.length > 1) {
       F.scale = $('#scale');
       F.scale.innerHTML = SCALES.map(function (x) { return '<option value="' + x + '">' + (x === 1 ? 'As tested' : x + ' × tested') + '</option>'; }).join('');
@@ -1725,16 +2133,17 @@
     form.addEventListener('submit', function (e) { e.preventDefault(); });
     form.addEventListener('input', function (e) {
       var id = e.target.id;
-      if (id === 'target' || id === 'limit' || id === 'dl' || id === 'cp' || id === 'md') { asked = true; render(false); }
+      if (id === 'target' || id === 'limit' || id === 'dl' || id === 'cp' || id === 'md' || id === 'mc') { asked = true; render(false); }
     });
     form.addEventListener('change', function (e) {
       var el = e.target;
       if (el === F.pick) {
-        var v = el.value;
-        if (recs[v]) { st.s = v; render(true); return; }
+        var v = el.value, b = bk();
+        if (!MULTI) st.w = '';   // a strategy chosen here stands alone
+        if (b.recs[v] || !b.stubs[v]) { st.s = v; render(true); return; }
         waiting();   // its record has not arrived yet: it is fetched now, ahead of the rest
-        fetchRec(v).then(function (ok) {
-          if (F.pick.value !== v) return;   // another strategy was chosen meanwhile
+        fetchRec(v, b).then(function (ok) {
+          if (F.pick.value !== v || b !== bk()) return;   // another strategy or the other set was chosen meanwhile
           if (ok) st.s = v; else F.pick.value = st.s;
           render(true);
         });
@@ -1742,7 +2151,14 @@
       }
       if (el.name === 'kind') { asked = true; st.k = el.value; syncSwitches(); render(false); return; }
       if (el === F.dlOn) { asked = true; st.dlOn = el.checked; syncSwitches(); render(false); if (el.checked) F.dl.focus(); return; }
-      if (el === F.cpOn) { asked = true; st.cpOn = el.checked; syncSwitches(); render(false); if (el.checked) F.cp.focus(); return; }
+      if (el === F.cpOn) {
+        asked = true; st.cpOn = el.checked;
+        if (el.checked && String(F.cp.value).trim() === '') F.cp.value = '50';   // the share most often asked for; type your own
+        syncSwitches(); render(false); if (el.checked) F.cp.focus();
+        return;
+      }
+      if (el.name === 'cm') { asked = true; st.cm = el.value; render(false); return; }
+      if (el === F.low) { setLow(el.checked); return; }
       if (el === F.scale) { st.x = Number(el.value); render(true); }
     });
     $('#examples').addEventListener('click', function (e) {
@@ -1774,12 +2190,13 @@
       var s = e.target.closest('button[data-sort]'), o = e.target.closest('button[data-open]');
       if (s) {
         var key = s.dataset.sort;
-        sortBy = sortBy.key === key ? { key: key, dir: -sortBy.dir } : { key: key, dir: key === 'name' || key === 'avg' || key === 'limit' || key === 'open' || key === 'dd' ? 1 : -1 };
+        sortBy = sortBy.key === key ? { key: key, dir: -sortBy.dir } : { key: key, dir: key === 'name' || key === 'avg' || key === 'limit' || key === 'open' || key === 'fall' ? 1 : -1 };
         render(false);
         var again = $('#view-cmp button[data-sort="' + key + '"]');
         if (again) again.focus();
       } else if (o) {
         st.s = o.dataset.open;
+        if (!MULTI) st.w = '';
         F.pick.value = st.s;
         setView('one', false);
         $('#one-name').setAttribute('tabindex', '-1');
@@ -1797,7 +2214,10 @@
         setView(toCmp ? 'compare' : 'one', true);
       }
     });
-    $('#dial').addEventListener('click', function (e) { if (e.target.closest('#fail-btn')) seeFail(); });
+    $('#dial').addEventListener('click', function (e) { if (e.target.closest('#fail-btn')) seeFail(); else if (e.target.closest('#fail-back')) failBack(); });
+    $('#out').addEventListener('click', function (e) { var c = e.target.closest('button[data-copy]'); if (c) copyLink(c); });
+    $('#share-b').addEventListener('click', function () { st.w = ''; render(true); $('#one-name').setAttribute('tabindex', '-1'); $('#one-name').focus(); });
+    $('#low-off').addEventListener('click', function () { F.low.checked = false; setLow(false); F.low.focus(); });
     $('#msum').addEventListener('click', function (e) {
       if (!e.target.closest('.cx-jump')) return;
       var v = $('#view-one');
@@ -1822,28 +2242,48 @@
     var rw = 0;
     if (window.ResizeObserver) new ResizeObserver(function () {
       var w = $('#lines').clientWidth;
-      if (w && w !== rw) { rw = w; if (cur && st.v !== 'compare') drawLines(false); }
+      if (w && w !== rw) { rw = w; if (cur && !cur.rec.low && st.v !== 'compare') drawLines(false); }
     }).observe($('#lines'));
   }
-  // The strategies the address names (s, w and the Live account's ls), read before anything is checked: their
-  // records are fetched before the address is applied, so a link opens on its own strategies.
+  // Low drawdown mode on or off: the same strategies from the other set of records. A strategy traded with the chosen one
+  // that has no low drawdown record comes out, and the page says so.
+  function setLow(on) {
+    st.m = on && LOWN ? 'low' : '';
+    var b = bk(), w = st.w ? st.w.split(',') : [], out = w.filter(function (x) { return !b.stubs[x]; });
+    function go() {
+      if (b !== bk()) return;
+      var note = $('#addr-note');
+      note.hidden = !out.length;
+      note.textContent = out.length ? listOf(out.map(function (x) { return stubs[x].s.name; })) + (out.length > 1 ? ' have' : ' has') + ' no low drawdown record, so ' + (out.length > 1 ? 'they' : 'it') + ' came out of the account.' : '';
+      if (!b.low && !b.recs[st.s]) st.s = firstIn(b);   // its standard record did not load
+      render(true);
+    }
+    var want = [st.s].concat(w).filter(function (x) { return b.stubs[x] && !b.recs[x]; });
+    if (!want.length) { go(); return; }
+    waiting();
+    ensure(want, b).then(go);
+  }
+  // The strategies the address names (s and w from the set it asks for, and the Live account's ls), read before anything
+  // is checked: their records are fetched before the address is applied, so a link opens on its own strategies.
   // Without a strategy of its own the address opens on the first listed one, so that record is asked for too.
-  function hashSlugs() {
-    var out = [], own = false;
-    location.hash.replace(/^#/, '').split('&').forEach(function (kv) {
+  function wanted() {
+    var h = location.hash.replace(/^#/, '').split('&'), b = LOWN && h.indexOf('m=low') >= 0 ? LOW : STD, mine = [], live = [], own = false;
+    h.forEach(function (kv) {
       var i = kv.indexOf('='), k = kv.slice(0, i), v;
       if (i < 1 || (k !== 's' && k !== 'w' && k !== 'ls')) return;
       try { v = decodeURIComponent(kv.slice(i + 1)); } catch (e) { return; }
       if (k === 's' && stubs[v]) own = true;
-      v.split(',').forEach(function (x) { if (stubs[x] && out.indexOf(x) < 0) out.push(x); });
+      v.split(',').forEach(function (x) { var to = k === 'ls' ? live : mine; if (stubs[x] && to.indexOf(x) < 0) to.push(x); });
     });
-    if (!own && out.indexOf(order[0]) < 0) out.unshift(order[0]);
-    return out;
+    if (!own) { var f = order.filter(function (x) { return !!b.stubs[x]; })[0]; if (f && mine.indexOf(f) < 0) mine.unshift(f); }
+    return Promise.all([ensure(mine, b), ensure(live, STD)]);
   }
-  function firstIn() { for (var i = 0; i < order.length; i++) if (recs[order[i]]) return order[i]; return ''; }
+  function firstIn(b) { for (var i = 0; i < order.length; i++) if (b.recs[order[i]]) return order[i]; return ''; }
   function applyNow(first) {
     var reset = readHash().concat(readLive());   // readLive reads the Live account keys only
-    if (!st.s || !recs[st.s]) st.s = firstIn();
+    if (!st.s) st.s = firstIn(bk()) || firstIn(STD);
+    if (!bk().low && !recs[st.s]) st.s = firstIn(STD);
+    if (!st.s) st.s = order[0];
     fillControls();
     fillLive();
     var note = $('#addr-note');
@@ -1854,54 +2294,54 @@
     if ($('#with-det')) { if (first) $('#with-det').open = w || window.innerWidth >= 900; else if (w) $('#with-det').open = true; }
     setView(st.v, false);
   }
-  function applyHash() { ensure(hashSlugs()).then(function () { applyNow(false); }); }
+  function applyHash() { wanted().then(function () { applyNow(false); }); }
 
   /* ---------- loading the records ---------- */
-  function take(s, d) {
-    if (!usable(d)) { gone[s.slug] = true; return false; }
-    recs[s.slug] = { s: s, d: d, tot: d.days.map(function (e) { return cents(e[1]); }), dates: d.days.map(function (e) { return e[0]; }),
+  function take(s, d, b) {
+    if (!usable(d)) { b.gone[s.slug] = true; return false; }
+    b.recs[s.slug] = { s: s, d: d, low: b.low, tot: d.days.map(function (e) { return cents(e[1]); }), dates: d.days.map(function (e) { return e[0]; }),
       dp: d.day_paths.map(function (p) { return p.map(cents); }), dp2: d.day_paths_alt.map(function (p) { return p.map(cents); }), k: null, sc: null };
     return true;
   }
   // A record that did not load or cannot be replayed: its option reads "<name> (no record)" and cannot be chosen.
   function markGone() {
     if (!F.pick) return;
-    selTexts(F.pick);
-    MKTS.forEach(function (m) { selTexts(F['wp' + m]); selTexts(F['lp' + m]); });
+    selTexts(F.pick, bk());
+    MKTS.forEach(function (m) { selTexts(F['wp' + m], bk()); selTexts(F['lp' + m]); });
+    if (F.l1) selTexts(F.l1);
   }
-  function fetchRec(slug) {   // one request per record; resolves true when the record can be replayed
-    if (!pend[slug]) {
-      pend[slug] = fetch(DATA + slug + '.json' + VER, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (d) { return take(stubs[slug].s, d); }, function () { gone[slug] = true; return false; })
+  function fetchRec(slug, b) {   // one request per record; resolves true when the record can be replayed
+    if (!b.pend[slug]) {
+      b.pend[slug] = fetch(DATA + b.dir + slug + '.json' + VER, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { return take(stubs[slug].s, d, b); }, function () { b.gone[slug] = true; return false; })
         .then(function (ok) { if (!ok) markGone(); return ok; });
     }
-    return pend[slug];
+    return b.pend[slug];
   }
-  function ensure(slugs) { return Promise.all(slugs.filter(function (s) { return !!stubs[s]; }).map(fetchRec)); }
+  function ensure(slugs, b) { return Promise.all(slugs.filter(function (s) { return !!b.stubs[s]; }).map(function (s) { return fetchRec(s, b); })); }
   function firstRec(i) {   // the first listed record that loads, tried in order
     if (i >= order.length) return Promise.resolve(false);
-    return fetchRec(order[i]).then(function (ok) { return ok || firstRec(i + 1); });
+    return fetchRec(order[i], STD).then(function (ok) { return ok || firstRec(i + 1); });
   }
-  // Every record, asked for once: when "Compare all" is opened (render), which is drawn when the last one arrives.
-  var restP = null;
-  function loadAll() {
-    if (!restP) restP = loadRest().then(function () {
-      allIn = true;
-      document.body.setAttribute('data-all', '1');
-      if (!lv.on && asked && st.v === 'compare') render(false);
+  // Every record of a set, asked for once: when "Compare all" is opened (render), which is drawn when the last one arrives.
+  function loadAll(b) {
+    if (!b.rest) b.rest = loadRest(b).then(function () {
+      b.all = true;
+      document.body.setAttribute(b.low ? 'data-all-low' : 'data-all', '1');
+      if (!lv.on && asked && st.v === 'compare' && b === bk()) render(false);
     });
-    return restP;
+    return b.rest;
   }
-  function loadRest() {   // every other record, four at a time, in the catalog's order
-    var q = order.filter(function (s) { return !pend[s]; }), live = 0;
-    return new Promise(function (done) {
+  function loadRest(b) {   // every other record, four at a time, in the catalog's order
+    var q = order.filter(function (s) { return !!b.stubs[s] && !b.pend[s]; }), live = 0;
+    return Promise.all(Object.keys(b.pend).map(function (s) { return b.pend[s]; }).concat(new Promise(function (done) {
       function next() {
         if (!q.length) { if (!live) done(); return; }
         live++;
-        fetchRec(q.shift()).then(function () { live--; next(); });
+        fetchRec(q.shift(), b).then(function () { live--; next(); });
       }
       for (var i = 0; i < 4; i++) next();
-    });
+    })));
   }
   // A strategy was chosen whose record has not arrived: the results on screen wait, and the page says why.
   function waiting() {
@@ -1910,7 +2350,12 @@
     if (lv.on) { var m = $('#live-msg'); m.hidden = false; m.textContent = LOADING; } else $('#status').textContent = LOADING;
   }
 
-  window.AFT_CALC = { replay: replay, summary: summary, version: 2, loadAll: function () { return loadAll(); } };
+  window.AFT_CALC = { replay: replay, summary: summary, version: 2, loadAll: function (low) { return loadAll(low ? LOW : STD); },
+    shuffled: function (paths, rules, n) {   // the shuffled orders' own figures, for a check: the tested order through the same steps, then n random ones
+      var a = argsC(paths, rules), sh = shuffler(a.dp, a.R), first = sh.pass(), list = [];
+      while (list.length < n) list.push(sh.next());
+      return { first: first, sum: shufSum(list), words: shufWords(shufSum(list)) };
+    } };
   // A coming-soon strategy is listed like the others once it has figures (its data file); without them none is fetched.
   var FIGS = CAT.figures || {};
   var list = (CAT.strategies || []).filter(function (s) {
@@ -1921,11 +2366,18 @@
     stubs[s.slug] = { stub: true, s: s, d: { figures: FIGS[s.slug] || {} } };
     order.push(s.slug);
   });
+  // The strategies with a low drawdown record: the generated list (data/lowdd.js), its own figures. None listed, no mode.
+  var LFIGS = (window.AFT_BOTS_LOWDD || {}).figures || {}, LOWN = 0;
+  order.forEach(function (slug) {
+    if (!Object.prototype.hasOwnProperty.call(LFIGS, slug)) return;
+    LOW.stubs[slug] = { stub: true, s: stubs[slug].s, d: { figures: LFIGS[slug] || {} } };
+    LOWN++;
+  });
   function noRecord() { $('#status').textContent = 'No strategy record could be loaded. Try again later.'; }
   if (!order.length) { noRecord(); return; }
   // First the strategy the page opens on (the address's, or the first listed) and any other the address names.
-  ensure(hashSlugs()).then(function () {
-    return firstIn() ? true : firstRec(0);
+  wanted().then(function () {
+    return firstIn(STD) || firstIn(LOW) ? true : firstRec(0);
   }).then(function (ok) {
     if (!ok) { noRecord(); return; }
     build();

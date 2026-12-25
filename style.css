@@ -57,8 +57,9 @@ section.dark{background:var(--bg2);border-top:1px solid var(--line);border-botto
 .nav-links a{color:var(--dim);display:inline-block;padding:10px 0}
 .nav-links a:hover{color:var(--bright);text-decoration:none}
 @media(min-width:860px){.nav-links{display:flex}}
-.nav .btn.nav-cta{padding:11px 20px;font-size:15px;background:var(--orange);border-color:var(--orange);color:#14110a}
-.nav .btn.nav-cta:hover{background:#ffb02e;border-color:#ffb02e}
+.nav .btn.nav-cta{padding:11px 20px;font-size:15px}
+/* one trial button at a time on phones: the top one gives way while another shows (the membership page's script sets one-cta) */
+@media(max-width:767.98px){.one-cta .nav .btn.nav-cta{visibility:hidden}}
 @media(max-width:420px){.brand img{max-height:28px}.nav .btn.nav-cta{padding:10px 13px;font-size:13.5px;white-space:nowrap}}
 /* the narrowest phones: the button gives the logo a little more of the bar */
 @media(max-width:359.98px){.nav .wrap{gap:10px}.nav .btn.nav-cta{padding:10px 9px;font-size:13px}}
@@ -68,6 +69,9 @@ section.dark{background:var(--bg2);border-top:1px solid var(--line);border-botto
 .btn:hover{text-decoration:none}
 .btn-primary{background:var(--bright);color:#0e0f16;border-color:var(--bright)}
 .btn-primary:hover{background:#e6e8f0;border-color:#e6e8f0}
+/* the course side's main button: the blue of its half of the home page */
+.btn-blue{background:#1f63e0;color:#fff;border-color:#5b95ff}
+.btn-blue:hover{background:#2b70f2}
 .btn-ghost{background:transparent;color:var(--bright);border-color:var(--line2)}
 .btn-ghost:hover{border-color:var(--dim)}
 .btn-lg{padding:16px 28px;font-size:17px}
@@ -108,6 +112,8 @@ section.dark{background:var(--bg2);border-top:1px solid var(--line);border-botto
 @media(min-width:900px){.hero-full{margin-top:56px}}
 .eyebrow{font-size:15px;color:var(--dim);margin:0 0 20px;font-weight:500}
 .hero h1{margin-bottom:20px}
+.hero h1 span,.hero h1 small{display:block}
+.hero h1 small{margin-top:.3em;font-size:.56em;font-weight:600;letter-spacing:-.025em;line-height:1.15}
 .hero .lead{margin-bottom:0}
 .hero .fine{margin-top:6px}
 .hero-shot{margin:0;border-radius:var(--r);overflow:hidden;border:1px solid var(--line2);background:#000}
@@ -125,6 +131,13 @@ section.dark{background:var(--bg2);border-top:1px solid var(--line);border-botto
 .three h3{font-size:22px;margin-bottom:10px}
 .three p{color:var(--dim);margin:0;font-size:16px}
 #what .plain{margin-top:40px}
+
+/* the drawing beside the indicators' heading: under it on phones, where its words are 16 px */
+.sec-draw h2{text-wrap:balance}
+.sketch{margin:26px 0 0;max-width:420px;border:1px solid var(--line2);border-radius:var(--r);background:var(--bg);overflow:hidden}
+.sketch svg{display:block;width:100%;height:auto;padding:10px 8px 4px}
+.sketch figcaption{padding:10px 14px;border-top:1px solid var(--line);background:var(--panel);color:var(--dim);font-size:14px}
+@media(min-width:900px){.sec-draw{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:56px;align-items:center}.sketch{margin:0}}
 
 /* indicator features */
 .feature{padding:56px 0;border-top:1px solid var(--line)}
@@ -197,6 +210,19 @@ body.noscroll{overflow:hidden}
 .proof figcaption{padding:12px 14px 14px;font-size:14px;color:var(--dim);line-height:1.45}
 .proof figcaption b{color:var(--bright);font-weight:600;margin-right:6px}
 .proof figcaption q{display:block;color:var(--text);margin-top:6px;font-style:italic;quotes:"“" "”"}
+/* the six tiles: one size, cropped to it; the full picture opens on a click. Under 900 px they are the sideways row (.rail) */
+.proof-note{margin:-4px 0 16px;color:var(--text);font-size:16px}
+.by-touch{display:none}
+@media(hover:none){.by-touch{display:inline}.by-mouse{display:none}}
+.proof-more{margin:18px 0 0}
+.proof-more .btn{min-height:46px}
+@media(max-width:559.98px){.proof-more .btn{width:100%}}
+@media(min-width:900px){
+  .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .tiles .proof{margin:0}
+  .tiles .proof>a{height:240px;cursor:zoom-in}
+  .tiles .proof img{width:100%;height:100%;object-fit:cover}
+}
 .lb{border:0;padding:0;background:transparent;max-width:min(96vw,1200px);max-height:96vh}
 .lb::backdrop{background:rgba(0,0,0,.92)}
 .lb img{max-width:min(96vw,1200px);max-height:calc(92vh - 68px);width:auto;height:auto;border-radius:6px}
@@ -371,7 +397,7 @@ body.has-sticky{padding-bottom:76px}
 main.legal h2[id],main.legal h3[id]{scroll-margin-top:8px}
 @media(max-width:767px){.lb{max-width:100vw;max-height:100vh;overflow:auto}.lb img{display:block;max-width:none;max-height:none}}
 
-/* Member-results rails: on phones the posts scroll sideways instead of stacking (2026-11-06) */
+/* Member-results rails: on phones the posts scroll sideways instead of stacking */
 .rail-head{font-family:var(--sans);font-size:15px;font-weight:500;color:var(--dim);margin:34px 0 14px;letter-spacing:0}
 .rail-head .swipe{display:none;color:var(--faint);font-weight:400}
 .sec-cta{margin:32px 0 0}

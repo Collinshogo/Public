@@ -26,12 +26,12 @@
 <meta name="twitter:description" content="Copy trading for your AFT trading bot: your other Tradovate accounts copy the account your bot trades, through CrossTrade's trade copier. Optional: fixed rules on an account with a monitor.">
 <meta name="twitter:image" content="https://allfluencetrading.com/trading-bots/setup/media/aft-trade-copier-poster.jpg">
 <meta name="twitter:image:alt" content="Set up the CrossTrade trade copier for an AFT trading bot">
-<script src="/config.js?v=67"></script>
-<script src="/tracking.js?v=67" defer></script>
-<link rel="stylesheet" href="/trading-bots/nav.css?v=67">
-<script src="/trading-bots/nav.js?v=67" defer></script>
-<link rel="stylesheet" href="/trading-bots/cart.css?v=67">
-<script src="/trading-bots/cart.js?v=67" defer></script>
+<script src="/config.js?v=68"></script>
+<script src="/tracking.js?v=68" defer></script>
+<link rel="stylesheet" href="/trading-bots/nav.css?v=68">
+<script src="/trading-bots/nav.js?v=68" defer></script>
+<link rel="stylesheet" href="/trading-bots/cart.css?v=68">
+<script src="/trading-bots/cart.js?v=68" defer></script>
 <meta name="description" content="Copy trading for your AFT trading bot: your other Tradovate accounts copy the account your bot trades, through CrossTrade's trade copier, in three steps, in writing and on video. Optional: put fixed rules on an account with CrossTrade's account monitor.">
 <style>
   :root{
@@ -218,7 +218,7 @@
     .months{grid-template-columns:repeat(6,1fr)}
   }
 </style>
-<link rel="stylesheet" href="/trading-bots/setup/guide-tools.css?v=67">
+<link rel="stylesheet" href="/trading-bots/setup/guide-tools.css?v=68">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -350,7 +350,7 @@
   <p class="act"><strong>Before you click anything:</strong> check that your prop firm allows copying between accounts, and if your accounts sit under different logins, read <a href="#logins">the box above</a>.</p>
   <ul class="do">
     <li>Connect every account you want to use to CrossTrade: <span class="ui">My Account</span>, then <span class="ui">Brokers</span>, then <span class="ui">Link Demo</span> or <span class="ui">Link Live</span>.<small>It is the same as <a href="/trading-bots/setup/#step-2">step 2 of the bot setup guide</a>. Each Tradovate login is linked once, and all of its accounts then appear under it.</small></li>
-    <li><strong>Wait until the bot holds no trade.</strong> Between 16:09 and 18:00 New York time (US Eastern time) is simplest.<small>To check, look at the leader account in Tradovate's web app: no position and no orders waiting. On a normal trading day the bot holds no trade between those two times.</small><small>A new copier copies what the leader does from then on. It does not pick up a trade that is already open.</small></li>
+    <li><strong>Wait until the bot holds no trade.</strong> Simplest: between 16:09 and 18:00 New York time, or from Friday 16:09 to Sunday 18:00 (US Eastern time).<small>To check, look at the leader account in Tradovate's web app: no position and no orders waiting. On a normal trading day the bot holds no trade in those hours.</small><small>A new copier copies what the leader does from then on. It does not pick up a trade that is already open.</small></li>
     <li>In CrossTrade's sidebar, open <span class="ui">Tradovate Copier</span>.</li>
     <li>Click <span class="ui">Add Copier</span>.</li>
     <li>Give the copier a name if you like.</li>
@@ -408,7 +408,7 @@
     <summary>Moving from the practice run to other accounts</summary>
     <div>
       <ol>
-        <li>Wait until the bot holds no trade. Between 16:09 and 18:00 New York time is simplest.</li>
+        <li>Wait until the bot holds no trade. Simplest: between 16:09 and 18:00 New York time, or from Friday 16:09 to Sunday 18:00.</li>
         <li>On the Tradovate Copier page, switch the practice copier off. It can stay in the list, switched off.</li>
         <li>Make a new copier the same way (step 1), with the new leader and followers.</li>
         <li>If the leader is a different account from the one the bot trades now, the bot has to trade the new leader. Put the new account name in the strategy's <span class="ui">Tradovate account</span> setting, then delete the alert and create it again (<a href="/trading-bots/setup/#step-5">steps 5 and 6 of the bot setup guide</a>).</li>
@@ -468,9 +468,9 @@
         <li><strong>Trailing Drawdown:</strong> follows the session's high and stops the account if it gives back more than your amount.</li>
         <li><strong>Position Management</strong> and <strong>Order Management:</strong> what happens when a rule is hit. As they come, the account's position is closed (<span class="ui">Flatten account</span>) and further messages are blocked (<span class="ui">Disable alerts</span>). Leave both as they come.</li>
         <li><strong>End-of-Day Flattening:</strong> closes the account's position at a time you choose, in Eastern time. The bot already closes everything at 16:09 New York time, so this is a second line only. If you use it, pick a time just after that, for example <code>16:10</code>.</li>
-        <li><strong>News Lockout:</strong> can close the position ahead of major US news and block the bot's orders around it. Leave it off unless you want it: blocking the bot part-way through a trade leaves the account out of step with the chart.</li>
+        <li><strong>News Lockout:</strong> can close the position ahead of major US news and block the bot's orders around it. Some firms require this on some funded accounts, so check yours. If your firm has such a rule, turn it on. If not, leave it off: a trade cut short leaves the account out of step with the chart.</li>
         <li><strong>Entry Limits</strong> and <strong>Discipline Rules</strong> (both marked BETA): a cap on size, a limit on trades per session, a stop after a run of losses. All off as they come.</li>
-        <li><strong>Trading Windows:</strong> limit the hours the account may trade. Leave these alone, for the same reason as News Lockout.</li>
+        <li><strong>Trading Windows:</strong> limit the hours the account may trade. Leave these alone: a trade cut short leaves the account out of step with the chart.</li>
       </ul>
     </div>
   </details>
@@ -496,7 +496,7 @@
   </ul>
   <ul class="do">
     <li>To start again: check the account in Tradovate first.</li>
-    <li>Wait until the strategy on the chart is flat. Between 16:09 and 18:00 New York time is the simplest moment.</li>
+    <li>Wait until the strategy on the chart is flat. Simplest: between 16:09 and 18:00 New York time, or from Friday 16:09 to Sunday 18:00.</li>
     <li>On the <span class="ui">Tradovate Account Manager</span> page, change the limits if needed and restart the monitor.<small>The two small view buttons in the toolbar, beside <span class="ui">See Logs</span>, switch the page between a list and cards. In the card view, the stopped account's card has a restart button.</small></li>
   </ul>
   <p class="see"><b>You should now see:</b> the monitor reading <span class="ui">ACTIVE</span> again.</p>
@@ -512,6 +512,7 @@
     <input type="search" id="ts-q" autocomplete="off" spellcheck="false" placeholder="For example: twice, skipped, stopped">
     <p class="n" id="ts-n" role="status"></p>
   </div>
+  <p class="tsp">Stop everything now: see <a href="/trading-bots/setup/#stop">Stopping the bot</a> in the bot setup guide.</p>
   <details id="ts-nocopy">
     <summary>The leader traded and a follower did nothing</summary>
     <div>
@@ -552,7 +553,7 @@
   <details id="ts-skip">
     <summary>The log says a copy was skipped because the order could not be sent</summary>
     <div>
-      <p>The order never reached Tradovate. The usual cause is Tradovate's limit on how many requests one login may send. Every follower on a login adds to that count. If skips come in busy sessions, put fewer followers on one login.</p>
+      <p>The order never reached Tradovate. The usual cause is Tradovate's limit on how many requests one login may send. Every follower on a login adds to that count. CrossTrade's help gives the limit for placing orders as 1,500 requests an hour on one login. A leader and four followers stay far below that on a normal day, so look first for a follower whose orders are rejected again and again: those count too, and the log gives the reason. If skips come in busy sessions, put fewer followers on one login.</p>
     </div>
   </details>
   <details id="ts-stopped">
@@ -590,6 +591,7 @@ My TradingView username:</pre>
           <li><a href="/trading-bots/strategies/">Strategy Library</a></li>
           <li><a href="/trading-bots/leaderboard/">Leaderboard</a></li>
           <li><a href="/trading-bots/calculator/">Risk calculator</a></li>
+          <li><a href="/trading-bots/costs/">What it really costs</a></li>
           <li><a href="/trading-bots/setup/">Setup guide</a></li>
         </ul>
       </div>
@@ -609,6 +611,7 @@ My TradingView username:</pre>
           <li><a href="/legal/#risk">Risk disclosure</a></li>
           <li><a href="/legal/#terms">Terms</a></li>
           <li><a href="/legal/#bots-terms">Bots terms, refunds and canceling</a></li>
+          <li><a href="/trading-bots/billing/">Billing, access and canceling</a></li>
           <li><a href="/legal/#privacy">Privacy</a></li>
         </ul>
       </div>
@@ -719,6 +722,6 @@ My TradingView username:</pre>
   }
 })();
 </script>
-<script src="/trading-bots/setup/guide-tools.js?v=67" defer></script>
+<script src="/trading-bots/setup/guide-tools.js?v=68" defer></script>
 </body>
 </html>

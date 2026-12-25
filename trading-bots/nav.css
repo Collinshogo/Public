@@ -1,7 +1,8 @@
 /* AFT Trading Bots: the one top bar of the section. The bots page, the Strategy Library, the Calculator and
    the Setup pages all carry the same header markup and load this file, so the bar never changes between them.
    Every rule is scoped under .tbn and sets its own fonts, colours and sizes, so neither /style.css, bots.css, a page
-   stylesheet nor a guide page's own styles can restyle it. From 1160 px every link sits in the bar (the last, Discord, opens the invite in a new tab; 2026-11-23); from 1040 to
+   stylesheet nor a guide page's own styles can restyle it. From 1160 px every link sits in the bar (the last two,
+   Discord and My plan, open in a new tab; nav.js adds My plan where a page's markup does not have it); from 1040 to
    1159 px all but Leaderboard do; below 1040 px a Menu button opens every link in a panel under the bar (nav.js). The bar is 64 px plus its 1 px line at
    every width, open or closed. */
 
@@ -16,14 +17,14 @@ html{scrollbar-gutter:stable}
 .tbn .tbn-in{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1160px;height:64px;margin:0 auto;padding:0 20px}
 .tbn .tbn-brand{display:flex;align-items:center;flex:none;min-height:44px;margin:0;padding:0;border:0;background:none;text-decoration:none}
 .tbn .tbn-brand img{display:block;width:auto;max-width:none;height:34px;margin:0}
-.tbn .tbn-links{display:flex;align-items:center;gap:26px;margin:0;padding:0}
+.tbn .tbn-links{display:flex;align-items:center;gap:18px;margin:0;padding:0}
 .tbn .tbn-links a{display:inline-block;margin:0;padding:10px 0;border:0;background:none;color:#9a9fb3;font:inherit;line-height:1.4;
   white-space:nowrap;text-decoration:none}
 .tbn .tbn-links a:hover{color:#fff;text-decoration:none}
 /* the page you are on */
 .tbn .tbn-links a[aria-current]{color:#fff}
 .tbn .tbn-btn{display:none}
-/* the Leaderboard link (2026-11-26): the bar has room for it from 1160 px. From 1040 to 1159 px it stays out
+/* the Leaderboard link: the bar has room for it from 1160 px. From 1040 to 1159 px it stays out
    of the bar; under 1040 px it is in the Menu panel with the others. */
 @media(min-width:1040px) and (max-width:1159.98px){.tbn .tbn-links a.tbn-lb{display:none}}
 .tbn a:focus-visible,.tbn button:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:6px}
@@ -53,7 +54,7 @@ html{scrollbar-gutter:stable}
 
 /* wide screens: the bar's column follows the bots pages' wider column, and from 2300 px it is scaled as the bots
    pages scale their whole page, so it is the same size on the Setup pages too */
-@media(min-width:1800px){.tbn .tbn-in{max-width:1320px}}
+@media(min-width:1800px){.tbn .tbn-in{max-width:1320px}.tbn .tbn-links{gap:22px}}
 /* the footer's column follows the bar's on every page that carries the bar */
 @media(min-width:1800px){.tbn~.sf .sf-in{max-width:1320px}}
 @media(min-width:2300px){body:not(.bots) .tbn{zoom:1.3}}

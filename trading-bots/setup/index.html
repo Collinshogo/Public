@@ -26,12 +26,12 @@
 <meta name="twitter:description" content="Eight steps, in writing and on video: a CrossTrade account, your Tradovate connection, the strategy on your TradingView chart and the one alert that sends its orders.">
 <meta name="twitter:image" content="https://allfluencetrading.com/trading-bots/setup/media/aft-bot-setup-poster.jpg">
 <meta name="twitter:image:alt" content="Set up your AFT trading bot: the eight-step guide">
-<script src="/config.js?v=67"></script>
-<script src="/tracking.js?v=67" defer></script>
-<link rel="stylesheet" href="/trading-bots/nav.css?v=67">
-<script src="/trading-bots/nav.js?v=67" defer></script>
-<link rel="stylesheet" href="/trading-bots/cart.css?v=67">
-<script src="/trading-bots/cart.js?v=67" defer></script>
+<script src="/config.js?v=68"></script>
+<script src="/tracking.js?v=68" defer></script>
+<link rel="stylesheet" href="/trading-bots/nav.css?v=68">
+<script src="/trading-bots/nav.js?v=68" defer></script>
+<link rel="stylesheet" href="/trading-bots/cart.css?v=68">
+<script src="/trading-bots/cart.js?v=68" defer></script>
 <meta name="description" content="Setup guide for an AFT trading bot in eight steps: get a CrossTrade account, connect Tradovate, copy your webhook URL and secret key, add the strategy in TradingView, fill in its settings, create the alert and check the connection.">
 <style>
   :root{
@@ -101,7 +101,7 @@
   .start hr{border:0;border-top:1px solid var(--line);margin:0}
   .start .help{margin:10px 0}
   .start .jump{margin:0}
-  .start .jump a{display:inline-block;padding:13px 0}
+  .start .jump a{display:inline-block;padding:13px 0;margin-right:20px}
   .alt{margin:0 0 12px;font-size:15.5px}
 
   /* the checklist at the top of the page */
@@ -124,6 +124,7 @@
     .fold.shut .do>li>small{display:none}
     .fold>.more{margin-right:8px}
     .fold>.wlp{display:inline-block;margin:0}   /* the video link shares the button's row */
+    .vfold.shut>.vnote{display:none}   /* the note on the videos folds with them */
     /* a check, a warning and a video link never fold; closed, a warning shows its heading and its first point */
     .fold.shut .callout>:not(.label):not(:nth-child(2)){display:none}
     .fold.shut .callout>ul>li:not(:first-child){display:none}
@@ -137,6 +138,13 @@
   .callout p:last-child,.callout ul:last-child{margin-bottom:0}
   .callout ul{margin:0 0 10px;padding-left:20px;font-size:16px}
   .callout li{margin:0 0 6px}
+  .callout ol{margin:0 0 10px;padding-left:22px;font-size:16px}
+  .vnote{padding:0 18px}
+  .vnote>summary.label{margin:0;padding:14px 0}
+  .callout.red{border-left-color:#ff6b6b;background:rgba(255,107,107,.06)}
+  .callout .go{margin:4px 0 0}
+  details>div>.callout:first-child{margin-top:2px}
+  .panel.nar .row{grid-template-columns:4.5em minmax(0,1fr)}   /* short names on the left, at every width */
 
   /* one action per line */
   .do{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--line)}
@@ -237,15 +245,15 @@
     .row{grid-template-columns:1fr}
     .months{grid-template-columns:repeat(6,1fr)}
   }
-  /* Phones below 700 px: before step 1 only the checklist, the two phone videos (open, side by side) and the
-     eight steps show; everything else before step 1 folds behind one button, closed by default. The button is made by
+  /* Phones below 700 px: before step 1 only the checklist, the two phone videos (open, side by side, with the note
+     on them) and the eight steps show; everything else before step 1 folds behind one button, closed by default. The button is made by
      the script at the end of the page, so without JavaScript nothing folds. From 700 px up nothing moves. */
   @media (max-width:699.98px){
     .su-pre{display:flex;flex-direction:column}
     .su-pre>*,.su-pre .vfold>*,.su-pre .phonevids>*{order:9}
     .su-pre .vfold,.su-pre .phonevids{display:contents}
     .su-pre>#get-these{order:1}
-    .su-pre .phonevids>.su-ph{order:2}
+    .su-pre .vfold>.vnote,.su-pre .phonevids>.su-ph{order:2}
     .su-pre .phonevids>.su-phi{order:2}  /* opened, the intro line of the phone videos reads directly above them */
     .su-pre>#su-pick,.su-pre>#su-steps{order:3}
     .su-pre>.su-more{order:4;align-self:flex-start;margin:12px 0 0}
@@ -258,7 +266,7 @@
     .su-pre>.badge{align-self:flex-start}
     .su-pre.pre-shut>:not(h1):not(.su-note):not(.chk):not(#get-these):not(#su-pick):not(#su-steps):not(.su-more):not(.vfold):not(#before),
     .su-pre.pre-shut>#before>:not(.callout),
-    .su-pre.pre-shut .vfold>:not(.phonevids),
+    .su-pre.pre-shut .vfold>:not(.phonevids):not(.vnote),
     .su-pre.pre-shut .phonevids>:not(.su-ph),
     .su-pre.pre-shut .pp .chapters{display:none}
     /* closed, the part before step 1 still shows its safety callout, under the button */
@@ -266,7 +274,7 @@
     .su-pre.pre-shut>#before>.callout{order:5;margin:16px 0 0}
   }
 </style>
-<link rel="stylesheet" href="/trading-bots/setup/guide-tools.css?v=67">
+<link rel="stylesheet" href="/trading-bots/setup/guide-tools.css?v=68">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -291,7 +299,7 @@
   <div class="su-pre" id="su-pre">
   <p class="badge">Setup guide</p>
   <h1>Set up your AFT trading bot</h1>
-  <p class="callout warn su-note"><strong>December 22, 2026: replace your alerts.</strong> Every strategy on sale has a new version. If you set a bot up before that date, <a href="#new-version">replace each alert</a>.</p>
+  <p class="callout warn su-note"><strong>December 24, 2026: replace your alerts.</strong> Every strategy on sale has a new version. If your alert is from that day or earlier, <a href="#new-version">replace it</a>.</p>
   <p class="tagline">Eight steps. When you finish, your bot runs on your own TradingView chart and sends its orders to your own Tradovate account.</p>
   <p class="fine chk">Screens last checked against TradingView and CrossTrade: November 2026.</p>
 
@@ -300,10 +308,10 @@
     <ul class="get">
       <li><strong>Your strategy access, claimed through Whop</strong> with your TradingView username (<a href="#need-bot">how</a>).</li>
       <li><strong>A TradingView account</strong><a class="getgo" href="https://www.tradingview.com/pricing/" rel="noopener" target="_blank">Create a TradingView account</a><small>The bot needs a paid plan with two-factor authentication on, and real-time futures data, a paid monthly add-on (<a href="#need-tv">how</a>).</small></li>
-      <li><strong>A CrossTrade account</strong><a class="getgo" data-ev="content" data-name="setup-step1-crosstrade" href="https://crosstrade.io/pricing?ref=AFT" rel="sponsored noopener" target="_blank">Create a CrossTrade account</a><small>Referral link: AFT earns a commission if you subscribe. The price you pay is the same.</small><small>Standard runs the bot. To copy trades to more accounts, choose Pro (price on CrossTrade's plans page).</small></li>
+      <li><strong>A CrossTrade account</strong><a class="getgo" data-ev="content" data-name="setup-step1-crosstrade" href="https://crosstrade.io/pricing?ref=AFT" rel="sponsored noopener" target="_blank">Create a CrossTrade account</a><small>Referral link: AFT earns a commission if you subscribe. The price you pay is the same.</small><small>Standard runs the bot. To copy trades to more accounts, choose Pro (price on CrossTrade's plans page).</small><small>Its free trial lasts 7 days: start it on the day your strategy appears in TradingView, not before.</small></li>
       <li><strong>A Tradovate or prop firm account</strong>: demo, prop or live (<a href="#need-broker">how</a>).</li>
     </ul>
-    <p class="jump"><a href="#before">How to get each one ready</a></p>
+    <p class="jump"><a href="#before">How to get each one ready</a><a href="/trading-bots/costs/">What it really costs</a></p>
   </div>
 
   <nav class="insec" aria-labelledby="insec-h">
@@ -311,8 +319,9 @@
     <ul>
       <li><b>Guides</b><span><a href="/trading-bots/setup/">Bot setup</a><a href="/trading-bots/setup/copy-trading/">Copy trading</a></span></li>
       <li><b>Videos</b><span><a href="/trading-bots/setup/#watch">The bot setup video (6:52)</a><a href="/trading-bots/setup/copy-trading/#watch">The trade copier video (2:42)</a><a href="/trading-bots/setup/copy-trading/#watch-monitor">The account monitor video (2:19)</a></span></li>
-      <li><b>Updates</b><span><a href="#new-version">December 22, 2026: replace your alerts</a></span></li>
-      <li><b>Stop</b><span><a href="#stop">Stopping the bot</a><a href="#cancel">Canceling your plan or a strategy</a></span></li>
+      <li><b>Updates</b><span><a href="#new-version">December 24, 2026: replace your alerts</a></span></li>
+      <li><b>Running it</b><span><a href="#daily">A two-minute check</a><a href="#several">Running more than one strategy</a></span></li>
+      <li><b>Stop</b><span><a href="#stop">Stop everything now, or pause</a><a href="#cancel">Canceling your plan or a strategy</a></span></li>
     </ul>
   </nav>
 
@@ -351,8 +360,19 @@
   <!-- ============================== WATCH ============================== -->
   <div class="fold vfold">
   <p class="kicker" id="watch">Prefer to watch</p>
-  <h2>The whole setup on video</h2>
+  <h2>The setup on video</h2>
   <p>Every screen in it is a real TradingView, CrossTrade or Tradovate screen, with private details covered. The buttons under it jump to a step.</p>
+  <!-- one closed line on a phone, where it stands before step 1; open from 700 px and without JavaScript -->
+  <details class="callout vnote" id="video-gaps" open>
+    <summary class="label">The videos are from November 2026. Add four things from the written steps</summary>
+    <ol>
+      <li>Real-time futures data: <a href="#need-tv">how to add it</a>.</li>
+      <li>The <span class="ui">ETH</span> and <span class="ui">B-ADJ</span> buttons on the chart: <a href="#step-4">step 4</a>.</li>
+      <li>The contract code in the videos has ended. Use the current one: <a href="#contract">how to check it</a>.</li>
+      <li>Skip the box <span class="ui">Send live orders to CrossTrade</span>. The current versions do not have it.</li>
+    </ol>
+  </details>
+  <script>if(window.matchMedia&&matchMedia('(max-width:699.98px)').matches)document.getElementById('video-gaps').open=false;</script>
   <div class="phonevids">
   <p class="chl su-ph">On a phone</p>
   <p class="su-phi">Two short videos show the same steps on a phone: steps 1 and 2, then steps 3 to 7. Steps 1 to 3 are on CrossTrade's website in your phone's browser; steps 4 to 7 are in the TradingView app. <a href="#player">Watch the computer version (6:52)</a>.</p>
@@ -448,8 +468,8 @@
 
   <h3 id="need-broker">A Tradovate account, or a prop firm account that runs on Tradovate</h3>
   <ul class="do">
-    <li>Have your Tradovate username and password to hand. For a prop firm account, they are the ones your firm gave you.<small>No Tradovate account yet? <a href="https://www.tradovate.com/" rel="noopener" target="_blank">Tradovate's own site</a> offers a 14-day demo account, and asks for no payment method. The sign-up is on its home page, and the username and password you choose there are your Tradovate login.</small><small>Tradovate says the demo runs for two weeks from the day you register and cannot place trades after that. Do your first run inside those two weeks.</small></li>
-    <li><strong>Check your own prop firm's rules on automated trading first.</strong> Some firms do not allow it.<small>CrossTrade lists the prop firms it connects to in its <a href="https://crosstrade.io/docs/getting-started/prop-firm-connection-guide" rel="noopener" target="_blank">prop firm connection guide</a>.</small></li>
+    <li>Have your Tradovate username and password to hand. For a prop firm account, they are the ones your firm gave you.<small>No Tradovate account yet? <a href="https://www.tradovate.com/" rel="noopener" target="_blank">Tradovate's own site</a> offers a 14-day demo account, and asks for no payment method. The sign-up is on its home page, and the username and password you choose there are your Tradovate login.</small><small>Tradovate says the demo runs for two weeks from the day you register and cannot place trades after that. Sign up on the day your strategy appears in TradingView, not before, and do your first run inside those two weeks.</small></li>
+    <li><strong>Check your own prop firm's rules on automated trading first.</strong> Some firms do not allow it.<small><a href="/trading-bots/#faq-prop">What to ask your firm, and a message to send</a>.</small><small>CrossTrade lists the prop firms it connects to in its <a href="https://crosstrade.io/docs/getting-started/prop-firm-connection-guide" rel="noopener" target="_blank">prop firm connection guide</a>.</small></li>
     <li>Pick an account that only the bot will trade.<small>The bot keeps that account in step with its own position, so a trade you place by hand in the same contract on the same account will be closed or resized.</small></li>
   </ul>
   <div class="callout">
@@ -460,11 +480,11 @@
   <h3 id="need-bot">Claim access through Whop</h3>
   <ul class="do">
     <li>Open Whop and go to what you chose.</li>
-    <li>Open each strategy there and submit your TradingView username where it asks for it.<small>Exactly as TradingView shows it. Not your email, not your Whop name. A plan has one entry per strategy.</small></li>
+    <li>Open each strategy there and submit your TradingView username where it asks for it.<small>Exactly as TradingView shows it. Not your email, not your Whop name. A plan has one entry per strategy: fill in the one you will start with first.</small></li>
     <li>In TradingView click <span class="ui">Indicators</span>, then <span class="ui">Invite-only</span>, then <span class="ui">Strategies</span>.</li>
   </ul>
   <p class="go"><a class="primary" data-dest="whopHub" data-name="setup-claim-whop" href="https://whop.com/hub/" rel="noopener" target="_blank">Open Whop</a></p>
-  <p class="act">Access can take a while to appear after you submit your username.</p>
+  <p class="act">Access can take a while to appear after you submit your username. Until then, get the TradingView part ready: <a href="#need-tv">a paid plan, two-factor authentication and real-time futures data</a>.</p>
   <p class="see"><b>You should now see:</b> the strategy listed under <span class="ui">Invite-only</span>, <span class="ui">Strategies</span> in TradingView.</p>
   <p class="act"><strong>Not there?</strong></p>
   <ul class="plain act">
@@ -483,7 +503,7 @@
   <h2>Sign in to CrossTrade</h2>
   <p class="wlp"><a class="wl" href="#watch" data-ch="1" data-pp="player-p1" data-pc="1" data-pt="0:04">Watch this part (0:48)</a></p>
   <ul class="do">
-    <li>Sign in to CrossTrade with the button below, with the account you created from <a href="#get-these">the checklist at the top</a>.<small>No account yet? Open CrossTrade's plans page with the link in <a href="#get-these">that checklist</a>. Click <span class="ui">Sign Up</span>, at the top of the page. Start the free 7-day trial, or pick a plan. Any plan works for this guide. Copying trades to several accounts, or adding a loss-limit monitor, needs the Pro plan or higher. Create your account: your name, your email and a password.</small><small>Sending a TradingView bot's orders to Tradovate is part of every CrossTrade plan, and the trial includes every feature. The plans page shows each plan's price. CrossTrade says you can change plans or cancel before the trial ends without being charged.</small></li>
+    <li>Sign in to CrossTrade with the button below, with the account you created from <a href="#get-these">the checklist at the top</a>.<small>No account yet? Open CrossTrade's plans page with the link in <a href="#get-these">that checklist</a>. Click <span class="ui">Sign Up</span>, at the top of the page. Start the free 7-day trial, or pick a plan. Any plan works for this guide. Copying trades to several accounts, or adding a loss-limit monitor, needs the Pro plan or higher. Create your account: your name, your email and a password.</small><small>Sending a TradingView bot's orders to Tradovate is part of every CrossTrade plan, and the trial includes every feature. The plans page shows each plan's price. CrossTrade says you can change plans or cancel before the trial ends without being charged. When the trial ends you need a paid CrossTrade plan: without one, the bot's orders do not reach Tradovate.</small></li>
   </ul>
   <p class="go"><a class="primary" href="https://crosstrade.io/login" rel="noopener" target="_blank">Sign in to CrossTrade</a></p>
   <p class="see"><b>You should now see:</b> you are signed in to CrossTrade. There is nothing to install: for Tradovate, CrossTrade runs in your browser.</p>
@@ -500,7 +520,7 @@
     <li>Click <span class="ui">Link Demo</span> for a Tradovate demo account, or for any prop firm login (evaluation and funded alike). <strong>Click <span class="ui">Link Live</span> only for your own real-money Tradovate login.</strong><small>Why a prop firm login uses Link Demo: in CrossTrade, "Demo" is the name of Tradovate's simulation system, and every prop firm account runs on it. Your trades there still count with your prop firm.</small></li>
     <li>Tradovate's own sign-in page opens. Type your Tradovate username and password there, and click <span class="ui">Login</span>.<small>You type your broker password on Tradovate's page, never into CrossTrade. Nobody at All Fluence Trading will ever ask you for this login.</small><small>Beside the sign-in boxes, that page lists what Tradovate will share with CrossTrade, including "Full access including ability to modify" for orders: that is what lets CrossTrade place the bot's orders on your account.</small></li>
     <li>Approve the access the page lists. You are sent straight back to CrossTrade.</li>
-    <li>On the <span class="ui">Brokers</span> screen, find your account's row. The <span class="ui">Name</span> column is your account name.<small>A login with several accounts lists every one. Use the row of the account the bot should trade.</small></li>
+    <li>On the <span class="ui">Brokers</span> screen, find your account's row. The <span class="ui">Name</span> column is your account name.<small>A login with several accounts lists every one. Use the row of the account the bot should trade. More than one strategy? Read <a href="#several">Running more than one strategy</a> first.</small></li>
     <li>If the name is cut short with dots, <span class="ui">Privacy Mode</span> is on: switch it off before you copy the name.<small>It is a CrossTrade switch that hides part of your account names and key on screen. Click <span class="ui">Security</span> in the same menu, switch <span class="ui">Privacy Mode</span> off at the top of that screen, and come back to <span class="ui">Brokers</span> to read the full name. Switch it back on after you have copied the name.</small></li>
     <li>Copy the account name and keep it for step 5. Copy and paste it, do not retype it.<small>It looks something like <code>DEMO0000000</code>. That one is a made-up example.</small></li>
   </ul>
@@ -569,23 +589,23 @@
   <p class="kicker">Step 5 of 8</p>
   <h2>Fill in the strategy's settings</h2>
   <p class="wlp"><a class="wl" href="#watch" data-ch="5" data-pp="player-p2" data-pc="3" data-pt="0:41">Watch this part (3:21)</a></p>
-  <p>Fill the boxes first. The bot sends nothing until the key, the account and the contract are all filled in.</p>
+  <p>Fill in the key and the account, and check the contract. The bot sends nothing until all three are filled in.</p>
   <p class="act">If your strategy has a low drawdown record in the <a href="/trading-bots/strategies/?mode=low">Strategy Library</a> and you want to run it that way, tick <span class="ui">Run in low drawdown mode</span> at the top of its settings in this step, before you create the alert (step 6).</p>
   <ul class="do">
     <li>Hover over the strategy's name at the top left of the chart, and click the gear icon (<span class="ui">Settings</span>). On a phone, tap the strategy's name, then tap the gear.</li>
-    <li>You are on the <span class="ui">Inputs</span> tab. Under <span class="ui">★ SIZING ★</span>, leave <span class="ui">Multiplier (× the strategy's contracts)</span> at <code>1</code> for your first run.<small>What it does is under <a href="#multiplier">Changing the size</a>, further down this page.</small></li>
+    <li>You are on the <span class="ui">Inputs</span> tab. Under <span class="ui">★ SIZING ★</span>, leave <span class="ui">Multiplier</span> at <code>1</code> for your first run.<small>What it does is under <a href="#multiplier">Changing the size</a>, further down this page.</small></li>
     <li>Scroll down to the group called <span class="ui">★ CROSSTRADE ★</span>.</li>
-    <li>In <span class="ui">CrossTrade secret key</span>, paste your secret key from step 3.</li>
-    <li>In <span class="ui">Tradovate account</span>, paste your account name from step 2, exactly as CrossTrade shows it. For the first run, this is your demo account.<small>In some strategies the label is longer, for example <span class="ui">Tradovate account (exact name, case-sensitive)</span>.</small></li>
-    <li>Find the code of the current contract. <a href="#contract">How to work out your contract code</a>, just below this list, takes four short lines. <strong>Do not copy a code from this page: the right one changes every few months.</strong></li>
-    <li>Type that code into the contract box. The box and its label differ from strategy to strategy: use the one in the <span class="ui">★ CROSSTRADE ★</span> group whose label names the contract.<small>A code shown inside the label is only an example. Do not leave the box blank: nothing is sent while it is empty.</small></li>
-    <li>Save these settings as your default: at the bottom of the settings window, click <span class="ui">Defaults</span>, then <span class="ui">Save as default</span>.<small>The next time you add this strategy to a chart, your key, your account and your contract are already filled in, so you do not type them again. When the contract month changes, type the new code and save as default again.</small></li>
+    <li>In <span class="ui">CrossTrade secret key</span>, paste your secret key from step 3. Nobody at AFT sees it: the strategy puts it only into the alert message that TradingView sends to CrossTrade.</li>
+    <li>In <span class="ui">Tradovate account</span>, paste your account name from step 2, exactly as CrossTrade shows it. For the first run, this is your demo account.<small>Capital and small letters count. This name decides where the orders go: with your Tradovate demo account here, the trades are simulated.</small></li>
+    <li>Find the contract box, <span class="ui">Contract sent to CrossTrade</span>. It comes filled in, for example with <code>MNQH7</code>.<small>The code names one contract month, so it goes out of date: every few months, and every month for MBT. Then you type the new one.</small></li>
+    <li>Check that it is the current contract: <a href="#contract">How to check your contract code</a>, just below this list, takes four short lines. If it is not, type the current code in its place. <strong>Do not copy a code from this page: the right one changes every few months.</strong><small>Do not leave the box blank: nothing is sent while it is empty. If the code is wrong or has ended, a red box on the chart says so: <a href="#ts-redbox">what the red box means</a>.</small></li>
+    <li>Save these settings as your default: at the bottom of the settings window, click <span class="ui">Defaults</span>, then <span class="ui">Save as default</span>.<small>The next time you add this strategy to a chart, your key, your account and your contract are already filled in, so you do not type them again. A saved default keeps an old contract code too: when the contract month changes, type the new code and save as default again.</small></li>
     <li>Leave every other input as it came, and click <span class="ui">OK</span>.</li>
   </ul>
   <p class="see"><b>You should now see:</b> the settings window is closed and the strategy is on the chart with no error message.</p>
   <p><strong>The contract code goes out of date every few months.</strong> What to do then is under <a href="#roll">When the contract month changes</a>, further down this page.</p>
 
-  <h3 id="contract">How to work out your contract code</h3>
+  <h3 id="contract">How to check your contract code</h3>
   <p>The chart uses a symbol that never expires (<code>MNQ1!</code>, <code>MES1!</code>, <code>MGC1!</code>, <code>MBT1!</code>, <code>MYM1!</code>, <code>M2K1!</code>). An order has to name one dated contract. The code is the root, then a month letter, then the last digit of the year:</p>
   <div class="panel">
     <div class="row" data-root="MNQ"><div class="name"><code>MNQH7</code> (example)</div><div class="what">MNQ · H = March · 7 = 2027</div></div>
@@ -599,22 +619,10 @@
     <li>Sign in to Tradovate's web app at <a href="https://trader.tradovate.com/" rel="noopener" target="_blank">trader.tradovate.com</a>, with the login you linked in step 2.<small>If your prop firm gave you its own address for the Tradovate platform, sign in there instead.</small></li>
     <li>In the Search Bar at the top of the app, type the root: <code>MNQ</code>, <code>MES</code>, <code>MGC</code>, <code>MBT</code>, <code>MYM</code> or <code>M2K</code>.</li>
     <li>Click a result. A Quote Info window opens. Its <span class="ui">Front Month</span> line says whether this is the front-month contract, which is the current one. If it is not, click the next result and look again.</li>
-    <li>Type the code of the front-month contract into the contract box, written in exactly the format above.</li>
+    <li>Compare it with the contract box. If the box names another month, type the front-month code there, written in exactly the format above.</li>
   </ul>
-  <div class="tool gt act" id="cb" hidden data-empty="Choose all three" data-bad="Check the month" data-only="These contracts trade only in March, June, September and December." data-main="MGC trades mainly in February, April, June, August and December. Check the month.">
-    <p class="tool-h">Write the code out</p>
-    <p>Choose the market, then the month and the year of the front-month contract Tradovate shows.</p>
-    <div class="tool-f">
-      <label>Market<select id="cb-root"><option value="">Choose</option><option value="MNQ" data-only="H,M,U,Z">MNQ · Micro Nasdaq</option><option value="MES" data-only="H,M,U,Z">MES · Micro S&amp;P 500</option><option value="MGC" data-main="G,J,M,Q,Z">MGC · Micro Gold</option><option value="MBT">MBT · Micro Bitcoin</option><option value="MYM" data-only="H,M,U,Z">MYM · Micro Dow</option><option value="M2K" data-only="H,M,U,Z">M2K · Micro Russell 2000</option></select></label>
-      <label>Month<select id="cb-month"><option value="">Choose</option><option value="F">January (F)</option><option value="G">February (G)</option><option value="H">March (H)</option><option value="J">April (J)</option><option value="K">May (K)</option><option value="M">June (M)</option><option value="N">July (N)</option><option value="Q">August (Q)</option><option value="U">September (U)</option><option value="V">October (V)</option><option value="X">November (X)</option><option value="Z">December (Z)</option></select></label>
-      <label>Year<select id="cb-year"><option value="">Choose</option></select></label>
-    </div>
-    <p class="tool-o"><code id="cb-out" class="off" aria-live="polite">Choose all three</code><button type="button" id="cb-copy" disabled>Copy</button></p>
-    <p class="tool-m" id="cb-msg" role="status"></p>
-    <p class="fine">Check this against the front month Tradovate shows before you use it. Nothing you choose here is stored.</p>
-  </div>
-  <details>
-    <summary>The month letters, and when the contract changes</summary>
+  <details class="act" id="new-code">
+    <summary>Writing a new code: the month letters, and when the contract changes</summary>
     <div>
       <div class="months" role="list" aria-label="Futures month letters"><div role="listitem"><span>Jan</span><b>F</b></div><div role="listitem"><span>Feb</span><b>G</b></div><div role="listitem"><span>Mar</span><b>H</b></div><div role="listitem"><span>Apr</span><b>J</b></div><div role="listitem"><span>May</span><b>K</b></div><div role="listitem"><span>Jun</span><b>M</b></div><div role="listitem"><span>Jul</span><b>N</b></div><div role="listitem"><span>Aug</span><b>Q</b></div><div role="listitem"><span>Sep</span><b>U</b></div><div role="listitem"><span>Oct</span><b>V</b></div><div role="listitem"><span>Nov</span><b>X</b></div><div role="listitem"><span>Dec</span><b>Z</b></div></div>
       <ul>
@@ -623,7 +631,19 @@
         <li>MBT has a contract every month.</li>
         <li>TradingView's symbol search lists the same contracts with a four-digit year, for example MNQH2027. Keep only the last digit of the year.</li>
       </ul>
-      <p>When trading moves on to the next contract month, the code in your settings is out of date. Wait until the strategy is flat (it holds no trade; after 16:09 New York time is simplest), type the new code, then delete the alert and create it again (step 6).</p>
+      <p>When trading moves on to the next contract month, the code in your settings is out of date. What to do then is under <a href="#roll">When the contract month changes</a>.</p>
+      <div class="tool gt" id="cb" hidden data-empty="Choose all three" data-bad="Check the month" data-only="These contracts trade only in March, June, September and December." data-main="MGC trades mainly in February, April, June, August and December. Check the month.">
+        <p class="tool-h">Write the code out</p>
+        <p>Choose the market, then the month and the year of the front-month contract Tradovate shows.</p>
+        <div class="tool-f">
+          <label>Market<select id="cb-root"><option value="">Choose</option><option value="MNQ" data-only="H,M,U,Z">MNQ · Micro Nasdaq</option><option value="MES" data-only="H,M,U,Z">MES · Micro S&amp;P 500</option><option value="MGC" data-main="G,J,M,Q,Z">MGC · Micro Gold</option><option value="MBT">MBT · Micro Bitcoin</option><option value="MYM" data-only="H,M,U,Z">MYM · Micro Dow</option><option value="M2K" data-only="H,M,U,Z">M2K · Micro Russell 2000</option></select></label>
+          <label>Month<select id="cb-month"><option value="">Choose</option><option value="F">January (F)</option><option value="G">February (G)</option><option value="H">March (H)</option><option value="J">April (J)</option><option value="K">May (K)</option><option value="M">June (M)</option><option value="N">July (N)</option><option value="Q">August (Q)</option><option value="U">September (U)</option><option value="V">October (V)</option><option value="X">November (X)</option><option value="Z">December (Z)</option></select></label>
+          <label>Year<select id="cb-year"><option value="">Choose</option></select></label>
+        </div>
+        <p class="tool-o"><code id="cb-out" class="off" aria-live="polite">Choose all three</code><button type="button" id="cb-copy" disabled>Copy</button></p>
+        <p class="tool-m" id="cb-msg" role="status"></p>
+        <p class="fine">Check this against the front month Tradovate shows before you use it. Nothing you choose here is stored.</p>
+      </div>
     </div>
   </details>
   </section>
@@ -634,14 +654,18 @@
   <h2>Create the alert</h2>
   <p class="wlp"><a class="wl" href="#watch" data-ch="6" data-pp="player-p2" data-pc="4" data-pt="1:13">Watch this part (4:11)</a></p>
   <p>The alert keeps the bot running on TradingView's servers and delivers its messages to CrossTrade, so your computer can be off.</p>
+  <div class="callout">
+    <p class="label">The simplest time to do this step</p>
+    <p>Between 16:09 and 18:00 New York time, or from Friday 16:09 to Sunday 18:00. The strategy holds no trade then. At other times it may be in a trade on the chart, and your account may join that trade at market when the alert starts: <a href="#alert-start">what the bot does when its alert starts</a>.</p>
+  </div>
   <ul class="do">
     <li><strong>First check your account is flat in that contract:</strong> no position and no orders waiting.<small>In Tradovate's web app, the <span class="ui">Positions</span> and <span class="ui">Orders</span> windows show them. Open each from the <span class="ui">+</span> menu at the top left.</small></li>
     <li>Click <span class="ui">Alert</span>, in the toolbar at the top of the chart.</li>
     <li>In the <span class="ui">Condition</span> box, choose the strategy by name.</li>
     <li>In the second box, directly under <span class="ui">Condition</span>, choose <span class="ui">alert() function calls only</span>.<small>Not the two choices that mention "Order fills". If this choice is not offered, the Condition box above it is not set to your strategy yet.</small></li>
     <li>Set <span class="ui">Interval</span> to <span class="ui">1m</span>.<small>The alert then runs on the 1-minute timeframe whichever timeframe your chart is showing.</small></li>
-    <li>Click <span class="ui">Expiration</span> and choose <span class="ui">Open-ended</span>, which means no end date. If it is not offered, the alert will stop on the date shown: read the note under this line.<small>Open-ended not offered? TradingView's plans page lists alerts with no end date from the Premium plan up, and two months at most on Essential and Plus. Pick the furthest date you are offered. Put a reminder in your calendar a few days before it: on that day, after 16:09 New York time, delete the alert and create it again with these same steps.</small>
-      <details class="rem gt" id="rx" hidden data-title="AFT bot: re-create the TradingView alert before it expires" data-text="After 16:09 New York time, delete the alert and create it again following step 6 of the setup guide.">
+    <li>Click <span class="ui">Expiration</span> and choose <span class="ui">Open-ended</span>, which means no end date. If it is not offered, the alert will stop on the date shown: read the note under this line.<small>Open-ended not offered? TradingView's plans page lists alerts with no end date from the Premium plan up, and two months at most on Essential and Plus. Pick the furthest date you are offered. Put a reminder in your calendar a few days before it: on that day, between 16:09 and 18:00 New York time, delete the alert and create it again with these same steps.</small>
+      <details class="rem gt" id="rx" hidden data-title="AFT bot: re-create the TradingView alert before it expires" data-text="Between 16:09 and 18:00 New York time, or from Friday 16:09 to Sunday 18:00, delete the alert and create it again following step 6 of the setup guide.">
         <summary>Alert has an end date? Add a calendar reminder</summary>
         <div>
           <label for="rx-d">When does your alert expire?</label>
@@ -664,10 +688,10 @@
     <p class="label">One alert, and only one</p>
     <ul>
       <li><strong>A second account never gets an alert of its own.</strong> To run the bot on more accounts, use the second guide, <a href="/trading-bots/setup/copy-trading/">Copy trading</a>. A second alert makes trades happen twice.</li>
-      <li><strong>Never create a second alert for the same strategy on the same account.</strong> Both would send orders to it.</li>
+      <li><strong>Never create a second alert for the same strategy on the same account,</strong> or an alert for another strategy there. Both would send orders to it. See <a href="#several">Running more than one strategy</a>.</li>
       <li><strong>The alert remembers the settings it was created with.</strong> If you change a setting later, delete the alert and create a new one, while the strategy is flat (it holds no trade).</li>
       <li><strong>It also remembers the version.</strong> When a strategy gets a new version, your alert stays on the old one until you replace it: see <a href="#new-version">When a strategy gets a new version</a>.</li>
-      <li><strong>Editing or re-saving a running alert restarts it</strong>, which cancels that contract's working orders on the account. Only do it while the strategy is flat.</li>
+      <li><strong>Editing or re-saving a running alert restarts it.</strong> Only do it while the strategy is flat: <a href="#alert-start">what the bot does when its alert starts</a>.</li>
       <li><strong>If you name the alert,</strong> never put your key or account name in the name.</li>
     </ul>
   </div>
@@ -692,7 +716,7 @@
   <p class="kicker">Step 8 of 8</p>
   <h2>Check the connection in CrossTrade</h2>
   <p class="wlp"><a class="wl" href="#watch" data-ch="8">Watch this part (5:38)</a></p>
-  <p>You do not need to place a test trade. When the alert starts, the bot sends a few messages of its own that carry no trade, and you can see them arrive. Messages only go out while the market is open: Sunday 18:00 to Friday 17:00 New York time (US Eastern time), with a daily break from 17:00 to 18:00.</p>
+  <p>You do not need to place a test trade. A few minutes after the alert starts, the bot sends a few messages of its own, and you can see them arrive. If the strategy is in a trade on the chart, one of them can be an entry (<a href="#alert-start">why</a>). Messages only go out while the market is open: Sunday 18:00 to Friday 17:00 New York time (US Eastern time), with a daily break from 17:00 to 18:00.</p>
   <ul class="do">
     <li>In CrossTrade, open <span class="ui">Alert History</span> with the button below.</li>
     <li>Wait for rows to appear for your account. Give it up to ten minutes of open market. Every message the bot sends shows up here.<small>Market closed right now? Nothing arrives until it opens. That is not a fault: come back and look after the open.</small></li>
@@ -723,12 +747,12 @@
     <li>When the chart shows the trade closed, check Tradovate again: no position and no working orders in that contract.</li>
   </ul>
   <p class="see"><b>The test is passed when</b> the account took the same trade as the chart, held a stop while it was open, and is flat after the chart's exit. Fill prices differ from the chart by normal slippage, and the entry time can be later than the chart's if the alert started mid-trade. Those differences are expected.</p>
-  <p class="act">If the account and the chart disagree, stop the alert and see <a href="#ts-mismatch">The account does not match the chart</a>.</p>
+  <p class="act">If the account and the chart disagree, see <a href="#ts-mismatch">The account does not match the chart</a>.</p>
   <details id="move">
     <summary>Moving the bot from your demo account to another account</summary>
     <div>
       <ol>
-        <li>Wait until the bot holds no trade. Between 16:09 and 18:00 New York time is simplest.</li>
+        <li>Wait until the bot holds no trade. Simplest: between 16:09 and 18:00 New York time, or from Friday 16:09 to Sunday 18:00.</li>
         <li>Link the other account in CrossTrade and copy its name (step 2).</li>
         <li>In the strategy's settings, put that name in <span class="ui">Tradovate account</span> and check the contract code (step 5).</li>
         <li>Delete the old alert in TradingView's alerts list, and create a new one (step 6).</li>
@@ -742,14 +766,48 @@
   <section id="running">
   <p class="kicker">After the setup</p>
   <h2>Running it day to day</h2>
+  <details id="daily">
+    <summary>A two-minute check every day</summary>
+    <div>
+      <ol>
+        <li><strong>TradingView:</strong> click the clock icon on the right edge. Your alert says <span class="ui">Active</span>.</li>
+        <li><strong>CrossTrade:</strong> open <span class="ui">Alert History</span> with the button below. No red <span class="ui">Place Order</span> row since you last looked.</li>
+        <li><strong>Tradovate:</strong> the account is in the same direction as the chart, with a stop order working. If the chart holds no trade, the account has no position and no orders.</li>
+      </ol>
+      <p class="go"><a href="https://crosstrade.io/user/alert-history" rel="noopener" target="_blank">Open Alert History in CrossTrade</a></p>
+      <p>Nothing new in Alert History can be a quiet day (<a href="#ts-quiet">no trades today</a>). An alert that does not say Active never is: see <a href="#ts-stopped">the alert stopped</a>.</p>
+      <p>We know of no message from TradingView that tells you an alert has stopped, so look every day. CrossTrade shows a rejected order and an expired Tradovate link in the notifications on its own site. To get those by email, Discord or Telegram you need its Pro plan.</p>
+    </div>
+  </details>
+  <details id="several">
+    <summary>Running more than one strategy</summary>
+    <div>
+      <p><strong>One strategy per account.</strong> Each strategy has its own chart layout, its own alert and its own account. A second one on the same account can close or resize its trades.</p>
+      <p><strong>Trading at a prop firm?</strong> Follow the firm's own rules, and use one strategy per prop firm: several can accidentally hedge each other.</p>
+      <p><strong>Want several strategies on one account?</strong> The combined scripts are for that. A combined script runs several strategies in one script, with one alert and one position, and counts as one strategy. It does not take every trade each of them would take alone.</p>
+      <p data-pk-comb hidden></p>
+      <p class="go"><a href="/trading-bots/strategies/?type=combined">See the combined scripts</a></p>
+      <p><strong>Only one demo account?</strong> Test one strategy at a time. When the first has finished a full trade, delete its alert while it holds no trade, then set up the next one.</p>
+    </div>
+  </details>
   <details id="stop">
     <summary>Stopping the bot</summary>
     <div>
+      <div class="callout red" id="stop-now">
+        <p class="label">Stop everything now</p>
+        <ol>
+          <li><strong>CrossTrade:</strong> open the Webhooks page with the button below and switch on <span class="ui">Kill Switch</span>, in <span class="ui">Master Controls</span>. From then on no message from the bot gets through, its exits included.</li>
+          <li><strong>Tradovate:</strong> close the position yourself and cancel its working orders, in every contract the bot trades.</li>
+          <li>Check that <span class="ui">Positions</span> and <span class="ui">Orders</span> are both empty. If you copy trades, look at every account.</li>
+          <li><strong>TradingView:</strong> stop the alert in your list of alerts (the clock icon).</li>
+        </ol>
+        <p class="go"><a class="primary" href="https://crosstrade.io/user/webhooks" rel="noopener" target="_blank">Open Webhooks in CrossTrade</a></p>
+      </div>
       <ul>
-        <li><strong>Pause it:</strong> click the clock icon on the right edge of TradingView, find the alert and stop it. Do it while the bot holds no trade; between 16:09 and 18:00 New York time is simplest.</li>
+        <li><strong>Pause it:</strong> click the clock icon on the right edge of TradingView, find the alert and stop it. Do it while the bot holds no trade. Simplest: between 16:09 and 18:00 New York time, or from Friday 16:09 to Sunday 18:00.</li>
         <li><strong>Stop it now, during a trade:</strong> stop the alert, then close the position and cancel the working orders yourself in Tradovate. Stopping the alert closes nothing. Whatever the account holds stays there, with nothing managing it.</li>
         <li><strong>Block everything at CrossTrade:</strong> switch on <span class="ui">Kill Switch</span> in <span class="ui">Master Controls</span>. While it is on, CrossTrade refuses every alert. It closes nothing either: check Tradovate afterwards.</li>
-        <li><strong>Start again:</strong> if you switched on Kill Switch, switch it off. Restart the alert while the strategy on the chart is flat, then repeat steps 7 and 8. What a strategy does when its alert starts is under <a href="#new-version">When a strategy gets a new version</a>.</li>
+        <li><strong>Start again:</strong> if you switched on Kill Switch, switch it off. Restart the alert while the strategy on the chart is flat, then repeat steps 7 and 8. <a href="#alert-start">What the bot does when its alert starts</a> is below.</li>
       </ul>
       <p class="see"><b>You should now see:</b> the alert no longer says <span class="ui">Active</span>, and Tradovate shows no position and no working orders in that contract.</p>
     </div>
@@ -758,31 +816,36 @@
     <summary>Canceling your plan or a strategy</summary>
     <div>
       <ol>
-        <li>Wait until the bot holds no trade. Between 16:09 and 18:00 New York time is simplest.</li>
+        <li>Wait until the bot holds no trade. Simplest: between 16:09 and 18:00 New York time, or from Friday 16:09 to Sunday 18:00.</li>
         <li>Delete the strategy's alert in TradingView's alerts list. Do this before your access ends, not after.</li>
         <li>In Tradovate, check that no position and no working orders are left in that contract.</li>
         <li>Cancel in your Whop account. Canceling stops the next charge, and you keep access until the end of the month you paid for. Inside the <span data-trial-days>14</span>-day trial, canceling means you are never charged.</li>
         <li>CrossTrade, your TradingView plan and the real-time futures data are billed by those companies. Cancel them there if you no longer need them.</li>
         <li>If you ran a copier or a monitor, switch them off in CrossTrade.</li>
       </ol>
-      <p class="go"><a data-dest="whopHub" data-name="setup-cancel-whop" href="https://whop.com/hub/" rel="noopener" target="_blank">Open Whop</a></p>
+      <p class="go"><a data-dest="whopHub" data-name="setup-cancel-whop" href="https://whop.com/hub/" rel="noopener" target="_blank">Open Whop</a><a href="/trading-bots/billing/">Billing, access and canceling</a></p>
     </div>
   </details>
   <details id="daily-close">
     <summary>What the bot does at the end of each day</summary>
     <div>
-      <p>Every trading day at <strong>16:09 New York time</strong> the strategy closes any open position and cancels any resting order, on the chart and on your account. It places nothing new until the evening session opens at <strong>18:00</strong>. You do not have to do anything.</p>
-      <p>That window, 16:09 to 18:00 New York time, is also the safe time for anything that restarts the alert: changing a setting, updating the contract code, deleting and re-creating the alert.</p>
+      <p>Every trading day at <strong>16:09 New York time</strong> the strategy closes any open position and cancels any resting order, on the chart and on your account. It places nothing new until the evening session opens at <strong>18:00</strong>. You do not have to do anything. On the exchange's early-close days it closes earlier: see <a href="#holidays">Holidays and early-close days</a>.</p>
+      <p><strong>Two safe windows</strong> for anything that restarts the alert, such as changing a setting, updating the contract code, or deleting and re-creating the alert:</p>
+      <ul>
+        <li>on a trading day, from 16:09 to 18:00 New York time;</li>
+        <li>the weekend, from Friday 16:09 to Sunday 18:00.</li>
+      </ul>
+      <p>The market is closed from 17:00 to 18:00 and over the weekend, so an alert you create then sends its first messages after the open.</p>
     </div>
   </details>
   <details id="roll">
     <summary>When the contract month changes</summary>
     <div>
-      <p>A futures contract ends, and trading moves on to the next contract month every few months (four times a year for MNQ), or every month for MBT. The code in your settings then points at the old contract.</p>
+      <p>A futures contract ends, and trading moves on to the next contract month every few months (four times a year for MNQ), or every month for MBT. The code in your settings then points at the old contract. The strategy refuses new entries, and a red box on the chart says so. Exits and stops still send.</p>
       <ol>
-        <li>Check the front-month contract every week in a month your market changes (March, June, September and December for MNQ, MES, MYM and M2K; the month before February, April, June, August and December for MGC; every month for MBT), and whenever CrossTrade shows a red row that names the instrument (<a href="#contract">how to work it out</a>).</li>
-        <li>When it has changed, wait until the bot holds no trade. Between 16:09 and 18:00 New York time is simplest.</li>
-        <li>Type the new code in the contract box (step 5).</li>
+        <li>Check the front-month contract every week in a month your market changes (March, June, September and December for MNQ, MES, MYM and M2K; the month before February, April, June, August and December for MGC; every month for MBT), and whenever CrossTrade shows a red row that names the instrument (<a href="#contract">how to check it</a>).</li>
+        <li>When it has changed, wait until the bot holds no trade. Simplest: between 16:09 and 18:00 New York time, or from Friday 16:09 to Sunday 18:00.</li>
+        <li>Type the new code in the contract box (step 5; <a href="#new-code">how to write it</a>).</li>
         <li>Delete the alert and create it again (step 6).</li>
         <li>In Tradovate, check that nothing is left in the old contract.</li>
       </ol>
@@ -800,36 +863,42 @@
       </div>
     </div>
   </details>
+  <details id="alert-start">
+    <summary>What the bot does when its alert starts</summary>
+    <div>
+      <p>An alert starts when you create it, restart it or save it again. TradingView also restarts a running alert by itself now and then. Every strategy then does the same:</p>
+      <ul>
+        <li><strong>It waits about four minutes</strong> of open market before it sends anything. Only the daily close goes out without that wait.</li>
+        <li><strong>The chart shows no open trade:</strong> it takes the next trade as usual.</li>
+        <li><strong>The chart shows an open trade:</strong> your account joins it at market, with that trade's own stop and target, but only near the entry. The price has to be between the entry and the stop, or at most 10% of the way from the entry to the target. Further away, the account stays out and looks again every minute while that trade is open. If the price does not come back, it takes the next trade.</li>
+        <li><strong>A combined script with several trades open</strong> usually joins the first of them only. The others follow with their next trades.</li>
+      </ul>
+      <p>An entry your account missed while the alert was running works the same way, with 25% in place of 10%.</p>
+      <p><strong>To start with no trade open,</strong> create or restart the alert between 16:09 and 18:00 New York time, or from Friday 16:09 to Sunday 18:00. A start can cancel orders and close a position in that contract that the strategy on the chart does not hold, a trade you placed by hand included. So start only when the account is flat in that contract, and trade nothing else in it on that account.</p>
+    </div>
+  </details>
   <details id="new-version">
     <summary>When a strategy gets a new version</summary>
     <div>
       <p>When we post a new version, a running alert keeps the version it was created with, and the strategy on your chart stays on the old one too. The strategy's TradingView page shows the date of its newest version and says what changed. If your alert is older than that date:</p>
       <ol>
-        <li>Wait until the bot holds no trade, on the chart and on your account. Between 16:09 and 18:00 New York time is simplest.</li>
+        <li>Wait until the bot holds no trade, on the chart and on your account. Simplest: between 16:09 and 18:00 New York time, or from Friday 16:09 to Sunday 18:00.</li>
         <li>Delete the alert.</li>
         <li>Remove the strategy from the chart and add it again (step 4). It comes back as the newest version.</li>
-        <li>Open its settings and check that every box is filled in (step 5).</li>
+        <li>Open its settings. Check the key, the account and the contract code (step 5).</li>
         <li>Create the alert again (step 6).</li>
       </ol>
-      <p><strong>December 22, 2026: replace your alerts.</strong> Every strategy on sale has a new version. Replace each alert with the steps above.</p>
-      <p>The new versions fix two faults in live alerts. An alert could lose a finished minute and then trade differently from the backtest. And TradingView sometimes restarts a running alert by itself: the older versions could then miss trades shown in the backtest, and several restarts close together could send so many messages that TradingView paused the alert.</p>
-      <p>What a new version does when its alert starts, after four quiet minutes:</p>
-      <ul>
-        <li data-nv="named"><strong>Lantern, Aftershock, Meridian, The Press, Slipstream and Sextant</strong> close nothing. An open position keeps its stop, and new entries go out as usual.</li>
-        <li data-nv="other"><strong>Every other strategy</strong> cancels its orders and closes the position in that contract, then takes the backtest's open trades again at market, each with its stop and target. A trade already more than half way to its target is not taken again. Each restart costs the commission and spread of closing and re-entering. Because every start closes whatever the account holds in that contract, including a trade you placed by hand, use the account for that strategy only.</li>
-      </ul>
+      <p><strong>December 24, 2026: replace your alerts.</strong> Every strategy on sale has a new version. Replace each alert from that day or earlier with the steps above.</p>
+      <p>The versions of December 22 fixed two faults in live alerts. An alert could lose a finished minute and then trade differently from the backtest. And TradingView sometimes restarts a running alert by itself: the older versions could then miss trades shown in the backtest, and several restarts close together could send so many messages that TradingView paused the alert.</p>
+      <p>The versions of December 24 changed what happens when an alert starts during a trade. It is the same for every strategy: <a href="#alert-start">what the bot does when its alert starts</a>.</p>
       <p>Fill prices still differ from the backtest by normal slippage.</p>
     </div>
   </details>
   <details id="multiplier">
     <summary>Changing the size: the Multiplier</summary>
     <div>
-      <p><span class="ui">Multiplier (× the strategy's contracts)</span>, in the group <span class="ui">★ SIZING ★</span>, multiplies every order the strategy places. At 1 the strategy uses its own sizing. At 2 every order doubles, and risk and profit both double. Drawdown grows by the same factor.</p>
-      <ul>
-        <li><strong>Every strategy:</strong> with the Multiplier at 1, the List of Trades in TradingView's Strategy Tester shows the contracts each order uses.</li>
-        <li><strong>Slipstream:</strong> order size is <span class="ui">Contracts per trade</span>, in the same group, times the Multiplier.</li>
-        <li><strong>Midas:</strong> each of its models has its own fixed contract count, and the Multiplier multiplies all of them.</li>
-      </ul>
+      <p><span class="ui">Multiplier</span>, in the group <span class="ui">★ SIZING ★</span>, multiplies every order the strategy places. At 1 the strategy uses its own sizing. At 2 every order doubles, and risk and profit both double. Drawdown grows by the same factor.</p>
+      <p>With the Multiplier at 1, the List of Trades in TradingView's Strategy Tester shows the contracts each order uses. While <span class="ui">Run in low drawdown mode</span> is on, the Multiplier is not used: it counts as 1.</p>
       <p>Choose the size by the drawdown your account can carry, not by the profit you hope for. Because the alert keeps its settings, a new Multiplier needs a new alert.</p>
     </div>
   </details>
@@ -838,14 +907,20 @@
     <div>
       <ul>
         <li><strong>Market closed all day:</strong> nothing to do.</li>
-        <li><strong>Early-close days</strong> (the exchange shuts before its usual time, for example around US Thanksgiving and Christmas): unless your strategy's TradingView page says it handles early closes, switch its alert off for that day, as in the last line of this list. Two of the strategies in detail:
-          <ul>
-            <li><strong>Slipstream</strong> has the exchange's 2026 early-close days written into it and closes ahead of them. It does not know early closes after 2026 or other exchange holidays. On such a day, a position open at the early close is carried to the reopen and closed there.</li>
-            <li><strong>Midas</strong> does not know about early closes. A position still open at an early close is carried through the break and managed as usual after the reopen.</li>
-          </ul>
-        </li>
+        <li><strong>Early-close days</strong> (the exchange shuts before its usual time, for example around US Thanksgiving and Christmas): on MNQ, MES, MYM, M2K and MGC the strategy closes its trades and cancels its orders before the early close, and starts again when the market reopens at 18:00 New York time. It knows these days through 2027. You do not have to do anything. The table shows the times.</li>
+        <li><strong>Micro Bitcoin (MBT):</strong> the strategies close everything at 16:09 New York time every day. Nothing is stated for a day on which bitcoin futures close early, so check your account on that day.</li>
+        <li><strong>Prop firm account:</strong> check your firm's own deadline for that day.</li>
         <li><strong>If you would rather sit a holiday out:</strong> after the 16:09 close on the last normal day, stop the alert in TradingView's alerts list. Restart it after 16:09 and before 18:00 New York time on the day normal trading resumes, or any time the strategy on the chart is flat.</li>
       </ul>
+      <div class="panel nar">
+        <div class="ph">Everything closed by, on an early-close day (New York time)</div>
+        <div class="row" data-root="MNQ"><div class="name">MNQ</div><div class="what">12:55, and 13:10 on the day after Thanksgiving and on December 24. Continuum: 12:30, and 12:45 on those two days.</div></div>
+        <div class="row" data-root="MES"><div class="name">MES</div><div class="what">12:49</div></div>
+        <div class="row" data-root="MGC"><div class="name">MGC</div><div class="what">12:49</div></div>
+        <div class="row" data-root="MBT"><div class="name">MBT</div><div class="what">16:09, as on every day. Check your account on that day.</div></div>
+        <div class="row" data-root="MYM"><div class="name">MYM</div><div class="what">12:49</div></div>
+        <div class="row" data-root="M2K"><div class="name">M2K</div><div class="what">12:49</div></div>
+      </div>
       <p><a href="https://www.cmegroup.com/trading-hours.html" rel="noopener" target="_blank">CME Group trading hours and holiday calendar</a></p>
     </div>
   </details>
@@ -867,10 +942,26 @@
     <p class="n" id="ts-n" role="status"></p>
   </div>
   <ul class="plain tsp">
+    <li>Stop everything now: see <a href="#stop">Stopping the bot</a>.</li>
     <li>Strategy not in the Invite-only list: see <a href="#need-bot">Claim access through Whop</a>.</li>
     <li>A trade happened twice: see <a href="#dedicated">One alert, and only one</a>.</li>
+    <li>Two strategies, or a plan with several: see <a href="#several">Running more than one strategy</a>.</li>
     <li>I shared a screenshot with my key in it: see <a href="#ts-key">I think my key was exposed</a>.</li>
   </ul>
+  <details id="ts-quiet">
+    <summary>No trades today</summary>
+    <div>
+      <p data-pk-days hidden></p>
+      <p>The bot gave no signal, or didn't trade all day? Some strategies do not trade every day. Check three things:</p>
+      <ul>
+        <li>The alert says <span class="ui">Active</span> (step 7).</li>
+        <li>CrossTrade's <span class="ui">Alert History</span> has no red <span class="ui">Place Order</span> row (step 8).</li>
+        <li>The <span class="ui">List of Trades</span> on your chart shows nothing new either, and there is no <a href="#ts-redbox">red box on the chart</a>.</li>
+      </ul>
+      <p>If all three are fine, it is a quiet day. If the chart shows a trade that your account does not have, see <a href="#ts-mismatch">The account does not match the chart</a>.</p>
+      <p data-pk="any" hidden><a href="#su-pick">Choose your strategy</a> at the top of this page to see on how many days it traded in the backtest.</p>
+    </div>
+  </details>
   <details id="ts-stopped">
     <summary>The alert stopped</summary>
     <div>
@@ -887,7 +978,7 @@
     <summary>Nothing arrives in CrossTrade</summary>
     <div>
       <ul>
-        <li>The key, the account or the contract box is empty, or, in a version that has a <span class="ui">Send live orders to CrossTrade</span> box, that box is not ticked. Fix the setting (step 5), then delete the alert and create it again (step 6).</li>
+        <li>The key or the account box is empty, or the contract code cannot be read. For the contract, a red box on the chart says NOTHING IS SENT: see <a href="#ts-redbox">A red box on the chart</a>. Fix the setting (step 5), then delete the alert and create it again (step 6).</li>
         <li>The alert has no webhook URL, or two-factor authentication is off in TradingView. Open the alert log in TradingView: click the clock icon on the right edge, then the <span class="ui">Log</span> tab beside <span class="ui">Alerts</span>. Its <span class="ui">Webhook status</span> column shows delivery problems.</li>
         <li>The alert's condition is not <span class="ui">alert() function calls only</span>.</li>
         <li>The market is closed. With no new price bars, no messages are sent.</li>
@@ -910,13 +1001,30 @@
       <p>After fixing a strategy setting, delete the alert and create it again.</p>
     </div>
   </details>
+  <details id="ts-redbox">
+    <summary>A red box on the chart: NOTHING IS SENT or NEW ENTRIES REFUSED</summary>
+    <div>
+      <p>It is about the contract code in the strategy's settings.</p>
+      <ul>
+        <li><strong>NOTHING IS SENT:</strong> the code cannot be read, so no order goes out at all. Write it in capitals and without spaces, the way the red box shows it. This message appears once the key and the account are filled in.</li>
+        <li><strong>NEW ENTRIES REFUSED:</strong> the contract has ended, or it is not the one your chart is on. No new trade is opened. Exits and stops still send.</li>
+      </ul>
+      <p>To fix it:</p>
+      <ol>
+        <li>Wait until the strategy and the account are flat. Simplest: between 16:09 and 18:00 New York time, or from Friday 16:09 to Sunday 18:00.</li>
+        <li>Delete the alert.</li>
+        <li>Type the right code in the contract box. The red box names the contract your chart is on.</li>
+        <li>Check that the red box is gone, then create the alert again (step 6).</li>
+      </ol>
+    </div>
+  </details>
   <details id="ts-contract">
     <summary>Orders in the wrong contract month, or red rows naming the instrument</summary>
     <div>
       <p>Signs: red rows in Alert History that name the instrument, or orders landing in a contract month you did not mean to trade.</p>
       <ol>
-        <li>Wait until the strategy is flat. After 16:09 New York time is simplest.</li>
-        <li>Open the strategy's settings and type the current code in the contract box (<a href="#contract">how to work it out</a>).</li>
+        <li>Wait until the strategy is flat. Simplest: between 16:09 and 18:00 New York time, or from Friday 16:09 to Sunday 18:00.</li>
+        <li>Open the strategy's settings and type the current code in the contract box (<a href="#contract">how to check it</a>).</li>
         <li>Delete the old alert and create a new one (step 6).</li>
         <li>In Tradovate, check that nothing is left in the old contract.</li>
       </ol>
@@ -925,7 +1033,7 @@
   <details id="ts-chart">
     <summary>The script shows an error: wrong timeframe or symbol</summary>
     <div>
-      <p>Each strategy runs only on its own market and timeframe, the ones its TradingView page states. Slipstream runs only on MNQ and Midas only on MGC, each on the 1-minute chart; anywhere else they stop with a message. Put the chart back on the right symbol and timeframe (the chart links are in <a href="#step-4">step 4</a>).</p>
+      <p>Each strategy runs only on its own market, on a 1-minute chart with regular candles. Anywhere else it stops with a message. Put the chart back on the right symbol and timeframe (the chart links are in <a href="#step-4">step 4</a>).</p>
       <p>An alert keeps the symbol and timeframe of the chart it was created on. An alert created on the wrong chart has to be deleted and created again on the right one.</p>
     </div>
   </details>
@@ -938,7 +1046,12 @@
   <details id="ts-mismatch">
     <summary>The account does not match the chart</summary>
     <div>
-      <p>The usual cause is a trade or an order placed by hand in the same contract on the same account, or a second alert on the same account. Stop the alert, close that contract's position and orders in Tradovate, remove any duplicate alert, and start again when the strategy on the chart is flat. Keep trading by hand on a different account.</p>
+      <ul>
+        <li><strong>On the chart, but not in your account.</strong> Did that trade open before your alert started? Then it is normal: the account joins a trade already open only near its entry, and otherwise takes the next one (<a href="#alert-start">the rule</a>). If it opened after the alert started, look for a red <span class="ui">Place Order</span> row in Alert History (<a href="#ts-red">what it means</a>), then check the alert says Active.</li>
+        <li><strong>In your account, but not on the chart.</strong> The usual cause is a trade or an order placed by hand in the same contract, a second alert, or another strategy on that account. Stop the alert, close that contract's position and orders in Tradovate, remove the extra alert, and start again when the strategy on the chart is flat.</li>
+        <li><strong>The same trade at a slightly different price.</strong> That is normal slippage: your order fills at the market's price at that moment.</li>
+      </ul>
+      <p>Keep trading by hand on a different account.</p>
     </div>
   </details>
   <details id="ts-key">
@@ -969,6 +1082,7 @@ My TradingView username:</pre>
           <li><a href="/trading-bots/strategies/">Strategy Library</a></li>
           <li><a href="/trading-bots/leaderboard/">Leaderboard</a></li>
           <li><a href="/trading-bots/calculator/">Risk calculator</a></li>
+          <li><a href="/trading-bots/costs/">What it really costs</a></li>
           <li><a href="/trading-bots/setup/">Setup guide</a></li>
         </ul>
       </div>
@@ -988,6 +1102,7 @@ My TradingView username:</pre>
           <li><a href="/legal/#risk">Risk disclosure</a></li>
           <li><a href="/legal/#terms">Terms</a></li>
           <li><a href="/legal/#bots-terms">Bots terms, refunds and canceling</a></li>
+          <li><a href="/trading-bots/billing/">Billing, access and canceling</a></li>
           <li><a href="/legal/#privacy">Privacy</a></li>
         </ul>
       </div>
@@ -1053,7 +1168,7 @@ My TradingView username:</pre>
   var pre=document.getElementById('su-pre'), steps=document.getElementById('su-steps');
   if(!pre||!steps||!(window.matchMedia&&window.matchMedia('(max-width:699.98px)').matches)) return;
   var b=document.createElement('button'); b.type='button'; b.className='more su-more';
-  function set(open){ pre.classList.toggle('pre-shut',!open); b.setAttribute('aria-expanded',open?'true':'false'); b.textContent=open?'Show less before step 1':'Show more before step 1'; }
+  function set(open){ pre.classList.toggle('pre-shut',!open); b.setAttribute('aria-expanded',open?'true':'false'); b.textContent=open?'Show less before step 1':'Words explained, and the accounts you need'; }
   b.addEventListener('click',function(){ set(pre.classList.contains('pre-shut')); });
   pre.aftOpen=function(){ set(true); };
   steps.parentNode.insertBefore(b,steps.nextSibling);
@@ -1094,7 +1209,7 @@ My TradingView username:</pre>
         d.hidden=!hit; d.open=hit; if(hit) n++;
       });
       if(!words.length) was=null;
-      out.textContent=!words.length?'':n===1?'1 match':n?n+' matches':'No match. Try one word, or email support with the button below.';
+      out.textContent=!words.length?'':n===1?'1 match':n?n+' matches':'No match. Try one word, look under "Running it day to day", or email support with the button below.';
     };
     box.addEventListener('input',run);
     document.addEventListener('click',function(e){
@@ -1169,6 +1284,8 @@ My TradingView username:</pre>
   }
 })();
 </script>
-<script src="/trading-bots/setup/guide-tools.js?v=67" defer></script>
+<script src="/trading-bots/data/extras.js?v=68" defer></script>
+<script src="/trading-bots/setup/calendar.js?v=68" defer></script>
+<script src="/trading-bots/setup/guide-tools.js?v=68" defer></script>
 </body>
 </html>

@@ -16,6 +16,10 @@
    - An add: the count in the top bar and the bar at the bottom of the page say it. The panel opens by itself only when the
      add has something the buyer must read (an item that was replaced or taken out, two items that take the same trades) or
      asks a question (Lifetime). A plan that costs less than the items is said in the bar, where the page has one (add(), bar()).
+   - An address: ?add=<plan or strategy slug> puts it in the cart (only what is on sale), and #cart opens the panel; both
+     leave the address once they are used, so a page read again adds nothing (fromAddress()).
+   - The bar at the bottom of the page is on screen while the cart holds something, while a strategy is open, and on the
+     plans page once the visitor is past the plans (bar(), is-away).
    - Where it hooks in: the tier cards' buttons and the bar at the bottom of the bots page and the Strategy Library (bots.js
      calls window.AFT_CART.bar after each of its redraws), the strategy cards, the Library's lines and open cards. */
 (function () {
@@ -44,7 +48,7 @@
       document.head.appendChild(s);
     });
   }
-  var V = '?v=67';   // the site's cache token (README.md, "Cache token")
+  var V = '?v=68';   // the site's cache token (README.md, "Cache token")
   var ready = null;
   function data() {
     if (!ready) ready = Promise.all([cfg() ? 0 : load('/trading-bots/bots-config.js' + V), cat() ? 0 : load('/trading-bots/data/catalog.js' + V)]);
@@ -149,7 +153,7 @@
     if (!t || !link({ t: 'tier', id: t.id }) || has('tier', t.id) || t.price > total()) return null;
     return t;
   }
-  // Two strategies in the cart that would take the same trades twice, from the catalog's contains, inside and also_holds
+  // Two strategies in the cart that would take some trades twice, from the catalog's contains, inside and also_holds
   // (names and relations only). 'contains': one script already holds the other (a lists b in contains, or b lists a in
   // inside). 'twins': two scripts whose parts overlap, the rule bots.js facts() uses for "Shares strategies with". A pair
   // the buyer chose to keep (kept) is left out. Read on every redraw, so a cart restored from localStorage is checked too.
@@ -175,7 +179,7 @@
   function overlapText(o) {
     var names = o.others.map(function (s) { return s.name; });
     return o.kind === 'contains'
-      ? o.a.name + ' already contains ' + list(names) + '. Run them on the same account and the same trades are taken twice.'
+      ? o.a.name + ' already contains ' + list(names) + '. Run them on the same account and some trades are taken twice.'
       : o.a.name + ' and ' + names[0] + ' share strategies. Do not run both on the same account.';
   }
 
@@ -313,6 +317,14 @@
     opener = null;
   }
   $('#crt-x').addEventListener('click', close);
+  // A link in the panel to a part of this same page closes the cart, and the page goes there (focus with it, not back to
+  // the control that opened the cart)
+  panel.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.target === '_blank' || !a.hash || a.pathname !== location.pathname || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    opener = null;
+    close();
+  });
   back.addEventListener('click', close);
   window.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && !panel.hidden) { e.stopPropagation(); close(); }
@@ -349,15 +361,14 @@
   var RISK = '<a href="/legal/#risk" target="_blank" rel="noopener">substantial risk of loss' + NEW_TAB + '</a>';
   var BILLING = {
     month: 'Billed monthly through Whop. You can cancel any time in your Whop account. ' + NO_REFUNDS + '.',
-    life: 'Lifetime is one payment by bank transfer or wire through Whop (no card), with no monthly charge. ' + NO_REFUNDS + '.',
-    risk: 'Every figure on these pages is a hypothetical backtest, and trading futures involves ' + RISK + '.'
+    life: 'Lifetime is one payment by bank transfer or wire through Whop (no card). "For life" means for as long as All Fluence Trading offers the bots. ' + NO_REFUNDS + '.',
+    risk: 'Every figure on these pages is a hypothetical backtest. Trading futures involves ' + RISK + ': you can lose more than you put in.'
   };
   // By the checkout button, two short paragraphs: the terms, then the risk. A monthly cart's terms are the full trial
-  // statement with the cart's own monthly sum; a Lifetime cart keeps its own words (it has no trial)
-  function terms() {
+  // statement with the cart's own monthly sum (where to cancel stands in the list over it; while paying, when that list is not shown, here); a Lifetime cart keeps its own words (it has no trial)
+  function terms(paying) {
     var d = trialDays(), t = lifeIn() ? BILLING.life : (!d ? BILLING.month
-      : d + '-day free trial. Cancel inside the ' + d + ' days and you\'re never charged. After that, ' + esc(money(total())) + ' a month until you cancel. ' + NO_REFUNDS + '. ' +
-        'You can cancel any time in your Whop account.');
+      : d + '-day free trial. Cancel inside the ' + d + ' days and you\'re never charged. After that, ' + esc(money(total())) + ' a month until you cancel. ' + NO_REFUNDS + '.' + (paying ? ' You can cancel any time in your Whop account.' : ''));
     return '<p class="crt-fine">' + t + '</p><p class="crt-fine">' + BILLING.risk + '</p>';
   }
   // About when a trial that starts today ends: today plus the trial's days, on the buyer's own calendar
@@ -366,19 +377,26 @@
     d.setDate(d.getDate() + days);
     return MON[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
   }
-  // Under the Checkout button: who takes the payment, what the buyer does after it, and what else a bot needs. Every
+  // Right above the Checkout button: when the free days start, what to have ready before they do, and when to start the
+  // two free trials of other companies, which end on their own dates (the same as the thanks page and the setup guide).
+  // Lifetime has no free days of its own.
+  function first(life) {
+    return '<p class="crt-also crt-fine" style="margin-top:10px">' + (life ? '' : 'Your ' + trialDays() + ' days start at checkout. ') + '<a href="/trading-bots/setup/#get-these" target="_blank" rel="noopener">Have your TradingView plan with real-time futures data ready first' + NEW_TAB +
+      '</a>. Start the CrossTrade trial and the Tradovate demo on the day your strategy appears.</p>';
+  }
+  // Under the Checkout button: who takes the payment and what the buyer does after it. Every
   // sentence is one the pages already state (/legal/, the bots page's "What do I need", the setup guide, the thanks page).
   // The first line says access can take a while to appear after the username is submitted; it gives no time and names
   // no way access is given (the same sentence as the thanks page and the setup guide).
   function after(life) {
+    var many = cart.length > 1 || cart.some(function (x) { return x.t !== 'strat'; });   // a plan, Lifetime or several strategies: one entry each in Whop
     var c = cfg() || {}, g = c.setupGuide !== false && typeof c.setupGuideUrl === 'string' && c.setupGuideUrl.charAt(0) === '/' ? c.setupGuideUrl : '';
     var guide = g ? '<a href="' + esc(g) + '" target="_blank" rel="noopener">eight-step setup guide' + NEW_TAB + '</a>' : 'eight-step setup guide';
     return '<p class="crt-pay">Payment is taken by Whop. AFT does not receive your ' + (life ? 'bank' : 'card') + ' details.</p>' +
       '<div class="crt-next"><p class="crt-next-h" id="crt-next-h">After checkout</p><ol aria-labelledby="crt-next-h">' +
-      '<li>' + (life ? 'When Whop confirms the transfer, enter your TradingView username in Whop.' : 'Enter your TradingView username in Whop.') + ' Access can take a while to appear after you submit your username.</li>' +
+      '<li>' + (life ? 'When Whop confirms the transfer, enter your TradingView username in Whop' : 'Enter your TradingView username in Whop') + (many ? ', first for the strategy you will start with' : '') + '. Access can take a while to appear after you submit your username.</li>' +
       '<li>Follow the ' + guide + ', on a demo account first.</li>' +
-      (life ? '' : '<li>Cancel any time in your Whop account.</li>') + '</ol></div>' +
-      '<p class="crt-also">Also needed, from other companies: a paid TradingView plan, CrossTrade, and a Tradovate or prop firm account.</p>';
+      (life ? '' : '<li><a href="/trading-bots/billing/" target="_blank" rel="noopener">Cancel any time' + NEW_TAB + '</a> in your Whop account.</li>') + '</ol></div>';
   }
   // Each link's event name says a plan's name or "item" for a strategy: no strategy's name reaches the pixel
   function fallback() {
@@ -441,7 +459,7 @@
         '<p class="crt-total crt-after"><span>After the ' + td + ' days<small class="crt-when">around ' + esc(trialEnd(td)) + ', if this is your first trial of ' + (n > 1 ? 'each' : 'it') + '</small></span><b>' + esc(money(total())) + '<small> a month</small></b></p>'
       : '<p class="crt-total"><span>' + (life ? 'Total' : 'Monthly total') + '</span><b>' + esc(money(total())) + '<small>' + (life ? ' once' : ' a month') + '</small></b></p>') +
       // every bots plan and Lifetime collects tax on top of its price (Whop, exclusive tax)
-      '<p class="crt-sum">Prices do not include sales tax. Whop adds any tax that applies and shows the final amount before you pay.</p>' +
+      '<p class="crt-sum">Prices do not include sales tax. Whop adds any tax that applies and shows the final amount before you pay.</p>' + first(!td) +
       '<a class="crt-btn crt-btn-red crt-go" href="' + esc(link(cart[0])) + '" data-ev="checkout" data-kind="purchase" data-name="bots-cart-checkout" data-value="' + total() + '" role="button">Checkout</a>' +
       after(life) + terms();
     body.innerHTML = h;
@@ -486,7 +504,7 @@
     panel.classList.add('is-pay');
     body.innerHTML = '<p class="crt-paybar"><button class="crt-back-b" type="button" data-crt="back">‹ Back to cart</button><span>' + cart.length + (cart.length === 1 ? ' item' : ' items') + ' · ' + esc(lifeIn() ? money(total()) + ' once' : (trialDays() ? trialDays() + ' days free, then ' : '') + money(total()) + ' a month') + '</span></p>' +
       '<p class="crt-load" id="crt-load">Loading Whop’s secure checkout…</p>' +
-      '<div class="crt-embed" id="crt-embed"></div>' + fallback() + terms();
+      '<div class="crt-embed" id="crt-embed"></div>' + fallback() + terms(true);
     $('#crt-h').textContent = 'Checkout';
     failTimer = setTimeout(fail, 25000);
     var life = lifeIn();   // fixed with the checkout's items
@@ -622,6 +640,7 @@
       var s = strat(a.getAttribute('data-slug'));
       var w = document.createElement('div');
       w.className = 'crt-cardw';
+      if (a.hasAttribute('data-more')) w.setAttribute('data-more', '');   // out of sight until the grid shows every released card (bots.css)
       a.parentNode.insertBefore(w, a);
       w.appendChild(a);
       if (sellable(s)) w.insertAdjacentHTML('beforeend', addBtn(s, 'crt-add-card'));
@@ -642,6 +661,14 @@
   }
 
   /* ---------- the bar at the bottom of the bots page and the Library ---------- */
+  // The bar of an empty cart is out of the way until there is something in the cart or an open strategy, and on the plans
+  // page once the visitor has scrolled below the plans, where its button leads back to them. The class is bots.css's.
+  var past = false, plansEl = document.body.getAttribute('data-page') === 'strategies' ? null : $('#plans');
+  if (plansEl && $('#bar') && 'IntersectionObserver' in window) new IntersectionObserver(function (es) {
+    var now = !es[es.length - 1].isIntersecting;
+    if (now !== past) { past = now; bar(); }
+  }, { rootMargin: '-33% 0px 1000000px 0px' }).observe(plansEl);   // out of an area that reaches down without end: the plans' foot has gone up into the top third of the screen
+  else if (plansEl) past = true;
   function setBar(btn, act, text, slug) {
     btn.textContent = text;
     btn.setAttribute('data-act', act);
@@ -649,7 +676,15 @@
     btn.removeAttribute('rel');
     if (slug) { btn.setAttribute('data-crt-t', 'strat'); btn.setAttribute('data-crt-id', slug); }
     else { btn.removeAttribute('data-crt-t'); btn.removeAttribute('data-crt-id'); }
+    btn.removeAttribute('aria-label');
     if (btn.tagName === 'A') { btn.setAttribute('href', act === 'tiers' ? '#plans' : '#cart'); btn.setAttribute('role', 'button'); }
+  }
+  // The open strategy is not released: the button is an email to support that asks to be told (bots.js tellHref)
+  function setTell(btn, s) {
+    setBar(btn, 'tell', 'Tell me when it opens');
+    btn.removeAttribute('role');
+    btn.setAttribute('href', window.AFT_BOTS.tellHref(s.name));
+    btn.setAttribute('aria-label', 'Tell me when it opens: ' + s.name + ', by email');
   }
   var openSlug = null;
   function bar(slug) {
@@ -658,20 +693,24 @@
     if (!b || !plan || !main || !alt) return;
     var n = cart.length, s = openSlug ? strat(openSlug) : null, two = false;
     var canAdd = s && sellable(s) && !has('strat', s.slug) && !holder(s.slug);
+    var later = !!s && s.coming_soon === true && !!(window.AFT_BOTS && window.AFT_BOTS.tellHref);   // open, and not released yet
     b.classList.toggle('has-sel', n > 0);
+    b.classList.toggle('is-away', !n && !openSlug && !past);
     alt.hidden = true;
     if (n) {
       plan.textContent = list(cart.map(function (x) { return x.name; }));
       price.hidden = false;
       price.innerHTML = esc(money(total())) + '<small>' + (lifeIn() ? 'once' : 'a month') + '</small>';
     } else {
-      plan.textContent = s && sellable(s) ? s.name : 'Your cart is empty';
+      plan.textContent = s && (later || sellable(s)) ? s.name : 'Your cart is empty';
       price.hidden = true;
     }
     if (s && sellable(s)) {
       var td = trialDays();   // the open strategy's line says its free trial with its price: "Polaris · 14 days free, then $1,012 a month"
       det.textContent = has('strat', s.slug) ? '✓ ' + s.name + ' is in your cart'
         : (holder(s.slug) ? '✓ ' + s.name + ' is in ' + holder(s.slug) + ', in your cart' : (n ? s.name + ' · ' : '') + (td ? td + ' days free, then ' : '') + money(s.price) + ' a month');
+    } else if (later && !n) {
+      det.textContent = 'Coming soon, with no release date';
     } else {
       det.textContent = n ? n + (n === 1 ? ' item' : ' items') + ' · ' + money(total()) + (lifeIn() ? ' once' : ' a month') : (anyOpen() ? 'Add a plan or a strategy' : 'Checkout is opening soon');
     }
@@ -681,10 +720,32 @@
       if (n) { setBar(alt, 'cart', 'View cart'); alt.hidden = false; two = true; }
     } else if (n) {
       setBar(main, 'cart', 'View cart');
+    } else if (later) {
+      setTell(main, s);
     } else {
       setBar(main, 'tiers', 'See plans');   // as before: bots.js scrolls to the plans
     }
     document.body.classList.toggle('bx-bar-two', two);
+  }
+
+  /* ---------- the address: ?add=<plan or strategy slug>, #cart ---------- */
+  // ?add= takes a plan's id (supreme, ultimate, lifetime) or a strategy's slug and does what its Add to cart button does,
+  // with the same rules. What is not on sale, or not known, adds nothing; a coming-soon one is named. The word is taken
+  // out of the address at once, the rest of the address stays.
+  function fromAddress() {
+    var open1 = location.hash === '#cart', m = /[?&]add=([a-z0-9-]+)(?=&|$)/i.exec(location.search), id = m ? m[1].toLowerCase() : '', it = null;
+    if (!m && !open1) return;
+    var rest = location.search.replace(/([?&])add=[^&]*(&|$)/gi, function (x, a, b) { return b ? a : ''; }).replace(/[?&]$/, '');
+    try { history.replaceState(null, '', location.pathname + rest + (open1 ? '' : location.hash)); } catch (e) { /* the address stays */ }
+    if (id) {
+      it = itemOf(id === 'lifetime' ? 'life' : tierById(id) ? 'tier' : 'strat', id);
+      if (it && !inCart(it)) add(it);
+      else if (!it && !note) {
+        var s = strat(id), t = tierById(id);
+        if (t || (s && s.name && (s.named === true || s.coming_soon === true))) note = (t || s).name + ' is not on sale yet.';
+      }
+    }
+    if (open1) open();
   }
 
   /* ---------- start ---------- */
@@ -705,7 +766,7 @@
     var sh = $('#sheet');
     if (sh && !sh.hidden) { try { openSlug = decodeURIComponent(location.hash.slice(1)) || null; } catch (e) { openSlug = null; } }
     draw();
-    if (location.hash === '#cart') { history.replaceState(null, '', location.pathname + location.search); open(); }
+    fromAddress();
   });
   draw();
   // another tab changed the cart

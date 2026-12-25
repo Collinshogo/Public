@@ -101,12 +101,14 @@
 .cx-h3{margin:0 0 4px;font-size:18px;letter-spacing:-.01em}
 .cx-sub-l{margin:0 0 12px;color:var(--dim);font-size:14px;line-height:1.45}
 .cx-top{display:grid;grid-template-columns:minmax(0,1fr);gap:0 14px}
-@media(min-width:760px){.cx-top{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
 .cx-pair{display:grid;grid-template-columns:minmax(0,1fr);gap:0 14px}
 @media(min-width:760px){.cx-pair{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}.cx-pair.is-one{grid-template-columns:minmax(0,1fr)}}
 
-/* the headline dial */
+/* the headline dial: the ring and its counts on the left, what the result does not say by itself on the right; one
+   column on a phone */
 .cx-dial-card{text-align:center}
+.cx-d2{display:grid;grid-template-columns:minmax(0,1fr);gap:0 26px;align-items:start}
+@media(min-width:680px){.cx-d2{grid-template-columns:minmax(0,300px) minmax(0,1fr)}}
 .cx-dial{position:relative;width:min(240px,100%);margin:0 auto}
 .cx-dial svg{display:block;width:100%;height:auto;overflow:visible}
 .cx-track{fill:none;stroke:rgba(255,255,255,.07)}
@@ -126,15 +128,33 @@
 .cx-msum.is-cnt{border-color:var(--line2);background:rgba(255,255,255,.03)}
 .cx-msum.is-cnt b{color:var(--bright)}
 .cx-msum.is-cnt .cx-msum-mx{border-bottom-color:var(--line)}
-/* under the ring: why no start was blown, what the starts are, and the search for the limit that is hit */
-.cx-why,.cx-win{margin:8px auto 0;max-width:34em;text-align:center;color:var(--text);font-size:13.5px;line-height:1.45;font-variant-numeric:tabular-nums}
-.cx-win{color:var(--dim)}
-/* no start blown: the sentence that says why leads, above the ring */
-.cx-why-lead{margin:0 auto 12px;font-size:14px}
-.cx-failn{padding:6px 8px;border-radius:7px;background:rgba(142,160,255,.08);outline:0}
+/* no start blown: the sentence that says why leads, above the ring; from 680 px at the head of the right column */
+.cx-why-lead{margin:0 auto 14px;max-width:62em;text-align:center;color:var(--text);font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums}
+.cx-failn{margin:10px 0 0;padding:8px 10px;border-radius:7px;background:rgba(142,160,255,.08);color:var(--text);font-size:13.5px;line-height:1.45;text-align:left;font-variant-numeric:tabular-nums;outline:0}
 .cx-failn:focus-visible{outline:2px solid #8ea0ff;outline-offset:1px}
-.cx-fail{margin:6px 0 0;text-align:center;font-size:14px;line-height:1.4}
-.cx-fail .cx-jump{min-height:30px;margin:0}
+/* what the result does not say by itself, one line each under the counts, and the link to the result */
+.cx-facts{margin:10px 0 0;padding:0;list-style:none;text-align:left}
+.cx-facts li{padding:8px 0;border-top:1px solid var(--line);color:var(--text);font-size:13.5px;line-height:1.45;font-variant-numeric:tabular-nums}
+.cx-facts li[data-wait]{color:var(--dim)}
+@media(min-width:680px){
+  .cx-facts{margin-top:0}.cx-d2:not(.has-why) .cx-facts li:first-child{padding-top:0;border-top:0}.cx-failn{margin:0 0 12px}
+  .cx-d2.has-why{grid-template-rows:auto 1fr}
+  .has-why>.cx-why-lead{grid-column:2;grid-row:1;margin:0 0 12px;text-align:left;color:var(--bright);font-size:15px}
+  .has-why>.cx-d-ring{grid-column:1;grid-row:1 / span 2}
+  .has-why>.cx-d-say{grid-column:2;grid-row:2}
+}
+.cx-copy{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:10px 0 0;color:var(--text);font-size:14px;line-height:1.4}
+.cx-copy .btn{min-height:44px}
+.cx-dial-card .cx-copy{padding-top:12px;border-top:1px solid var(--line)}
+.cx-cmp-t{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px}
+.cx-cmp-t .cx-sort,.cx-cmp-t .cx-copy{margin:0}
+/* over the most micros the account allows: said first, and the rings are gray */
+.cx-over{margin:0 0 12px;padding:9px 11px;border-left:3px solid var(--red-edge);border-radius:0 8px 8px 0;background:rgba(225,25,30,.12);color:var(--bright);font-size:14.5px;font-weight:600;line-height:1.45;text-align:left}
+.cx-dial.is-over svg,.cx-trio.is-over svg{filter:grayscale(1);opacity:.5}
+.cx-dial.is-over .cx-big{color:var(--dim);text-shadow:none}
+.cx-msum .cx-msum-over{display:block;margin:0 0 6px;color:var(--red-soft);font-weight:600}
+.cx-msum.is-over{border-color:var(--line2);background:rgba(255,255,255,.03)}
+.cx-msum.is-over b{color:var(--dim)}
 .cx-legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;padding:0;list-style:none;color:var(--dim);font-size:13.5px;line-height:1.4}
 .cx-legend li{display:flex;align-items:center;gap:6px}
 .cx-legend i{width:10px;height:10px;border-radius:3px;flex:none}
@@ -155,6 +175,7 @@
 
 /* the three kinds */
 .cx-trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cx-mini .cx-mini-n,.cx-mini .cx-mini-k{max-width:22em}
 .cx-mini{display:flex;flex-direction:column;align-items:center;min-width:0;padding:8px 4px 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font:inherit;cursor:pointer;text-align:center}
 .cx-mini:hover{border-color:var(--line2)}
 .cx-mini.is-on{border-color:#8ea0ff;background:rgba(61,91,217,.12);box-shadow:0 0 18px rgba(61,91,217,.25)}
@@ -245,6 +266,14 @@
 .cx-msum.is-stale{opacity:.3}
 .cx-msum.is-stale .cx-jump{pointer-events:none}
 
+/* the best-day rule under the stopped days */
+.cx-cm{margin:10px 0 0}
+.cx-cm .cx-radio:last-child{margin-bottom:0}
+.cx-h3-2{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.bots .cx-by-hand a,.bots .cx-cost a{color:var(--bright);text-decoration:underline;text-decoration-color:var(--dim);text-underline-offset:3px}
+.bots .cx-by-hand a:hover,.bots .cx-cost a:hover{text-decoration-color:var(--bright)}
+#trio-n{margin-top:10px}
+
 /* compare */
 .cx-sort{margin:0 0 8px}
 .cx-sortname{min-height:40px;padding:6px 12px;border:1px solid var(--line2);border-radius:8px;background:none;color:var(--text);font:500 14px/1.2 var(--sans);cursor:pointer}
@@ -255,6 +284,8 @@
 .cx-cmp thead th[aria-sort] button{color:var(--bright)}
 .cx-arr{font-size:9px;line-height:1.6}
 .cx-cmp tbody{border-bottom:1px solid var(--line)}
+/* the heading over the coming-soon strategies, as the table opens */
+.cx-cmp-soon th{padding:26px 4px 8px;text-align:left;color:var(--dim);font:600 14px/1.4 var(--sans)}
 .cx-cn th{padding:10px 0 0;text-align:left;font-weight:400}
 .cx-open{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;width:100%;min-height:36px;padding:2px 4px;border:0;border-radius:8px;background:none;text-align:left;cursor:pointer}
 .cx-open:hover{background:rgba(255,255,255,.03)}
@@ -266,6 +297,42 @@
 .cx-cv .cx-bar{height:6px}
 .cx-cv .is-t b{color:#5fd99a}
 .cx-cv .is-t.is-cnt b{color:var(--bright);font-size:15px;white-space:nowrap}
+
+/* Low drawdown mode: the Strategy Library's own switch (strategies.css .bx-ld-sw) */
+.cx-low{margin:0 0 14px;padding:4px 12px 10px;border:1px solid var(--line2);border-radius:10px;background:var(--bg)}
+.cx-low[hidden]{display:none}
+.cx-low:has(input:checked){border-color:#2fbf71}
+.cx-low-sw{position:relative;display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;color:var(--bright);font-size:15px;font-weight:600}
+.cx-low-sw input{position:absolute;opacity:0;width:1px;height:1px}
+.cx-low-track{position:relative;flex:none;width:46px;height:26px;border-radius:999px;background:var(--line2);transition:background .15s}
+.cx-low-track::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
+.cx-low-sw input:checked+.cx-low-track{background:#2fbf71}
+.cx-low-sw input:checked+.cx-low-track::after{transform:translateX(20px)}
+.cx-low-sw input:focus-visible+.cx-low-track{outline:2px solid var(--bright);outline-offset:2px}
+.cx-low .cx-hint{margin:0}
+
+/* The Live account: the account that would have stopped, said first; the balance and what the plan costs under it */
+.cx-stop{margin:0 0 14px;padding:12px 14px;border:1px solid rgba(255,82,87,.45);border-left:4px solid var(--red-edge);border-radius:10px;background:rgba(225,25,30,.12);color:var(--bright);font-size:16px;font-weight:600;line-height:1.45;font-variant-numeric:tabular-nums}
+.cx-stop[hidden]{display:none}
+.cx-got{margin:0 0 12px}
+/* several strategies named by an address: the line about one account, and the way back to one strategy */
+.cx-share{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 14px;padding:10px 12px}
+.cx-share[hidden]{display:none}
+.cx-share p{margin:0;flex:1 1 280px}
+.cx-share .btn{min-height:44px}
+.cx-rules select[hidden]{display:none}
+.cx-lpr:has(select[hidden]){grid-template-columns:minmax(0,1fr)}
+.cx-cost{margin:10px 0 0;color:var(--text);font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums}
+.cx-cost a{white-space:nowrap}
+.cx-stats.cx-end{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+.cx-end dd{font-size:22px;letter-spacing:-.01em}
+.cx-st5{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cx-st5 div:nth-child(3){grid-column:1/-1}
+@media(min-width:520px){
+  .cx-st5{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .cx-st5 div,.cx-st5 div:nth-child(3){grid-column:span 2}
+  .cx-st5 div:nth-child(n+4){grid-column:span 3}
+}
 
 /* The size control on one line, the record panel under it, and the shorter form */
 .cx-inl{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 10px;margin-bottom:10px}
@@ -304,6 +371,8 @@
 .cx-lpl .cx-lpb{min-width:0;flex:1}
 .cx-st4{grid-template-columns:repeat(2,minmax(0,1fr));margin:8px 0 6px}
 @media(min-width:700px){.cx-st4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cx-stats.cx-st3{grid-template-columns:minmax(0,1fr)}
+@media(min-width:520px){.cx-stats.cx-st3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .cx-need tr.cx-need-sum th,.cx-need tr.cx-need-sum td{border-top:2px solid var(--line2)}
 .cx-inl>label{margin:0}
 .cx-inl[hidden]{display:none}
@@ -356,6 +425,9 @@
 .cx-nw{white-space:nowrap}   /* a label and its figure on one line */
 .cx-msum-mx{display:block;margin:0 0 6px;padding:0 0 6px;border-bottom:1px solid rgba(52,194,122,.25);color:var(--text);font-size:13.5px;font-variant-numeric:tabular-nums}
 .cx-cv .is-d b{font-size:14.5px}
+.cx-cmp thead button{flex-wrap:wrap}
+.cx-cmp thead small{flex-basis:100%;font-size:12px;font-weight:500;line-height:1.25}
+.cx-cn-over{flex-basis:100%;color:var(--red-soft);font-size:12.5px;line-height:1.35}
 @media(max-width:380px){.cx-mx{padding:8px}.cx-mxt th,.cx-mxt td{font-size:12px}.cx-mxt td,.cx-mxt thead th{padding-left:4px}.cx-mxt tbody th{width:30%}}
 @media(max-width:520px){
   .cx-cmp thead th:nth-child(1){width:23%}
@@ -373,7 +445,7 @@
   .cx-stats div{padding:7px 8px}
   .cx-stats dd{font-size:15px}
 }
-/* the narrowest phones: a six-figure result with its sign and cents ("+$269,869.00") stays inside its tile */
+/* the narrowest phones: a six-figure result with its sign and cents ("+$000,000.00") stays inside its tile */
 @media(max-width:339.98px){
   .cx-stats div{padding:7px 6px}
   .cx-stats dd{font-size:14px;overflow-wrap:anywhere}
@@ -396,6 +468,7 @@
   .cx-mxt tbody td{font-size:11.5px}
 }
 @media(prefers-reduced-motion:reduce){
+  .cx-low-track,.cx-low-track::after{transition:none}
   .cx-dial .cx-seg,.cx-seg{transition:none}
   .cx-dial.is-in .cx-seg{transform:none;opacity:1}
 }
@@ -407,5 +480,5 @@
   .cx-rules .cx-inl select{min-height:46px}
   label.cx-check{min-height:44px;align-items:center}
   .cx-jump{padding:13px 0;margin:-13px 0}
-  .cx-fail .cx-jump{min-height:44px;padding:5px 0;margin:0}
+  .cx-sortname,.cx-open{min-height:44px}
 }

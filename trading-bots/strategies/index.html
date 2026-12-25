@@ -13,9 +13,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/style.css?v=67">
-<link rel="stylesheet" href="../bots.css?v=67">
-<link rel="stylesheet" href="strategies.css?v=67">
+<link rel="stylesheet" href="/style.css?v=68">
+<link rel="stylesheet" href="../bots.css?v=68">
+<link rel="stylesheet" href="strategies.css?v=68">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="All Fluence Trading">
 <meta property="og:title" content="All Fluence Trading — AFT Strategy Library">
@@ -30,12 +30,12 @@
 <meta name="twitter:description" content="Search and filter the AFT Trading Bots strategies: the ones published on TradingView, each also sold on its own, and the ones coming soon.">
 <meta name="twitter:image" content="https://allfluencetrading.com/assets/og-top5-2026-11-1c744146.png">
 <meta name="twitter:image:alt" content="Top 5 AFT Trading Bots strategies for November 2026 by return on drawdown: Polaris 2,174%, Continuum 2,167%, Keystone 2,162%, Moontide 2,131%, Night Watch 1,885%. Hypothetical backtests.">
-<script src="/config.js?v=67"></script>
-<script src="/tracking.js?v=67" defer></script>
-<link rel="stylesheet" href="/trading-bots/nav.css?v=67">
-<script src="/trading-bots/nav.js?v=67" defer></script>
-<link rel="stylesheet" href="/trading-bots/cart.css?v=67">
-<script src="/trading-bots/cart.js?v=67" defer></script>
+<script src="/config.js?v=68"></script>
+<script src="/tracking.js?v=68" defer></script>
+<link rel="stylesheet" href="/trading-bots/nav.css?v=68">
+<script src="/trading-bots/nav.js?v=68" defer></script>
+<link rel="stylesheet" href="/trading-bots/cart.css?v=68">
+<script src="/trading-bots/cart.js?v=68" defer></script>
 <meta name="description" content="Search and filter the AFT Trading Bots strategies: the ones published on TradingView, each also sold on its own, and the ones coming soon.">
 </head>
 <body class="bots" data-page="strategies" data-data-base="../data/">
@@ -77,7 +77,7 @@
          the count, and under 1180 px a Sort list, which sorts as the table's headings do. -->
     <div class="bx-tools">
       <div class="bx-tools-top">
-        <label class="bx-search"><span class="bx-vh">Search by name, market or plan</span><input type="search" id="q" placeholder="Name, market or plan" autocomplete="off" enterkeyhint="search"></label>
+        <label class="bx-search"><span class="bx-vh">Search by name, market, plan or price</span><input type="search" id="q" placeholder="Name, market or plan" autocomplete="off" enterkeyhint="search"></label>
         <button class="btn btn-ghost bx-f-btn" type="button" id="f-open" aria-expanded="false" aria-controls="filters">Filter<span class="bx-f-n" id="f-n" hidden></span></button>
         <button class="bx-ld-chip" type="button" id="ld-chip" aria-label="Low drawdown mode is on. Go to its switch" hidden><span>Low drawdown</span> <span>mode</span></button>
       </div>
@@ -88,12 +88,12 @@
       </div>
     </div>
 
-    <!-- 2026-12-22: the low drawdown mode switch.
+    <!-- the low drawdown mode switch.
          The block is in the page from the start, so the table under it does not move when the script runs; strategies.js
          hides it only when data/lowdd.js holds no record, and swaps every figure for the low drawdown record.
          The last line says what the figures are and what they are not; the switch is described by it. -->
     <div class="bx-ld" id="ld-box">
-      <p class="bx-ld-pitch"><strong>Trading a prop firm account?</strong> <span class="bx-w-wide">See low drawdown mode: an option in a strategy's settings to trade it with a reduced drawdown.</span><span class="bx-w-narrow">See low drawdown mode, an option to trade a strategy with a reduced drawdown.</span></p>
+      <p class="bx-ld-pitch"><strong>Trading a prop firm account?</strong> <span class="bx-w-wide">See low drawdown mode: an option in a strategy's settings to trade it with a reduced drawdown.</span><span class="bx-w-narrow">See low drawdown mode, an option to trade a strategy with a reduced drawdown.</span> <a href="/trading-bots/#faq-prop">What to ask your firm, and a message to send</a></p>
       <label class="bx-ld-sw"><input type="checkbox" id="ld" role="switch" aria-describedby="ld-fine"><span class="bx-ld-track" aria-hidden="true"></span><span class="bx-ld-t">Low drawdown mode</span></label>
       <p class="bx-ld-fine" id="ld-fine">In low drawdown mode every figure is the backtest result with the setting “Run in low drawdown mode” on. A backtest's max drawdown is not a limit on a live or prop firm account's drawdown.</p>
     </div>
@@ -126,9 +126,13 @@
       </table>
     </div>
     <!-- what an empty list says stands over the statement, so it is on a phone's first screen; the statement stays (the plan
-         lists below still show backtest figures) -->
+         lists below still show backtest figures). strategies.js writes what the search could have meant (#empty-say),
+         strategies that answer it (#empty-list) and one next step or two (#empty-acts), before Clear all. -->
     <div class="bx-empty" id="empty" hidden>
       <p id="empty-msg">No strategy matches these filters.</p>
+      <p id="empty-say" hidden></p>
+      <ul id="empty-list" hidden></ul>
+      <span class="bx-empty-a" id="empty-acts"></span>
       <!-- shown by strategies.js when low drawdown mode alone empties the list: it turns the mode off and keeps the search -->
       <button class="btn bx-btn-red" type="button" id="empty-ld-off" hidden>Turn low drawdown mode off</button>
       <button class="btn btn-ghost" type="button" id="empty-clear">Clear all</button>
@@ -144,7 +148,47 @@
       <p id="dash-note" hidden>A dash means the figure is not published yet.</p>
       <p><a href="../#limits">What a backtest cannot tell you</a></p>
     </div>
-    <noscript><p class="bx-sub">Turn on JavaScript to list the strategies and open each one's record.</p></noscript>
+    <!-- every released strategy by name, each with a link to its page, or to its record here while it has none: open where there is no JavaScript, a closed fold
+         where there is. The list between the two markers is generated from data/catalog.js. -->
+    <noscript><p class="bx-names-no">The table and its records need JavaScript. Every released strategy is listed here, with a link to its page or its record.</p></noscript>
+    <details class="bx-names" id="by-name" open>
+      <summary>Every released strategy by name</summary>
+<!-- strategy list -->
+<ul class="bx-names-l">
+<li><a href="/trading-bots/strategies/capstone/">Capstone</a> <span>MNQ · Micro Nasdaq · Ultimate</span></li>
+<li><a href="/trading-bots/strategies/causeway/">Causeway</a> <span>MBT · Micro Bitcoin · Ultimate</span></li>
+<li><a href="/trading-bots/strategies/continuum/">Continuum</a> <span>MNQ · Micro Nasdaq · Ultimate</span></li>
+<li><a href="/trading-bots/strategies/#crossbeam">Crossbeam</a> <span>MYM · Micro Dow · Ultimate</span></li>
+<li><a href="/trading-bots/strategies/floodgate/">Floodgate</a> <span>MBT · Micro Bitcoin · Ultimate</span></li>
+<li><a href="/trading-bots/strategies/#grand-junction">Grand Junction</a> <span>MYM · Micro Dow · Ultimate</span></li>
+<li><a href="/trading-bots/strategies/hallmark/">Hallmark</a> <span>MGC · Micro Gold · Ultimate</span></li>
+<li><a href="/trading-bots/strategies/hemlock/">Hemlock</a> <span>M2K · Micro Russell 2000 · Ultimate</span></li>
+<li><a href="/trading-bots/strategies/#highline">Highline</a> <span>MYM · Micro Dow · Ultimate</span></li>
+<li><a href="/trading-bots/strategies/junction/">Junction</a> <span>M2K · Micro Russell 2000 · Ultimate</span></li>
+<li><a href="/trading-bots/strategies/keystone/">Keystone</a> <span>MNQ · Micro Nasdaq · Ultimate</span></li>
+<li><a href="/trading-bots/strategies/#midas">Midas</a> <span>MGC · Micro Gold · Ultimate</span></li>
+<li><a href="/trading-bots/strategies/#moontide">Moontide</a> <span>MES · Micro S&amp;P 500 · Ultimate</span></li>
+<li><a href="/trading-bots/strategies/#night-watch">Night Watch</a> <span>MES · Micro S&amp;P 500 · Ultimate</span></li>
+<li><a href="/trading-bots/strategies/nightjar/">Nightjar</a> <span>MBT · Micro Bitcoin · Ultimate</span></li>
+<li><a href="/trading-bots/strategies/#polaris">Polaris</a> <span>MES · Micro S&amp;P 500 · Ultimate</span></li>
+<li><a href="/trading-bots/strategies/slate/">Slate</a> <span>M2K · Micro Russell 2000 · Ultimate</span></li>
+<li><a href="/trading-bots/strategies/the-alloy/">The Alloy</a> <span>MGC · Micro Gold · Ultimate</span></li>
+<li><a href="/trading-bots/strategies/#aftershock">Aftershock</a> <span>MNQ · Micro Nasdaq · Supreme</span></li>
+<li><a href="/trading-bots/strategies/golden-meridian/">Golden Meridian</a> <span>MGC · Micro Gold · Supreme</span></li>
+<li><a href="/trading-bots/strategies/lantern/">Lantern</a> <span>MNQ · Micro Nasdaq · Supreme</span></li>
+<li><a href="/trading-bots/strategies/meridian/">Meridian</a> <span>MNQ · Micro Nasdaq · Supreme</span></li>
+<li><a href="/trading-bots/strategies/#prime-meridian">Prime Meridian</a> <span>MES · Micro S&amp;P 500 · Supreme</span></li>
+<li><a href="/trading-bots/strategies/sextant/">Sextant</a> <span>MNQ · Micro Nasdaq · Supreme</span></li>
+<li><a href="/trading-bots/strategies/slipstream/">Slipstream</a> <span>MNQ · Micro Nasdaq · Supreme</span></li>
+<li><a href="/trading-bots/strategies/#the-assay">The Assay</a> <span>MGC · Micro Gold · Supreme</span></li>
+<li><a href="/trading-bots/strategies/the-fix/">The Fix</a> <span>MGC · Micro Gold · Supreme</span></li>
+<li><a href="/trading-bots/strategies/the-ingot/">The Ingot</a> <span>MGC · Micro Gold · Supreme</span></li>
+<li><a href="/trading-bots/strategies/#the-press">The Press</a> <span>MNQ · Micro Nasdaq · Supreme</span></li>
+<li><a href="/trading-bots/strategies/the-print/">The Print</a> <span>MGC · Micro Gold · Supreme</span></li>
+</ul>
+<!-- /strategy list -->
+    </details>
+    <script>document.getElementById('by-name').open=false;</script>
   </div>
 </section>
 
@@ -174,6 +218,7 @@
           <li><a href="/trading-bots/strategies/">Strategy Library</a></li>
           <li><a href="/trading-bots/leaderboard/">Leaderboard</a></li>
           <li><a href="/trading-bots/calculator/">Risk calculator</a></li>
+          <li><a href="/trading-bots/costs/">What it really costs</a></li>
           <li><a href="/trading-bots/setup/">Setup guide</a></li>
         </ul>
       </div>
@@ -193,6 +238,7 @@
           <li><a href="/legal/#risk">Risk disclosure</a></li>
           <li><a href="/legal/#terms">Terms</a></li>
           <li><a href="/legal/#bots-terms">Bots terms, refunds and canceling</a></li>
+          <li><a href="/trading-bots/billing/">Billing, access and canceling</a></li>
           <li><a href="/legal/#privacy">Privacy</a></li>
         </ul>
       </div>
@@ -229,10 +275,11 @@
   <div class="bx-sheet-body" id="sheet-body"></div>
 </aside>
 
-<script src="../bots-config.js?v=67"></script>
-<script src="../data/lowdd.js?v=67"></script>
-<script src="../data/catalog.js?v=67"></script>
-<script src="../bots.js?v=67"></script>
-<script src="strategies.js?v=67"></script>
+<script src="../bots-config.js?v=68"></script>
+<script src="../data/lowdd.js?v=68"></script>
+<script src="../data/extras.js?v=68"></script>
+<script src="../data/catalog.js?v=68"></script>
+<script src="../bots.js?v=68"></script>
+<script src="strategies.js?v=68"></script>
 </body>
 </html>

@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Alloy: MGC futures trading bot, backtest and price | All Fluence Trading</title>
+<link rel="canonical" href="https://allfluencetrading.com/trading-bots/strategies/the-alloy/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://allfluencetrading.com/"},{"@type":"ListItem","position":2,"name":"AFT Trading Bots","item":"https://allfluencetrading.com/trading-bots/"},{"@type":"ListItem","position":3,"name":"Strategy Library","item":"https://allfluencetrading.com/trading-bots/strategies/"},{"@type":"ListItem","position":4,"name":"The Alloy","item":"https://allfluencetrading.com/trading-bots/strategies/the-alloy/"}]}</script>
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0e0f16">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/style.css?v=68">
+<link rel="stylesheet" href="/trading-bots/bots.css?v=68">
+<link rel="stylesheet" href="/trading-bots/strategies/page.css?v=68">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="All Fluence Trading">
+<meta property="og:title" content="The Alloy: MGC strategy, hypothetical backtest">
+<meta property="og:description" content="The Alloy: an automated Micro Gold (MGC) strategy for TradingView. Hypothetical backtest in full: equity curve, every month, the hard days. 14 days free.">
+<meta property="og:url" content="https://allfluencetrading.com/trading-bots/strategies/the-alloy/">
+<meta property="og:image" content="https://allfluencetrading.com/assets/og-top5-2026-11-1c744146.png">
+<meta property="og:image:alt" content="Top 5 AFT Trading Bots strategies for November 2026 by return on drawdown: Polaris 2,174%, Continuum 2,167%, Keystone 2,162%, Moontide 2,131%, Night Watch 1,885%. Hypothetical backtests.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Alloy: MGC strategy, hypothetical backtest">
+<meta name="twitter:description" content="The Alloy: an automated Micro Gold (MGC) strategy for TradingView. Hypothetical backtest in full: equity curve, every month, the hard days. 14 days free.">
+<meta name="twitter:image" content="https://allfluencetrading.com/assets/og-top5-2026-11-1c744146.png">
+<meta name="twitter:image:alt" content="Top 5 AFT Trading Bots strategies for November 2026 by return on drawdown: Polaris 2,174%, Continuum 2,167%, Keystone 2,162%, Moontide 2,131%, Night Watch 1,885%. Hypothetical backtests.">
+<script src="/config.js?v=68"></script>
+<script src="/tracking.js?v=68" defer></script>
+<link rel="stylesheet" href="/trading-bots/nav.css?v=68">
+<script src="/trading-bots/nav.js?v=68" defer></script>
+<link rel="stylesheet" href="/trading-bots/cart.css?v=68">
+<script src="/trading-bots/cart.js?v=68" defer></script>
+<meta name="description" content="The Alloy: an automated Micro Gold (MGC) strategy for TradingView. Hypothetical backtest in full: equity curve, every month, the hard days. 14 days free.">
+</head>
+<body class="bots sp" data-page="strategy">
+<!-- a strategy page, generated from the data files in /trading-bots/data/; never edited by hand -->
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="tbn">
+  <div class="tbn-in">
+    <a class="tbn-brand" href="/" aria-label="All Fluence Trading home"><img src="/assets/aft-logo-nav.png" width="468" height="102" alt="AFT, All Fluence Trading"></a>
+    <button class="tbn-btn" type="button" aria-expanded="false" aria-controls="tbn-menu"><span class="tbn-ico" aria-hidden="true"></span>Menu</button>
+    <nav class="tbn-links" id="tbn-menu" aria-label="AFT Trading Bots">
+      <a href="/trading-bots/#plans">Plans</a>
+      <a href="/trading-bots/strategies/" aria-current="true">Strategy Library</a>
+      <a class="tbn-lb" href="/trading-bots/leaderboard/">Leaderboard</a>
+      <a href="/trading-bots/#how">How it works</a>
+      <a href="/trading-bots/#method">How results are shown</a>
+      <a href="/trading-bots/setup/">Setup</a>
+      <a href="/trading-bots/calculator/">Calculator</a>
+      <a data-dest="discordInvite" data-ev="lead" data-name="nav-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="wrap sp-grid">
+<div class="sp-a">
+<p class="bx-kicker sp-crumb"><a href="/trading-bots/">AFT Trading Bots</a><span aria-hidden="true"> / </span><a href="/trading-bots/strategies/">Strategy Library</a></p>
+<h1><span class="bx-wm" data-lvl="sheen" style="--n:9;--c0:var(--mgc-0);--c1:var(--mgc);--c2:var(--mgc-2)">The Alloy<span class="bx-sh" aria-hidden="true" data-t="The Alloy"></span></span></h1>
+<p class="sp-meta"><span class="bx-mk" style="--mc:var(--mgc)">MGC</span><span>Micro Gold</span><span class="bx-tier" data-lvl="sheen">Ultimate</span><span class="bx-cmb">Combines 4 strategies</span><span class="sp-meta-p">$1,012 a month</span></p>
+<p class="sp-lead">An automated Micro Gold futures strategy for TradingView. It combines 4 strategies in one script: <a href="/trading-bots/strategies/#the-sluice">The Sluice</a>, <a href="/trading-bots/strategies/#the-assay">The Assay</a>, <a href="/trading-bots/strategies/#the-motherlode">The Motherlode</a> and <a href="/trading-bots/strategies/the-fix/">The Fix</a>.</p>
+<section class="sp-test" aria-labelledby="h-test-label">
+<h2 class="sp-label" id="h-test-label">Hypothetical backtest</h2>
+<p class="sp-cap">Jan 1 to Dec 18, 2026 · $25,000 start · after commission and slippage. Not live trading.</p>
+<dl class="sp-kpis"><div><dt>Net profit</dt><dd class="bx-pos">+$178,477.00</dd></div><div><dt>Max drawdown</dt><dd>$1,565.25</dd></div><div><dt>Return on drawdown</dt><dd>11,402%</dd></div><div><dt>Win rate</dt><dd>65.59%</dd></div><div><dt>Profit factor</dt><dd>1.91</dd></div><div><dt>Monthly average</dt><dd class="bx-pos">+$14,873.08</dd></div></dl>
+<figure class="sp-chart"><div class="sp-plot"><svg viewBox="0 0 1000 400" preserveAspectRatio="none" role="img" aria-label="Equity curve from Jan 2, 2026 to Dec 18, 2026, ending at +$178,477.00. Hypothetical backtest: profit and loss added up day by day."><defs><linearGradient id="sp-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fd88a" stop-opacity=".22"/><stop offset="1" stop-color="#3fd88a" stop-opacity="0"/></linearGradient></defs><path class="band" d="M464.0 0H480.0V400H464.0Z"/><path class="gl" d="M0 384.6H1000"/><path class="gl" d="M0 281.0H1000"/><path class="gl" d="M0 177.5H1000"/><path class="gl" d="M0 73.9H1000"/><path d="M0.0 384.6L4.0 385.2L8.0 382.8L12.0 381.5L16.0 380.8L20.0 379.1L24.0 377.5L28.0 375.8L32.0 375.0L36.0 373.3L40.0 371.3L44.0 372.7L48.0 372.1L52.0 370.8L56.0 369.7L60.0 369.4L64.0 367.5L68.0 365.4L72.0 363.4L76.0 361.6L80.0 360.7L84.0 359.7L88.0 360.6L92.0 358.2L96.0 357.6L100.0 354.8L104.0 352.6L108.0 352.7L112.0 350.6L116.0 349.6L120.0 346.3L124.0 343.5L128.0 342.9L132.0 341.5L136.0 342.3L140.0 338.6L144.0 338.1L148.0 336.3L152.0 333.0L156.0 332.5L160.0 331.3L164.0 330.7L168.0 329.9L172.0 325.2L176.0 323.5L180.0 320.4L184.0 320.3L188.0 318.1L192.0 316.6L196.0 313.4L200.0 311.1L204.0 308.6L208.0 308.6L212.0 309.3L216.0 303.8L220.0 303.2L224.0 300.5L228.0 296.9L232.0 295.6L236.0 294.5L240.0 291.4L244.0 293.3L248.0 290.9L252.0 288.4L256.0 286.8L260.0 285.0L264.0 284.2L268.0 283.8L272.0 279.2L276.0 278.4L280.0 276.1L284.0 278.1L288.0 278.6L292.0 274.7L296.0 271.4L300.0 272.3L304.0 272.0L308.0 270.2L312.0 266.7L316.0 263.0L320.0 259.7L324.0 258.2L328.0 254.1L332.0 252.4L336.0 251.1L340.0 250.2L344.0 247.5L348.0 246.6L352.0 245.4L356.0 242.9L360.0 243.0L364.0 241.0L368.0 238.7L372.0 238.7L376.0 238.8L380.0 236.3L384.0 234.4L388.0 230.9L392.0 230.8L396.0 231.6L400.0 229.6L404.0 229.9L408.0 225.0L412.0 224.5L416.0 225.0L420.0 223.2L424.0 224.4L428.0 222.7L432.0 220.1L436.0 220.6L440.0 216.2L444.0 212.2L448.0 213.5L452.0 208.0L456.0 205.5L460.0 205.0L464.0 202.6L468.0 203.8L472.0 204.2L476.0 204.0L480.0 203.7L484.0 202.2L488.0 201.7L492.0 201.4L496.0 201.8L500.0 200.3L504.0 198.5L508.0 196.8L512.0 194.6L516.0 194.4L520.0 194.3L524.0 193.6L528.0 191.9L532.0 188.5L536.0 185.4L540.0 185.1L544.0 183.7L548.0 181.6L552.0 181.4L556.0 177.1L560.0 178.6L564.0 176.7L568.0 175.4L572.0 176.4L576.0 174.0L580.0 173.0L584.0 172.3L588.0 171.5L592.0 170.3L596.0 168.8L600.0 167.7L604.0 167.5L608.0 166.5L612.0 166.1L616.0 165.9L620.0 164.1L624.0 164.6L628.0 165.3L632.0 166.3L636.0 163.3L640.0 162.9L644.0 162.4L648.0 159.5L652.0 160.4L656.0 156.9L660.0 155.7L664.0 155.4L668.0 154.8L672.0 148.6L676.0 146.5L680.0 142.5L684.0 140.0L688.0 136.6L692.0 135.5L696.0 135.5L700.0 131.1L704.0 129.0L708.0 127.5L712.0 125.4L716.0 123.5L720.0 123.6L724.0 120.4L728.0 118.3L732.0 118.8L736.0 118.3L740.0 114.2L744.0 113.8L748.0 113.6L752.0 109.7L756.0 107.1L760.0 107.6L764.0 102.2L768.0 101.1L772.0 99.4L776.0 99.0L780.0 97.1L784.0 96.1L788.0 98.2L792.0 94.3L796.0 95.6L800.0 94.6L804.0 94.7L808.0 91.5L812.0 91.4L816.0 90.7L820.0 87.9L824.0 87.0L828.0 87.0L832.0 86.1L836.0 83.6L840.0 81.8L844.0 81.6L848.0 81.8L852.0 81.3L856.0 79.4L860.0 75.3L864.0 74.4L868.0 72.4L872.0 72.6L876.0 68.7L880.0 68.0L884.0 68.1L888.0 65.4L892.0 63.8L896.0 58.7L900.0 55.4L904.0 57.1L908.0 55.8L912.0 50.8L916.0 47.5L920.0 45.7L924.0 44.4L928.0 40.3L932.0 38.8L936.0 38.1L940.0 33.2L944.0 33.0L948.0 31.8L952.0 31.1L956.0 32.2L960.0 28.8L964.0 28.7L968.0 26.7L972.0 25.6L976.0 22.0L980.0 21.8L984.0 22.5L988.0 21.4L992.0 14.8L996.0 16.4L1000.0 14.9L1000 384.6L0 384.6Z" fill="url(#sp-g)"/><path class="ln" d="M0.0 384.6L4.0 385.2L8.0 382.8L12.0 381.5L16.0 380.8L20.0 379.1L24.0 377.5L28.0 375.8L32.0 375.0L36.0 373.3L40.0 371.3L44.0 372.7L48.0 372.1L52.0 370.8L56.0 369.7L60.0 369.4L64.0 367.5L68.0 365.4L72.0 363.4L76.0 361.6L80.0 360.7L84.0 359.7L88.0 360.6L92.0 358.2L96.0 357.6L100.0 354.8L104.0 352.6L108.0 352.7L112.0 350.6L116.0 349.6L120.0 346.3L124.0 343.5L128.0 342.9L132.0 341.5L136.0 342.3L140.0 338.6L144.0 338.1L148.0 336.3L152.0 333.0L156.0 332.5L160.0 331.3L164.0 330.7L168.0 329.9L172.0 325.2L176.0 323.5L180.0 320.4L184.0 320.3L188.0 318.1L192.0 316.6L196.0 313.4L200.0 311.1L204.0 308.6L208.0 308.6L212.0 309.3L216.0 303.8L220.0 303.2L224.0 300.5L228.0 296.9L232.0 295.6L236.0 294.5L240.0 291.4L244.0 293.3L248.0 290.9L252.0 288.4L256.0 286.8L260.0 285.0L264.0 284.2L268.0 283.8L272.0 279.2L276.0 278.4L280.0 276.1L284.0 278.1L288.0 278.6L292.0 274.7L296.0 271.4L300.0 272.3L304.0 272.0L308.0 270.2L312.0 266.7L316.0 263.0L320.0 259.7L324.0 258.2L328.0 254.1L332.0 252.4L336.0 251.1L340.0 250.2L344.0 247.5L348.0 246.6L352.0 245.4L356.0 242.9L360.0 243.0L364.0 241.0L368.0 238.7L372.0 238.7L376.0 238.8L380.0 236.3L384.0 234.4L388.0 230.9L392.0 230.8L396.0 231.6L400.0 229.6L404.0 229.9L408.0 225.0L412.0 224.5L416.0 225.0L420.0 223.2L424.0 224.4L428.0 222.7L432.0 220.1L436.0 220.6L440.0 216.2L444.0 212.2L448.0 213.5L452.0 208.0L456.0 205.5L460.0 205.0L464.0 202.6L468.0 203.8L472.0 204.2L476.0 204.0L480.0 203.7L484.0 202.2L488.0 201.7L492.0 201.4L496.0 201.8L500.0 200.3L504.0 198.5L508.0 196.8L512.0 194.6L516.0 194.4L520.0 194.3L524.0 193.6L528.0 191.9L532.0 188.5L536.0 185.4L540.0 185.1L544.0 183.7L548.0 181.6L552.0 181.4L556.0 177.1L560.0 178.6L564.0 176.7L568.0 175.4L572.0 176.4L576.0 174.0L580.0 173.0L584.0 172.3L588.0 171.5L592.0 170.3L596.0 168.8L600.0 167.7L604.0 167.5L608.0 166.5L612.0 166.1L616.0 165.9L620.0 164.1L624.0 164.6L628.0 165.3L632.0 166.3L636.0 163.3L640.0 162.9L644.0 162.4L648.0 159.5L652.0 160.4L656.0 156.9L660.0 155.7L664.0 155.4L668.0 154.8L672.0 148.6L676.0 146.5L680.0 142.5L684.0 140.0L688.0 136.6L692.0 135.5L696.0 135.5L700.0 131.1L704.0 129.0L708.0 127.5L712.0 125.4L716.0 123.5L720.0 123.6L724.0 120.4L728.0 118.3L732.0 118.8L736.0 118.3L740.0 114.2L744.0 113.8L748.0 113.6L752.0 109.7L756.0 107.1L760.0 107.6L764.0 102.2L768.0 101.1L772.0 99.4L776.0 99.0L780.0 97.1L784.0 96.1L788.0 98.2L792.0 94.3L796.0 95.6L800.0 94.6L804.0 94.7L808.0 91.5L812.0 91.4L816.0 90.7L820.0 87.9L824.0 87.0L828.0 87.0L832.0 86.1L836.0 83.6L840.0 81.8L844.0 81.6L848.0 81.8L852.0 81.3L856.0 79.4L860.0 75.3L864.0 74.4L868.0 72.4L872.0 72.6L876.0 68.7L880.0 68.0L884.0 68.1L888.0 65.4L892.0 63.8L896.0 58.7L900.0 55.4L904.0 57.1L908.0 55.8L912.0 50.8L916.0 47.5L920.0 45.7L924.0 44.4L928.0 40.3L932.0 38.8L936.0 38.1L940.0 33.2L944.0 33.0L948.0 31.8L952.0 31.1L956.0 32.2L960.0 28.8L964.0 28.7L968.0 26.7L972.0 25.6L976.0 22.0L980.0 21.8L984.0 22.5L988.0 21.4L992.0 14.8L996.0 16.4L1000.0 14.9"/><path class="hit" d="M0.0 0H84.0V400H0.0Z"><title>Jan 2026: +$12,013.00, hypothetical backtest</title></path><path class="hit" d="M84.0 0H164.0V400H84.0Z"><title>Feb 2026: +$14,005.50, hypothetical backtest</title></path><path class="hit" d="M164.0 0H252.0V400H164.0Z"><title>Mar 2026: +$20,442.50, hypothetical backtest</title></path><path class="hit" d="M252.0 0H336.0V400H252.0Z"><title>Apr 2026: +$18,006.50, hypothetical backtest</title></path><path class="hit" d="M336.0 0H420.0V400H336.0Z"><title>May 2026: +$13,446.50, hypothetical backtest</title></path><path class="hit" d="M420.0 0H508.0V400H420.0Z"><title>Jun 2026: +$12,736.50, hypothetical backtest</title></path><path class="hit" d="M508.0 0H600.0V400H508.0Z"><title>Jul 2026: +$14,040.50, hypothetical backtest</title></path><path class="hit" d="M600.0 0H684.0V400H600.0Z"><title>Aug 2026: +$13,393.50, hypothetical backtest</title></path><path class="hit" d="M684.0 0H772.0V400H684.0Z"><title>Sep 2026: +$19,592.50, hypothetical backtest</title></path><path class="hit" d="M772.0 0H860.0V400H772.0Z"><title>Oct 2026: +$11,621.50, hypothetical backtest</title></path><path class="hit" d="M860.0 0H944.0V400H860.0Z"><title>Nov 2026: +$20,443.50, hypothetical backtest</title></path><path class="hit" d="M944.0 0H1000.0V400H944.0Z"><title>Dec 2026: +$8,735.00, hypothetical backtest</title></path></svg><i class="sp-dot sp-dot-w" style="left:78.8%;top:24.54%"></i><i class="sp-dot sp-dot-e" style="left:100%;top:3.72%"></i><div aria-hidden="true"><span class="sp-y" style="top:96.16%">$0</span><span class="sp-y" style="top:70.26%">$50k</span><span class="sp-y" style="top:44.36%">$100k</span><span class="sp-y" style="top:18.47%">$150k</span></div><div class="sp-xs" aria-hidden="true"><span class="sp-x" style="left:0%">Jan</span><span class="sp-x" style="left:8.4%">Feb</span><span class="sp-x" style="left:16.4%">Mar</span><span class="sp-x" style="left:25.2%">Apr</span><span class="sp-x" style="left:33.6%">May</span><span class="sp-x" style="left:42%">Jun</span><span class="sp-x" style="left:50.8%">Jul</span><span class="sp-x" style="left:60%">Aug</span><span class="sp-x" style="left:68.4%">Sep</span><span class="sp-x" style="left:77.2%">Oct</span><span class="sp-x" style="left:86%">Nov</span><span class="sp-x" style="left:94.4%">Dec</span></div></div>
+<figcaption><span><i class="sp-k-line"></i>Profit and loss, added up day by day</span><span><i class="sp-k-band"></i>Longest time below a previous high: 4 days</span><span><i class="sp-dot-w"></i>Worst day: −$993.00, Oct 6, 2026</span></figcaption></figure>
+<p class="sp-note">Return on drawdown is the net profit divided by the max drawdown. It is not the growth of an account. Monthly average is the net profit divided by the months in the test.</p>
+<ul class="sp-go"><li><a href="/trading-bots/?replay=the-alloy#hero-sim"><b>Watch its latest five days</b><span>Every trade on the market's own candles</span></a></li><li><a href="/trading-bots/strategies/#the-alloy"><b>Open the full record</b><span>Every day, and a file to download</span></a></li><li><a href="/trading-bots/calculator/#s=the-alloy"><b>Try it in the calculator</b><span>Against your account's own rules</span></a></li><li><a href="https://www.tradingview.com/script/837aV0Y8-The-Alloy-AFT/" target="_blank" rel="noopener"><b>See it on TradingView</b><span>The script's own page<span class="bx-vh"> (opens in a new tab)</span></span></a></li></ul>
+<p class="bx-hypo-full" id="hypo">Hypothetical performance. These results are based on simulated or hypothetical performance results that have certain inherent limitations. Unlike the results shown in an actual performance record, these results do not represent actual trading. Also, because these trades have not actually been executed, these results may have under- or over-compensated for the impact, if any, of certain market factors, such as lack of liquidity. Simulated or hypothetical trading programs in general are also subject to the fact that they are designed with the benefit of hindsight. No representation is being made that any account will or is likely to achieve profits or losses similar to these being shown.</p>
+</section>
+</div>
+
+<aside class="sp-buy" id="buy" aria-label="Price"><div class="sp-buy-in">
+<p class="sp-price"><b>$1,012</b> a month</p>
+<p class="sp-trial"><span data-trial-days>14</span> days free, then $1,012 a month</p>
+<button class="crt-add crt-add-sm sp-add" type="button" data-crt="add" data-crt-t="strat" data-crt-id="the-alloy" aria-label="Add to cart: The Alloy, $1,012 a month">Add to cart</button>
+<button class="btn btn-ghost sp-view" type="button" data-crt="add" data-crt-t="strat" data-crt-id="the-alloy">View cart and check out</button>
+<noscript><p class="sp-fine">Without JavaScript the cart does not open. <a href="https://whop.com/checkout/plan_8821BgABlYxVf" data-ev="checkout" data-kind="purchase" data-name="bots-noscript-item">Check out on Whop</a>.</p></noscript>
+<p class="sp-fine">Cancel inside the <span data-trial-days>14</span> days and you're never charged. <a href="/legal/#bots-terms">No refunds once charged</a>. <a href="/trading-bots/billing/">Billing, access and canceling</a></p>
+<div class="sp-plans"><h2>Or in a plan</h2><ul><li><a href="/trading-bots/#plans"><span>Ultimate<small>30 released strategies</small></span> <b>$1,447 <small>a month</small></b></a></li></ul></div>
+</div></aside>
+
+<div class="sp-b">
+<section class="sp-sec" aria-labelledby="h-months"><h2 id="h-months">Month by month</h2>
+<p class="sp-note">Hypothetical backtest. A month's worst day and its losing days are among the days on which a trade closed.</p>
+<table class="sp-months"><thead><tr><th scope="col">Month</th><th scope="col">Result</th><th scope="col" class="sp-tr">Trades</th><th scope="col">Worst day</th><th scope="col">Losing days</th></tr></thead>
+<tbody>
+<tr><th scope="row">Jan 2026</th><td><b class="bx-pos">+$12,013.00</b><i class="is-win" style="width:59%"></i></td><td class="sp-tr">189</td><td><span class="bx-neg">−$632.50</span></td><td>2 of 21</td></tr>
+<tr><th scope="row">Feb 2026</th><td><b class="bx-pos">+$14,005.50</b><i class="is-win" style="width:69%"></i></td><td class="sp-tr">253</td><td><span class="bx-neg">−$396.50</span></td><td>3 of 20</td></tr>
+<tr><th scope="row">Mar 2026</th><td><b class="bx-pos">+$20,442.50</b><i class="is-win" style="width:100%"></i></td><td class="sp-tr">301</td><td><span class="bx-neg">−$894.00</span></td><td>3 of 22</td></tr>
+<tr><th scope="row">Apr 2026</th><td><b class="bx-pos">+$18,006.50</b><i class="is-win" style="width:88%"></i></td><td class="sp-tr">259</td><td><span class="bx-neg">−$960.50</span></td><td>3 of 21</td></tr>
+<tr><th scope="row">May 2026</th><td><b class="bx-pos">+$13,446.50</b><i class="is-win" style="width:66%"></i></td><td class="sp-tr">263</td><td><span class="bx-neg">−$388.50</span></td><td>5 of 21</td></tr>
+<tr><th scope="row">Jun 2026</th><td><b class="bx-pos">+$12,736.50</b><i class="is-win" style="width:62%"></i></td><td class="sp-tr">269</td><td><span class="bx-neg">−$603.50</span></td><td>6 of 22</td></tr>
+<tr><th scope="row">Jul 2026</th><td><b class="bx-pos">+$14,040.50</b><i class="is-win" style="width:69%"></i></td><td class="sp-tr">238</td><td><span class="bx-neg">−$742.00</span></td><td>2 of 23</td></tr>
+<tr><th scope="row">Aug 2026</th><td><b class="bx-pos">+$13,393.50</b><i class="is-win" style="width:66%"></i></td><td class="sp-tr">218</td><td><span class="bx-neg">−$448.00</span></td><td>4 of 21</td></tr>
+<tr><th scope="row">Sep 2026</th><td><b class="bx-pos">+$19,592.50</b><i class="is-win" style="width:96%"></i></td><td class="sp-tr">265</td><td><span class="bx-neg">−$240.00</span></td><td>4 of 22</td></tr>
+<tr><th scope="row">Oct 2026</th><td><b class="bx-pos">+$11,621.50</b><i class="is-win" style="width:57%"></i></td><td class="sp-tr">217</td><td><span class="bx-neg">−$993.00</span></td><td>4 of 22</td></tr>
+<tr><th scope="row">Nov 2026</th><td><b class="bx-pos">+$20,443.50</b><i class="is-win" style="width:100%"></i></td><td class="sp-tr">260</td><td><span class="bx-neg">−$845.00</span></td><td>3 of 21</td></tr>
+<tr><th scope="row">Dec 2026<small>to Dec 18</small></th><td><b class="bx-pos">+$8,735.00</b><i class="is-win" style="width:43%"></i></td><td class="sp-tr">165</td><td><span class="bx-neg">−$743.00</span></td><td>3 of 14</td></tr>
+</tbody></table></section>
+<section class="sp-sec" aria-labelledby="h-hard"><h2 id="h-hard">The hard days</h2>
+<div class="sp-tiles sp-hard"><div class="bx-tile"><span>Losing days</span><b>42 of 250</b><small>days with a closed trade (17%)</small></div><div class="bx-tile"><span>Worst day</span><b class="bx-neg">−$993.00</b><small>Oct 6, 2026</small></div><div class="bx-tile"><span>Worst week</span><b class="bx-neg">−$270.00</b><small>week of Jan 1, 2026, part week</small></div><div class="bx-tile"><span>Lowest full month</span><b>+$11,621.50</b><small>Oct 2026</small></div><div class="bx-tile"><span>Longest losing run</span><b>3 days</b><small>in a row, Aug 10 to 12, 2026</small></div><div class="bx-tile"><span>Trades that did not win</span><b>997 of 2,897</b></div><div class="bx-tile sp-wide"><span>Longest time below a previous high</span><b>4 days</b><small>by daily close, Jun 16 to 19, 2026</small></div></div>
+<p class="sp-say">Expect losing days. In this backtest about 1 day in 6 that it traded closed down. Less than a year of history is one market; a live account can lose more, and for longer, than any figure here.</p>
+<p class="sp-note">Hypothetical backtest, worked out from the record's daily totals at each day's close. A run skips the days with no closed trade. The max drawdown above is TradingView Strategy Tester's own figure. A trailing loss limit, which follows the highest point reached with open trades included, can see a larger fall.</p></section>
+<section class="sp-sec" aria-labelledby="h-how"><h2 id="h-how">How it trades</h2>
+<p class="sp-note">Counted from the trades of the same hypothetical backtest.</p>
+<div class="sp-tiles sp-four"><div class="bx-tile"><span>Trades</span><b>2,897</b><small>about 11 a day</small></div><div class="bx-tile"><span>Typical time in a trade</span><b>45 minutes</b><small>half were shorter, half longer</small></div><div class="bx-tile"><span>Longest trade</span><b>17 h 34 min</b></div><div class="bx-tile"><span>Days it traded</span><b>250 of 252</b><small>weekdays in the test</small></div></div>
+<div class="sp-two">
+<div class="sp-box"><h3>Long and short</h3><ul class="sp-bars"><li><span>Long</span><b>888 trades, <span class="bx-pos">+$49,785.50</span></b><i style="width:31%"></i></li><li><span>Short</span><b>2,009 trades, <span class="bx-pos">+$128,691.50</span></b><i style="width:69%"></i></li></ul></div>
+<div class="sp-box"><h3>How its trades ended</h3><ul class="sp-bars"><li><span>At the target</span><b>1,837 <small>64%</small></b><i style="width:63%"></i></li><li><span>At the stop</span><b>933 <small>32%</small></b><i style="width:32%"></i></li><li><span>Closed by a rule</span><b>127 <small>4%</small></b><i style="width:4%"></i></li></ul></div>
+</div>
+<div class="sp-box"><h3>When its trades opened, New York time</h3><div class="sp-hours" aria-hidden="true"><i style="height:74%" title="18:00 to 19:00: 152 trades"></i><i style="height:71%" title="19:00 to 20:00: 145 trades"></i><i style="height:96%" title="20:00 to 21:00: 196 trades"></i><i style="height:100%" title="21:00 to 22:00: 205 trades"></i><i style="height:78%" title="22:00 to 23:00: 160 trades"></i><i style="height:58%" title="23:00 to 0:00: 118 trades"></i><i style="height:48%" title="0:00 to 1:00: 98 trades"></i><i style="height:63%" title="1:00 to 2:00: 129 trades"></i><i style="height:66%" title="2:00 to 3:00: 136 trades"></i><i style="height:70%" title="3:00 to 4:00: 143 trades"></i><i style="height:55%" title="4:00 to 5:00: 112 trades"></i><i style="height:60%" title="5:00 to 6:00: 122 trades"></i><i style="height:39%" title="6:00 to 7:00: 80 trades"></i><i style="height:64%" title="7:00 to 8:00: 131 trades"></i><i style="height:93%" title="8:00 to 9:00: 191 trades"></i><i style="height:73%" title="9:00 to 10:00: 150 trades"></i><i style="height:86%" title="10:00 to 11:00: 177 trades"></i><i style="height:59%" title="11:00 to 12:00: 121 trades"></i><i style="height:49%" title="12:00 to 13:00: 100 trades"></i><i style="height:38%" title="13:00 to 14:00: 78 trades"></i><i style="height:38%" title="14:00 to 15:00: 77 trades"></i><i style="height:33%" title="15:00 to 16:00: 68 trades"></i><i style="height:4%" title="16:00 to 17:00: 8 trades"></i><i style="height:0%" title="17:00 to 18:00: 0 trades"></i></div><div class="sp-axis" aria-hidden="true"><span style="left:0">18:00</span><span style="left:25%">0:00</span><span style="left:50%">6:00</span><span style="left:75%">12:00</span></div>
+<ul class="sp-when"><li><span>18:00 to 3:00</span><b>46%</b></li><li><span>3:00 to 9:30</span><b>29%</b></li><li><span>9:30 to 11:30</span><b>11%</b></li><li><span>11:30 to 18:00</span><b>14%</b></li></ul><p>On a normal trading day it closes every trade by 16:09 and opens none until 18:00.</p></div></section>
+<section class="sp-sec" aria-labelledby="h-test"><h2 id="h-test">The test</h2>
+<dl class="bx-dl"><dt>Tested with</dt><dd>TradingView Strategy Tester</dd><dt>Symbol</dt><dd>COMEX_MINI:MGC1!</dd><dt>Chart</dt><dd>1-minute</dd><dt>Window</dt><dd>Jan 1 to Dec 18, 2026</dd><dt>Starting balance</dt><dd>$25,000</dd><dt class="bx-dl-long">Commission</dt><dd class="bx-dl-long">$0.75 per contract, each way ($1.50 for a full trade)</dd><dt>Slippage</dt><dd>2 ticks</dd><dt>Run on</dt><dd>Dec 21, 2026</dd></dl>
+<p class="sp-links"><a href="/trading-bots/#limits">What this test cannot tell you</a></p></section>
+<section class="sp-sec sp-low" aria-labelledby="h-low"><h2 id="h-low">In low drawdown mode</h2>
+<p class="sp-text">The strategy's settings have an option, "Run in low drawdown mode", to trade it with a reduced drawdown. This is the hypothetical backtest with that option on, Jan 1 to Dec 18, 2026, run Dec 22, 2026.</p>
+<dl class="sp-kpis"><div><dt>Net profit</dt><dd class="bx-pos">+$65,395.00</dd></div><div><dt>Max drawdown</dt><dd>$931.25</dd></div><div><dt>Return on drawdown</dt><dd>7,022%</dd></div><div><dt>Win rate</dt><dd>65.70%</dd></div><div><dt>Profit factor</dt><dd>1.88</dd></div><div><dt>Trades</dt><dd>1,443</dd></div></dl>
+<p class="sp-note">A backtest's max drawdown is not a limit on a live or prop firm account's drawdown.</p>
+<p class="sp-links"><a href="/trading-bots/calculator/#m=low&amp;s=the-alloy">Try this mode in the calculator</a><a href="/trading-bots/strategies/?mode=low#the-alloy">Open this mode's record</a></p></section>
+<section class="sp-sec" aria-labelledby="h-run"><h2 id="h-run">Running it</h2>
+<ul class="sp-list">
+<li>Run one strategy per account, and one per prop firm: several can accidentally hedge each other. <a href="/trading-bots/setup/#several">Running more than one strategy</a></li>
+<li>You do not need the strategies it combines as well: they are in it already.</li>
+<li>It shares strategies with <a href="/trading-bots/strategies/#midas">Midas</a> and <a href="/trading-bots/strategies/hallmark/">Hallmark</a>, so some of their trades are the same.</li>
+<li>Also needed, from other companies: a paid TradingView plan, CrossTrade, and a Tradovate or prop firm account. <a href="/trading-bots/costs/">What it really costs</a></li>
+<li>Start on a demo account. The <a href="/trading-bots/setup/">setup guide</a> goes step by step.</li>
+</ul></section>
+</div>
+</div>
+
+<section class="sp-more" aria-labelledby="h-more"><div class="wrap">
+<h2 id="h-more">Other MGC strategies</h2>
+<ul class="sp-others">
+<li><a href="/trading-bots/strategies/#midas"><span class="bx-wm" data-lvl="sheen" style="--n:5;--c0:var(--mgc-0);--c1:var(--mgc);--c2:var(--mgc-2)">Midas</span><span class="sp-o-m"><span class="bx-tier" data-lvl="sheen">Ultimate</span><span class="bx-cmb">Combines 8 strategies</span></span><span class="sp-o-p">$1,012 a month</span></a></li>
+<li><a href="/trading-bots/strategies/hallmark/"><span class="bx-wm" data-lvl="sheen" style="--n:8;--c0:var(--mgc-0);--c1:var(--mgc);--c2:var(--mgc-2)">Hallmark</span><span class="sp-o-m"><span class="bx-tier" data-lvl="sheen">Ultimate</span><span class="bx-cmb">Combines 5 strategies</span></span><span class="sp-o-p">$1,012 a month</span></a></li>
+<li><a href="/trading-bots/strategies/the-fix/"><span class="bx-wm" data-lvl="sheen" style="--n:7;--c0:var(--mgc-0);--c1:var(--mgc);--c2:var(--mgc-2)">The Fix</span><span class="sp-o-m"><span class="bx-tier" data-lvl="gradient">Supreme</span></span><span class="sp-o-p">$697 a month</span></a></li>
+<li><a href="/trading-bots/strategies/the-ingot/"><span class="bx-wm" data-lvl="sheen" style="--n:9;--c0:var(--mgc-0);--c1:var(--mgc);--c2:var(--mgc-2)">The Ingot</span><span class="sp-o-m"><span class="bx-tier" data-lvl="gradient">Supreme</span></span><span class="sp-o-p">$697 a month</span></a></li>
+<li><a href="/trading-bots/strategies/golden-meridian/"><span class="bx-wm" data-lvl="sheen" style="--n:15;--c0:var(--mgc-0);--c1:var(--mgc);--c2:var(--mgc-2)">Golden Meridian</span><span class="sp-o-m"><span class="bx-tier" data-lvl="gradient">Supreme</span></span><span class="sp-o-p">$697 a month</span></a></li>
+<li><a href="/trading-bots/strategies/#the-assay"><span class="bx-wm" data-lvl="sheen" style="--n:9;--c0:var(--mgc-0);--c1:var(--mgc);--c2:var(--mgc-2)">The Assay</span><span class="sp-o-m"><span class="bx-tier" data-lvl="gradient">Supreme</span></span><span class="sp-o-p">$697 a month</span></a></li>
+</ul>
+<p class="sp-links"><a href="/trading-bots/strategies/?market=MGC">Every MGC strategy in the Library</a><a href="/trading-bots/#plans">See the plans</a></p>
+</div></section>
+</main>
+
+<footer class="sf">
+  <div class="sf-in">
+    <nav class="sf-cols" aria-label="Site">
+      <div>
+        <h2 class="sf-h">Trading Bots</h2>
+        <ul>
+          <li><a href="/trading-bots/#plans">Plans</a></li>
+          <li><a href="/trading-bots/strategies/">Strategy Library</a></li>
+          <li><a href="/trading-bots/leaderboard/">Leaderboard</a></li>
+          <li><a href="/trading-bots/calculator/">Risk calculator</a></li>
+          <li><a href="/trading-bots/costs/">What it really costs</a></li>
+          <li><a href="/trading-bots/setup/">Setup guide</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="sf-h">All Fluence Trading</h2>
+        <ul>
+          <li><a href="/trading-bots/#about">Who runs this</a></li>
+          <li><a href="/master-trader/">Course and indicators</a></li>
+          <li><a href="/challenge/">The AFT Challenge</a></li>
+          <li><a data-dest="discordInvite" data-ev="lead" data-name="bots-strategy-footer-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a></li>
+          <li><a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="sf-h">Legal</h2>
+        <ul>
+          <li><a href="/legal/#risk">Risk disclosure</a></li>
+          <li><a href="/legal/#terms">Terms</a></li>
+          <li><a href="/legal/#bots-terms">Bots terms, refunds and canceling</a></li>
+          <li><a href="/trading-bots/billing/">Billing, access and canceling</a></li>
+          <li><a href="/legal/#privacy">Privacy</a></li>
+        </ul>
+      </div>
+    </nav>
+    <p class="sf-risk">For education only. Trading futures involves substantial risk of loss and is not suitable for every investor. You can lose more than your initial investment. Automated strategies can lose money, and an order routed to a broker can fail, be delayed or fill at a different price. Strategy Tester results are hypothetical, have inherent limitations and do not represent actual trading. All Fluence Trading provides educational software and training only and is not a registered investment adviser, broker-dealer or commodity trading advisor. Nothing here is financial advice.</p>
+    <p class="sf-copy">© <span id="y">2026</span> All Fluence Trading</p>
+  </div>
+</footer>
+<script>document.getElementById('y').textContent=new Date().getFullYear();</script>
+
+<div class="bx-bar" id="bar" role="region" aria-label="Your selection" hidden>
+  <div class="bx-bar-in">
+    <div class="bx-bar-sel" aria-live="polite">
+      <p class="bx-bar-plan" id="bar-plan">The Alloy</p>
+      <p class="bx-bar-detail" id="bar-detail">14 days free, then $1,012 a month</p>
+    </div>
+    <p class="bx-bar-price" id="bar-price" hidden></p>
+    <div class="bx-bar-acts">
+      <button class="btn btn-ghost bx-bar-btn bx-bar-alt" type="button" id="bar-alt" hidden></button>
+      <a class="btn bx-btn-red bx-bar-btn" role="button" href="#buy" id="bar-btn">Add to cart</a>
+    </div>
+  </div>
+</div>
+<script>
+// the bar offers this strategy (cart.js fills it) and rests while the price card's own button is on screen
+document.addEventListener('DOMContentLoaded', function () {
+  var bar = document.getElementById('bar'), buy = document.querySelector('#buy .sp-add');
+  if (!window.AFT_CART) return;
+  AFT_CART.bar('the-alloy');
+  bar.hidden = false;
+  if (buy && 'IntersectionObserver' in window) new IntersectionObserver(function (e) { bar.classList.toggle('is-off', e[e.length - 1].isIntersecting); }, { rootMargin: '-65px 0px 0px 0px' }).observe(buy);
+});
+</script>
+<script src="/trading-bots/bots-config.js?v=68"></script>
+<script src="/trading-bots/data/catalog.js?v=68"></script>
+</body>
+</html>

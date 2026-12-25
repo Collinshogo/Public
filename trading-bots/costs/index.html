@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What It Really Costs: Your First 90 Days | AFT Trading Bots</title>
+<meta name="description" content="Choose an AFT strategy or plan and see what the first 90 days cost: AFT, TradingView with its real-time data and CrossTrade, month by month, and beside it the account balance the backtest needed.">
+<link rel="canonical" href="https://allfluencetrading.com/trading-bots/costs/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://allfluencetrading.com/"},{"@type":"ListItem","position":2,"name":"AFT Trading Bots","item":"https://allfluencetrading.com/trading-bots/"},{"@type":"ListItem","position":3,"name":"What it really costs","item":"https://allfluencetrading.com/trading-bots/costs/"}]}</script>
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0e0f16">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="All Fluence Trading">
+<meta property="og:title" content="What it really costs: your first 90 days">
+<meta property="og:description" content="AFT, TradingView, its real-time data and CrossTrade, month by month, and beside them the account balance the backtest needed.">
+<meta property="og:url" content="https://allfluencetrading.com/trading-bots/costs/">
+<meta property="og:image" content="https://allfluencetrading.com/assets/logo-512.png">
+<meta property="og:image:alt" content="All Fluence Trading">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/style.css?v=68">
+<style>
+/* One form (what you would buy, how many accounts) and its answer: the 90-day sum, the balance the test needed, and the
+   table by month. Colours, sizes and fields are the calculator's. Under 700 px each line of the table is a block: the
+   name, then its four amounts with their own small headings. */
+.ct{padding:30px 0 56px}
+.ct-k{margin:0 0 14px;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#ff9a9d}
+.ct-k a{color:inherit;padding:7px 0;text-decoration:none}
+.ct-k a:hover{text-decoration:underline}
+.ct h1{max-width:19em;text-wrap:balance;margin:0 0 12px;font-size:var(--h1-page)}
+.ct-lead{max-width:66ch;margin:0 0 26px;color:var(--text);font-size:17px;line-height:1.5}
+.ct-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+.ct-card{min-width:0;padding:18px;border:1px solid var(--line2);border-radius:14px;background:var(--panel)}
+.ct-card h2{margin:0 0 12px;font-size:21px;line-height:1.15;letter-spacing:-.01em}
+.ct-out{display:grid;gap:18px;min-width:0}
+.ct-fld{margin:0 0 14px}
+.ct-fld[hidden]{display:none}
+.ct-fld label{display:block;margin:0 0 6px;color:var(--text);font-size:14.5px;font-weight:600;line-height:1.35}
+.ct-fld select{width:100%;min-height:46px;padding:0 40px 0 10px;border:1px solid #6b7192;border-radius:9px;color:var(--bright);font:16px/1.2 var(--sans);-webkit-appearance:none;appearance:none;cursor:pointer;
+  background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 6l4.5 4.5L12.5 6' fill='none' stroke='%23e8eaf2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center/16px 16px}
+.ct-fld select:hover{border-color:#8ea0ff}
+.ct-fld select:focus{border-color:#8ea0ff;outline:2px solid #8ea0ff}
+.ct-fld option,.ct-fld optgroup{background:var(--bg);color:var(--bright)}
+.ct-hint{margin:6px 0 0;color:var(--dim);font-size:14px;line-height:1.45}
+.ct-form .ct-hint:last-child{margin:0;padding-top:12px;border-top:1px solid var(--line)}
+/* the two amounts, side by side: what is paid out, and what has to stand in the account */
+.ct-sums{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.ct-sum{min-width:0}
+.ct-sum+.ct-sum{padding-top:16px;border-top:1px solid var(--line2)}
+.ct-sum-l{margin:0 0 6px;color:var(--text);font-size:15px;font-weight:600;line-height:1.35}
+.ct-big{margin:0 0 8px;font-family:var(--display);font-size:clamp(34px,9vw,44px);font-weight:700;line-height:1;letter-spacing:-.03em;color:var(--bright);font-variant-numeric:tabular-nums}
+.ct-big.is-wait{color:var(--dim)}
+.ct-s{margin:0 0 6px;color:var(--dim);font-size:14.5px;line-height:1.5}
+.ct-s b{color:var(--text);font-weight:600}
+.ct-pill{display:inline-block;margin:0 0 8px;padding:3px 11px;border:1px solid var(--line2);border-radius:999px;font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.ct-how{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line);color:var(--dim);font-size:14.5px;line-height:1.5}
+.ct-stop{margin:16px 0 0;padding:14px 16px;border-left:3px solid #ff5257;border-radius:0 8px 8px 0;background:rgba(225,25,30,.09);color:var(--bright);font-size:16.5px;font-weight:500;line-height:1.45}
+.ct-stop a{color:inherit}
+.ct-acts{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0}
+.ct-acts .crt-add,.ct-acts .btn{width:auto;min-height:46px;padding:10px 18px;font-size:15.5px;line-height:1.3;white-space:normal;text-align:center}
+/* the table */
+.ct-t{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.ct-t th,.ct-t td{padding:12px 0 12px 14px;border-top:1px solid var(--line);text-align:right;vertical-align:top;font-size:16px;line-height:1.35;color:var(--text);font-weight:500}
+.ct-t thead td{border-top:0}
+.ct-t thead th{padding-top:0;border-top:0;white-space:nowrap;color:var(--dim);font-size:13.5px;font-weight:600}
+.ct-t tbody th,.ct-t tfoot th{padding-left:0;text-align:left;color:var(--bright);font-weight:600}
+.ct-t small{display:block;margin-top:3px;color:var(--dim);font-size:13.5px;font-weight:400;line-height:1.45}
+.ct-t td:last-child{color:var(--bright);font-weight:600}
+.ct-t tfoot th,.ct-t tfoot td{border-top:2px solid var(--line2);color:var(--bright);font-weight:600}
+.ct-t small a{display:inline-block;padding:4px 0}
+.ct-note{margin:12px 0 0;color:var(--dim);font-size:14.5px;line-height:1.5}
+.ct-list{margin:0;padding-left:20px;color:var(--text);font-size:16px;line-height:1.5}
+.ct-list li{margin:0 0 7px}
+.ct-list+.ct-note{margin-top:14px}
+.ct a:not([class]){color:var(--bright);text-decoration:underline;text-decoration-color:var(--dim);text-underline-offset:3px}
+.ct a:not([class]):hover{text-decoration-color:var(--bright)}
+.ct-k a:not([class]){color:inherit;text-decoration:none}
+.ct-vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:699.98px){
+  .ct-t,.ct-t thead,.ct-t tbody,.ct-t tfoot,.ct-t tr,.ct-t th,.ct-t td{display:block}
+  .ct-t thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .ct-t tbody tr,.ct-t tfoot tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 8px;padding:14px 0;border-top:1px solid var(--line)}
+  .ct-t tbody tr:first-child{padding-top:0;border-top:0}
+  .ct-t tfoot tr{border-top:2px solid var(--line2);padding-bottom:0}
+  .ct-t th,.ct-t td,.ct-t tfoot th,.ct-t tfoot td{padding:0;border:0;text-align:left;font-size:15px}
+  .ct-t tbody th,.ct-t tfoot th{grid-column:1/-1;font-size:16.5px}
+  .ct-t td::before{content:attr(data-h);display:block;color:var(--dim);font-size:12.5px;font-weight:500}
+  .ct-acts .crt-add,.ct-acts .btn{width:100%}
+  .ct-t small a{padding:12px 0;margin:-6px 0 -4px}
+  .ct-t tfoot tr{grid-template-columns:repeat(3,minmax(0,1fr)) auto}
+  .ct-t tfoot td{font-size:clamp(13px,3.9vw,15px)}
+}
+@media(min-width:700px){.ct-card{padding:22px}
+  .ct-sums{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0}
+  .ct-sum:first-child{padding-right:24px}
+  .ct-sum+.ct-sum{padding:0 0 0 24px;border-top:0;border-left:1px solid var(--line2)}
+}
+@media(min-width:900px){.ct{padding:48px 0 72px}}
+@media(min-width:1000px){.ct-grid{grid-template-columns:344px minmax(0,1fr);gap:28px}.ct-form{position:sticky;top:84px}}
+@media(min-width:1800px){.ct .wrap{max-width:1320px}}
+</style>
+<noscript><style>.ct-form,.ct-sums,.ct-how,.ct-t,.ct .ct-acts{display:none}</style></noscript>
+<script src="/config.js?v=68"></script>
+<script src="/tracking.js?v=68" defer></script>
+<link rel="stylesheet" href="/trading-bots/nav.css?v=68">
+<script src="/trading-bots/nav.js?v=68" defer></script>
+<link rel="stylesheet" href="/trading-bots/cart.css?v=68">
+<script src="/trading-bots/cart.js?v=68" defer></script>
+</head>
+<body data-page="costs">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="tbn">
+  <div class="tbn-in">
+    <a class="tbn-brand" href="/" aria-label="All Fluence Trading home"><img src="/assets/aft-logo-nav.png" width="468" height="102" alt="AFT, All Fluence Trading"></a>
+    <button class="tbn-btn" type="button" aria-expanded="false" aria-controls="tbn-menu"><span class="tbn-ico" aria-hidden="true"></span>Menu</button>
+    <nav class="tbn-links" id="tbn-menu" aria-label="AFT Trading Bots">
+      <a href="/trading-bots/#plans">Plans</a>
+      <a href="/trading-bots/strategies/">Strategy Library</a>
+      <a class="tbn-lb" href="/trading-bots/leaderboard/">Leaderboard</a>
+      <a href="/trading-bots/#how">How it works</a>
+      <a href="/trading-bots/#method">How results are shown</a>
+      <a href="/trading-bots/setup/">Setup</a>
+      <a href="/trading-bots/calculator/">Calculator</a>
+      <a data-dest="discordInvite" data-ev="lead" data-name="nav-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a>
+      <a class="tbn-my" data-dest="whopHub" data-name="nav-my-plan" href="https://whop.com/hub/" rel="noopener" target="_blank">My plan</a>
+    </nav>
+  </div>
+</header>
+
+<main class="ct" id="main">
+  <div class="wrap">
+    <p class="ct-k"><a href="/trading-bots/">AFT Trading Bots</a></p>
+    <h1>What it really costs: your first 90 days</h1>
+    <p class="ct-lead">The price of a plan or a strategy is one part. TradingView and CrossTrade charge you too, and the account the bot trades needs a balance of its own. Choose what you would buy and see all of it.</p>
+
+    <div class="ct-grid">
+      <form class="ct-card ct-form" id="ct-form" aria-labelledby="ct-form-h">
+        <h2 id="ct-form-h">What you would buy</h2>
+        <div class="ct-fld">
+          <label for="ct-buy">A strategy or a plan</label>
+          <select id="ct-buy"></select>
+          <p class="ct-hint">Only what is on sale today. Lifetime is one payment instead of a monthly price: <a href="/trading-bots/#plans">see the plans</a>.</p>
+        </div>
+        <div class="ct-fld" id="ct-run-f" hidden>
+          <label for="ct-run">The strategy you would run first</label>
+          <select id="ct-run"></select>
+          <p class="ct-hint">Start with one, on an account of its own. The balance is worked out for this one.</p>
+        </div>
+        <div class="ct-fld">
+          <label for="ct-n">Accounts you would trade</label>
+          <select id="ct-n"><option value="1">1 account</option><option value="2">2 accounts</option><option value="3">3 accounts</option><option value="4">4 accounts</option><option value="5">5 accounts</option></select>
+          <p class="ct-hint" id="ct-n-h">The bot trades one account. Other accounts of yours can copy it through CrossTrade's trade copier, which is in its Pro plan: <a href="/trading-bots/setup/copy-trading/">copy trading guide</a>.</p>
+        </div>
+        <p class="ct-hint">Trading at a prop firm? Follow the firm's own rules, and use one strategy per prop firm: several can accidentally hedge each other. The firm sets the account's size and limits, so test those in the <a href="/trading-bots/calculator/">calculator</a> instead of the balance here.</p>
+      </form>
+
+      <div class="ct-out">
+        <section class="ct-card" aria-labelledby="ct-sum-h" style="padding-block:22px">
+          <h2 class="ct-vh" id="ct-sum-h">The two amounts</h2>
+          <div class="ct-sums">
+            <div class="ct-sum">
+              <p class="ct-sum-l">To pay in 90 days</p>
+              <p class="ct-big is-wait" id="ct-total">&hellip;</p>
+              <p class="ct-s" id="ct-total-s">AFT, TradingView with its data and CrossTrade together, before sales tax. The trading balance is not in it.</p>
+            </div>
+            <div class="ct-sum">
+              <p class="ct-sum-l" id="ct-bal-l">Beside it: the balance its test needed</p>
+              <p class="ct-big is-wait" id="ct-bal">&hellip;</p>
+              <p class="ct-pill">Hypothetical backtest</p>
+              <p class="ct-s"><b>A live account can need more.</b> <span id="ct-bal-s">This is not a fee: it stands in your own trading account, and trading can lose it.</span></p>
+            </div>
+          </div>
+          <p class="ct-how">How the balance is worked out: the most the account fell in the test, within the day in the worst case, plus margin for the open contracts at $200 a micro contract. Your broker's margin can differ. <a id="ct-calc" href="/trading-bots/calculator/#a=live">See it in the calculator</a></p>
+          <p class="ct-stop">If this is more than you can lose, stay on a <a href="/trading-bots/setup/#need-broker">demo account</a> or start with the <a data-dest="youtube" href="https://www.youtube.com/@shogotrades" rel="noopener" target="_blank">free lessons</a>.</p>
+          <div class="ct-acts" id="ct-acts"></div>
+          <p class="ct-vh" id="ct-live" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="ct-card" aria-labelledby="ct-t-h">
+          <h2 id="ct-t-h">Month by month</h2>
+          <table class="ct-t" role="table">
+            <caption class="ct-vh">What each company charges in each of the first three months, and the sum over 90 days</caption>
+            <thead role="rowgroup"><tr role="row"><td role="cell"></td><th role="columnheader" scope="col">Month 1</th><th role="columnheader" scope="col">Month 2</th><th role="columnheader" scope="col">Month 3</th><th role="columnheader" scope="col">90 days</th></tr></thead>
+            <tbody role="rowgroup" id="ct-rows"></tbody>
+            <tfoot role="rowgroup" id="ct-foot"></tfoot>
+          </table>
+          <p class="ct-note" id="ct-when"></p>
+          <p class="ct-note" id="ct-plan" hidden></p>
+          <noscript><p class="ct-note">Turn on JavaScript to choose a strategy or a plan and see its table. Every price from AFT is on the <a href="/trading-bots/#plans">plans page</a>.</p></noscript>
+        </section>
+
+        <section class="ct-card" aria-labelledby="ct-not-h">
+          <h2 id="ct-not-h">Not in the total</h2>
+          <ul class="ct-list">
+            <li>Sales tax. Whop adds any tax that applies to your AFT plan or strategy and shows the final amount before you pay.</li>
+            <li>Your broker's or prop firm's own fees, the commission on each trade included.</li>
+            <li>A higher TradingView plan, if you choose one, and TradingView's price for professional data users.</li>
+          </ul>
+          <p class="ct-note">When you are charged, how to cancel and who to write to: <a href="/trading-bots/billing/">Billing, access and canceling</a>. What to get first, in order: the <a href="/trading-bots/setup/#get-these">setup guide</a>. What the test itself leaves out: <a href="/trading-bots/#limits">what a backtest cannot tell you</a>.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="sf">
+  <div class="sf-in">
+    <nav class="sf-cols" aria-label="Site">
+      <div>
+        <h2 class="sf-h">Trading Bots</h2>
+        <ul>
+          <li><a href="/trading-bots/#plans">Plans</a></li>
+          <li><a href="/trading-bots/strategies/">Strategy Library</a></li>
+          <li><a href="/trading-bots/leaderboard/">Leaderboard</a></li>
+          <li><a href="/trading-bots/calculator/">Risk calculator</a></li>
+          <li><a href="/trading-bots/costs/">What it really costs</a></li>
+          <li><a href="/trading-bots/setup/">Setup guide</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="sf-h">All Fluence Trading</h2>
+        <ul>
+          <li><a href="/trading-bots/#about">Who runs this</a></li>
+          <li><a href="/master-trader/">Course and indicators</a></li>
+          <li><a href="/challenge/">The AFT Challenge</a></li>
+          <li><a data-dest="discordInvite" data-ev="lead" data-name="bots-costs-footer-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a></li>
+          <li><a href="mailto:support@allfluencetrading.com">support@allfluencetrading.com</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="sf-h">Legal</h2>
+        <ul>
+          <li><a href="/legal/#risk">Risk disclosure</a></li>
+          <li><a href="/legal/#terms">Terms</a></li>
+          <li><a href="/legal/#bots-terms">Bots terms, refunds and canceling</a></li>
+          <li><a href="/trading-bots/billing/">Billing, access and canceling</a></li>
+          <li><a href="/legal/#privacy">Privacy</a></li>
+        </ul>
+      </div>
+    </nav>
+    <p class="sf-risk">For education only. Trading futures involves substantial risk of loss and is not suitable for every investor. You can lose more than your initial investment. Automated strategies can lose money, and an order routed to a broker can fail, be delayed or fill at a different price. Strategy Tester results are hypothetical, have inherent limitations and do not represent actual trading. All Fluence Trading provides educational software and training only and is not a registered investment adviser, broker-dealer or commodity trading advisor. Nothing here is financial advice.</p>
+    <p class="sf-copy">© <span id="y">2026</span> All Fluence Trading</p>
+  </div>
+</footer>
+<script>document.getElementById('y').textContent=new Date().getFullYear();</script>
+
+<script src="/trading-bots/bots-config.js?v=68"></script>
+<script src="/trading-bots/data/catalog.js?v=68"></script>
+<script>
+/* What the first 90 days cost.
+   - The list, the names and AFT's prices come from data/catalog.js, what is on sale from bots-config.js (a checkout link,
+     sellUnreleasedTiers) with the cart's own rules, and the trial's length from bots-config.js trialDays.
+   - The other companies' prices and the day they were read come from bots-config.js otherCosts. CrossTrade's Pro plan,
+     which its trade copier needs, is otherCosts.crosstradePro, or PRO below while that is not set (read on the same day).
+   - A month here is 30 days: a price is charged on the first day after its free days and every 30 days after that.
+   - The balance is the one the calculator's Live account view calls "the starting balance needed" for that strategy alone,
+     from its first tested day, as tested: need() repeats calc.js liveRun, liveNeeds and liveMargin for one record
+     (data/<slug>.json, day_paths and day_paths_alt), in whole cents. Change the two together, MARGIN with calc.js MPM.
+   - The address keeps the choice: #s=<slug> a strategy, #p=<plan>&s=<slug> a plan and the strategy run first, &n=<accounts>. */
+(function(){
+'use strict';
+var CFG=window.AFT_BOTS_CONFIG||{},CAT=window.AFT_BOTS_CATALOG||{},OC=CFG.otherCosts||{},PRO=49,CT_TRIAL=7,MARGIN=20000;
+var TV_URL='https://www.tradingview.com/pricing/',DATA_URL='https://www.tradingview.com/cme/',CT_URL='https://crosstrade.io/pricing';
+// the records are asked for with the token this page's catalog was loaded with, as the calculator does
+var VER=(function(){var s=document.querySelector('script[src*="data/catalog.js"]'),m=s&&/[?&]v=([A-Za-z0-9._-]+)/.exec(s.getAttribute('src'));return m?'?v='+m[1]:'';})();
+var TRIAL=typeof CFG.trialDays==='number'&&CFG.trialDays>0?Math.floor(CFG.trialDays):0;
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function cents(v){return Math.round(v*100);}
+function money(c){var r=c%100;return'$'+Math.floor(c/100).toLocaleString('en-US')+(r?'.'+(r<10?'0':'')+r:'');}
+function full(c){var r=c%100;return'$'+Math.floor(c/100).toLocaleString('en-US')+'.'+(r<10?'0':'')+r;}
+function num(v){return typeof v==='number'&&isFinite(v)&&v>0;}
+
+/* what is on sale */
+var TIERS=(CAT.tiers||[]).slice().sort(function(a,b){return a.rank-b.rank;}),ALL=(CAT.strategies||[]).filter(Boolean);
+function linked(u){return typeof u==='string'&&/^https:\/\/whop\.com\/checkout\/plan_[A-Za-z0-9]+\/?$/.test(u);}
+function tierOf(s){var g=[1,2,3,4].indexOf(s.grade)>=0?TIERS[TIERS.length-s.grade]:null;return g||TIERS.filter(function(t){return t.id===s.tier;})[0]||null;}
+var STRATS=ALL.filter(function(s){return s.named===true&&s.coming_soon!==true&&num(s.price)&&linked((CFG.strategyCheckout||{})[s.slug]);});
+function inPlan(t){return STRATS.filter(function(s){var x=tierOf(s);return!!x&&x.rank<=t.rank;});}
+var PLANS=TIERS.filter(function(t){return num(t.price)&&linked((CFG.checkout||{})[t.id])&&(CFG.sellUnreleasedTiers!==false||inPlan(t).length>0);});
+function strat(slug){return STRATS.filter(function(s){return s.slug===slug;})[0]||null;}
+function plan(id){return PLANS.filter(function(t){return t.id===id;})[0]||null;}
+if(!STRATS.length){['ct-total','ct-bal'].forEach(function(id){$(id).textContent='Not available';});$('ct-form').hidden=true;$('ct-when').textContent='The list of strategies could not be loaded. Reload the page to try again.';return;}
+
+/* the balance the test needed, as calc.js works it out for one strategy as tested */
+function usable(d){
+function ok(ps){return Array.isArray(ps)&&ps.length===d.days.length&&ps.every(function(p,i){return Array.isArray(p)&&p.length&&p.every(function(v){return typeof v==='number'&&isFinite(v);})&&cents(p[p.length-1])===cents(d.days[i][1]);});}
+return!!d&&d.status==='figures'&&Array.isArray(d.days)&&d.days.length>0&&ok(d.day_paths)&&ok(d.day_paths_alt);
+}
+function fallOf(paths,days){   // the largest fall from a high, a high or a low inside a day counting too
+var high=0,most=0,bal=0;
+paths.forEach(function(p,i){
+var lo=0,hi=0,f=0;
+p.forEach(function(v){v=cents(v);if(hi-v>f)f=hi-v;if(v>hi)hi=v;if(v<lo)lo=v;});
+most=Math.max(most,high-(bal+lo),f);
+high=Math.max(high,bal+hi);
+bal+=cents(days[i][1]);
+});
+return most;
+}
+function need(d){
+if(!usable(d))return null;
+var g=d.figures||{},dd=typeof g.max_drawdown_usd==='number'&&isFinite(g.max_drawdown_usd)?cents(g.max_drawdown_usd):0,mc=g.max_contracts;
+if(!(typeof mc==='number'&&isFinite(mc)&&mc>=0))return null;
+return Math.max(fallOf(d.day_paths,d.days),fallOf(d.day_paths_alt,d.days),dd)+mc*MARGIN;
+}
+var got={};   // slug -> the balance in cents, or null when the record cannot be read
+function balance(slug,then){
+if(slug in got){then(got[slug]);return;}
+fetch('/trading-bots/data/'+encodeURIComponent(slug)+'.json'+VER).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){got[slug]=need(d);}).catch(function(){got[slug]=null;}).then(function(){then(got[slug]);});
+}
+
+/* the months */
+function months(c,free){   // three months of 30 days: the price on the day after the free days, then every 30 days
+var m=[0,0,0];
+for(var day=free+1;day<=90;day+=30)m[Math.floor((day-1)/30)]+=c;
+return m;
+}
+function sum(a){return a.reduce(function(x,y){return x+y;},0);}
+function row(name,small,m){
+var H=['Month 1','Month 2','Month 3','90 days'];
+return'<tr role="row"><th role="rowheader" scope="row">'+name+'<small>'+small+'</small></th>'+m.concat([sum(m)]).map(function(c,i){
+return'<td role="cell" data-h="'+H[i]+'">'+money(c)+'</td>';}).join('')+'</tr>';
+}
+function ext(url,words){return'<a href="'+url+'" rel="noopener" target="_blank">'+words+'<span class="ct-vh"> (opens in a new tab)</span></a>';}
+
+/* the form */
+var B=$('ct-buy'),R=$('ct-run'),N=$('ct-n'),st={p:'',s:'',n:1},turn=0;
+function opt(v,t){return'<option value="'+esc(v)+'">'+esc(t)+'</option>';}
+function market(s){return s.chip||String(s.market_line||'').split(' \u00b7 ')[0];}
+function words(s){return[s.name,market(s)].filter(Boolean).join(' \u00b7 ');}
+B.innerHTML=(PLANS.length?'<optgroup label="Plans">'+PLANS.slice().reverse().map(function(t){return opt('p:'+t.id,t.name+' \u00b7 '+money(cents(t.price))+' a month');}).join('')+'</optgroup>':'')+
+TIERS.slice().reverse().map(function(t){
+var a=STRATS.filter(function(s){return tierOf(s)===t;});
+return a.length?'<optgroup label="One strategy from '+esc(t.name)+'">'+a.map(function(s){return opt('s:'+s.slug,words(s)+' \u00b7 '+money(cents(s.price))+' a month');}).join('')+'</optgroup>':'';
+}).join('');
+// where a visit starts without a choice in the address: the lowest-priced strategy that comes first in the catalog
+function start(a){return a.reduce(function(x,s){return!x||s.price<x.price?s:x;},null);}
+function read(){
+var q={};location.hash.replace(/^#/,'').split('&').forEach(function(kv){var i=kv.indexOf('=');if(i>0)try{q[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1));}catch(e){}});
+var p=plan(q.p),s=strat(q.s);
+if(p&&(!s||inPlan(p).indexOf(s)<0))s=start(inPlan(p));
+st.p=p?p.id:'';st.s=(s||start(STRATS)).slug;st.n=/^[1-5]$/.test(q.n||'')?Number(q.n):1;
+}
+function fill(){
+var p=plan(st.p);
+B.value=p?'p:'+p.id:'s:'+st.s;N.value=String(st.n);$('ct-run-f').hidden=!p;
+if(p){R.innerHTML=inPlan(p).map(function(s){return opt(s.slug,words(s));}).join('');R.value=st.s;}
+}
+function keep(){
+var h='#'+(st.p?'p='+encodeURIComponent(st.p)+'&':'')+'s='+encodeURIComponent(st.s)+(st.n>1?'&n='+st.n:'');
+try{history.replaceState(null,'',location.pathname+location.search+h);}catch(e){}
+}
+function big(id,t,wait){var e=$(id);e.textContent=t;e.classList.toggle('is-wait',!!wait);}
+function draw(){
+var p=plan(st.p),s=strat(st.s),what=p||s,c=cents(what.price),many=st.n>1,go=++turn;
+var ctC=cents(many?(num(OC.crosstradePro)?OC.crosstradePro:PRO):(num(OC.crosstrade)?OC.crosstrade:0));
+var tvC=num(OC.tradingview)?cents(OC.tradingview):0,daC=num(OC.data)?cents(OC.data):0,known=tvC&&daC&&ctC;
+var A=months(c,TRIAL),T=months(tvC,0),D=months(daC,0),X=months(ctC,CT_TRIAL),each=[A].concat(known?[T,D,X]:[]);
+var tot=[0,1,2].map(function(i){return sum(each.map(function(m){return m[i];}));});
+$('ct-rows').innerHTML=row(esc(what.name)+(p?' plan':'')+', from AFT',(TRIAL?TRIAL+' days free, then ':'')+money(c)+' a month until you cancel',A)+(known?
+row('TradingView Essential',money(tvC)+' a month, billed monthly. '+ext(TV_URL,'TradingView\'s prices'),T)+
+row('Real-time futures data, from TradingView',money(daC)+' a month for non-professional users. '+ext(DATA_URL,'TradingView\'s CME data page'),D)+
+row('CrossTrade '+(many?'Pro':'Standard'),CT_TRIAL+' days free, then '+money(ctC)+' a month. '+ext(CT_URL,'CrossTrade\'s prices'),X):'');
+$('ct-foot').innerHTML=row('Total','before sales tax, without the trading balance',tot);
+$('ct-when').textContent=(known?'The prices of TradingView and CrossTrade were checked '+OC.checked+'. Those companies set them. ':'')+
+(TRIAL?'AFT charges for the first time around day '+(TRIAL+1)+', when the '+TRIAL+' free days end. The trial is once per plan or strategy: if you have used it before, Whop charges the first month at checkout, and the 90-day sum is the same.':'');
+var tv=s.tv_plan;$('ct-plan').hidden=!tv;$('ct-plan').textContent=tv?s.name+' needs TradingView\'s '+tv+' plan or a higher one. The table counts Essential.':'';
+var all=Math.round(sum(tot)/100)*100;
+big('ct-total','About '+money(all));
+$('ct-calc').href='/trading-bots/calculator/#a=live&ls='+encodeURIComponent(s.slug);
+$('ct-bal-l').textContent='Beside it: the balance '+s.name+' needed in its test'+(many?', for each account':'');
+// the buttons: a single strategy goes into the cart here (cart.js owns the button), a plan is bought on the plans page
+$('ct-acts').innerHTML=(p?'<a class="btn btn-ghost" href="/trading-bots/#plans">See the '+esc(p.name)+' plan</a>':
+'<button class="crt-add crt-add-open" type="button" data-crt="add" data-crt-t="strat" data-crt-id="'+esc(s.slug)+'">Add to cart \u00b7 '+money(c)+' a month</button>')+
+'<a class="btn btn-ghost" href="/trading-bots/strategies/#'+encodeURIComponent(s.slug)+'">The full record of '+esc(s.name)+'</a>';
+if(window.AFT_CART&&window.AFT_CART.refresh)window.AFT_CART.refresh();
+if(!(s.slug in got))big('ct-bal','\u2026',true);
+balance(s.slug,function(v){
+if(go!==turn)return;
+big('ct-bal',v===null?'Not available':full(v),v===null);
+$('ct-bal-s').textContent=v===null?'This strategy\'s record could not be read. Try again, or open the calculator.':
+(many?'For '+st.n+' accounts that is '+full(v*st.n)+'. ':'')+'This is not a fee: it stands in your own trading account, and trading can lose it.';
+if(!first)$('ct-live').textContent='About '+money(all)+' to pay in 90 days. '+(v===null?'':'Balance the test needed: '+full(v)+(many?' in each account.':'.'));
+first=false;
+});
+}
+var first=true;
+$('ct-form').addEventListener('submit',function(e){e.preventDefault();});
+B.addEventListener('change',function(){
+var v=B.value,p=v.slice(0,2)==='p:'?plan(v.slice(2)):null;
+if(p){st.p=p.id;if(inPlan(p).indexOf(strat(st.s))<0)st.s=start(inPlan(p)).slug;}else{st.p='';st.s=v.slice(2);}
+fill();keep();draw();
+});
+R.addEventListener('change',function(){st.s=R.value;keep();draw();});
+N.addEventListener('change',function(){st.n=Number(N.value);keep();draw();});
+window.addEventListener('hashchange',function(){read();fill();draw();});
+read();fill();draw();
+})();
+</script>
+</body>
+</html>

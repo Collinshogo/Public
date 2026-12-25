@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/style.css?v=67">
+<link rel="stylesheet" href="/style.css?v=68">
 <style>
 /* Where Whop's checkout returns a buyer from the bots cart (cart.js returnUrl). Whop adds status=succeeded,
    failed or canceled. As written, the page is neutral ("After checkout": the steps, and a way back to the plans and the
@@ -37,17 +37,26 @@
 .tx-steps>li>*{grid-column:2}
 .tx-steps>li>h2{align-self:center;margin:0}
 .tx-steps .tx-alt{font-size:15px}
+.tx-steps>li>p+p{margin-top:2px}
+.tx-steps>li>ul{margin:0;padding-left:20px;list-style:disc}
 .tx-steps .tx-cta{margin-top:6px}
 .tx-box ol.tx-nums{margin-top:12px}
 .tx-nums>li{margin:10px 0}
 .tx-nums>li>span{padding-top:2px}
 .tx-box .tx-nums + .tx-cta{margin-top:16px}
-@media(max-width:559.98px){.tx-steps>li>p{grid-column:1/-1}}
+@media(max-width:559.98px){.tx-steps>li>p,.tx-steps>li>ul{grid-column:1/-1}}
 /* The one warning of a bank-transfer order, in amber */
 .callout.warn{border-left-color:var(--orange);background:rgba(245,158,11,.08);color:var(--bright)}
 .tx .callout.warn{margin:0 0 20px;padding:14px 18px;font-size:16px}
 /* The trial's own dates, on a return from a finished checkout; then the trial's terms, for a buyer whose 14 days just started */
 .tx-trial{margin:0 0 12px;color:var(--text);font-size:15px;line-height:1.5}
+/* the reminder for the trial's end: what the event says, the button, and what happened to the file */
+.tx-cal{margin:0 0 20px;padding:14px 18px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.tx-cal p{margin:0;color:var(--dim);font-size:15px;line-height:1.5}
+.tx-cal .tx-cal-d{color:var(--bright);font-weight:500}
+.tx-cal .btn{margin:10px 0 0;white-space:normal}
+.tx-cal .tx-cal-m{margin-top:8px}
+.tx-cal .tx-cal-m:empty{display:none}
 .tx-terms{margin:0 0 12px;color:var(--dim);font-size:15px;line-height:1.5}
 .tx-links{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0 0 20px;font-size:15px}
 .tx-links a{padding:6px 0;text-decoration:underline;text-underline-offset:3px}
@@ -60,15 +69,16 @@ body.tx-done .tbn .tbn-in.has-cart .tbn-cart{display:none}
 .tx [hidden]{display:none}
 @media(max-width:480px){.tx{padding-top:32px}}
 /* On phones the support link gets a 30 px tap height from padding (the type is unchanged), and every button is 46 px tall */
-@media(max-width:559.98px){.tx-box p a{padding-top:6px;padding-bottom:6px}.tx .btn{min-height:46px}}
+@media(max-width:559.98px){.tx-box p a,.tx-box li a{padding-top:6px;padding-bottom:6px}.tx .btn{min-height:46px}}
 </style>
-<script src="/config.js?v=67"></script>
-<script src="/trading-bots/bots-config.js?v=67"></script>
-<script src="/tracking.js?v=67" defer></script>
-<link rel="stylesheet" href="/trading-bots/nav.css?v=67">
-<script src="/trading-bots/nav.js?v=67" defer></script>
-<link rel="stylesheet" href="/trading-bots/cart.css?v=67">
-<script src="/trading-bots/cart.js?v=67" defer></script>
+<script src="/config.js?v=68"></script>
+<script src="/trading-bots/bots-config.js?v=68"></script>
+<script src="/tracking.js?v=68" defer></script>
+<link rel="stylesheet" href="/trading-bots/nav.css?v=68">
+<script src="/trading-bots/nav.js?v=68" defer></script>
+<link rel="stylesheet" href="/trading-bots/cart.css?v=68">
+<script src="/trading-bots/cart.js?v=68" defer></script>
+<script src="/trading-bots/setup/calendar.js?v=68" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -96,28 +106,46 @@ body.tx-done .tbn .tbn-in.has-cart .tbn-cart{display:none}
     <p class="tx-chose" id="tx-chose" hidden></p>
     <p class="tx-lead"><span id="tx-lead-a">Once your checkout on Whop is complete, what you chose is in your Whop account.</span> Each strategy is an invite-only script on TradingView, and access goes to the TradingView username you enter in Whop.</p>
     <p class="tx-none" id="tx-none">Not checked out yet? <a href="/trading-bots/#plans">See the plans</a> or <a href="/trading-bots/#cart">open your cart</a>.</p>
-    <!-- Three steps: claim, check, set up. The second carries what to do when the strategy is not there. -->
+    <!-- Four steps: claim, check, a first look, set up. The second carries what to do until the
+         strategy is there. -->
     <ol class="tx-steps">
       <li class="tx-box">
         <h2>Claim access through Whop</h2>
-        <p>Open what you chose in Whop. For each strategy, enter your TradingView username in its TradingView app (a box inside Whop, not TradingView's own app), exactly as TradingView shows it: not your email, not your Whop name. A plan has one entry per strategy.</p>
+        <p>Open what you chose in Whop. Enter your TradingView username in the strategy's TradingView app (a box inside Whop, not TradingView's own app), exactly as TradingView shows it: not your email, not your Whop name.</p>
+        <p>A plan has one entry per strategy. Enter it first for the strategy you will start with. The others can wait.</p>
         <p class="tx-cta"><a class="btn btn-primary" data-dest="whopHub" data-ev="content" data-name="bots-thanks-whop" href="https://whop.com/hub/" rel="noopener" target="_blank">Open Whop</a></p>
       </li>
       <li class="tx-box">
         <h2>Find it in TradingView</h2>
         <p>Access can take a while to appear after you submit your username. Once you have it, in TradingView click Indicators, then Invite-only, then Strategies: the strategy is listed there.</p>
+        <p>While you wait, get <a href="/trading-bots/setup/#need-tv">the TradingView part</a> ready: a paid plan, two-factor authentication and real-time futures data. Do not start the CrossTrade trial or the Tradovate demo yet: each ends on its own date, so start them on the day your strategy appears.</p>
         <p class="tx-alt">If it does not appear, check the username you entered, reload TradingView, then <a class="tx-mail" href="mailto:support@allfluencetrading.com?subject=AFT%20Trading%20Bots%3A%20access&amp;body=What%20I%20chose%3A%20%0D%0AMy%20TradingView%20username%3A%20">email support</a> with your TradingView username.</p>
       </li>
       <li class="tx-box">
+        <h2>Ten minutes: a first look</h2>
+        <p>Once the strategy is listed, put it on a chart and look at its list of trades. <a href="/trading-bots/setup/#step-4">Step 4 of the setup guide</a> puts it on the chart; then open the Strategy Tester panel and its List of Trades. They are hypothetical backtest trades. You need no broker, no CrossTrade and no alert for this.</p>
+      </li>
+      <li class="tx-box">
         <h2>Set it up, on demo first</h2>
-        <p>Follow the <a href="/trading-bots/setup/">eight-step setup guide</a>, or <a href="/trading-bots/setup/#watch">watch the setup video</a>. To trade an account you also need a paid TradingView plan with real-time futures data, CrossTrade and a Tradovate or prop firm account. CrossTrade and TradingView are separate companies and bill you themselves; a Tradovate demo is free.</p>
+        <p>Follow the <a href="/trading-bots/setup/">eight-step setup guide</a>, or <a href="/trading-bots/setup/#watch">watch the setup video</a>. To trade an account you also need a paid TradingView plan with real-time futures data, CrossTrade and a Tradovate or prop firm account. CrossTrade and TradingView are separate companies and bill you themselves; a Tradovate demo is free. <a href="/trading-bots/costs/">What it really costs</a> adds it all up.</p>
+        <ul>
+          <li>More than one strategy? One per account. At a prop firm, follow the firm's own rules, and use one strategy per prop firm: several can accidentally hedge each other. Read <a href="/trading-bots/setup/#several">Running more than one strategy</a> first.</li>
+          <li>Once it runs: <a href="/trading-bots/setup/#daily">a two-minute check every day</a>.</li>
+          <li>Good to know before you need it: <a href="/trading-bots/setup/#stop">how to stop everything</a>.</li>
+        </ul>
         <p class="tx-cta"><a class="btn btn-ghost" href="/trading-bots/setup/" data-ev="content" data-name="bots-thanks-setup">Open the setup guide</a></p>
       </li>
     </ol>
     <!-- Filled by the script on a return from a finished checkout only: the day the trial began and about when it ends -->
     <p class="tx-trial" id="tx-trial" hidden></p>
+    <!-- Shown with the trial's dates: an all-day event two days before the end, written by /trading-bots/setup/calendar.js -->
+    <div class="tx-cal" id="tx-cal" hidden>
+      <p class="tx-cal-d" id="tx-cal-d"></p>
+      <button type="button" class="btn btn-ghost" id="tx-cal-b">Add this reminder to my calendar</button>
+      <p class="tx-cal-m" id="tx-cal-m" role="status"></p>
+    </div>
     <p class="tx-terms"><span data-trial-days>14</span>-day free trial. Cancel inside the <span data-trial-days>14</span> days and you're never charged. After that, the plan's or strategy's price a month until you cancel. No refunds once charged. The trial is once per plan or strategy: if you had used it before, Whop charged the first month at checkout.</p>
-    <p class="tx-links"><a href="/legal/#bots-terms">Terms and risk disclosure</a><a href="/trading-bots/setup/#cancel">How to stop or cancel</a></p>
+    <p class="tx-links"><a href="/legal/#bots-terms">Terms and risk disclosure</a><a href="/trading-bots/setup/#cancel">How to stop or cancel</a><a href="/trading-bots/billing/">Billing, access and canceling</a></p>
   </div>
   <!-- Lifetime is paid by bank wire on Whop, so nothing is paid when the order is placed -->
   <div id="tx-wire" hidden>
@@ -129,7 +157,7 @@ body.tx-done .tbn .tbn-in.has-cart .tbn-cart{display:none}
       <h2>What happens next</h2>
       <ol class="tx-nums">
         <li><span>Send the transfer or wire with the details Whop shows you.</span></li>
-        <li><span>Access starts when Whop confirms the transfer (a bank transfer can take a few business days). Once it does, enter your TradingView username for each strategy in Whop.</span></li>
+        <li><span>Access starts when Whop confirms the transfer (a bank transfer can take a few business days). Once it does, enter your TradingView username in Whop, first for the strategy you will start with.</span></li>
         <li><span>Then follow the setup guide to put the strategy on your chart.</span></li>
         <li><span>The one-on-one is booked by email after purchase.</span></li>
       </ol>
@@ -144,7 +172,7 @@ body.tx-done .tbn .tbn-in.has-cart .tbn-cart{display:none}
   </div>
   <div class="tx-box">
     <h2>Need a hand?</h2>
-    <p>Email <a class="tx-mail" href="mailto:support@allfluencetrading.com?subject=AFT%20Trading%20Bots%3A%20access&amp;body=What%20I%20chose%3A%20%0D%0AMy%20TradingView%20username%3A%20">support@allfluencetrading.com</a> with what you chose and your TradingView username. Never send your CrossTrade key, webhook URL, broker password or account number: nobody at All Fluence Trading will ask for them. Billing, receipts and canceling are in your Whop account.</p>
+    <p>Email <a class="tx-mail" href="mailto:support@allfluencetrading.com?subject=AFT%20Trading%20Bots%3A%20access&amp;body=What%20I%20chose%3A%20%0D%0AMy%20TradingView%20username%3A%20">support@allfluencetrading.com</a> with what you chose and your TradingView username. Never send your CrossTrade key, webhook URL, broker password or account number: nobody at All Fluence Trading will ask for them. Billing, receipts and canceling are in your Whop account. If your plan comes with Discord channels and you cannot see them, write there too.</p>
   </div>
 </main>
 
@@ -158,6 +186,7 @@ body.tx-done .tbn .tbn-in.has-cart .tbn-cart{display:none}
           <li><a href="/trading-bots/strategies/">Strategy Library</a></li>
           <li><a href="/trading-bots/leaderboard/">Leaderboard</a></li>
           <li><a href="/trading-bots/calculator/">Risk calculator</a></li>
+          <li><a href="/trading-bots/costs/">What it really costs</a></li>
           <li><a href="/trading-bots/setup/">Setup guide</a></li>
         </ul>
       </div>
@@ -177,6 +206,7 @@ body.tx-done .tbn .tbn-in.has-cart .tbn-cart{display:none}
           <li><a href="/legal/#risk">Risk disclosure</a></li>
           <li><a href="/legal/#terms">Terms</a></li>
           <li><a href="/legal/#bots-terms">Bots terms, refunds and canceling</a></li>
+          <li><a href="/trading-bots/billing/">Billing, access and canceling</a></li>
           <li><a href="/legal/#privacy">Privacy</a></li>
         </ul>
       </div>
@@ -210,6 +240,21 @@ if(!el||!names.length)return;
 el.textContent='You chose: '+names.join(', ')+'.';el.hidden=false;
 var m=document.querySelectorAll('a.tx-mail'),i;
 for(i=0;i<m.length;i++)m[i].href='mailto:support@allfluencetrading.com?subject='+encodeURIComponent('AFT Trading Bots: access')+'&body='+encodeURIComponent('What I chose: '+names.join(', ')+'\r\nMy TradingView username: ');
+}
+// The reminder two days before the trial's end: the event in words, and the button that writes the calendar file. Left out
+// when that day is not after today.
+function remind(end){
+var box=document.getElementById('tx-cal'),at=new Date(end.getFullYear(),end.getMonth(),end.getDate()-2),n=new Date();
+if(!box||at<=new Date(n.getFullYear(),n.getMonth(),n.getDate()))return;
+var title='AFT trial ends in two days: keep it or cancel in Whop',m=document.getElementById('tx-cal-m');
+document.getElementById('tx-cal-d').textContent='A reminder for '+day(at)+': "'+title+'"';
+document.getElementById('tx-cal-b').addEventListener('click',function(){
+var C=window.AFT_CAL;
+m.textContent=C?C.save('aft-trial-reminder.ics',{uid:'aft-trial-end-'+C.ymd(at),day:at,title:title,
+text:'Your free trial ends around '+C.longDay(end)+'. The exact date is in your Whop account. Cancel there before the trial ends and you are not charged.',
+url:'https://allfluencetrading.com/trading-bots/setup/#cancel'}):'The calendar file is not ready yet. Try again in a moment.';
+});
+box.hidden=false;
 }
 try{q=new URLSearchParams(location.search);sts=q.getAll('status');}catch(e){}
 // Whop's ids (payment=pay_..., setup=sint_...) leave the address here, before anything else reads it: this script runs
@@ -278,6 +323,7 @@ to.setDate(to.getDate()+td);
 if(Date.now()<to.getTime()){
 tr.textContent='If this order started a free trial, it began '+(from.toDateString()===new Date().toDateString()?'today, ':'on ')+day(from)+', and its '+td+' days end around '+day(to)+'. Billing dates are in your Whop account.';
 tr.hidden=false;
+remind(to);
 }
 }
 try{localStorage.removeItem(K);}catch(e){}

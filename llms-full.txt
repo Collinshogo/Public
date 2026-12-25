@@ -12,6 +12,8 @@ Membership is sold on Whop. 14-day free trial. Cancel inside the 14 days and you
 - [AFT Strategy Leaderboard](https://allfluencetrading.com/trading-bots/leaderboard/): the Strategy Library's strategies ranked by return on drawdown (RoDD: the month's profit divided by the strategy's max drawdown over its whole record) for each of the last twelve months in their records, with each month's profit shown, the current month first, the strategies marked coming soon among them; every figure is a hypothetical backtest, and the latest month can be a part month
 - [Setup guide](https://allfluencetrading.com/trading-bots/setup/): how to put a strategy on a TradingView chart and send its orders to a broker account through CrossTrade, step by step, in writing and on video, on a phone or a computer
 - [Trading bot risk calculator](https://allfluencetrading.com/trading-bots/calculator/): replays a strategy's hypothetical test results through an account's own rules (profit target, loss limit and its kind, daily loss limit, consistency rule); a replay, not a forecast
+- [What it really costs](https://allfluencetrading.com/trading-bots/costs/): the first 90 days of a plan or a strategy, month by month: AFT, TradingView with its real-time data and CrossTrade, with the day those companies' prices were checked, and beside the sum the account balance the strategy's hypothetical backtest needed
+- [Billing, access and canceling](https://allfluencetrading.com/trading-bots/billing/): when the bots are charged, how access reaches a TradingView username, how to cancel in Whop and what to do before that, what to cancel at the other companies, Lifetime's terms, and who to write to
 - [The AFT Challenge](https://allfluencetrading.com/challenge/): a free paper-trading consistency program for developing futures traders ("Never let a green day turn red")
 - [Disclaimer, terms and privacy](https://allfluencetrading.com/legal/): risk disclosure, terms of use, privacy notice
 - [Full facts and FAQ](https://allfluencetrading.com/llms-full.txt): this file plus the FAQ answers word for word
@@ -69,16 +71,16 @@ Billing is through Whop. 14-day free trial. Cancel inside the 14 days and you're
 No. Futures trading involves substantial risk of loss and is not suitable for every investor. Nothing on this site or in the membership is financial advice.
 
 ### What about automated trading bots?
-They are on sale now, separately from the membership: AFT Trading Bots, automated futures strategies for TradingView, in three monthly plans, one Lifetime payment, or one strategy at a time. Every open monthly plan and every single strategy start with 14 days free; Lifetime has no free trial.
+They are on sale now, separately from the membership: AFT Trading Bots, automated futures strategies for TradingView, in monthly plans, one Lifetime payment, or one strategy at a time. Every open monthly plan and every single strategy starts with a 14-day free trial; Lifetime has no free trial.
 
 ### Does shogotrades actually trade this?
-Yes. shogotrades' own trading is built on exactly these concepts and setups, and so are the AFT Trading Bots.
+Yes. shogotrades trades futures himself with these concepts and setups. The AFT Trading Bots are a separate product: their figures are hypothetical backtests, not his results.
 
 ### Can I see the method before I pay?
 Yes. The free lessons on YouTube show the method on real charts, and the free Discord is open to read.
 
 ## Who it is for
-- For you if: you trade, or want to trade, Nasdaq or Gold futures intraday on TradingView; you will backtest a method before you trust it; you are done chasing breakouts; you want the whole record, losers included, not a highlight reel.
+- For you if: you trade, or want to trade, Nasdaq or Gold futures intraday on TradingView; you will backtest a method before you trust it; you are done chasing breakouts; you want to see the losing trades too.
 - Not for you if: you want alerts to copy without understanding them; you need a guarantee; you trade only stocks, options or crypto; you would be trading money you cannot afford to lose (run the free paper-trading challenge first).
 
 ## How results are shown on the site

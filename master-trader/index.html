@@ -29,10 +29,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/style.css?v=67">
-<noscript><style>.sticky-cta{opacity:1;visibility:visible;transform:none}</style></noscript>
-<script src="/config.js?v=67"></script>
-<script src="/tracking.js?v=67" defer></script>
+<link rel="stylesheet" href="/style.css?v=68">
+<noscript><style>.sticky-cta{opacity:1;visibility:visible;transform:none}@media(max-width:767.98px){.nav .btn.nav-cta{visibility:hidden}}</style></noscript>
+<script src="/config.js?v=68"></script>
+<script src="/tracking.js?v=68" defer></script>
 
 <script type="application/ld+json">
 {
@@ -84,7 +84,7 @@
         {"@type": "Question", "name": "Can I cancel? Is there a refund?", "acceptedAnswer": {"@type": "Answer", "text": "Billing is through Whop. 14-day free trial. Cancel inside the 14 days and you're never charged. After that, $100 a month until you cancel. No refunds once charged. Whop emails you a reminder 7 days before the first charge. You can cancel any time in your Whop account; canceling stops the next charge, and you keep access until the end of the period you paid for, then indicator and Discord access end."}},
         {"@type": "Question", "name": "Do you promise results?", "acceptedAnswer": {"@type": "Answer", "text": "No. Futures trading involves substantial risk of loss and is not suitable for every investor. Nothing on this site or in the membership is financial advice."}},
         {"@type": "Question", "name": "What about automated trading bots?", "acceptedAnswer": {"@type": "Answer", "text": "They are on sale now, separately from the membership: AFT Trading Bots, automated futures strategies for TradingView, in monthly plans, one Lifetime payment, or one strategy at a time. Every open monthly plan and every single strategy starts with a 14-day free trial; Lifetime has no free trial."}},
-        {"@type": "Question", "name": "Does shogotrades actually trade this?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. shogotrades' own trading is built on exactly these concepts and setups, and so are the AFT Trading Bots."}},
+        {"@type": "Question", "name": "Does shogotrades actually trade this?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. shogotrades trades futures himself with these concepts and setups. The AFT Trading Bots are a separate product: their figures are hypothetical backtests, not his results."}},
         {"@type": "Question", "name": "Can I see the method before I pay?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The free lessons on YouTube show the method on real charts, and the free Discord is open to read."}}
       ]
     }
@@ -105,7 +105,7 @@
       <a href="#course">Course</a>
       <a href="#pricing">Pricing</a>
     </div>
-    <a class="btn btn-primary nav-cta" data-dest="whopJoin" data-ev="checkout" data-name="nav-join" href="https://whop.com/checkout/plan_iAon6AlunRIuh">14 days free, then $100/mo</a>
+    <a class="btn btn-blue nav-cta" data-dest="whopJoin" data-ev="checkout" data-name="nav-join" href="https://whop.com/checkout/plan_iAon6AlunRIuh">14 days free, then $100/mo</a>
   </div>
 </nav>
 
@@ -114,10 +114,10 @@
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <p class="eyebrow">TradingView indicators for MNQ and MGC futures</p>
-      <h1>The levels. The entries. The stops.<br>Drawn on your chart.</h1>
+      <h1><span>The levels.</span> <span>The entries.</span> <span>The stops.</span> <small>Drawn on your chart.</small></h1>
       <p class="lead">The <strong>All Fluence indicator</strong> reads the market and the course teaches you why. The <strong>MNQ</strong> and <strong>MGC Master Traders</strong>, included as a bonus, mark each setup as it forms. Ask about any of it in the premium Discord.</p>
       <div class="btn-row">
-        <a class="btn btn-primary btn-lg" data-dest="whopJoin" data-ev="checkout" data-name="hero-join" href="https://whop.com/checkout/plan_iAon6AlunRIuh">Start your 14-day free trial</a>
+        <a class="btn btn-blue btn-lg" data-dest="whopJoin" data-ev="checkout" data-name="hero-join" href="https://whop.com/checkout/plan_iAon6AlunRIuh">Start your 14-day free trial</a>
         <a class="btn btn-ghost btn-lg" data-dest="discordInvite" data-ev="lead" data-name="hero-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Join the free Discord</a>
       </div>
       <p class="fine">Free for 14 days, everything included. After that, $100 a month until you cancel.</p>
@@ -155,10 +155,22 @@
 
 <section id="indicators" class="dark">
   <div class="wrap">
-    <div class="sec-head">
-      <p class="index">The indicators</p>
-      <h2>Two Master Traders. One per market.</h2>
-      <p class="lead">Rule-based strategies, delivered as indicators, on top of The All Fluence indicator that reads the market underneath. Each setup is labeled the moment its conditions are met, and nothing repaints. Not a signals service: you place every trade.</p>
+    <div class="sec-head sec-draw">
+      <div>
+        <p class="index">The indicators</p>
+        <h2>Two Master Traders. One per market.</h2>
+        <p class="lead">Rule-based strategies, delivered as indicators, on top of The All Fluence indicator that reads the market underneath. Each setup is labeled the moment its conditions are met, and nothing repaints. Not a signals service: you place every trade.</p>
+      </div>
+      <figure class="sketch">
+        <svg viewBox="0 38 330 184" role="img" aria-label="A drawing: price falls to a level and turns. An entry is marked above the level, a stop under it and a target above the entry, and price goes on to the target." xmlns="http://www.w3.org/2000/svg">
+          <rect x="144" y="60" width="114" height="90" fill="#34c27a" fill-opacity=".16"/><rect x="144" y="150" width="114" height="54" fill="#ff6b6b" fill-opacity=".16"/>
+          <path d="M8 178H258" stroke="#6db7ff" stroke-width="1.5" stroke-dasharray="5 4"/>
+          <path d="M144 60H258" stroke="#5fe09b" stroke-width="1.5"/><path d="M144 150H258" stroke="#fff" stroke-width="1.5"/><path d="M144 204H258" stroke="#ff8a8a" stroke-width="1.5"/>
+          <path d="M20.5 84V104" stroke="#6b7192" stroke-width="1.5"/><rect x="16" y="92" width="9" height="8" fill="#6b7192"/><path d="M37.5 94V118" stroke="#6b7192" stroke-width="1.5"/><rect x="33" y="100" width="9" height="13" fill="#6b7192"/><path d="M54.5 104V120" stroke="#e8eaf2" stroke-width="1.5"/><rect x="50" y="108" width="9" height="5" fill="#e8eaf2"/><path d="M71.5 102V136" stroke="#6b7192" stroke-width="1.5"/><rect x="67" y="108" width="9" height="23" fill="#6b7192"/><path d="M88.5 126V154" stroke="#6b7192" stroke-width="1.5"/><rect x="84" y="131" width="9" height="18" fill="#6b7192"/><path d="M105.5 144V180" stroke="#6b7192" stroke-width="1.5"/><rect x="101" y="149" width="9" height="21" fill="#6b7192"/><path d="M122.5 152V179" stroke="#e8eaf2" stroke-width="1.5"/><rect x="118" y="156" width="9" height="14" fill="#e8eaf2"/><path d="M139.5 142V164" stroke="#e8eaf2" stroke-width="1.5"/><rect x="135" y="150" width="9" height="6" fill="#e8eaf2"/><path d="M156.5 128V155" stroke="#e8eaf2" stroke-width="1.5"/><rect x="152" y="133" width="9" height="17" fill="#e8eaf2"/><path d="M173.5 122V144" stroke="#6b7192" stroke-width="1.5"/><rect x="169" y="133" width="9" height="6" fill="#6b7192"/><path d="M190.5 104V142" stroke="#e8eaf2" stroke-width="1.5"/><rect x="186" y="109" width="9" height="30" fill="#e8eaf2"/><path d="M207.5 94V116" stroke="#e8eaf2" stroke-width="1.5"/><rect x="203" y="99" width="9" height="10" fill="#e8eaf2"/><path d="M224.5 90V110" stroke="#6b7192" stroke-width="1.5"/><rect x="220" y="99" width="9" height="5" fill="#6b7192"/><path d="M241.5 58V107" stroke="#e8eaf2" stroke-width="1.5"/><rect x="237" y="66" width="9" height="38" fill="#e8eaf2"/>
+          <g font-family="IBM Plex Sans,Helvetica Neue,Arial,sans-serif" font-size="16" font-weight="600"><text x="268" y="65.5" fill="#5fe09b">Target</text><text x="268" y="155.5" fill="#fff">Entry</text><text x="268" y="183.5" fill="#6db7ff">Level</text><text x="268" y="209.5" fill="#ff8a8a">Stop</text></g>
+        </svg>
+        <figcaption>A drawing, not a real trade.</figcaption>
+      </figure>
     </div>
 
     <article class="feature">
@@ -169,7 +181,7 @@
           <p>Opening-range plays, imbalance pullbacks, the New York open, the overnight sessions. Each setup drawn with its entry, stop and targets, stop moves shown as they happen, alerts on every event.</p>
         </div>
       </div>
-      <figure class="screen"><a href="/assets/mnq-master-trader.png" data-lb aria-label="Open full size: MNQ Master Trader chart"><img src="/assets/mnq-master-trader.png" width="1600" height="730" alt="MNQ Master Trader on the MNQ 1-minute chart: a full session of labeled setups, the per-setup strategy table (trades, win rate, profit factor, drawdown) and the month calendar" loading="lazy"></a><figcaption>MNQ1! · 1 min · setups, strategy table, month view</figcaption></figure>
+      <figure class="screen"><a href="/assets/mnq-master-trader-chart.png" data-lb aria-label="Open full size: MNQ Master Trader chart"><img src="/assets/mnq-master-trader-chart.png" width="1593" height="725" alt="MNQ Master Trader on the MNQ 1-minute chart: a full session of labeled setups, the per-setup strategy table (trades, win rate, profit factor, drawdown) and the month calendar" loading="lazy"></a><figcaption>MNQ1! · 1 min · one ordinary session, winners and stops. The table counts only the trades on this chart: four of the seven setups have 22 or fewer, too few to judge one alone.</figcaption></figure>
     </article>
 
     <article class="feature">
@@ -180,7 +192,7 @@
           <p>London, the New York fix, the Asian hours. Session-anchored setups with their own risk rules, the same closed-bar confirmation, the same on-chart stop management.</p>
         </div>
       </div>
-      <figure class="screen"><a href="/assets/mgc-master-trader.png" data-lb aria-label="Open full size: MGC Master Trader chart"><img src="/assets/mgc-master-trader.png" width="1600" height="723" alt="MGC Master Trader on the MGC 1-minute chart: London, Tokyo and New York session setups with entry boxes, stops, targets and partial exits, the strategy table and the month calendar" loading="lazy"></a><figcaption>MGC1! · 1 min · session setups, strategy table, month view</figcaption></figure>
+      <figure class="screen"><a href="/assets/mgc-master-trader-chart.png" data-lb aria-label="Open full size: MGC Master Trader chart"><img src="/assets/mgc-master-trader-chart.png" width="1598" height="719" alt="MGC Master Trader on the MGC 1-minute chart: London, Tokyo and New York session setups with entry boxes, stops, targets and partial exits, the strategy table and the month calendar" loading="lazy"></a><figcaption>MGC1! · 1 min · session setups, strategy table, month view</figcaption></figure>
       <div class="report" id="perf-mgc">
         <div class="report-head"><p class="index gold">Hypothetical backtest · MGC Book · TradingView Strategy Tester · last 365 days · 25,000 USD start</p><p class="big">+80,561.50 <small>USD</small></p></div>
         <figure class="screen slim"><a href="/assets/book-mgc.png" data-lb aria-label="Open full size: MGC Book, hypothetical Strategy Tester results"><img src="/assets/book-mgc.png" width="1818" height="582" alt="Hypothetical backtest: TradingView Strategy Tester for the MGC Book, last 365 days: total P&L +80,561.50 USD, max drawdown 3,249.50 USD, profitable trades 72.76% (1063 of 1461), profit factor 1.803, with the cumulative P&L curve" loading="lazy"></a></figure>
@@ -202,11 +214,11 @@
           <p>Structure on 2H and 4H, imbalances across eight timeframes, VWAP with sigma bands, five session opening ranges, session liquidity. The context every Master Trader setup is taken in.</p>
         </div>
       </div>
-      <figure class="screen"><a href="/assets/all-fluence-indicator.png" data-lb aria-label="Open full size: The All Fluence indicator chart"><img src="/assets/all-fluence-indicator.png" width="1600" height="913" alt="The All Fluence indicator on the MNQ 15-minute chart: 1H and 4H structure boxes, stacked imbalances by timeframe, VWAP band, buy and sell zones, session highs and lows, opening ranges and session-open levels" loading="lazy"></a><figcaption>MNQ1! · 15 min · structure, imbalances, VWAP, sessions</figcaption></figure>
+      <figure class="screen"><a href="/assets/all-fluence-indicator-chart.png" data-lb aria-label="Open full size: The All Fluence indicator chart"><img src="/assets/all-fluence-indicator-chart.png" width="1600" height="906" alt="The All Fluence indicator on the MNQ 15-minute chart: 1H and 4H structure boxes, stacked imbalances by timeframe, VWAP band, buy and sell zones, session highs and lows, opening ranges and session-open levels" loading="lazy"></a><figcaption>MNQ1! · 15 min · structure, imbalances, VWAP, sessions</figcaption></figure>
     </article>
 
     <p class="note">The MNQ Book and MGC Book are the strategy versions of the two Master Traders, run in TradingView's Strategy Tester. The books follow the same rules as the indicators but are strategy versions, so a small share of trades differ (an estimated 1–5%). Treat the books as a close reference, not an exact copy of what the indicators draw. Strategy Tester results are hypothetical, do not represent actual trading or any account, and have inherent limitations. Max drawdown is shown in USD and as TradingView's percentage. Both books were run from a 25,000 USD starting balance. Size your trades from the USD drawdown, not the starting balance. The indicators do not place trades; you do.</p>
-    <p class="sec-cta"><a class="btn btn-primary btn-lg" data-dest="whopJoin" data-ev="checkout" data-name="ind-join" href="https://whop.com/checkout/plan_iAon6AlunRIuh">Start your 14-day free trial</a></p>
+    <p class="sec-cta"><a class="btn btn-blue btn-lg" data-dest="whopJoin" data-ev="checkout" data-name="ind-join" href="https://whop.com/checkout/plan_iAon6AlunRIuh">Start your 14-day free trial</a></p>
     <p class="fine cta-fine">Free for 14 days. After that, $100 a month until you cancel.</p>
   </div>
 </section>
@@ -219,19 +231,24 @@
       <p class="lead">Payouts, green weeks and passed evaluations from the <b>#payouts</b> and <b>#profit-loss</b> channels, plus one of shogotrades' own. Red days get posted there too.</p>
     </div>
     <h3 class="rail-head">Payouts <span class="swipe">· swipe for more</span></h3>
-    <div class="masonry rail">
-      <figure class="proof"><a href="/assets/proof/member-payout-certificate-mff-lifetime.jpg" data-lb><img loading="lazy" src="/assets/proof/member-payout-certificate-mff-lifetime.jpg" width="1100" height="807" alt="Member payout screenshot: My Funded Futures lifetime payout certificate"></a><figcaption><b>Member</b> · My Funded Futures · May 24<q>Just Locked in … payout last week</q></figcaption></figure>
+    <p class="proof-note">What you see here is the good end, not the average. <span class="by-mouse">Click</span><span class="by-touch">Tap</span> for the full picture.</p>
+    <div class="tiles rail">
+      <figure class="proof"><a href="/assets/proof/member-payout-certificate-lucid-2.jpg" data-lb><img loading="lazy" src="/assets/proof/member-payout-certificate-lucid-2.jpg" width="1100" height="788" alt="Member payout screenshot: Lucid Trading funded account payout certificate"></a><figcaption><b>Member</b> · Lucid Trading · May 6</figcaption></figure>
+      <figure class="proof"><a href="/assets/proof/member-payout-certificate-alpha-1.jpg" data-lb><img loading="lazy" src="/assets/proof/member-payout-certificate-alpha-1.jpg" width="1100" height="757" alt="Member payout screenshot: Alpha Futures certificate of disbursement"></a><figcaption><b>Member</b> · Alpha Futures · first payout · Jan 28</figcaption></figure>
+      <figure class="proof"><a href="/assets/proof/member-payout-certificate-alpha-2.jpg" data-lb><img loading="lazy" src="/assets/proof/member-payout-certificate-alpha-2.jpg" width="1100" height="828" alt="Member payout screenshot: Alpha Futures certificate of disbursement"></a><figcaption><b>Member</b> · Alpha Futures · Jan 30<q>1st account 1st payout, only up from here</q></figcaption></figure>
+      <figure class="proof"><a href="/assets/proof/member-payout-certificate-apex.jpg" data-lb><img loading="lazy" src="/assets/proof/member-payout-certificate-apex.jpg" width="1100" height="751" alt="Member payout screenshot: Apex Trader Funding rewards certificate"></a><figcaption><b>Member</b> · Apex Trader Funding · May 27</figcaption></figure>
+      <figure class="proof"><a href="/assets/proof/member-payout-certificate-lucid-1.jpg" data-lb><img loading="lazy" src="/assets/proof/member-payout-certificate-lucid-1.jpg" width="1078" height="701" alt="Member payout screenshot: Lucid Trading payout certificate"></a><figcaption><b>Member</b> · Lucid Trading · May 18</figcaption></figure>
       <figure class="proof"><a href="/assets/proof/member-payout-certificate-lucid-live.jpg" data-lb><img loading="lazy" src="/assets/proof/member-payout-certificate-lucid-live.jpg" width="1100" height="788" alt="Member payout screenshot: Lucid Trading live trader payout certificate"></a><figcaption><b>Member</b> · Lucid Trading · Mar 23</figcaption></figure>
-      <figure class="proof"><a href="/assets/proof/member-payout-certificate-lucid-1.jpg" data-lb><img loading="lazy" src="/assets/proof/member-payout-certificate-lucid-1.jpg" width="1078" height="701" alt="Member payout screenshot: Lucid Trading payout certificate"></a><figcaption><b>Member</b> · Lucid Trading · May 18<q>Another payout, bringing monthly post split total to … for May with … weeks left</q></figcaption></figure>
+    </div>
+    <p class="proof-more"><button class="btn btn-ghost" id="proof-more" type="button" aria-expanded="false" aria-controls="proof-rest" hidden>See the other pictures</button></p>
+    <div id="proof-rest">
+    <h3 class="rail-head">More payouts <span class="swipe">· swipe</span></h3>
+    <div class="masonry rail">
+      <figure class="proof"><a href="/assets/proof/member-payout-certificate-mff-lifetime.jpg" data-lb><img loading="lazy" src="/assets/proof/member-payout-certificate-mff-lifetime.jpg" width="1100" height="807" alt="Member payout screenshot: My Funded Futures lifetime payout certificate"></a><figcaption><b>Member</b> · My Funded Futures · May 24</figcaption></figure>
       <figure class="proof"><a href="/assets/proof/member-payout-certificate-mff-phone.jpg" data-lb><img loading="lazy" src="/assets/proof/member-payout-certificate-mff-phone.jpg" width="370" height="807" alt="Member payout screenshot: My Funded Futures payout certificate on a phone"></a><figcaption><b>Member</b> · My Funded Futures · Apr 30</figcaption></figure>
       <figure class="proof"><a href="/assets/proof/member-payout-record-mff.jpg" data-lb><img loading="lazy" src="/assets/proof/member-payout-record-mff.jpg" width="1100" height="372" alt="Member payout screenshot: My Funded Futures payout record, submitted and funds removed"></a><figcaption><b>Member</b> · My Funded Futures · Feb 10<q>max payout</q></figcaption></figure>
       <figure class="proof"><a href="/assets/proof/member-payout-request-wise.jpg" data-lb><img loading="lazy" src="/assets/proof/member-payout-request-wise.jpg" width="370" height="807" alt="Member payout screenshot: payout request via Wise with its approval steps"></a><figcaption><b>Member</b> · first payout request · Mar 18<q>Started trading from this year and My first payout! Thank you indicator and shogo's class!</q></figcaption></figure>
-      <figure class="proof"><a href="/assets/proof/member-payout-table-pending.jpg" data-lb><img loading="lazy" src="/assets/proof/member-payout-table-pending.jpg" width="787" height="408" alt="Member payout screenshot: table of pending payouts on prop-firm challenge accounts"></a><figcaption><b>Member</b> · Mar 6<q>time to buy the indicator after this payout</q></figcaption></figure>
-      <figure class="proof"><a href="/assets/proof/member-payout-certificate-apex.jpg" data-lb><img loading="lazy" src="/assets/proof/member-payout-certificate-apex.jpg" width="1100" height="751" alt="Member payout screenshot: Apex Trader Funding rewards certificate"></a><figcaption><b>Member</b> · Apex Trader Funding · May 27<q>My first payout after … months of learning!!!</q></figcaption></figure>
       <figure class="proof"><a href="/assets/proof/member-payout-history-alpha.jpg" data-lb><img loading="lazy" src="/assets/proof/member-payout-history-alpha.jpg" width="371" height="807" alt="Member payout screenshot: Alpha Futures payout history on a phone"></a><figcaption><b>Member</b> · Alpha Futures · Feb 20<q>Couldnt have done it without ya shogoat</q></figcaption></figure>
-      <figure class="proof"><a href="/assets/proof/member-payout-certificate-alpha-1.jpg" data-lb><img loading="lazy" src="/assets/proof/member-payout-certificate-alpha-1.jpg" width="1100" height="757" alt="Member payout screenshot: Alpha Futures certificate of disbursement"></a><figcaption><b>Member</b> · Alpha Futures · first payout · Jan 28</figcaption></figure>
-      <figure class="proof"><a href="/assets/proof/member-payout-certificate-alpha-2.jpg" data-lb><img loading="lazy" src="/assets/proof/member-payout-certificate-alpha-2.jpg" width="1100" height="828" alt="Member payout screenshot: Alpha Futures certificate of disbursement"></a><figcaption><b>Member</b> · Alpha Futures · Jan 30<q>1st account 1st payout, only up from here</q></figcaption></figure>
-      <figure class="proof"><a href="/assets/proof/member-payout-certificate-lucid-2.jpg" data-lb><img loading="lazy" src="/assets/proof/member-payout-certificate-lucid-2.jpg" width="1100" height="788" alt="Member payout screenshot: Lucid Trading funded account payout certificate"></a><figcaption><b>Member</b> · Lucid Trading · May 6</figcaption></figure>
       <figure class="proof"><a href="/assets/proof/founder-payout-topstep-transfers.jpg" data-lb><img loading="lazy" src="/assets/proof/founder-payout-topstep-transfers.jpg" width="956" height="548" alt="Founder's own payout screenshot: bank activity with incoming Topstep transfers"></a><figcaption><b>shogotrades</b> (founder, own account) · Topstep transfers · Feb 23</figcaption></figure>
     </div>
     <h3 class="rail-head">Green weeks and passed evaluations <span class="swipe">· swipe</span></h3>
@@ -240,12 +257,13 @@
       <figure class="proof"><a href="/assets/proof/member-evaluation-certificates-mff.jpg" data-lb><img loading="lazy" src="/assets/proof/member-evaluation-certificates-mff.jpg" width="1100" height="763" alt="Member result screenshot: My Funded Futures evaluation passing certificates"></a><figcaption><b>Member</b> · evaluations passed · May 14</figcaption></figure>
       <figure class="proof"><a href="/assets/proof/member-day-account-tiles.jpg" data-lb><img loading="lazy" src="/assets/proof/member-day-account-tiles.jpg" width="554" height="268" alt="Member result screenshot: account tiles for one trading day"></a><figcaption><b>Member</b> · best day so far · Jan 27<q>I hit the book hard and studied like a mf'r. Yesterday was my best day.</q></figcaption></figure>
       <figure class="proof pair"><a href="/assets/proof/member-trading-calendar-week-1.jpg" data-lb><img loading="lazy" src="/assets/proof/member-trading-calendar-week-1.jpg" width="447" height="807" alt="Member result screenshot: trading calendar, week of February 23, 2026"></a><a href="/assets/proof/member-trading-calendar-week-2.jpg" data-lb><img loading="lazy" src="/assets/proof/member-trading-calendar-week-2.jpg" width="370" height="807" alt="Member result screenshot: trading calendar, week of March 2, 2026"></a><figcaption><b>Member</b> · week of Feb 23 · week of Mar 2<q>the proofs in the pudding</q></figcaption></figure>
-      <figure class="proof"><a href="/assets/proof/member-pnl-dashboard-2.jpg" data-lb><img loading="lazy" src="/assets/proof/member-pnl-dashboard-2.jpg" width="400" height="855" alt="Member result screenshot: prop-firm dashboard with a day's P&amp;L across the member's own funded accounts"></a><figcaption><b>Member</b> · his own accounts · Jun 24<q>… trades and done. Back to work</q></figcaption></figure>
+      <figure class="proof"><a href="/assets/proof/member-pnl-dashboard-2.jpg" data-lb><img loading="lazy" src="/assets/proof/member-pnl-dashboard-2.jpg" width="400" height="855" alt="Member result screenshot: prop-firm dashboard with a day's P&amp;L across the member's own funded accounts"></a><figcaption><b>Member</b> · his own accounts · Jun 24</figcaption></figure>
       <figure class="proof"><a href="/assets/proof/member-payout-certificates-mff.jpg" data-lb><img loading="lazy" src="/assets/proof/member-payout-certificates-mff.jpg" width="621" height="855" alt="Member payout screenshot: My Funded Futures payout certificates"></a><figcaption><b>Member</b> · payouts · Jun 26<q>Back to back this week</q></figcaption></figure>
       <figure class="proof"><a href="/assets/proof/member-funded-account-email.jpg" data-lb><img loading="lazy" src="/assets/proof/member-funded-account-email.jpg" width="870" height="807" alt="Member result screenshot: Topstep email confirming an Express Funded account"></a><figcaption><b>Member</b> · Topstep Express Funded · Feb 19<q>Within the last week i have be able to stop blowing accts</q></figcaption></figure>
       <figure class="proof"><a href="/assets/proof/member-evaluation-dashboard.jpg" data-lb><img loading="lazy" src="/assets/proof/member-evaluation-dashboard.jpg" width="400" height="855" alt="Member result screenshot: prop-firm dashboard listing passed evaluation accounts"></a><figcaption><b>Member</b> · evaluations passed · Jul 13</figcaption></figure>
     </div>
-    <h3 class="rail-head">In their words, typos and all <span class="swipe">· swipe</span></h3>
+    </div>
+    <h3 class="rail-head">In their words <span class="swipe">· swipe</span></h3>
     <div class="quotes rail" role="region" aria-label="Member quotes">
       <blockquote>YOU are the freaking GOAT. Still fairly new to trading… I just wanted to come here, for now, and say "thank you" for teaching great concepts that can literally change lives.<footer>Member · Feb 24, 2026</footer></blockquote>
       <blockquote>The amount of time snd effort u put into not only trading but teaching us … and explaining things is above and beyond. Within the last week i have be able to stop blowing accts.<footer>Member · Jan 29, 2026</footer></blockquote>
@@ -260,7 +278,7 @@
         <a data-dest="whopReviews" data-ev="content" data-name="whop-reviews" href="https://whop.com/aft-official/reviews" rel="noopener" target="_blank">All reviews on Whop</a>
       </div>
     </div>
-    <p class="note">Prop-firm payouts under each firm's rules; most are on simulated funded accounts, one (Lucid Trading) is marked live on the certificate. These are posts members chose to share. We don't track every member's trading, so we can't tell you what a typical result is, and many people who trade futures lose money. What you see here is the good end, not the average. Futures trading involves substantial risk of loss. <a href="/legal/">Risk disclosure</a>.</p>
+    <p class="note">Prop-firm payouts under each firm's rules; most are on simulated funded accounts, one (Lucid Trading) is marked live on the certificate. These are posts members chose to share. We don't track every member's trading, so we can't tell you what a typical result is, and many people who trade futures lose money. Futures trading involves substantial risk of loss. <a href="/legal/">Risk disclosure</a>.</p>
   </div>
 </section>
 
@@ -292,7 +310,7 @@
       <h2>Read this before you pay.</h2>
     </div>
     <div class="fit-grid">
-      <div><p class="index">For you if</p><ul><li>You trade, or want to trade, Nasdaq or Gold futures intraday on TradingView.</li><li>You will backtest a method before you trust it.</li><li>You are done chasing breakouts.</li><li>You want the whole record, losers included, not a highlight reel.</li></ul></div>
+      <div><p class="index">For you if</p><ul><li>You trade, or want to trade, Nasdaq or Gold futures intraday on TradingView.</li><li>You will backtest a method before you trust it.</li><li>You are done chasing breakouts.</li><li>You want to see the losing trades too.</li></ul></div>
       <div><p class="index red">Not for you if</p><ul><li>You want alerts to copy without understanding them.</li><li>You need a guarantee.</li><li>You trade only stocks, options or crypto.</li><li>You would be trading money you cannot afford to lose. Run the <a href="/challenge/" data-ev="content" data-name="fit-challenge">free paper-trading challenge</a> first.</li></ul></div>
     </div>
   </div>
@@ -310,7 +328,7 @@
     <div class="price-card">
       <div class="price"><span class="amt">$100</span><span class="tax">+ tax</span><span class="per">a month</span></div>
       <p class="price-alt">Billed monthly through Whop after the 14-day free trial. Cancel anytime.</p>
-      <a class="btn btn-primary btn-lg" style="width:100%" data-dest="whopJoin" data-ev="checkout" data-name="pricing-join" data-value="100" href="https://whop.com/checkout/plan_iAon6AlunRIuh">Start your 14-day free trial</a>
+      <a class="btn btn-blue btn-lg" style="width:100%" data-dest="whopJoin" data-ev="checkout" data-name="pricing-join" data-value="100" href="https://whop.com/checkout/plan_iAon6AlunRIuh">Start your 14-day free trial</a>
       <ul class="inc">
         <li><strong>MNQ Master Trader</strong> indicator</li>
         <li><strong>MGC Master Trader</strong> indicator</li>
@@ -335,7 +353,7 @@
     <details><summary>Can I cancel? Is there a refund?</summary><p>Billing is through Whop. 14-day free trial. Cancel inside the 14 days and you're never charged. After that, $100 a month until you cancel. No refunds once charged. Whop emails you a reminder 7 days before the first charge. You can cancel any time in your Whop account; canceling stops the next charge, and you keep access until the end of the period you paid for, then indicator and Discord access end.</p></details>
     <details><summary>Do you promise results?</summary><p>No. Futures trading involves substantial risk of loss and is not suitable for every investor. Nothing on this site or in the membership is financial advice.</p></details>
     <details><summary>What about automated trading bots?</summary><p>They are on sale now, separately from the membership: <a href="/trading-bots/">AFT Trading Bots</a>, automated futures strategies for TradingView, in monthly plans, one Lifetime payment, or one strategy at a time. Every open monthly plan and every single strategy starts with a 14-day free trial; Lifetime has no free trial.</p></details>
-    <details><summary>Does shogotrades actually trade this?</summary><p>Yes. shogotrades' own trading is built on exactly these concepts and setups, and so are the AFT Trading Bots.</p></details>
+    <details><summary>Does shogotrades actually trade this?</summary><p>Yes. shogotrades trades futures himself with these concepts and setups. The AFT Trading Bots are a separate product: their figures are hypothetical backtests, not his results.</p></details>
     <details><summary>Can I see the method before I pay?</summary><p>Yes. The free lessons on <a data-dest="youtube" href="https://www.youtube.com/@shogotrades" rel="noopener" target="_blank">YouTube</a> show the method on real charts, and the free Discord is open to read.</p></details>
   </div>
 </section>
@@ -343,7 +361,7 @@
 <section id="last" class="cta-band">
   <div class="wrap">
     <h2>Put the levels on your chart tonight.</h2>
-    <a class="btn btn-primary btn-lg" data-dest="whopJoin" data-ev="checkout" data-name="last-join" href="https://whop.com/checkout/plan_iAon6AlunRIuh">Start your 14-day free trial</a>
+    <a class="btn btn-blue btn-lg" data-dest="whopJoin" data-ev="checkout" data-name="last-join" href="https://whop.com/checkout/plan_iAon6AlunRIuh">Start your 14-day free trial</a>
     <p class="fine cta-fine">Free for 14 days. After that, $100 a month until you cancel.</p>
   </div>
 </section>
@@ -364,6 +382,7 @@
           <li><a href="/trading-bots/strategies/">Strategy Library</a></li>
           <li><a href="/trading-bots/leaderboard/">Leaderboard</a></li>
           <li><a href="/trading-bots/calculator/">Risk calculator</a></li>
+          <li><a href="/trading-bots/costs/">What it really costs</a></li>
           <li><a href="/trading-bots/setup/">Setup guide</a></li>
           <li><a href="/trading-bots/#about">Who runs this</a></li>
         </ul>
@@ -386,6 +405,7 @@
           <li><a href="/legal/#risk">Risk disclosure</a></li>
           <li><a href="/legal/#terms">Terms</a></li>
           <li><a href="/legal/#bots-terms">Bots terms, refunds and canceling</a></li>
+          <li><a href="/trading-bots/billing/">Billing, access and canceling</a></li>
           <li><a href="/legal/#privacy">Privacy</a></li>
         </ul>
       </div>
@@ -399,7 +419,7 @@
 
 <div class="sticky-cta" aria-hidden="false">
   <a class="btn btn-ghost" data-dest="discordInvite" data-ev="lead" data-name="sticky-discord" href="https://discord.gg/aft-traders" rel="noopener" target="_blank">Discord</a>
-  <a class="btn btn-primary" data-dest="whopJoin" data-ev="checkout" data-name="sticky-join" href="https://whop.com/checkout/plan_iAon6AlunRIuh">14 days free, then $100/mo</a>
+  <a class="btn btn-blue" data-dest="whopJoin" data-ev="checkout" data-name="sticky-join" href="https://whop.com/checkout/plan_iAon6AlunRIuh">14 days free, then $100/mo</a>
 </div>
 
 <dialog class="lb" id="lb" aria-label="Full-size image"><button class="lb-x" type="button" aria-label="Close" autofocus><span aria-hidden="true">&times;</span></button><img alt=""><p>Select Close or the image to go back</p></dialog>
@@ -442,12 +462,20 @@ if('IntersectionObserver' in window){new IntersectionObserver(function(es){es.fo
 else if(!held)play();
 })();
 document.getElementById('y').textContent=new Date().getFullYear();
-/* the phone bar waits: on only while the hero's two buttons are out of view (scrolled past, or under the nav), and off again over the closing band and the footer */
+/* one trial button at a time on phones. The bar at the foot is on only while no other trial button of the page is in view
+   (the hero's, the one under the indicators, the pricing card's, the closing band's) and off over the footer. The top
+   bar's button gives way (style.css .one-cta) while the foot bar or a button of the page shows. */
 (function(){var bar=document.querySelector('.sticky-cta'),row=document.querySelector('.hero .btn-row'),end=document.getElementById('last'),foot=document.querySelector('footer.site');if(!bar||!row)return;
-if(!('IntersectionObserver' in window)){bar.classList.add('is-on');return;}
-var rowIn=true,endIn=false,footIn=false;
-var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.target===row)rowIn=e.isIntersecting;else if(e.target===end)endIn=e.isIntersecting;else footIn=e.isIntersecting;});bar.classList.toggle('is-on',!rowIn&&!endIn&&!footIn);},{rootMargin:'-64px 0px 0px 0px'});
-io.observe(row);if(end)io.observe(end);if(foot)io.observe(foot);})();
+if(!('IntersectionObserver' in window)){bar.classList.add('is-on');document.body.classList.add('one-cta');return;}
+var seen=[],watch=[row,end,foot].concat([].slice.call(document.querySelectorAll('main .sec-cta .btn[data-dest="whopJoin"],.price-card .btn[data-dest="whopJoin"]')));
+var io=new IntersectionObserver(function(es){es.forEach(function(e){var k=seen.indexOf(e.target);if(e.isIntersecting&&k<0)seen.push(e.target);else if(!e.isIntersecting&&k>=0)seen.splice(k,1);});
+var on=!seen.length,page=seen.some(function(x){return x!==foot;});bar.classList.toggle('is-on',on);document.body.classList.toggle('one-cta',on||page);},{rootMargin:'-64px 0px 0px 0px'});
+watch.forEach(function(x){if(x)io.observe(x);});})();
+/* the member posts behind the button: shut when the script runs (without it all of them show). The button counts them. */
+(function(){var b=document.getElementById('proof-more'),r=document.getElementById('proof-rest');if(!b||!r)return;
+var n=r.querySelectorAll('img').length,more='See the other '+n+' pictures';
+function set(open){r.hidden=!open;b.setAttribute('aria-expanded',String(open));b.textContent=open?'Show fewer pictures':more;}
+set(false);b.hidden=false;b.addEventListener('click',function(){set(r.hidden);});})();
 /* the quotes rail scrolls sideways under 900 px and holds no link or button, so while it scrolls it takes keyboard focus itself */
 (function(){var r=document.querySelector('.quotes.rail'),m=window.matchMedia&&window.matchMedia('(max-width:899px)');if(!r||!m)return;
 function set(){if(m.matches)r.setAttribute('tabindex','0');else r.removeAttribute('tabindex');}

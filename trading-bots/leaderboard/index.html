@@ -13,9 +13,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/style.css?v=67">
-<link rel="stylesheet" href="../bots.css?v=67">
-<link rel="stylesheet" href="leaderboard.css?v=67">
+<link rel="stylesheet" href="/style.css?v=68">
+<link rel="stylesheet" href="../bots.css?v=68">
+<link rel="stylesheet" href="leaderboard.css?v=68">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="All Fluence Trading">
 <meta property="og:title" content="All Fluence Trading — AFT Strategy Leaderboard">
@@ -30,17 +30,17 @@
 <meta name="twitter:description" content="AFT Trading Bots strategies ranked each month by return on drawdown (RoDD) in hypothetical backtests, with each month's profit, for the last twelve months.">
 <meta name="twitter:image" content="https://allfluencetrading.com/assets/og-top5-2026-11-1c744146.png">
 <meta name="twitter:image:alt" content="Top 5 AFT Trading Bots strategies for November 2026 by return on drawdown: Polaris 2,174%, Continuum 2,167%, Keystone 2,162%, Moontide 2,131%, Night Watch 1,885%. Hypothetical backtests.">
-<script src="/config.js?v=67"></script>
-<script src="/tracking.js?v=67" defer></script>
-<link rel="stylesheet" href="/trading-bots/nav.css?v=67">
-<script src="/trading-bots/nav.js?v=67" defer></script>
-<link rel="stylesheet" href="/trading-bots/cart.css?v=67">
-<script src="/trading-bots/cart.js?v=67" defer></script>
+<script src="/config.js?v=68"></script>
+<script src="/tracking.js?v=68" defer></script>
+<link rel="stylesheet" href="/trading-bots/nav.css?v=68">
+<script src="/trading-bots/nav.js?v=68" defer></script>
+<link rel="stylesheet" href="/trading-bots/cart.css?v=68">
+<script src="/trading-bots/cart.js?v=68" defer></script>
 <meta name="description" content="AFT Trading Bots strategies ranked each month by return on drawdown (RoDD) in hypothetical backtests, with each month's profit, for the last twelve months.">
 <!-- without JavaScript the outline of the boards and of the month buttons, and the loading line, are not shown -->
 <noscript><style>.lb-stage,#lb-status{display:none!important}</style></noscript>
 </head>
-<body class="bots bx-lbpage" data-page="leaderboard" data-data-base="../data/">
+<body class="bots bx-lbpage" data-page="leaderboard">
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="tbn">
@@ -75,10 +75,10 @@
 
 <section class="lb-main" id="board">
   <div class="wrap">
-    <!-- The line is read out, not shown, while the outline below shows; leaderboard.js shows it if the records do not load. -->
+    <!-- The line is read out, not shown, while the outline below shows; leaderboard.js shows it if the data does not load. -->
     <p class="lb-status bx-vh" id="lb-status" role="status">Loading the leaderboard…</p>
     <noscript><p class="lb-status">This page needs JavaScript to draw the leaderboard.</p></noscript>
-    <!-- While the records load: the outline of the month buttons and of the boards, in their own place, so nothing
+    <!-- Until the data files are in: the outline of the month buttons and of the boards, in their own place, so nothing
          on screen moves when the boards arrive. leaderboard.js puts the buttons and the boards in its place. -->
     <div class="lb-stage">
       <div class="lb-pick" id="lb-pick" role="group" aria-label="Month shown"><span class="lb-pb lb-skp"></span><span class="lb-pb lb-skp"></span><span class="lb-pb lb-skp"></span><span class="lb-pb lb-skp"></span><span class="lb-pb lb-skp"></span><span class="lb-pb lb-skp"></span><span class="lb-pb lb-skp"></span><span class="lb-pb lb-skp"></span><span class="lb-pb lb-skp"></span><span class="lb-pb lb-skp"></span><span class="lb-pb lb-skp"></span><span class="lb-pb lb-skp"></span><span class="lb-ar lb-skp"></span><span class="lb-ar lb-skp"></span></div>
@@ -99,6 +99,7 @@
         <li>A month's figure counts the trades closed in that month and no others. A trade closed at or after 18:00 (6:00 p.m.) New York time counts toward the next weekday, the futures session it belongs to.</li>
         <li>The current month comes first, on the left, and the months before it follow, up to twelve in all. When a new month starts it takes the first place, and once there are twelve the oldest drops off.</li>
         <li id="lb-n-part" hidden>The latest month is still in progress. The line over its board gives the days the records were tested to, and a record that stops before the latest of them shows its own last day on its line, so the strategies are not all measured to the same day.</li>
+        <li>Worst day is the lowest total any strategy on that month's board had on a single day. A strategy day is one strategy on one day it closed a trade.</li>
         <li>In each month the bars are drawn against that month's highest RoDD, so they compare the strategies within a month, not one month with another. A loss is red and carries a minus sign.</li>
         <li>The small mark under a place shows how many places the strategy moved from the month before.</li>
         <li>A strategy marked Coming soon is not released yet.</li>
@@ -122,6 +123,7 @@
           <li><a href="/trading-bots/strategies/">Strategy Library</a></li>
           <li><a href="/trading-bots/leaderboard/">Leaderboard</a></li>
           <li><a href="/trading-bots/calculator/">Risk calculator</a></li>
+          <li><a href="/trading-bots/costs/">What it really costs</a></li>
           <li><a href="/trading-bots/setup/">Setup guide</a></li>
         </ul>
       </div>
@@ -141,6 +143,7 @@
           <li><a href="/legal/#risk">Risk disclosure</a></li>
           <li><a href="/legal/#terms">Terms</a></li>
           <li><a href="/legal/#bots-terms">Bots terms, refunds and canceling</a></li>
+          <li><a href="/trading-bots/billing/">Billing, access and canceling</a></li>
           <li><a href="/legal/#privacy">Privacy</a></li>
         </ul>
       </div>
@@ -151,7 +154,8 @@
 </footer>
 <script>document.getElementById('y').textContent=new Date().getFullYear();</script>
 
-<script src="../data/catalog.js?v=67"></script>
-<script src="leaderboard.js?v=67"></script>
+<script src="../data/catalog.js?v=68"></script>
+<script src="../data/months.js?v=68"></script>
+<script src="leaderboard.js?v=68"></script>
 </body>
 </html>

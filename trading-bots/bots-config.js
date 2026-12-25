@@ -20,6 +20,24 @@ window.AFT_BOTS_CONFIG = {
   // the cart until one is released. The pages work it out from data/catalog.js, so nothing here changes on a release.
   sellUnreleasedTiers: false,
 
+  // How much of the plans page shows at first. Each line is one switch; the short page is cardsShown: 9, foldSoon: true and
+  // closedPlanRow: true.
+  // cardsShown: how many strategy cards stand on the page, in the grid's own order. The other released ones open with the
+  // button under them, the coming-soon ones are in the Strategy Library, and the questions stand under the cards.
+  // 0 = every card, the coming-soon ones too, with the questions before them.
+  cardsShown: 9,
+  // foldSoon: a plan card's coming-soon strategies stand behind one line at the end of its list. false = in the list.
+  foldSoon: true,
+  // closedPlanRow: a plan that is not open yet is one thin row under the open plans. false = a card in the plans' order.
+  closedPlanRow: true,
+
+  // What the other companies charge for what a bot needs, in US dollars a month, read from their own price pages on the
+  // day in checked: TradingView Essential billed monthly, TradingView's real-time CME Group data for a non-professional,
+  // CrossTrade Standard, and CrossTrade Pro, which its trade copier needs. The box "What it costs to run" on the plans
+  // page and the costs page (/trading-bots/costs/) write their amounts from here. Read the three companies' pages again
+  // every few months and change the amounts and the day together.
+  otherCosts: { tradingview: 14.95, data: 7, crosstrade: 29, crosstradePro: 49, checked: "December 24, 2026" },
+
   // Each tier's Whop checkout link, https://whop.com/checkout/<plan id>. The cart (cart.js) adds the tier and pays its plan id,
   // the last part of the link, in Whop's embedded checkout; the link itself is the fallback when that does not load.
   // Empty = the tier has no Add to cart, and the bar's button reads "Opening soon" and does nothing.

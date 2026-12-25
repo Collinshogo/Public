@@ -17,22 +17,22 @@
 <meta property="og:title" content="All Fluence Trading: Trading Bots, Indicators &amp; Course">
 <meta property="og:description" content="AFT Trading Bots: automated MNQ, MGC, MES, MBT, MYM and M2K futures strategies for TradingView, built on the All Fluence method and sold in monthly plans, one strategy at a time, or one Lifetime payment. Also The All Fluence indicator and course.">
 <meta property="og:url" content="https://allfluencetrading.com/">
-<meta property="og:image" content="https://allfluencetrading.com/assets/og-top5-2026-11-1c744146.png">
-<meta property="og:image:alt" content="Top 5 AFT Trading Bots strategies for November 2026 by return on drawdown: Polaris 2,174%, Continuum 2,167%, Keystone 2,162%, Moontide 2,131%, Night Watch 1,885%. Hypothetical backtests.">
+<meta property="og:image" content="https://allfluencetrading.com/assets/og-home.png">
+<meta property="og:image:alt" content="Two halves, one red and one blue: One does it for you. The other one, you gotta learn. AFT Trading Bots, and the All Fluence course and indicators.">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="All Fluence Trading: Trading Bots, Indicators &amp; Course">
 <meta name="twitter:description" content="AFT Trading Bots: automated MNQ, MGC, MES, MBT, MYM and M2K futures strategies for TradingView, built on the All Fluence method and sold in monthly plans, one strategy at a time, or one Lifetime payment. Also The All Fluence indicator and course.">
-<meta name="twitter:image" content="https://allfluencetrading.com/assets/og-top5-2026-11-1c744146.png">
-<meta name="twitter:image:alt" content="Top 5 AFT Trading Bots strategies for November 2026 by return on drawdown: Polaris 2,174%, Continuum 2,167%, Keystone 2,162%, Moontide 2,131%, Night Watch 1,885%. Hypothetical backtests.">
+<meta name="twitter:image" content="https://allfluencetrading.com/assets/og-home.png">
+<meta name="twitter:image:alt" content="Two halves, one red and one blue: One does it for you. The other one, you gotta learn. AFT Trading Bots, and the All Fluence course and indicators.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/style.css?v=67">
-<script src="/config.js?v=67"></script>
-<script src="/tracking.js?v=67" defer></script>
+<link rel="stylesheet" href="/style.css?v=68">
+<script src="/config.js?v=68"></script>
+<script src="/tracking.js?v=68" defer></script>
 
 <script type="application/ld+json">
 {
@@ -70,7 +70,7 @@
 .hub{position:relative;display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 .hub-head{text-align:center;padding:26px 20px 30px;background:linear-gradient(90deg,rgba(225,25,30,.2),rgba(31,99,224,.2)),#0b0c14}
 .hub-mark{display:inline-block}
-/* 2026-11-23: a Discord link at the top. The logo stays in the middle; the link sits at the right of the same row */
+/* a Discord link at the top. The logo stays in the middle; the link sits at the right of the same row */
 .hub-top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
 .hub-top .hub-mark{grid-column:2}
 .hub-discord{grid-column:3;justify-self:end;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid rgba(255,255,255,.32);border-radius:999px;background:rgba(11,12,20,.55);color:#fff;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
@@ -119,6 +119,14 @@
 .hub-btn-blue:hover{background:#2b70f2}
 .hub-btn-red{background:#d4161b;border-color:#ff5257;box-shadow:0 12px 34px -12px rgba(225,25,30,.95)}
 .hub-btn-red:hover{background:#e61d23}
+/* the bots cart, beside the bots button: the script under it shows it only while the cart holds something */
+.hub-acts{display:flex;flex-wrap:wrap;gap:12px}
+.hub-cart{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:12px 18px;border:1px solid rgba(255,255,255,.5);border-radius:6px;background:rgba(11,12,20,.45);color:#fff;font-size:16px;font-weight:600;line-height:1.3;text-decoration:none}
+.hub-cart[hidden]{display:none}
+.hub-cart:hover{border-color:#fff;color:#fff;text-decoration:none}
+.hub-cart:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.hub-cart svg{flex:none}
+@media(max-width:559.98px){.hub-cart{width:100%}}
 /* under the bots button: what is on sale, as a small line, then a small link to who runs the bots (the plans page's "Who runs this") */
 .hub-sale{margin:14px 0 0;font-size:14px;line-height:1.5;color:#e3e7f2}
 .hub-who{margin:4px 0 0;font-size:14px}
@@ -132,10 +140,18 @@
 .half-red .half-vid::after{background:linear-gradient(180deg,rgba(28,5,7,.82) 0%,rgba(70,9,16,.72) 55%,rgba(105,11,18,.56) 100%),radial-gradient(130% 80% at 0% 100%,rgba(225,25,30,.35),rgba(225,25,30,0) 62%)}
 .art-vid{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
 .half-red .art-vid{object-position:100% 50%}
-/* on phones the bots text runs the full width of its half, over the chart labels at the left of the video. There the
-   video is masked out at the left and fades in toward the right edge, over the half's own colours, so no label reads
-   through the words */
+/* behind the text the videos go nearly dark, so no chart label reads through the words; at the sides, above and below
+   they play as they are. --t0 and --t1 are where the text column starts and ends in the half.
+   The two mask layers add up: the column, and the strips above and below it. */
+.half{--t0:56px;--t1:536px}
+.art-vid{--m1:linear-gradient(90deg,#000 0,#000 calc(var(--t0) - 64px),rgba(0,0,0,.09) calc(var(--t0) - 14px),rgba(0,0,0,.09) calc(var(--t1) + 14px),#000 calc(var(--t1) + 74px));
+  --m2:linear-gradient(180deg,#000 0,transparent 64px,transparent calc(100% - 84px),#000 100%);
+  -webkit-mask-image:var(--m1),var(--m2);mask-image:var(--m1),var(--m2)}
+@media(max-width:899.98px){.half{--t0:calc(50% - 240px);--t1:calc(50% + 240px)}}
+/* on phones the text runs the full width of its half; the bots video shows at the right edge only, over the half's own
+   colours */
 @media(max-width:559.98px){
+  .art-vid{--m1:linear-gradient(rgba(0,0,0,.09),rgba(0,0,0,.09));--m2:linear-gradient(180deg,#000 0,transparent 48px,transparent calc(100% - 48px),#000 100%)}
   .half-red .half-vid{background:none}
   .half-red .art-vid{-webkit-mask-image:linear-gradient(90deg,transparent 0%,transparent 58%,#000 100%);mask-image:linear-gradient(90deg,transparent 0%,transparent 58%,#000 100%)}
 }
@@ -161,8 +177,8 @@
    Not below 1280px: there the extra side padding would wrap the red heading. */
 @media(min-width:1280px){
   .half-in{max-width:520px}
-  .half-red{align-items:flex-end;padding-right:88px}
-  .half-blue{padding-left:88px}
+  .half-red{align-items:flex-end;padding-right:88px;--t0:calc(100% - 608px);--t1:calc(100% - 88px)}
+  .half-blue{padding-left:88px;--t0:88px;--t1:608px}
   .points{min-height:170px;align-content:start}
 }
 </style>
@@ -186,7 +202,18 @@
           <li>Fixed rules on closed bars place every entry, stop and target; you set it up, choose the size and carry the risk</li>
           <li>Every result on the bots pages is a hypothetical backtest; start on a demo account</li>
         </ul>
-        <a class="btn hub-btn hub-btn-red" href="/trading-bots/" data-ev="content" data-name="hub-bots">See the trading bots</a>
+        <div class="hub-acts">
+          <a class="btn hub-btn hub-btn-red" href="/trading-bots/" data-ev="content" data-name="hub-bots">See the trading bots</a>
+          <a class="hub-cart" id="hub-cart" href="/trading-bots/#cart" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M6 7h12l-1.2 12.2a1 1 0 0 1-1 .8H8.2a1 1 0 0 1-1-.8L6 7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 9V6a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span id="hub-cart-t">Cart</span></a>
+        </div>
+        <script>
+        /* the cart the Trading Bots pages keep in this browser (trading-bots/cart.js): its count, and a link that opens it.
+           Read again when the page comes back from the browser's history or another tab changes the cart. */
+        (function(){var a=document.getElementById('hub-cart'),t=document.getElementById('hub-cart-t');
+        function show(){var n=0;try{var c=JSON.parse(localStorage.getItem('aft-bots-cart')||'null');if(c&&Array.isArray(c.items))n=c.items.filter(function(x){return x&&typeof x.name==='string'&&/^(tier|strat|life)$/.test(x.t);}).length;}catch(e){}
+        a.hidden=!n;t.textContent='Cart: '+n+(n===1?' item':' items');}
+        show();window.addEventListener('pageshow',show);window.addEventListener('storage',show);})();
+        </script>
         <p class="hub-sale">On sale now: monthly plans or one strategy at a time, each with 14 days free, or one Lifetime payment.</p>
         <p class="hub-who"><a href="/trading-bots/#about">Who runs this</a></p>
       </div>
@@ -225,7 +252,9 @@
           <li><a href="/trading-bots/strategies/">Strategy Library</a></li>
           <li><a href="/trading-bots/leaderboard/">Leaderboard</a></li>
           <li><a href="/trading-bots/calculator/">Risk calculator</a></li>
+          <li><a href="/trading-bots/costs/">What it really costs</a></li>
           <li><a href="/trading-bots/setup/">Setup guide</a></li>
+          <li><a data-dest="whopHub" data-ev="content" data-name="footer-my-plan" href="https://whop.com/hub/" rel="noopener" target="_blank">My plan (opens Whop)</a></li>
           <li><a href="/trading-bots/#about">Who runs this</a></li>
         </ul>
       </div>
@@ -247,6 +276,7 @@
           <li><a href="/legal/#risk">Risk disclosure</a></li>
           <li><a href="/legal/#terms">Terms</a></li>
           <li><a href="/legal/#bots-terms">Bots terms, refunds and canceling</a></li>
+          <li><a href="/trading-bots/billing/">Billing, access and canceling</a></li>
           <li><a href="/legal/#privacy">Privacy</a></li>
         </ul>
       </div>
