@@ -1,14 +1,17 @@
 /* AFT Trading Bots: the hero's chart replay (index.html, figure#hero-sim; styles in hero-sim.css; README.md, "Hero
-   replay"). One released strategy at a time, one of the latest five days in its record at a time: the market's
+   replay"). One released strategy at a time, one of five recent days in its record at a time: the market's
    5-minute candles come in one by one with the price at the right and New York time along the foot, and every trade
    the backtest made that day is drawn on them. A trade is a line at its entry price, a green box from there to its
-   target and a red box to its stop, as wide as the time it was open, with a triangle and "Entry" where it was
-   entered, in a book with the name of the leg that made it, and a dot at its exit; where the strategy moved the
-   stop or the target the box's edge moves at that minute. When the day is over the chart shows the whole of it, on
-   15-minute candles, with the day's result; then comes the next day, and after the fifth the next strategy.
+   target and a red box to its stop, as wide as the time it was open, with a triangle where it was entered, a dot at
+   its exit and the words a TradingView chart gives a trade: the entry, in a book with the name of the leg that made
+   it, how many contracts at what price ("+4", a short "−4"), and at the exit how many were sold or bought back at what
+   price and what the trade made in dollars. Where the strategy moved the stop or the target the box's edge moves at
+   that minute. The large figure is the day's result so far, from the closed trades; the last trades stand under the
+   chart. When the day is over the chart shows the whole of it, on 15-minute candles, with the day's result; then
+   comes the next day, and after the fifth the next strategy.
    A candle, and what happened inside it, is shown when it has closed: nothing is drawn that the data does not hold.
-   Every day is shown whatever its result and no trade is left out. A trade's result is given in points; no size is
-   shown. Everything is a hypothetical backtest result: data/replay.js (window.AFT_REPLAY) has the strategies and
+   Every day is shown whatever its result and no trade is left out. A trade's dollars are the trade list's own, after
+   commission, and add up to the day's. Everything is a hypothetical backtest result: data/replay.js (window.AFT_REPLAY) has the strategies and
    their days, data/replay-<market>.js (window.AFT_REPLAY_M) a market's candles and trades, loaded when first
    needed. An address with ?replay=<slug> starts it on that strategy.
    It starts once the page is idle and the panel is on screen, and stops while the panel is off screen, the tab is
@@ -72,13 +75,13 @@
   function clock(m, short) { var x = (m + 1080) % 1440, h = Math.floor(x / 60), n = x % 60; return (h % 12 || 12) + (short && !n ? '' : ':' + (n < 10 ? '0' : '') + n) + (h < 12 ? ' AM' : ' PM'); }
   function price(t) { var s = Math.abs(t * M.k).toFixed(M.f).split('.'); return (t < 0 ? MINUS : '') + group(s[0]) + (s[1] ? '.' + s[1] : ''); }
   function leg(t) { return ((M.l || {})[L[si].s] || [])[t[8] - 1] || ''; }     // the name of the book's leg that made a trade; '' on its own
-  function points(t) { return sign(t) + price(Math.abs(t)); }
+  function lot(t) { return (t[0] > 0 ? '+' : MINUS) + t[9]; }          // the contracts of a trade as the chart has them: "+4", a short "−4"
   function tally(n) {
-    return count(n[0] + n[1] + n[2], 'trade') + ': ' + n[1] + ' at target, ' + n[2] + ' at stop' + (n[0] ? ', ' + n[0] + ' closed by rule' : '');
+    return count(n[0] + n[1] + n[2], 'trade') + ': ' + n[1] + ' at target, ' + n[2] + ' at stop' + (n[0] ? ', ' + n[0] + ' by rule' : '');
   }
 
   /* ---------- a market's data ---------- */
-  var asked = {}, M = null, C = [], T = [], EV = [], MS = [0], si = 0, di = 0;
+  var asked = {}, M = null, C = [], T = [], MS = [0], si = 0, di = 0;
   // ready(ok) once the market's file is in (ok) or cannot be had
   function need(m, ready) {
     var a = asked[m] || (asked[m] = { q: [] }), s;
@@ -94,10 +97,8 @@
   // while a trade is open than while none is
   function unpack() {
     var s = L[si], c = M.c[s.d[di][0]] || [], i, at = -1, last = 0, o, ms = 0, open;
-    C = []; T = (M.t[s.s] || [])[di] || []; EV = []; MS = [0];
+    C = []; T = (M.t[s.s] || [])[di] || []; MS = [0];
     for (i = 0; i < c.length; i += 5) { at += c[i]; o = last + c[i + 1]; last = o + c[i + 4]; C.push([at, o, o + c[i + 2], o - c[i + 3], last]); }
-    T.forEach(function (t) { EV.push([t[1], 0, t], [t[3], 1, t]); });
-    EV.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
     for (i = 0; i < LEN / 5; i++) {
       open = T.some(function (t) { return t[1] < i * 5 + 10 && t[3] >= i * 5 - 5; });
       MS.push(ms += open ? 1 : 0.28);
@@ -126,7 +127,7 @@
     col = { dim: v('--dim', '#9a9fb3'), text: v('--text', '#d8dbe6'), bright: v('--bright', '#fff'), bg: v('--bg2', '#12131c'), line: v('--line2', '#2f3349'), font: v('--sans', 'sans-serif') };
     lo = hi = 0;
   }
-  function levels(t, at) { var r = [t[5], t[6]]; (t[9] || []).forEach(function (m) { if (m[0] <= at) r = [m[1], m[2]]; }); return r; }
+  function levels(t, at) { var r = [t[5], t[6]]; (t[11] || []).forEach(function (m) { if (m[0] <= at) r = [m[1], m[2]]; }); return r; }
   // the price scale's width: the day's prices with a little room, in the chart's lettering
   function room(fs) { g.font = '500 ' + fs + 'px ' + col.font; return Math.ceil(Math.max(fs < 11 ? 46 : 56, g.measureText(price(C.length ? C[0][2] : 0)).width + 11)); }
   // draws the day as far as minute m; z: 0 the running view, 1 the whole day, between them on the way; ease: ms since
@@ -176,7 +177,7 @@
     // the trades' boxes: the side the trade ended on stays strong, the other goes faint once it has closed
     var live = null;
     seen.forEach(function (t) {
-      var open = t[3] >= S, p = t[2], ye = Y(p), end = open ? S : t[3] + 1, r = [[t[1], t[5], t[6]]].concat(t[9] || []), won = t[0] * (t[4] - p) > 0;
+      var open = t[3] >= S, p = t[2], ye = Y(p), end = open ? S : t[3] + 1, r = [[t[1], t[5], t[6]]].concat(t[11] || []), won = t[0] * (t[4] - p) > 0;
       if (open) live = t;
       r.forEach(function (s, j) {
         var x0 = X(s[0]), x1 = X(j + 1 < r.length ? Math.min(r[j + 1][0], end) : end), ys = Y(s[1]), yt = Y(s[2]), loss = t[0] * (p - s[1]) > 0;
@@ -211,40 +212,48 @@
       g.beginPath(); g.arc(X(t[3] + 0.5), Y(t[4]), 3.4 * k, 0, 7);
       g.fillStyle = 'rgb(' + (t[0] * (t[4] - t[2]) >= 0 ? GR : RD) + ')'; g.stroke(); g.fill();
     });
-    // the words on the chart, where they do not cover each other: the target and the stop of the newest open trade on their
-    // lines, the results of the trades that have just closed, in points, and "Entry" at every entry, newest first; the corner's own words keep their place
-    var put = [[0, 0, small ? 178 : 236, 20]], word = function (s, x, y, bg, ink, al) {
-      var w = g.measureText(s).width + 8, r;
-      y = Math.max(9, Math.min(ph - 9, y)); r = [x, y - 8, w, 16];
-      if (put.some(function (o) { return r[0] < o[0] + o[2] && o[0] < r[0] + r[2] && r[1] < o[1] + o[3] && o[1] < r[1] + r[3]; })) return false;
-      put.push(r); g.globalAlpha = al;
+    // the words on the chart, in boxes that do not cover each other or the corner's own words: the target and the stop of
+    // the newest open trade on their lines, then each trade's exit and entry, newest first. A box that finds no room is
+    // tried with fewer words, then left out: the list under the chart has the trade too
+    var LH = fs + 3, put = [[0, 0, small ? 178 : 236, 20]], tag = function (s, x, y, mid, bg, ink, al) {
+      var w = 0, h = LH * s.length + 3, r;
+      s.forEach(function (v, j) { g.font = (j && j === s.length - 1 ? '700 ' : '500 ') + fs + 'px ' + col.font; w = Math.max(w, g.measureText(v).width); });
+      w += 8; x = Math.max(2, Math.min(mid ? x - w / 2 : x, pw - w - 2)); r = [x, y - h / 2, w, h];
+      if (r[1] < 1 || r[1] + h > ph - 1 || put.some(function (o) { return r[0] < o[0] + o[2] && o[0] < r[0] + r[2] && r[1] < o[1] + o[3] && o[1] < r[1] + r[3]; })) return false;
+      put.push(r); g.globalAlpha = al; g.textAlign = 'left';
       if (bg) { g.fillStyle = bg; g.fillRect(r[0], r[1], r[2], r[3]); }
-      g.fillStyle = ink; g.textAlign = 'left'; g.fillText(s, x + 4, y + 0.5); g.globalAlpha = 1;
+      g.fillStyle = ink;
+      s.forEach(function (v, j) { g.font = (j && j === s.length - 1 ? '700 ' : '500 ') + fs + 'px ' + col.font; g.fillText(v, x + 4, r[1] + 2 + LH * (j + 0.5)); });
+      g.globalAlpha = 1; g.font = '500 ' + fs + 'px ' + col.font;
       return true;
+    }, near = function (s, x, p, dir, bg, ink, al) {          // over (dir -1) or under (1) a price, as near to it as there is room, else on its other side
+      var h = LH * s.length + 3, j;
+      for (j = 0; j < 9; j++) if (tag(s, x, Y(p) + (j < 6 ? dir * (12 + h / 2 + 14 * j) : -dir * (9 + h / 2 + 14 * (j - 6))), 1, bg, ink, al)) return true;
+      return false;
     };
     if (live && z < 0.05) {
       q = levels(live, S);
-      word('Target', pw - g.measureText('Target').width - 9, Y(q[1]) + (live[0] > 0 ? -8.5 : 8.5), '', 'rgb(' + GR + ')', 1);
-      word('Stop', pw - g.measureText('Stop').width - 9, Y(q[0]) + (live[0] > 0 ? 8.5 : -8.5), '', 'rgb(' + RD + ')', 1);
+      n = live[0] > 0 ? 9.5 : -9.5;
+      tag(['Target'], pw, Y(q[1]) - n, 0, '', 'rgb(' + GR + ')', 1) || tag(['Target'], pw, Y(q[1]) + n, 0, '', 'rgb(' + GR + ')', 1);
+      tag(['Stop'], pw, Y(q[0]) + n, 0, '', 'rgb(' + RD + ')', 1) || tag(['Stop'], pw, Y(q[0]) - n, 0, '', 'rgb(' + RD + ')', 1);
     }
-    n = 0;
-    if (z < 0.05) seen.slice().sort(function (p, q) { return q[3] - p[3]; }).forEach(function (t) {
-      var age = S - t[3], d = t[0] * (t[4] - t[2]), s = points(d);
-      if (t[3] >= S || age > 55 || n > 2) return;
-      n++; word(s, Math.min(X(t[3] + 0.5) + 7, pw - g.measureText(s).width - 10), Y(t[4]), 'rgb(' + (d >= 0 ? GR : RD) + ')', '#0b0c12', Math.min(1, (60 - age) / 20));
-    });
-    // a book's entry has its leg's name; entries that stand close together have their words one under the other
-    if (z < 0.05) seen.slice().reverse().forEach(function (t) {
-      var open = t[3] >= S, old = S - t[3] > 60, s = leg(t), w, u, j, d = t[0];
-      s = s ? s + (open ? ' entry' : '') : 'Entry';
-      w = g.measureText(s).width + 8; u = X(t[1] + 0.5) - w / 2;
-      if (X(t[1] + 0.5) < -4) return;
-      u = Math.max(2, Math.min(u, pw - w - 2));
-      for (j = 0; j < 10; j++) {
-        y = Y(t[2]) + d * (j < 6 ? 20 + 17 * j : -(14 + 17 * (j - 6)));
-        if (y > 9 && y < ph - 9 && word(s, u, y, open ? col.bright : old ? '' : 'rgba(18,19,28,.8)', open ? '#0b0c12' : col.text, open ? 1 : old ? 0.45 : 0.85)) return;
-      }
-    });
+    if (z < 0.05) {
+      seen.filter(function (t) { return t[3] < S && S - t[3] < 260; }).sort(function (p, q) { return q[3] - p[3]; }).forEach(function (t, j) {
+        var age = S - t[3], full = age < 80 && j < (small ? 1 : 2), bg = 'rgb(' + (t[10] >= 0 ? GR : RD) + ')', dir = t[4] > t[2] ? -1 : 1, x = X(t[3] + 0.5), al = Math.min(1, 0.35 + (260 - age) / 200);
+        full && near([(t[0] > 0 ? 'Sold ' : 'Bought ') + t[9] + ' at ' + price(t[4]), money(t[10])], x, t[4], dir, bg, '#0b0c12', 1) || near([money(t[10])], x, t[4], dir, bg, '#0b0c12', al);
+      });
+      seen.slice().reverse().forEach(function (t) {
+        var open = t[3] >= S, old = S - t[3] > 60, s = leg(t), x = X(t[1] + 0.5);
+        if (x < -4) return;
+        if (open) near([s ? s + ' entry' : 'Entry', lot(t) + ' at ' + price(t[2])], x, t[2], t[0], col.bright, '#0b0c12', 1) || near([(s || 'Entry') + ' ' + lot(t)], x, t[2], t[0], col.bright, '#0b0c12', 1);
+        else near([(s || 'Entry') + ' ' + lot(t)], x, t[2], t[0], old ? '' : 'rgba(18,19,28,.8)', col.text, old ? 0.45 : 0.85);
+      });
+    } else if (z > 0.95) {          // the whole day: what each trade made, where there is room, the largest first
+      put.push([pw - 100, 0, 100, 20]);
+      seen.slice().sort(function (p, q) { return Math.abs(q[10]) - Math.abs(p[10]); }).forEach(function (t) {
+        near([whole(t[10])], X(t[3] + 0.5), t[4], t[4] > t[2] ? -1 : 1, 'rgba(18,19,28,.8)', 'rgb(' + (t[10] >= 0 ? GR : RD) + ')', 1);
+      });
+    }
     g.restore();
     // the scale's tags: the last price, and the newest open trade's entry, target and stop, each at its own height or
     // as near to it as the others leave
@@ -266,7 +275,7 @@
     tags.forEach(function (t) { g.fillStyle = t[2]; g.fillRect(pw + 1, t[0] - n / 2 + 0.5, gut - 1, n - 1); g.fillStyle = t[3]; g.fillText(t[1], pw + 6, t[0] + 0.5); });
     // what the candles are
     n = seen.filter(function (t) { return t[3] >= S; });
-    v = L[si].m + DOT + (per === 1 ? '5' : '15') + '-minute candles' + (n.length > 1 ? DOT + n.length + ' open' + (n.every(function (t) { return t[0] === n[0][0]; }) ? ', all ' + (n[0][0] > 0 ? 'long' : 'short') : '') : '');
+    v = L[si].m + DOT + (per === 1 ? '5' : '15') + (z > 0.6 && pw < 220 ? '-minute' : '-minute candles') + (n.length > 1 ? DOT + n.length + ' open' + (n.every(function (t) { return t[0] === n[0][0]; }) ? ', all ' + (n[0][0] > 0 ? 'long' : 'short') : '') : '');
     g.fillStyle = col.bg; g.globalAlpha = 0.75; g.fillRect(4, 4, g.measureText(v).width + 8, 16); g.globalAlpha = 1;
     g.fillStyle = col.dim; g.fillText(v, 8, 12.5);
     if (z < 0.6) return;
@@ -294,31 +303,28 @@
 
   /* ---------- the words that go with it ---------- */
   var said = '', shown = '', dates = '';
-  function when(d) { if (d !== dates) { dates = d; el('date').innerHTML = d + '<span>' + DOT + 'New York<span class="hs-ny"> time</span></span>'; } }
+  function when(d, c) { if (d + c !== dates) { dates = d + c; el('date').innerHTML = '<span class="hs-dw">' + d.slice(0, 5) + '</span>' + d.slice(5) + DOT + '<b>' + c + '</b><span class="hs-ny"> New York</span>'; } }
   function say(html) { if (html !== said) note.innerHTML = said = html; }
   function big(txt, cls) { if (txt + cls !== shown) { shown = txt + cls; val.textContent = txt; val.className = 'hs-val ' + cls; } }
-  // the last thing that happened by minute m: a trade opened, with its target and stop, or a trade closed
-  function tell(m) {
-    var S = Math.floor(m / 5) * 5, ev = null, i, t, d, n, r, h;
-    for (i = 0; i < EV.length && EV[i][0] < S; i++) ev = EV[i];
-    if (!ev) h = '<span>Waiting for the first trade</span>';
-    else {
-      t = ev[2]; d = t[0] * (t[4] - t[2]);
-      n = leg(t); r = levels(t, S);          // the stop and the target as they are now
-      h = ev[1] ? '<span class="hs-nt">' + (n ? esc(n) + ': ' : '') + ['closed by rule', 'target hit', 'stop hit'][t[7]] + ' at ' + price(t[4]) + '</span><b class="' + tone(d) + '">' + points(d) + ' points</b>' :
-        '<span class="hs-nt">' + (n ? esc(n) + ' ' : '') + (t[0] > 0 ? 'long' : 'short') + ' entry ' + price(t[2]) + '</span><span class="is-pos">Target ' + price(r[1]) + '</span><span class="is-neg">Stop ' + price(r[0]) + '</span>';
-      h = h.replace(/(<span class="hs-nt">)([a-z])/, function (m, a, c) { return a + c.toUpperCase(); });
-    }
-    say(h);
-    big(clock(S), 'is-clock');
-    when(dated(L[si].d[di][0], S));
+  // a trade as a line of the list: who, how many contracts, in and out, and its dollars; an open one says so
+  function row(t, open) {
+    return '<span class="hs-li"><span class="hs-nt">' + (esc(leg(t)) || (t[0] > 0 ? 'Long' : 'Short')) + '</span><span class="hs-q">' + lot(t) + '</span><span class="hs-px">' + (open ? price(t[2]) : '<span class="hs-pe">' + price(t[2]) + '</span> \u2192 ' + price(t[4])) + '</span>' + (open ? '<b>open</b>' : '<b class="' + tone(t[10]) + '">' + money(t[10]) + '</b>') + '</span>';
   }
-  function ends() { var n = [0, 0, 0]; T.forEach(function (t) { n[t[7]]++; }); return n; }
+  // minute m: the last three trades that opened or closed, the newest first, and the day's result so far
+  function tell(m) {
+    var S = Math.floor(m / 5) * 5, sum = 0, at = function (t) { return t[3] < S ? t[3] : t[1]; }, on = T.filter(function (t) { return t[1] < S; });
+    on.forEach(function (t) { if (t[3] < S) sum += t[10]; });
+    say(on.sort(function (p, q) { return at(q) - at(p) || q[1] - p[1]; }).slice(0, 3).map(function (t) { return row(t, t[3] >= S); }).join('') || '<span class="hs-li"><span>Waiting for the first trade</span></span>');
+    big(money(sum), tone(sum));
+    when(dated(L[si].d[di][0], S), clock(S));
+  }
+  function ends(T) { var n = [0, 0, 0]; T.forEach(function (t) { n[t[7]]++; }); return n; }
   function closed() {          // the day is over: its result and its trades
     var c = cents(L[si].d[di][1]);
     big(money(c), tone(c));
     dates = ''; el('date').textContent = weekday(L[si].d[di][0]) + ', ' + day(L[si].d[di][0]);
-    say('<span class="hs-nt">' + tally(ends()) + '</span>');
+    var by = T.slice().sort(function (p, q) { return q[10] - p[10]; }), li = function (w, t) { return '<span class="hs-li"><span class="hs-nt">' + w + (leg(t) ? ': ' + esc(leg(t)) : '') + '</span><span class="hs-q">' + lot(t) + '</span><b class="' + tone(t[10]) + '">' + money(t[10]) + '</b></span>'; };
+    say('<span class="hs-li"><span class="hs-nt">' + tally(ends(T)) + '</span></span>' + (T.length > 1 ? li('Best trade', by[0]) + li('Worst trade', by[by.length - 1]) : T.length ? row(T[0]) : ''));
   }
 
   /* ---------- a strategy, a day ---------- */
@@ -345,7 +351,7 @@
     });
     // the text for screen readers: the strategy and its days as words; it changes only here
     el('alt').textContent = 'Hypothetical backtest replay, not live trading. ' + s.n + ', ' + s.m + ', strategy ' + (si + 1) + ' of ' + L.length +
-      ': a price chart of each of the latest ' + count(D.length) + ' in its record with every trade the backtest made, its entry, stop, target and exit. ' +
+      ': a price chart of each of ' + count(D.length) + ' in its record with every trade the backtest made: its entry, contracts, stop, target, exit and result in dollars. ' +
       D.map(function (d) { var c = cents(d[1]); return weekday(d[0]) + ', ' + day(d[0]) + ': ' + count(d[2], 'trade') + ', closed ' + money(c) + ', a ' + kind(c) + ' day'; }).join('; ') + '. ' +
       count(D.length) + ' together: ' + T[0] + '; ' + T[2] + '.';
   }
@@ -356,7 +362,7 @@
   }
   function sum() {          // the five days together
     var D = L[si].d, T = total(D);
-    say('<span class="hs-nt">' + count(D.length) + ': <b class="' + T[1] + '">' + T[0] + '</b></span><span>' + T[2] + '</span>');
+    say('<span class="hs-li"><span class="hs-nt">' + count(D.length) + ' together</span><b class="' + T[1] + '">' + T[0] + '</b></span><span class="hs-li"><span>' + T[2] + '</span></span><span class="hs-li"><span>' + tally(ends([].concat.apply([], M.t[L[si].s]))) + '</span></span>');
     dates = ''; el('date').innerHTML = range(D[0][0], D[D.length - 1][0]);
     big(T[0], T[1]);
     mark(-1, 0); week();

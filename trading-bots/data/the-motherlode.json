@@ -15,41 +15,41 @@
  "test": {
   "tester": "TradingView Strategy Tester",
   "window_from": "2026-01-01",
-  "window_to": "2026-12-18",
-  "run_date": "2026-12-21",
+  "window_to": "2026-12-24",
+  "run_date": "2026-12-24",
   "symbol": "COMEX_MINI:MGC1!",
   "timeframe": "1 minute",
   "start_capital_usd": 25000.0,
   "commission": "$0.75 per contract",
   "slippage": "2 ticks"
  },
- "record_line": "TradingView Strategy Tester · Jan 1, 2026 to Dec 18, 2026 · $25,000 start · commission $0.75 per contract · slippage 2 ticks · run Dec 21, 2026",
+ "record_line": "TradingView Strategy Tester · Jan 1, 2026 to Dec 24, 2026 · $25,000 start · commission $0.75 per contract · slippage 2 ticks · run Dec 24, 2026",
  "figures": {
-  "net_profit_usd": 81490.0,
-  "win_rate_pct": 63.33,
-  "profit_factor": 2.055,
-  "trades": 908,
+  "net_profit_usd": 80807.0,
+  "win_rate_pct": 62.98,
+  "profit_factor": 2.012,
+  "trades": 921,
   "display": {
-   "net_profit": "+$81,490.00",
-   "win_rate": "63.33%",
-   "profit_factor": "2.055",
-   "max_drawdown": "$1,054.75",
-   "max_drawdown_usd": "$1,054.75",
-   "return_on_drawdown": "77.26",
-   "avg_trade": "+$89.75",
-   "trades": "908",
-   "trading_days": "252",
+   "net_profit": "+$80,807.00",
+   "win_rate": "62.98%",
+   "profit_factor": "2.012",
+   "max_drawdown": "$1,576.25",
+   "max_drawdown_usd": "$1,576.25",
+   "return_on_drawdown": "51.27",
+   "avg_trade": "+$87.74",
+   "trades": "921",
+   "trading_days": "256",
    "trade_frequency": "4 per day",
-   "monthly_profit": "+$6,790.83"
+   "monthly_profit": "+$6,733.92"
   },
-  "max_drawdown_usd": 1054.75,
-  "return_on_drawdown": 77.26,
-  "avg_trade_usd": 89.75,
-  "trading_days": 252,
-  "trade_frequency": 3.6032,
-  "winners": 575,
+  "max_drawdown_usd": 1576.25,
+  "return_on_drawdown": 51.27,
+  "avg_trade_usd": 87.74,
+  "trading_days": 256,
+  "trade_frequency": 3.5977,
+  "winners": 580,
   "max_contracts": 5,
-  "monthly_profit_usd": 6790.83
+  "monthly_profit_usd": 6733.92
  },
  "months": [
   {
@@ -109,8 +109,8 @@
   },
   {
    "month": "2026-12",
-   "pnl_usd": 3782.0,
-   "trades": 50
+   "pnl_usd": 3099.0,
+   "trades": 63
   }
  ],
  "equity": [
@@ -1105,6 +1105,22 @@
   [
    "2026-12-18",
    81490.0
+  ],
+  [
+   "2026-12-21",
+   81450.5
+  ],
+  [
+   "2026-12-22",
+   81080.5
+  ],
+  [
+   "2026-12-23",
+   80547.0
+  ],
+  [
+   "2026-12-24",
+   80807.0
   ]
  ],
  "worked_out": {
@@ -2104,6 +2120,22 @@
   [
    "2026-12-18",
    522.5
+  ],
+  [
+   "2026-12-21",
+   -39.5
+  ],
+  [
+   "2026-12-22",
+   -370.0
+  ],
+  [
+   "2026-12-23",
+   -533.5
+  ],
+  [
+   "2026-12-24",
+   260.0
   ]
  ],
  "day_paths": [
@@ -4550,6 +4582,40 @@
    190.0,
    524.0,
    522.5
+  ],
+  [
+   54.75,
+   -387.75,
+   -12.75,
+   -15.0,
+   37.25,
+   -111.75,
+   -39.5
+  ],
+  [
+   54.75,
+   -340.5,
+   -240.25,
+   -392.25,
+   -370.0
+  ],
+  [
+   96.25,
+   -567.5,
+   -545.0,
+   -902.0,
+   -532.0,
+   -533.5
+  ],
+  [
+   433.0,
+   -565.0,
+   71.0,
+   -588.25,
+   46.75,
+   33.5,
+   261.5,
+   260.0
   ]
  ],
  "day_paths_alt": [
@@ -7023,15 +7089,53 @@
    524.0,
    190.0,
    522.5
+  ],
+  [
+   54.75,
+   -340.5,
+   -12.75,
+   -387.75,
+   37.25,
+   -111.75,
+   -39.5
+  ],
+  [
+   54.75,
+   -340.5,
+   -240.25,
+   -392.25,
+   -370.0
+  ],
+  [
+   96.25,
+   -567.5,
+   -545.0,
+   -794.5,
+   -532.0,
+   -902.0,
+   -533.5
+  ],
+  [
+   433.0,
+   -454.0,
+   71.0,
+   -565.0,
+   68.0,
+   -499.5,
+   46.75,
+   -588.25,
+   261.5,
+   33.5,
+   260.0
   ]
  ],
  "proof": {
-  "run_date": "2026-12-21",
+  "run_date": "2026-12-24",
   "tradingview_url": null
  },
  "source": {
   "generated_by": "aft_strategy_export.py",
-  "properties_sha256": "1b7e0f664917f351059e4823bed176f3a2d1b1af440a41d6aea0f32171488338",
-  "trade_list_sha256": "5b745a1800a6d0388b4c89947decd2f56c4e5c942c9cd28c16f27f3f6b27f9f3"
+  "properties_sha256": "9b338a32921699d036c45a186e8e2d421390d2b3981826c592335a200eca50b8",
+  "trade_list_sha256": "977e2d0fb79cc82a78560dafd8ddca8724d1922bb4d2f837ac3ac975835ecaf5"
  }
 }

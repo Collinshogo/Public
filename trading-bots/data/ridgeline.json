@@ -15,41 +15,41 @@
  "test": {
   "tester": "TradingView Strategy Tester",
   "window_from": "2026-01-01",
-  "window_to": "2026-12-18",
-  "run_date": "2026-12-20",
+  "window_to": "2026-12-24",
+  "run_date": "2026-12-24",
   "symbol": "CME_MINI:M2K1!",
   "timeframe": "1 minute",
   "start_capital_usd": 25000.0,
   "commission": "$0.75 per contract",
   "slippage": "2 ticks"
  },
- "record_line": "TradingView Strategy Tester · Jan 1, 2026 to Dec 18, 2026 · $25,000 start · commission $0.75 per contract · slippage 2 ticks · run Dec 20, 2026",
+ "record_line": "TradingView Strategy Tester · Jan 1, 2026 to Dec 24, 2026 · $25,000 start · commission $0.75 per contract · slippage 2 ticks · run Dec 24, 2026",
  "figures": {
-  "net_profit_usd": 93707.5,
-  "win_rate_pct": 67.62,
-  "profit_factor": 2.175,
-  "trades": 908,
+  "net_profit_usd": 94076.5,
+  "win_rate_pct": 67.35,
+  "profit_factor": 2.159,
+  "trades": 922,
   "display": {
-   "net_profit": "+$93,707.50",
-   "win_rate": "67.62%",
-   "profit_factor": "2.175",
-   "max_drawdown": "$1,207.50",
-   "max_drawdown_usd": "$1,207.50",
-   "return_on_drawdown": "77.60",
-   "avg_trade": "+$103.20",
-   "trades": "908",
-   "trading_days": "252",
+   "net_profit": "+$94,076.50",
+   "win_rate": "67.35%",
+   "profit_factor": "2.159",
+   "max_drawdown": "$1,210.50",
+   "max_drawdown_usd": "$1,210.50",
+   "return_on_drawdown": "77.72",
+   "avg_trade": "+$102.04",
+   "trades": "922",
+   "trading_days": "256",
    "trade_frequency": "4 per day",
-   "monthly_profit": "+$7,808.96"
+   "monthly_profit": "+$7,839.71"
   },
-  "max_drawdown_usd": 1207.5,
-  "return_on_drawdown": 77.6,
-  "avg_trade_usd": 103.2,
-  "trading_days": 252,
-  "trade_frequency": 3.6032,
-  "winners": 614,
+  "max_drawdown_usd": 1210.5,
+  "return_on_drawdown": 77.72,
+  "avg_trade_usd": 102.04,
+  "trading_days": 256,
+  "trade_frequency": 3.6016,
+  "winners": 621,
   "max_contracts": 13,
-  "monthly_profit_usd": 7808.96
+  "monthly_profit_usd": 7839.71
  },
  "months": [
   {
@@ -109,8 +109,8 @@
   },
   {
    "month": "2026-12",
-   "pnl_usd": 5719.0,
-   "trades": 55
+   "pnl_usd": 6088.0,
+   "trades": 69
   }
  ],
  "equity": [
@@ -1117,6 +1117,22 @@
   [
    "2026-12-18",
    93707.5
+  ],
+  [
+   "2026-12-21",
+   94575.0
+  ],
+  [
+   "2026-12-22",
+   94471.5
+  ],
+  [
+   "2026-12-23",
+   93651.5
+  ],
+  [
+   "2026-12-24",
+   94076.5
   ]
  ],
  "worked_out": {
@@ -2128,6 +2144,22 @@
   [
    "2026-12-18",
    174.0
+  ],
+  [
+   "2026-12-21",
+   867.5
+  ],
+  [
+   "2026-12-22",
+   -103.5
+  ],
+  [
+   "2026-12-23",
+   -820.0
+  ],
+  [
+   "2026-12-24",
+   425.0
   ]
  ],
  "day_paths": [
@@ -4573,6 +4605,45 @@
    -131.0,
    177.0,
    174.0
+  ],
+  [
+   -12.5,
+   442.5,
+   415.75,
+   744.75,
+   393.5,
+   905.5,
+   867.5
+  ],
+  [
+   36.5,
+   -556.25,
+   24.75,
+   19.5,
+   84.0,
+   -135.0,
+   -103.5
+  ],
+  [
+   -81.0,
+   123.0,
+   114.0,
+   286.5,
+   -361.0,
+   -296.0,
+   -551.0,
+   -441.0,
+   -947.5,
+   -797.5,
+   -820.0
+  ],
+  [
+   -267.5,
+   442.5,
+   435.0,
+   797.5,
+   317.5,
+   425.0
   ]
  ],
  "day_paths_alt": [
@@ -7067,15 +7138,53 @@
    177.0,
    -131.0,
    174.0
+  ],
+  [
+   442.5,
+   -12.5,
+   744.75,
+   415.75,
+   905.5,
+   393.5,
+   867.5
+  ],
+  [
+   36.5,
+   -285.0,
+   24.75,
+   -556.25,
+   84.0,
+   -135.0,
+   -103.5
+  ],
+  [
+   123.0,
+   -81.0,
+   286.5,
+   -361.0,
+   -296.0,
+   -551.0,
+   -441.0,
+   -931.0,
+   -797.5,
+   -947.5,
+   -820.0
+  ],
+  [
+   442.5,
+   -267.5,
+   797.5,
+   317.5,
+   425.0
   ]
  ],
  "proof": {
-  "run_date": "2026-12-20",
+  "run_date": "2026-12-24",
   "tradingview_url": null
  },
  "source": {
   "generated_by": "aft_strategy_export.py",
-  "properties_sha256": "773732d1429ff006d643bbf66f7f80e8f5217fa9461dbb9c78efe8208aa7ba2f",
-  "trade_list_sha256": "beba144365db34a6e758a558ab3e2c93c89df7af9409ad42dbd2cb01bf30ad90"
+  "properties_sha256": "7772ea55a5fdf081a2a17da506e8ce1e155b6b75a27fafd3ec3c3580a4e7d6ec",
+  "trade_list_sha256": "0c60608c280bd1b7efe3616b5d2280a1923a7a08556660129e3fc45f99e1ce27"
  }
 }

@@ -26,12 +26,12 @@
 <meta name="twitter:description" content="Eight steps, in writing and on video: a CrossTrade account, your Tradovate connection, the strategy on your TradingView chart and the one alert that sends its orders.">
 <meta name="twitter:image" content="https://allfluencetrading.com/trading-bots/setup/media/aft-bot-setup-poster.jpg">
 <meta name="twitter:image:alt" content="Set up your AFT trading bot: the eight-step guide">
-<script src="/config.js?v=68"></script>
-<script src="/tracking.js?v=68" defer></script>
-<link rel="stylesheet" href="/trading-bots/nav.css?v=68">
-<script src="/trading-bots/nav.js?v=68" defer></script>
-<link rel="stylesheet" href="/trading-bots/cart.css?v=68">
-<script src="/trading-bots/cart.js?v=68" defer></script>
+<script src="/config.js?v=69"></script>
+<script src="/tracking.js?v=69" defer></script>
+<link rel="stylesheet" href="/trading-bots/nav.css?v=69">
+<script src="/trading-bots/nav.js?v=69" defer></script>
+<link rel="stylesheet" href="/trading-bots/cart.css?v=69">
+<script src="/trading-bots/cart.js?v=69" defer></script>
 <meta name="description" content="Setup guide for an AFT trading bot in eight steps: get a CrossTrade account, connect Tradovate, copy your webhook URL and secret key, add the strategy in TradingView, fill in its settings, create the alert and check the connection.">
 <style>
   :root{
@@ -274,7 +274,7 @@
     .su-pre.pre-shut>#before>.callout{order:5;margin:16px 0 0}
   }
 </style>
-<link rel="stylesheet" href="/trading-bots/setup/guide-tools.css?v=68">
+<link rel="stylesheet" href="/trading-bots/setup/guide-tools.css?v=69">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -299,7 +299,7 @@
   <div class="su-pre" id="su-pre">
   <p class="badge">Setup guide</p>
   <h1>Set up your AFT trading bot</h1>
-  <p class="callout warn su-note"><strong>December 24, 2026: replace your alerts.</strong> Every strategy on sale has a new version. If your alert is from that day or earlier, <a href="#new-version">replace it</a>.</p>
+  <p class="callout warn su-note"><strong>December 26, 2026: check your alerts.</strong> Every strategy on sale has a new version, and 19 of them now trade differently, some with larger sizes than before. If your alert is from December 24 or earlier, replace it. If it is newer, <a href="#new-version">see what to do</a>.</p>
   <p class="tagline">Eight steps. When you finish, your bot runs on your own TradingView chart and sends its orders to your own Tradovate account.</p>
   <p class="fine chk">Screens last checked against TradingView and CrossTrade: November 2026.</p>
 
@@ -319,7 +319,7 @@
     <ul>
       <li><b>Guides</b><span><a href="/trading-bots/setup/">Bot setup</a><a href="/trading-bots/setup/copy-trading/">Copy trading</a></span></li>
       <li><b>Videos</b><span><a href="/trading-bots/setup/#watch">The bot setup video (6:52)</a><a href="/trading-bots/setup/copy-trading/#watch">The trade copier video (2:42)</a><a href="/trading-bots/setup/copy-trading/#watch-monitor">The account monitor video (2:19)</a></span></li>
-      <li><b>Updates</b><span><a href="#new-version">December 24, 2026: replace your alerts</a></span></li>
+      <li><b>Updates</b><span><a href="#new-version">December 26, 2026: check your alerts</a></span></li>
       <li><b>Running it</b><span><a href="#daily">A two-minute check</a><a href="#several">Running more than one strategy</a></span></li>
       <li><b>Stop</b><span><a href="#stop">Stop everything now, or pause</a><a href="#cancel">Canceling your plan or a strategy</a></span></li>
     </ul>
@@ -888,9 +888,17 @@
         <li>Open its settings. Check the key, the account and the contract code (step 5).</li>
         <li>Create the alert again (step 6).</li>
       </ol>
-      <p><strong>December 24, 2026: replace your alerts.</strong> Every strategy on sale has a new version. Replace each alert from that day or earlier with the steps above.</p>
+      <p><strong>December 26, 2026: check your alerts.</strong> Every strategy on sale has a new version. What to do depends on the day you created your alert:</p>
+      <ul>
+        <li><strong>December 24 or earlier:</strong> replace it with the steps above, whichever strategy it runs.</li>
+        <li><strong>December 25 or later, before you added the new version:</strong> your alert keeps working the old way. To trade the new version, replace it. That concerns these 19 strategies: Aftershock, Continuum, Crossbeam, Floodgate, Golden Meridian, Grand Junction, Hallmark, Hemlock, Highline, Junction, Keystone, Midas, Moontide, Night Watch, Nightjar, Polaris, Prime Meridian, The Assay and The Press.</li>
+        <li><strong>In low drawdown mode</strong> only six of them changed: Aftershock, Floodgate, Hemlock, Junction, Moontide and Prime Meridian. Hemlock changed in that mode only.</li>
+        <li>The trades of the other 11 did not change. An alert on one of them from December 25 or later can stay.</li>
+      </ul>
+      <p><strong>Check your contract limit first.</strong> In regular mode many trades of Crossbeam, Grand Junction, Highline, Midas, Night Watch, Polaris and The Assay are now larger than before, and some of Golden Meridian and Moontide. If your account or prop firm limits the number of contracts, compare that limit with the largest size in the List of Trades in TradingView's Strategy Tester before you create the alert.</p>
+      <p><strong>Smaller after losses.</strong> Aftershock, Continuum, Crossbeam, Floodgate, Grand Junction, Highline, Junction, Midas, Moontide, Night Watch, Polaris, Prime Meridian and The Assay now trade fewer contracts after losses, down to 1 at Multiplier 1, and go back to full size when the loss is made up. In Continuum this concerns one of its parts. Keystone holds fewer trades at once instead. The rule looks at the strategy's own latest closed trades on the chart, also those from before your alert started, and not at the result of your account. It cannot prevent losses.</p>
       <p>The versions of December 22 fixed two faults in live alerts. An alert could lose a finished minute and then trade differently from the backtest. And TradingView sometimes restarts a running alert by itself: the older versions could then miss trades shown in the backtest, and several restarts close together could send so many messages that TradingView paused the alert.</p>
-      <p>The versions of December 24 changed what happens when an alert starts during a trade. It is the same for every strategy: <a href="#alert-start">what the bot does when its alert starts</a>.</p>
+      <p>The versions of December 24 changed what happens when an alert starts during a trade. It is the same for every strategy: <a href="#alert-start">what the bot does when its alert starts</a>. Since December 26 those limits are fixed, and the two settings for late entries are gone from the strategy's settings.</p>
       <p>Fill prices still differ from the backtest by normal slippage.</p>
     </div>
   </details>
@@ -1284,8 +1292,8 @@ My TradingView username:</pre>
   }
 })();
 </script>
-<script src="/trading-bots/data/extras.js?v=68" defer></script>
-<script src="/trading-bots/setup/calendar.js?v=68" defer></script>
-<script src="/trading-bots/setup/guide-tools.js?v=68" defer></script>
+<script src="/trading-bots/data/extras.js?v=69" defer></script>
+<script src="/trading-bots/setup/calendar.js?v=69" defer></script>
+<script src="/trading-bots/setup/guide-tools.js?v=69" defer></script>
 </body>
 </html>

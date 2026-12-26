@@ -1273,7 +1273,7 @@
       }).join('') + '</ul>' : '') +
       '<p class="bx-note">Counted from this test\u2019s own list of trades. Hypothetical backtest, not live trading.' +
       (!soonRec && nums(x.h, 24) && x.h[17] === 0 ? ' On a normal trading day it closes every trade by 16:09 New York time and opens none until 18:00.' : '') + '</p>' +
-      (film ? '<p class="bx-ck-do"><a class="btn btn-ghost bx-watch" href="/trading-bots/?replay=' + d.slug + '#hero-sim">Watch its latest five days</a></p>' : '') + '</section>';
+      (film ? '<p class="bx-ck-do"><a class="btn btn-ghost bx-watch" href="/trading-bots/?replay=' + d.slug + '#hero-sim">Watch five recent days</a></p>' : '') + '</section>';
   }
   // The box at once when the page has its two data files; else its place, filled when they are in.
   function howPart(d, soonRec) {
