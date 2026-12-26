@@ -869,8 +869,7 @@ html{scrollbar-gutter:stable;scroll-padding-bottom:88px}
 .bx-when i{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
 .bx-when i b{display:block;height:100%;border-radius:4px;background:#8b91a8}
 .bx-when strong{color:var(--bright);font-weight:600;text-align:right}
-.bots .bx-watch{min-height:44px;padding:9px 16px;font-size:15px}
-.bx-part.bx-howt>p.bx-ck-do{margin-top:12px}
+.bx-rep-in{min-height:520px}
 .bx-part > p.bx-hard-say{margin:12px 0 0;font-size:15.5px;line-height:1.5;color:var(--text)}
 .bx-part > p.bx-ck{margin:0 0 10px;font-size:15.5px;line-height:1.55;color:var(--text);overflow-wrap:anywhere}
 .bx-ck strong{color:var(--bright);font-weight:600}

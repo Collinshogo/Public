@@ -1250,8 +1250,7 @@
     return [h ? count(h, 'hour') : '', m || !h ? count(m, 'minute') : ''].filter(Boolean).join(' ');
   }
   // How it trades (data/extras.js, whose header names each part): long and short trades with their results, the time in a
-  // trade, how trades ended, when they opened in four parts of the New York day, the weekdays without a closed trade, and
-  // the way to the replay for a strategy the replay holds. The counts belong to one trade list: a record that names
+  // trade, how trades ended, when they opened in four parts of the New York day and the weekdays without a closed trade. The counts belong to one trade list: a record that names
   // another list, a low drawdown record and a strategy with no entry get no box. No size and no single trade is in it.
   var WHEN = ['18:00 to 3:00', '3:00 to 9:30', '9:30 to 11:30', '11:30 to 18:00'];
   function howHtml(d, soonRec) {
@@ -1260,7 +1259,6 @@
     if (d.mode || !x || !x.r || sum.indexOf(x.r) !== 0) return '';
     function side(a) { return nums(a, 2) && esc(count(a[0], 'trade') + ', ') + '<span class="bx-nb ' + tone(a[1]) + '">' + esc(usd(a[1], true)) + '</span>'; }
     var ends = nums(x.ends, 3) ? [[x.ends[0], 'at the target'], [x.ends[1], 'at the stop'], [x.ends[2], 'closed by a rule']].map(function (p) { return p[0].toLocaleString('en-US') + ' ' + p[1]; }).join(', ') : '';
-    var film = !soonRec && ((window.AFT_REPLAY || {}).strategies || []).some(function (s) { return s && s.s === d.slug; });
     return '<section class="bx-part bx-howt"><h3>How it trades</h3>' + dl([
         ['Long', side(x.long)],
         ['Short', side(x.short)],
@@ -1272,26 +1270,34 @@
         return '<li><span>' + w + '</span><i aria-hidden="true"><b style="width:' + Math.max(0, Math.min(100, x.when[i])) + '%"></b></i><strong>' + x.when[i] + '%</strong></li>';
       }).join('') + '</ul>' : '') +
       '<p class="bx-note">Counted from this test\u2019s own list of trades. Hypothetical backtest, not live trading.' +
-      (!soonRec && nums(x.h, 24) && x.h[17] === 0 ? ' On a normal trading day it closes every trade by 16:09 New York time and opens none until 18:00.' : '') + '</p>' +
-      (film ? '<p class="bx-ck-do"><a class="btn btn-ghost bx-watch" href="/trading-bots/?replay=' + d.slug + '#hero-sim">Watch five recent days</a></p>' : '') + '</section>';
+      (!soonRec && nums(x.h, 24) && x.h[17] === 0 ? ' On a normal trading day it closes every trade by 16:09 New York time and opens none until 18:00.' : '') + '</p>' + '</section>';
   }
   // The box at once when the page has its two data files; else its place, filled when they are in.
   function howPart(d, soonRec) {
     if (d.mode || !/^[a-z0-9-]+$/.test(String(d.slug))) return '';
-    if (window.AFT_BOTS_EXTRA && (window.AFT_REPLAY || soonRec)) return howHtml(d, soonRec);
-    Promise.all([lib('extras.js', 'AFT_BOTS_EXTRA'), soonRec ? 0 : lib('replay.js', 'AFT_REPLAY').catch(function () { /* the box stands without its button */ })]).then(function () {
+    if (window.AFT_BOTS_EXTRA) return howHtml(d, soonRec);
+    lib('extras.js', 'AFT_BOTS_EXTRA').then(function () {
       $$('[data-how="' + d.slug + '"]').forEach(function (el) { el.outerHTML = howHtml(d, soonRec); });
     }, function () { /* no box */ });
     return '<div data-how="' + d.slug + '" hidden></div>';
   }
-  // On the replay's own page the address may already name this strategy: then the page is read again, so the replay starts on it
-  document.addEventListener('click', function (e) {
-    var a = e.target && e.target.closest ? e.target.closest('a.bx-watch') : null;
-    if (!a || a.pathname !== location.pathname || a.search !== location.search || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    e.preventDefault();
-    history.replaceState(null, '', a.href);
-    location.reload();
-  });
+  // Its trades on the market's own candles, any day of the record's last two calendar weeks: the hero's panel
+  // (hero-sim.js), kept on this strategy. Its script, style and list are asked for when the first report opens; a
+  // strategy the list does not hold, a coming-soon one and a low drawdown record have no such part.
+  function replayPart(d, soonRec) {
+    if (d.mode || soonRec || !/^[a-z0-9-]+$/.test(String(d.slug))) return '';
+    return '<section class="bx-part bx-rep"><h3>Watch its trades</h3><p class="bx-note">Pick a day from the last two weeks of this test. Every trade is drawn as TradingView shows it, with its target, its stop and its result in dollars. Hypothetical backtest, not live trading.</p><div class="bx-rep-in" data-replay="' + d.slug + '"></div></section>';
+  }
+  function replayFill() {
+    if (!$('.bx-rep')) return;
+    if (!$('link[href*="hero-sim.css"]')) {
+      var c = document.createElement('link');
+      c.rel = 'stylesheet'; c.href = DATA.replace(/data\/$/, '') + 'hero-sim.css' + VER;
+      document.head.appendChild(c);
+    }
+    function none() { $$('.bx-rep').forEach(function (el) { el.hidden = !el.querySelector('.hs'); }); }
+    lib('replay.js', 'AFT_REPLAY').then(function () { return lib('../hero-sim.js', 'AFT_REPLAY_FILL'); }).then(function (fill) { fill(); none(); }, none);
+  }
   // A strategy tested at a higher slippage than the combined strategies that contain it says so beside its slippage (an
   // empty line that is filled once one of theirs is read). Only a record over the usual 2 ticks is compared.
   function ticks(d) { var m = /^(\d+) ticks?$/.exec(String(d && d.test && d.test.slippage)); return m ? Number(m[1]) : null; }
@@ -1518,7 +1524,8 @@
     // Below the first screen: what it is, the test, the hard days, the check (recordParts).
     var more = '<div class="bx-more">' + what + recordParts(d, own, !!soon[d.slug]) + '</div>';
 
-    sheetBody.innerHTML = first + HYPO_FULL + daily + calcLink(d) + more;
+    sheetBody.innerHTML = first + HYPO_FULL + replayPart(d, !!soon[d.slug]) + daily + calcLink(d) + more;
+    replayFill();
     if (hasCurve) {
       var box = $('#bx-chart');
       drawChart(box, d.equity);
@@ -1981,7 +1988,7 @@
     usd: usd, day: day, tone: tone, dollars: dollars, retPct: retPct, priceWords: priceWords, dayWords: dayWords, monthItem: monthItem, dailyCals: dailyCals,
     calcLink: calcLink, span: span, endWords: endWords, hypoFull: HYPO_FULL, dayRule: DAY_RULE, getDoc: getDoc, pf2: pf2, trialDays: TRIAL, trialWords: trialWords, facts: facts,   // the trial (bots-config.js trialDays)
     combines: combines, combCount: combCount, combChip: combChip, insideWords: insideWords,   // combined scripts, for the Library
-    dl: dl, tile: tile, recordParts: recordParts, hardDays: hardDays, tellHref: tellHref, tellLink: tellLink, eachWay: eachWay, profile: profile, about: aboutHtml, daysCsv: daysCsv, csvName: csvName };   // the record's parts, shared with the Library's card
+    dl: dl, tile: tile, recordParts: recordParts, replayPart: replayPart, replayFill: replayFill, hardDays: hardDays, tellHref: tellHref, tellLink: tellLink, eachWay: eachWay, profile: profile, about: aboutHtml, daysCsv: daysCsv, csvName: csvName };   // the record's parts, shared with the Library's card
   // A link from another page to a part of this page (#method, #limits, #about, #how) lands before the strategy cards
   // have their charts; each card then grows and, on a wide screen, pushes that part down the page. Until the reader
   // scrolls, taps or presses a key, the page is put back on that part as the cards fill (once a frame at most).

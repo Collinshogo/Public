@@ -12,13 +12,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/style.css?v=69">
+<link rel="stylesheet" href="/style.css?v=70">
 <!-- ?v= is the site's one cache token: the same value on every local stylesheet and script of every page, raised on
      every push that changes any of them (README.md, "Cache token"), so a page read fresh never runs an older cached copy -->
-<link rel="stylesheet" href="bots.css?v=69">
+<link rel="stylesheet" href="bots.css?v=70">
 <!-- the hero and its replay panel: the hero's layout and the panel's styles. Without JavaScript the panel and the
      line about it are not shown and the hero is one column. -->
-<link rel="stylesheet" href="hero-sim.css?v=69">
+<link rel="stylesheet" href="hero-sim.css?v=70">
 <noscript><style>.hs,.bx-hero .bx-hyp{display:none}.bx-hero .bx-hero-in{grid-template-columns:minmax(0,1fr)}@media(min-width:900px){.bx-hero{padding:64px 0 60px}}</style></noscript>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="All Fluence Trading">
@@ -34,12 +34,12 @@
 <meta name="twitter:description" content="Automated futures strategies for TradingView, built on the All Fluence method. Sold in monthly plans, one strategy at a time, or one Lifetime payment.">
 <meta name="twitter:image" content="https://allfluencetrading.com/assets/og-top5-2026-11-1427aeb9.png">
 <meta name="twitter:image:alt" content="Top 5 AFT Trading Bots strategies for November 2026 by return on drawdown: Keystone 2,200%, Continuum 2,084%, Capstone 1,821%, Hemlock 1,779%, Moontide 1,732%. Hypothetical backtests.">
-<script src="/config.js?v=69"></script>
-<script src="/tracking.js?v=69" defer></script>
-<link rel="stylesheet" href="/trading-bots/nav.css?v=69">
-<script src="/trading-bots/nav.js?v=69" defer></script>
-<link rel="stylesheet" href="/trading-bots/cart.css?v=69">
-<script src="/trading-bots/cart.js?v=69" defer></script>
+<script src="/config.js?v=70"></script>
+<script src="/tracking.js?v=70" defer></script>
+<link rel="stylesheet" href="/trading-bots/nav.css?v=70">
+<script src="/trading-bots/nav.js?v=70" defer></script>
+<link rel="stylesheet" href="/trading-bots/cart.css?v=70">
+<script src="/trading-bots/cart.js?v=70" defer></script>
 <meta name="description" content="AFT Trading Bots: automated MNQ, MGC, MES, MBT, MYM and M2K futures strategies for TradingView, each with a full hypothetical backtest record. Monthly plans, single strategies or Lifetime.">
 <!-- structured data: the breadcrumb, the product with the three offers whose prices this page prints, and the FAQ.
      The FAQ pairs are the text of the <details> in .bx-faq, word for word, with the trial's days as a number: change them
@@ -124,15 +124,15 @@
 <section class="bx-hero">
   <div class="wrap bx-hero-in">
     <h1>AFT Trading Bots</h1>
-    <!-- the chart replay: for one released strategy at a time, each of five recent days in its hypothetical backtest
+    <!-- the chart replay: for one released strategy at a time, each day of the last two weeks in its hypothetical backtest
          record on the market's own 5-minute candles, with every trade's entry, target, stop and exit, and the day's
          result; then the next strategy. Its data is data/replay.js and data/replay-<market>.js (generated from the
-         strategy records, their trade lists and the market's prices); its script is hero-sim.js. Every one of the five
+         strategy records, their trade lists and the market's prices); its script is hero-sim.js. Every one of the
          days is shown whatever its result and no trade is left out. The frames stand here so nothing moves when the
          script fills them; with no data the panel is taken away. The drawing is hidden from screen readers: the
-         caption gives the strategy and its five days as text, and changes only when the strategy does. -->
+         caption gives the strategy and its days as text, and changes only when the strategy does. -->
     <figure class="hs" id="hero-sim" aria-labelledby="hs-alt">
-      <figcaption class="bx-vh" id="hs-alt">Hypothetical backtest replay of five recent days in each strategy's record. Not live trading.</figcaption>
+      <figcaption class="bx-vh" id="hs-alt">Hypothetical backtest replay of the last two weeks in each strategy's record. Not live trading.</figcaption>
       <p class="hs-bar" aria-hidden="true"><span class="hs-k">Hypothetical backtest replay<span class="hs-nl"> · not live</span></span><span class="hs-pos" id="hs-pos"></span></p>
       <div class="hs-top" aria-hidden="true">
         <p class="hs-id"><span class="hs-name" id="hs-name"></span><span class="hs-mk" id="hs-mk"></span><span class="hs-in" id="hs-in"></span></p>
@@ -141,7 +141,8 @@
       </div>
       <div class="hs-chart" id="hs-chart" aria-hidden="true"></div>
       <div class="hs-note" id="hs-note" aria-hidden="true"></div>
-      <ol class="hs-week" id="hs-week" aria-label="The five days"><li></li><li></li><li></li><li></li><li></li></ol>
+      <div class="hs-weeks" id="hs-weeks" role="group" aria-label="The week"></div>
+      <ol class="hs-week" id="hs-week" aria-label="The days"><li></li><li></li><li></li><li></li><li></li></ol>
       <div class="hs-ctl">
         <button type="button" class="hs-b" id="hs-prev" aria-label="Previous strategy"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M14.5 6 8.5 12l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button type="button" class="hs-b" id="hs-play" aria-label="Play the replay"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path class="hs-i-play" d="M8.5 5.5v13l10-6.5z" fill="currentColor"/><path class="hs-i-pause" d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z" fill="currentColor"/></svg></button>
@@ -153,15 +154,15 @@
     <p class="bx-lead">Automated futures strategies for TradingView, built on the All Fluence method. <span id="hero-count">Strategies on six micro futures markets</span>, each one on sale with its full hypothetical backtest record on this site: every month and every day, losing days included. Try any open monthly plan or released strategy free for <span data-trial-days>14</span> days.</p>
     <p class="bx-cta"><a class="btn bx-btn-red btn-lg" href="#plans">See the plans</a><a class="btn btn-ghost btn-lg" href="strategies/">Open the Strategy Library</a></p>
     <div class="bx-hyp" id="bx-hyp">
-      <p>Hypothetical backtest replay of five recent days in each strategy's record. Not live trading: a backtest runs a strategy's rules over past prices, and nobody traded these.</p>
+      <p>Hypothetical backtest replay of the last two weeks in each strategy's record. Not live trading: a backtest runs a strategy's rules over past prices, and nobody traded these.</p>
       <details>
         <summary>How to read this replay</summary>
         <ul>
           <li>The candles are the market's own 5-minute prices on those days, adjusted for contract changes, as on a TradingView chart set to <a href="setup/#step-4">B-ADJ</a>. The strategies themselves run on a 1-minute chart.</li>
           <li>A trading day runs from 6 PM the evening before to 5 PM, New York time.</li>
           <li>"7 in one" means one script runs seven strategies on one account. The name at an entry is the strategy that made the trade.</li>
-          <li>The green box is the target side of a trade and the red box its stop side. Entries, targets, stops and exits are the backtest's; live fills can differ.</li>
-          <li>"+4" is four contracts bought, "−4" four sold short. At the exit you see the price they were closed at and what the trade made or lost.</li>
+          <li>The trades look as they do on a TradingView chart with the strategy on it. The green box runs to the target ("TP") and the red box to the stop, each with its price and what it is worth in dollars before commission. Entries, targets, stops and exits are the backtest's; live fills can differ, and a stop can fill at a worse price.</li>
+          <li>"Long" and "+4" at a blue arrow: four contracts bought. "Short" and "−4" at a red arrow: four sold. The purple arrow is the exit, at the target or the stop. "W" is what a trade made, "L" what it lost, after commission.</li>
           <li>Every dollar figure is after the test's commission, and a day's trades add up to its result. Each test starts with $25,000 on January 1, 2026.</li>
         </ul>
       </details>
@@ -613,15 +614,15 @@
   <div class="bx-sheet-body" id="sheet-body"></div>
 </aside>
 
-<script src="bots-config.js?v=69"></script>
-<script src="data/catalog.js?v=69"></script>
-<script src="bots.js?v=69"></script>
+<script src="bots-config.js?v=70"></script>
+<script src="data/catalog.js?v=70"></script>
+<script src="bots.js?v=70"></script>
 <!-- how each strategy traded (the box "How it trades" in a full record) and each record's weeks (the week's lowest result) -->
-<script src="data/extras.js?v=69" defer></script>
-<script src="data/months.js?v=69" defer></script>
+<script src="data/extras.js?v=70" defer></script>
+<script src="data/months.js?v=70" defer></script>
 <!-- the hero's replay: its data, then its script. Both wait until the page is read, so neither holds up first paint;
      if the script cannot load, the panel is taken away -->
-<script src="data/replay.js?v=69" defer></script>
-<script src="hero-sim.js?v=69" defer onerror="var f=document.getElementById('hero-sim');if(f){f.hidden=true;f.parentNode.classList.add('is-solo');}"></script>
+<script src="data/replay.js?v=70" defer></script>
+<script src="hero-sim.js?v=70" defer onerror="var f=document.getElementById('hero-sim');if(f){f.hidden=true;f.parentNode.classList.add('is-solo');}"></script>
 </body>
 </html>

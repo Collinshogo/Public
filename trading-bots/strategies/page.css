@@ -198,3 +198,6 @@
 
 /* phones: every link in running text is at least 44 px apart to tap or has the room of its line */
 @media(max-width:559.98px){.sp .sp-lead a,.sp-list a,.sp-fine a{padding:4px 0}.sp-lead,.sp-list{line-height:1.65}}
+/* the chart replay on the page (hero-sim.css): its room is kept while its script comes */
+.sp-rep{min-height:560px}
+.sp-rep-h{margin:30px 0 6px;font-size:clamp(25px,3.2vw,32px);line-height:1.1}

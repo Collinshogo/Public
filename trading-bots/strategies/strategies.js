@@ -911,7 +911,7 @@
         '<ul class="bx-months' + (moLen >= 12 ? ' is-long is-xlong' : (moLen >= 11 ? ' is-long' : '')) + '" aria-label="Monthly P&amp;L" style="--mo-n:' + Math.min(12, d.months.length) + '">' + d.months.map(function (m, i) {
           return A.monthItem(d, m, moWords[i], 'bxc-' + d.slug);
         }).join('') + '</ul></div>' : '') +
-      '</div>' + (A.hypoFull || '') + daily +
+      '</div>' + (A.hypoFull || '') + (A.replayPart && !st.ld ? A.replayPart(d, A.isSoon((bySlug[d.slug] || {}).s)) : '') + daily +
       (A.recordParts ? '<div class="bx-more">' + A.recordParts(d, (bySlug[d.slug] || {}).s || {}, A.isSoon((bySlug[d.slug] || {}).s)) + '</div>' : '') + A.calcLink(d);
   }
   // keep: the card is closed only to be drawn again (openCard), so what belongs to the open card stays as it is
@@ -948,7 +948,7 @@
       var card = document.getElementById(id);
       if (!card || st.open !== slug) return;
       $('.bx-c-rec', card).innerHTML = d.status === 'figures' ? recordHtml(d) : '<p class="bx-c-none">No figures published yet</p>';
-      if (d.status === 'figures') profileLine(card, d);
+      if (d.status === 'figures') { profileLine(card, d); if (A.replayFill) A.replayFill(); }
       var box = $('.bx-chart:not(.is-image)', card);
       if (box) { drawChart(box, d.equity); if (chartWatch) chartWatch.observe(box); }
     }, function () {
