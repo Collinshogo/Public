@@ -16,14 +16,14 @@
   "tester": "TradingView Strategy Tester",
   "window_from": "2026-01-01",
   "window_to": "2026-12-24",
-  "run_date": "2026-12-26",
+  "run_date": "2026-12-27",
   "symbol": "CME:MBT1!",
   "timeframe": "1 minute",
   "start_capital_usd": 25000.0,
   "commission": "$0.75 per contract",
   "slippage": "2 ticks"
  },
- "record_line": "TradingView Strategy Tester · Jan 1, 2026 to Dec 24, 2026 · $25,000 start · commission $0.75 per contract · slippage 2 ticks · run Dec 26, 2026",
+ "record_line": "TradingView Strategy Tester · Jan 1, 2026 to Dec 24, 2026 · $25,000 start · commission $0.75 per contract · slippage 2 ticks · run Dec 27, 2026",
  "figures": {
   "net_profit_usd": 94070.0,
   "win_rate_pct": 69.81,
@@ -12358,13 +12358,13 @@
   ]
  ],
  "proof": {
-  "run_date": "2026-12-26",
+  "run_date": "2026-12-27",
   "tradingview_url": null
  },
  "source": {
   "generated_by": "aft_strategy_export.py",
-  "properties_sha256": "30096a5669db462f5bd5f5e6a9d1c8f89967164a21827a1620f3e4a9b67e1f0a",
-  "trade_list_sha256": "391b2cd5d2d792e1e0d7e1f1fa6e66a2899ed368c7c1f05440a4e30e1fff2b34"
+  "properties_sha256": "b6a28ccd0ee3c3ab7e3561b5624c8ccc27b69c37a15a1ec9f6fcf79ef2359a68",
+  "trade_list_sha256": "c3ab73151c690043240d64d207ea905ee99dc13f5c397bb2b4400f4a94116966"
  },
  "mode": "low_drawdown"
 }
