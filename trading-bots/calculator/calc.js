@@ -849,10 +849,10 @@
     return '<p class="cx-copy"><button type="button" class="btn btn-ghost btn-sm" data-copy="">Copy short link</button> <button type="button" class="btn btn-ghost btn-sm" data-pic="">' + (canShare() ? 'Share picture and link' : 'Copy picture') +
       '</button> <span role="status" id="' + id + '"></span></p>';
   }
-  // The address to share: the short one (short.js, /c/), or the page's own where it has none.
+  // The address to share: the short one (short.js), whose preview shows this result's picture, or the page's own where it has none.
   function shareUrl() {
     var c = window.AFT_SHORT ? window.AFT_SHORT.make(location.hash) : '';
-    return c ? location.origin + window.AFT_SHORT.short + '#' + c : location.href;
+    return c ? window.AFT_SHORT.link + c : location.href;
   }
   // A phone's own share sheet takes the picture and the link together; elsewhere the picture is copied, to be pasted.
   function canShare() {

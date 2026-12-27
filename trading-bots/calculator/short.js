@@ -18,6 +18,9 @@
   ).split(' ');
   var ABC = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz', KIND = { fixed: 'f', intraday: 'i', eod: 'e' }, BACK = { f: 'fixed', i: 'intraday', e: 'eod' };
   var LONG = '/trading-bots/calculator/', SHORT = '/c/';
+  // The address the copy buttons give: a small server that answers with this result's own title and picture, and sends a
+  // person on to the calculator (README, "Short links and share pictures"). /c/# links given out before it keep working.
+  var LINK = 'https://go.allfluencetrading.com/';
   function legs(ss, zs) {   // '' when one of them has no place or no plain size
     var out = '';
     for (var i = 0; i < ss.length; i++) {
@@ -79,5 +82,5 @@
     if (f[1] !== 'low' && f[1] !== '1') p.push('x=' + f[1]);
     return p.join('&') + rest;
   }
-  window.AFT_SHORT = { make: make, open: open, long: LONG, short: SHORT, slugs: SLUGS };
+  window.AFT_SHORT = { make: make, open: open, long: LONG, short: SHORT, link: LINK, slugs: SLUGS };
 })();
