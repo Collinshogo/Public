@@ -1806,6 +1806,7 @@
       $('#live-stop').hidden = true; $('#live-stop').textContent = '';
       msg.hidden = false; msg.textContent = 'Choose a strategy above.';
       $('#live-res').hidden = true;
+      drawYear(null);
       liveHash(); done();
       return;
     }
@@ -1817,6 +1818,7 @@
     if (mm.err) wait.push('Margin per micro contract');
     if (oc.err) wait.push('Other monthly costs');
     if (wait.length) {
+      drawYear(null);
       out.classList.add('is-stale');
       msg.hidden = false; msg.textContent = 'The results wait for: ' + wait.join(', ') + '. Fix the box' + (wait.length > 1 ? 'es' : '') + ' above to see them again.';
       return;
@@ -1863,11 +1865,12 @@
       if (loD < 0 || res.day[i] < res.day[loD]) loD = i;
     });
     var weeks = Object.keys(wk).length;
-    // How even the months are: the full months only, and the one farthest from their average, as a percentage of it.
-    var fm = mo.filter(function (q) { return !q.p; }).map(function (q) { return q.v; }), even = null;
+    // How even the months are, from the full months only: how far the weakest of them is below the typical (middle) one.
+    // Measured downward from the middle month, so one very large month does not count against an account.
+    var fm = mo.filter(function (q) { return !q.p; }).map(function (q) { return q.v; }).sort(function (a, b) { return a - b; }), even = null;
     if (fm.length > 2) {
-      var fa = fm.reduce(function (a, v) { return a + v; }, 0) / fm.length;
-      if (fa > 0) even = { off: Math.max.apply(null, fm.map(function (v) { return Math.abs(v - fa); })) / fa * 100, lo: Math.min.apply(null, fm), hi: Math.max.apply(null, fm), n: fm.length };
+      var h2 = fm.length >> 1, md = fm.length % 2 ? fm[h2] : (fm[h2 - 1] + fm[h2]) / 2;
+      if (md > 0) even = { off: (1 - fm[0] / md) * 100, mid: md, lo: fm[0], hi: fm[fm.length - 1], n: fm.length };
     }
     $('#live-sum').innerHTML = '<h3 class="cx-h3">The account</h3>' +
       '<p class="cx-sub-l">Hypothetical backtest, ' + (n ? day(res.days[0]) + ' to ' + day(res.days[n - 1]) + ', ' + plural(n, 'trading day', 'trading days') : 'no trading days') +
@@ -1885,7 +1888,7 @@
           stat('Average month', avg, 'over ' + plural(mo.length, 'month', 'months') + partWords(mo), true) +
           (n ? stat('Best day', res.day[hiD], day(res.days[hiD]), true) + stat('Worst day', res.day[loD], day(res.days[loD]), true) : '') +
           (best ? stat('Best month', best.v, monthPart(best), true) + stat('Worst month', worst.v, monthPart(worst), true) : '') +
-          (even ? '<div id="live-even"><dt>Months stay within</dt><dd>' + even.off.toFixed(1) + '%<small>of the average: ' + even.n + ' full months, from ' + esc(money(Math.round(even.lo / 100) * 100)) + ' to ' + esc(money(Math.round(even.hi / 100) * 100)) + '</small></dd></div>' : '') + '</dl>') +
+          (even ? '<div id="live-even"><dt>Weakest vs typical month</dt><dd>' + even.off.toFixed(1) + '% lower<small>' + esc(money(Math.round(even.lo / 100) * 100)) + ' against ' + esc(money(Math.round(even.mid / 100) * 100)) + ', the middle of ' + even.n + ' full months. One very large month does not count against it.</small></dd></div>' : '') + '</dl>') +
       copyHtml('copy-live');
     // Margin plus the max drawdown: the balance that no start day of the period would have brought down to the margin.
     var mWords = mg.parts.map(function (p) { return p.micros === null ? DASH : num(p.micros); }).join(' + ') +
@@ -1921,8 +1924,59 @@
       small: [['Average day', amt(mean(n), true)], ['Average week', amt(mean(weeks), true)], ['Average month', amt(avg, true)]],
       days: [['Best day', amt(res.day[hiD], true), '#5fd99a'], ['Worst day', amt(res.day[loD], true), res.day[loD] < 0 ? '#ff6b6b' : ''], even ? ['Full months, low to high', shortK(even.lo) + ' to ' + shortK(even.hi)] : ['Starting balance needed', moneyFull(need)]] };
     Array.prototype.forEach.call(document.querySelectorAll('#live-sum [data-pic]'), function (b) { b.hidden = !pic; });
+    drawYear(at ? null : res, mo, slugs.length);
     drawLiveChart();
     liveHash(); done();
+  }
+  // The trading year of the account: a tile for each month and, under it, every day with its dollars, all strategies added
+  // up, with each week's total. Beside the results, under the form, on a wide screen; after the account's figures on a
+  // narrow one. No calendar for an account that stopped.
+  var yearWide = window.matchMedia ? matchMedia('(min-width: 1000px)') : { matches: true };
+  function placeYear() {
+    var y = $('#live-year');
+    if (yearWide.matches) { if (y.previousElementSibling !== $('#rules')) $('#rules').after(y); } else if (y.previousElementSibling !== $('#live-sum')) $('#live-sum').after(y);
+  }
+  if (yearWide.addEventListener) yearWide.addEventListener('change', placeYear);
+  function tiny(c) {   // a day's dollars in a small square: $850, $4.5K, $104K
+    var v = Math.abs(c) / 100, t = v < 999.5 ? String(Math.round(v)) : v < 99950 ? (Math.round(v / 100) / 10).toFixed(1) + 'K' : Math.round(v / 1e3) + 'K';
+    return (c < 0 ? MINUS : '') + '$' + t;
+  }
+  function drawYear(res, mo, many) {
+    var box = $('#live-year'), n = res ? res.days.length : 0, by = {}, wkend = {}, was = $('#year-days');
+    placeYear();
+    box.hidden = !n;
+    if (!n) { box.innerHTML = ''; return; }
+    var open = was ? was.open : yearWide.matches;
+    res.days.forEach(function (x, i) { by[x] = res.day[i]; wkend[new Date(x + 'T00:00:00Z').getUTCDay()] = 1; });
+    var cols = [1, 2, 3, 4, 5], first = res.days[0], last = res.days[n - 1], net = res.cum[n - 1];
+    if (wkend[0]) cols.unshift(0);
+    if (wkend[6]) cols.push(6);
+    var DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], start = cols[0];
+    var y0 = first.slice(0, 4), y1 = last.slice(0, 4), tiles = '', html = '';
+    mo.forEach(function (q) {
+      var m = Number(q.k.slice(5, 7)) - 1, y = Number(q.k.slice(0, 4)), f = new Date(Date.UTC(y, m, 1)), l = new Date(Date.UTC(y, m + 1, 0));
+      var wk = new Date(f.getTime() - ((f.getUTCDay() - start + 7) % 7) * DAY_MS), rows = '';
+      tiles += '<li class="' + (q.v < 0 ? 'is-dn' : 'is-up') + '"><span>' + MON[m] + (y0 !== y1 ? ' ' + String(y).slice(2) : '') + (q.p ? '*' : '') + '</span><b title="' + esc(monthPart(q) + ': ' + moneyFull(q.v, true)) + '">' + tiny(q.v) + '</b></li>';
+      while (wk <= l) {
+        var cells = '', sum = 0, any = false, inM = false;
+        cols.forEach(function (c) {
+          var dt = new Date(wk.getTime() + ((c - start + 7) % 7) * DAY_MS), k = dt.toISOString().slice(0, 10);
+          if (dt.getUTCMonth() !== m) { cells += '<td class="is-pad"></td>'; return; }
+          inM = true;
+          if (!(k in by)) { cells += '<td class="is-none"><i>' + dt.getUTCDate() + '</i><span class="bx-vh">no trade closed</span></td>'; return; }
+          sum += by[k]; any = true;
+          cells += '<td class="' + (by[k] < 0 ? 'is-dn' : 'is-up') + '" title="' + esc(day(k) + ': ' + moneyFull(by[k], true)) + '"><i>' + dt.getUTCDate() + '</i><b>' + tiny(by[k]) + '</b></td>';
+        });
+        if (inM) rows += '<tr>' + cells + '<td class="cx-yw">' + (any ? '<b class="' + (sum < 0 ? 'bx-neg' : 'bx-pos') + '">' + tiny(sum) + '</b>' : '') + '</td></tr>';
+        wk = new Date(wk.getTime() + 7 * DAY_MS);
+      }
+      html += '<table class="cx-ym"><caption><span>' + esc(monthPart(q)) + '</span> <b class="' + (q.v < 0 ? 'bx-neg' : 'bx-pos') + '">' + moneyFull(q.v, true) + '</b></caption><thead><tr>' +
+        cols.map(function (c) { return '<th scope="col">' + DOW[c] + '</th>'; }).join('') + '<th scope="col" class="cx-yw">Week</th></tr></thead><tbody>' + rows + '</tbody></table>';
+    });
+    box.innerHTML = '<h3 class="cx-h3" id="year-h">The trading year</h3><p class="cx-sub-l">Hypothetical backtest. ' + (many > 1 ? 'All ' + many + ' strategies added together' : 'What the strategy made') + ', ' + day(first) + ' to ' + day(last) + '.</p>' +
+      '<p class="cx-yt"><b class="' + (net < 0 ? 'bx-neg' : 'bx-pos') + '">' + moneyFull(net, true) + '</b></p><ul class="cx-yms">' + tiles + '</ul>' +
+      (mo.some(function (q) { return q.p; }) ? '<p class="cx-hint">* A part month. K is thousands.</p>' : '<p class="cx-hint">K is thousands.</p>') +
+      '<details id="year-days"' + (open ? ' open' : '') + '><summary>Every trading day</summary>' + html + '</details>';
   }
   function drawLiveChart() {
     if (!liveCur) return;

@@ -18,7 +18,7 @@
   radial-gradient(900px 420px at 85% -80px,rgba(61,91,217,.10),transparent 70%),
   linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px) 0 0/100% 32px}
 .cx-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:start}
-@media(min-width:1000px){.cx-grid{grid-template-columns:344px minmax(0,1fr);gap:28px}}
+@media(min-width:1000px){.cx-grid{grid-template-columns:344px minmax(0,1fr);grid-template-rows:auto 1fr;gap:28px}.cx-out{grid-column:2;grid-row:1/span 2}.cx-year{grid-column:1}}
 
 /* the rules */
 .cx-rules{min-width:0;padding:16px 16px 18px;border:1px solid var(--line2);border-radius:14px;background:var(--cx-glass)}
@@ -456,3 +456,30 @@
   .cx-jump{padding:13px 0;margin:-13px 0}
   .cx-sortname,.cx-open{min-height:44px}
 }
+
+/* the live account's trading year: the month tiles and every day with its dollars */
+.bx-calcpage .cx-year{min-width:0;padding:16px}
+.cx-yt{margin:2px 0 10px;font-size:24px;line-height:1.2;font-variant-numeric:tabular-nums}
+.cx-yms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0;padding:0;list-style:none}
+.cx-yms li{padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.cx-yms span{display:block;font-size:12.5px;line-height:1.2;color:var(--dim)}
+.cx-yms b{font-size:16px;line-height:1.3;font-variant-numeric:tabular-nums}
+.cx-yms .is-up b{color:var(--cx-up,#5fd99a)}.cx-yms .is-dn b{color:#ff8a8a}
+.cx-year details{margin-top:10px}
+.cx-year summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;font-size:15px;color:var(--bright)}
+.cx-ym{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:2px;margin:0 0 16px}
+.cx-ym caption{caption-side:top;padding:0 2px 4px;font-size:14px;text-align:left;color:var(--text);font-weight:600}
+.cx-ym caption b{float:right;font-variant-numeric:tabular-nums}
+.cx-ym th{padding:0 0 2px;font-size:12px;font-weight:500;color:var(--dim);text-align:center}
+.cx-ym td{height:38px;padding:2px 1px;border:1px solid var(--line);border-radius:5px;background:var(--panel);vertical-align:top;text-align:center;overflow:hidden}
+.cx-ym td i{display:block;font-style:normal;font-size:12px;line-height:1.15;color:var(--dim)}
+.cx-ym td b{display:block;font-size:12px;line-height:1.35;letter-spacing:-.02em;font-weight:600;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cx-ym td.is-up{background:rgba(52,194,122,.26);border-color:rgba(52,194,122,.55)}
+.cx-ym td.is-dn{background:rgba(255,107,107,.26);border-color:rgba(255,107,107,.6)}
+.cx-ym td.is-up i,.cx-ym td.is-dn i{color:#d5d9e6}
+.cx-ym td.is-pad{border-color:transparent;background:none}
+.cx-ym td.is-none{opacity:.5}
+.cx-ym td.cx-yw{border-color:transparent;background:none;vertical-align:middle}
+.cx-ym td.cx-yw .bx-pos{color:#5fd99a}.cx-ym td.cx-yw .bx-neg{color:#ff8a8a}
+@media(min-width:600px) and (max-width:999.98px){.cx-yms{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:399.98px){.cx-ym .cx-yw{display:none}}
