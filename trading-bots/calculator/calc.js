@@ -49,12 +49,13 @@
   var MINUS = '−', DASH = '–';
   // The line every result stands beside, in both views.
   var MUST = 'A replay of hypothetical test results. Not a forecast, and not a chance of passing any account.';
-  // What may trade beside the chosen strategy in one prop firm account: one strategy of each group. The index markets
-  // move together, so they are one group and only one of them is in the account. The Live account takes one of each market.
+  // The prop firm account holds one strategy of each group, each group with its own picker (index.html #pick-fld). The
+  // index markets move together, so they are one group and only one of them is in the account. The Live account takes one
+  // of each market.
   var GROUPS = [
-    { id: 'idx', mk: ['MNQ', 'MES', 'MYM', 'M2K'], label: 'Index (MNQ, MES, MYM or M2K)', add: 'an index' },
-    { id: 'MGC', mk: ['MGC'], label: 'Gold (MGC)', add: 'gold' },
-    { id: 'MBT', mk: ['MBT'], label: 'Bitcoin (MBT)', add: 'Bitcoin' }
+    { id: 'idx', mk: ['MNQ', 'MES', 'MYM', 'M2K'] },
+    { id: 'MGC', mk: ['MGC'] },
+    { id: 'MBT', mk: ['MBT'] }
   ];
   function grpOf(m) { var g = GROUPS.filter(function (x) { return x.mk.indexOf(m) >= 0; })[0]; return g ? g.id : ''; }
   // The multiples of the tested results: the size control offers low drawdown mode and each of these.
@@ -560,7 +561,7 @@
     return { kind: st.k, t: st.t, l: st.l, lock: false, dl: st.dlOn ? st.dl : null, cp: st.cpOn && st.cm === 'stop' ? st.cp : null, bd: st.cpOn && st.cm !== 'stop' ? st.cp : null, md: st.md };
   }
   function writeHash() {
-    var p = ['s=' + encodeURIComponent(st.s)];
+    var p = st.s ? ['s=' + encodeURIComponent(st.s)] : [];
     var w = withParts();
     if (w.length) p.push('w=' + w.map(function (x) { return encodeURIComponent(x.s); }).join(','), 'wx=' + w.map(function (x) { return x.z; }).join(','));
     if (st.m === 'low') p.push('m=low');
@@ -612,8 +613,6 @@
     return reset;
   }
   function fillControls() {
-    fillPicks();
-    F.pick.value = st.s;
     F.target.value = plain(st.t);
     F.limit.value = plain(st.l);
     document.querySelectorAll('input[name="kind"]').forEach(function (r) { r.checked = r.value === st.k; });
@@ -1177,30 +1176,9 @@
   // option keeps name, return on drawdown and max drawdown; nothing depends on knowing when the list opens or closes. The chosen
   // strategy's figures are in the record panel under the picker.
   function pickName(rec) { return rec.s.name + (rec.s.coming_soon === true ? ' (Coming soon)' : ''); }
-  function selTexts(sel, b) {   // b: the set of records the picker chooses from (the standard one when none is given)
-    var o = sel.options;
-    b = b || STD;
-    for (var i = 0; i < o.length; i++) {
-      var v = o[i].value, r = known(v, b), off = b.gone[v] === true;
-      if (!r) { if (stubs[v]) o[i].text = stubs[v].s.name + (i === sel.selectedIndex ? '' : NO_LOW); continue; }   // chosen: the line under the picker says it
-      var t = off ? r.s.name + ' (no record)' : (i !== sel.selectedIndex ? optText(r) : pickName(r));
-      if (o[i].text !== t) o[i].text = t;
-      if (o[i].disabled !== off) o[i].disabled = off;
-    }
-  }
-  function pickTexts() { selTexts(F.pick, bk()); }
   // Every picker lists every strategy. At low drawdown each shows the figures of its low drawdown record, and one without
   // such a record says so; choosing it puts the size back to 1x.
-  var NO_LOW = ' (no low drawdown record)', pickKey = null;
-  function optsOf(slugs, b) { return slugs.map(function (x) { return '<option value="' + esc(x) + '">' + esc(known(x, b) ? optText(known(x, b)) : stubs[x].s.name + NO_LOW) + '</option>'; }).join(''); }
-  function fillPicks() {
-    var b = bk(), key = b.low ? 'low' : 'std';
-    if (key !== pickKey) { pickKey = key; F.pick.innerHTML = optsOf(order, b); }
-    if (st.s) F.pick.value = st.s;
-    pickTexts();
-    fillSize(F.pz, st.s, curZ());
-    fillSize(F.scale, '', curZ());
-  }
+  var NO_LOW = ' (no low drawdown record)';
   // A picker's strategies, under each market's heading while it holds several markets.
   function groupOpts(slugs, z, chosen) {
     return MKTS.map(function (m) {
@@ -1573,31 +1551,36 @@
   }
   function curRec() { var w = withParts(); return w.length && bk().recs[st.s] ? comboRec([{ s: st.s, z: curZ() }].concat(w)) : bk().recs[st.s]; }
   function kOf(rec) { return rec.parts ? 1 : st.x; }   // a combined record already holds each strategy at its own size
-  function syncWith() {   // the pickers of the other groups
-    var mine = stubs[st.s] ? grpOf(mktOf(stubs[st.s])) : '', w = withParts(), add = [];
+  // The three pickers show the account's strategies: the first of them, in the order of GROUPS, is st.s with st.m and st.x,
+  // the others are st.w. A picker at None leaves its group out.
+  function propAll() { return (st.s ? [{ s: st.s, z: curZ() }] : []).concat(st.w); }
+  function propSet(ps) {
+    var a = GROUPS.map(function (g) { return ps.filter(function (p) { return grpOf(mktOf(stubs[p.s])) === g.id; })[0]; }).filter(Boolean), f = a.shift();
+    st.s = f ? f.s : ''; st.m = f && zLow(f.z) ? 'low' : ''; st.x = f ? zNum(f.z) : 1; st.w = a;
+  }
+  function syncWith() {
+    var all = propAll();
     GROUPS.forEach(function (g) {
-      var hit = st.w.filter(function (p) { return grpOf(mktOf(stubs[p.s])) === g.id; })[0], sel = F['w' + g.id], sz = F['wz' + g.id];
-      var slugs = order.filter(function (x) { return grpOf(mktOf(stubs[x])) === g.id; }), on = g.id !== mine && slugs.length > 0;
-      sel.closest('.cx-wg').hidden = !on;
-      if (!on) return;
-      add.push(g.add);
+      var hit = all.filter(function (p) { return grpOf(mktOf(stubs[p.s])) === g.id; })[0], sel = F['w' + g.id], sz = F['wz' + g.id];
+      var slugs = order.filter(function (x) { return grpOf(mktOf(stubs[x])) === g.id; });
+      sel.closest('.cx-wg').hidden = !slugs.length;
       sel.innerHTML = '<option value="">None</option>' + groupOpts(slugs, hit ? hit.z : '1', hit ? hit.s : '');
       sel.value = hit ? hit.s : '';
       sz.hidden = !hit;
       fillSize(sz, hit ? hit.s : '', hit ? hit.z : '1');
     });
-    $('#with-sum').textContent = 'Add ' + add.join(' or ') + ' (optional)';
-    $('#with-n').textContent = w.length ? '\u00b7 ' + w.length + ' added' : '';
+    fillSize(F.scale, '', curZ());
   }
   function setWith(id) {   // a group's strategy or its size was chosen
-    var v = F['w' + id].value, rest = st.w.filter(function (p) { return grpOf(mktOf(stubs[p.s])) !== id; });
-    var p = v ? { s: v, z: zFix(v, F['wz' + id].value || '1') } : null;
-    st.w = p ? rest.concat(p) : rest;
-    if (!p || recOf(zKey(p.s, p.z))) { render(true); return; }
-    waiting();   // its record has not arrived yet: it is fetched now, ahead of the rest
-    fetchRec(p.s, bkOf(zKey(p.s, p.z))).then(function (ok) {
-      if (st.w.indexOf(p) < 0) return;   // another choice was made meanwhile
-      if (!ok) st.w.splice(st.w.indexOf(p), 1);
+    var v = F['w' + id].value, ps = propAll().filter(function (p) { return grpOf(mktOf(stubs[p.s])) !== id; });
+    if (v) ps.push({ s: v, z: zFix(v, F['wz' + id].value || '1') });
+    propSet(ps);
+    var now = propAll(), late = now.filter(function (p) { return !recOf(zKey(p.s, p.z)); }), key = JSON.stringify(now);
+    if (!late.length) { render(true); return; }
+    waiting();   // records that have not arrived yet are fetched now, ahead of the rest
+    Promise.all(late.map(function (p) { return fetchRec(p.s, bkOf(zKey(p.s, p.z))); })).then(function () {
+      if (JSON.stringify(propAll()) !== key) return;   // another choice was made meanwhile
+      propSet(now.filter(function (p) { return recOf(zKey(p.s, p.z)); }));   // one that did not load comes out
       render(true);
     });
   }
@@ -1720,7 +1703,7 @@
   }
   // The Live account opens on the strategies the Prop firm account had, at their sizes.
   function setAcct(on) {
-    if (on && !lv.r.some(function (p) { return p.s; }) && stubs[st.s]) lv.r = slots([{ s: st.s, z: zFix(st.s, curZ()) }].concat(withParts()));
+    if (on && !lv.r.some(function (p) { return p.s; })) lv.r = slots(propAll().map(function (p) { return { s: p.s, z: zFix(p.s, p.z) }; }));
     lv.on = on;
     fillLive();
     if (on) render(true); else setView(st.v, false);
@@ -1962,8 +1945,6 @@
     var out = $('#out');
     moreCount();
     if (bad.some(function (b) { return /^(Daily|Consistency|Required|Most)/.test(b); })) $('#more').open = true;
-    fillPicks();
-    pickTexts();
     syncWith();
     var book = bk(), one = st.v !== 'compare', miss = !book.recs[st.s];   // miss: low drawdown mode, and the chosen strategy has no such record
     if (!miss && one) drawMx(curRec(), kOf(curRec()));
@@ -1971,9 +1952,19 @@
     drawLim();
     var noLowT = miss && st.s ? stubs[st.s].s.name + (book.stubs[st.s] ? '\'s low drawdown record could not be loaded.' : ' has no low drawdown record.') : '';
     $('#pick-low').hidden = !noLowT; $('#pick-low').textContent = noLowT;
-    $('#no-low').hidden = !miss || !one;
+    $('#no-low').hidden = !miss || !one || !st.s;
     $('#no-low-h').textContent = noLowT;
     if (miss) $('#pick-cap').textContent = '';
+    if (one && !st.s) {   // every picker at None
+      ['#gate', '#view-one', '#view-cmp', '#msum'].forEach(function (x) { $(x).hidden = true; });
+      $('.cx-tabs').hidden = !asked;
+      out.classList.remove('is-stale');
+      $('#status').textContent = 'Choose a strategy above.';
+      writeHash();
+      drawn++;
+      out.setAttribute('data-drawn', String(drawn));
+      return;
+    }
     // Until the rules are someone's, the result's place holds the gate: no ring, no compare table, no next step.
     $('#gate').hidden = asked || (miss && one);
     $('.cx-tabs').hidden = !asked;
@@ -2043,7 +2034,6 @@
     $('#tab-cmp').setAttribute('aria-selected', String(!one)); $('#tab-cmp').tabIndex = one ? -1 : 0;
     $('#view-one').hidden = !one; $('#view-cmp').hidden = one;
     $('#pick-fld').hidden = !one;
-    $('#with-det').hidden = !one;
     $('#scale-fld').hidden = one;
     render(one);
     if (focus) (one ? $('#tab-one') : $('#tab-cmp')).focus();
@@ -2051,8 +2041,7 @@
 
   /* ---------- start ---------- */
   function build() {
-    F = { pick: $('#pick'), pz: $('#pick-z'), scale: $('#scale'), target: $('#target'), limit: $('#limit'), dlOn: $('#dl-on'), dl: $('#dl'), cpOn: $('#cp-on'), cp: $('#cp'), md: $('#md'), mc: $('#mc') };
-    F.pick.addEventListener('change', function () { pickTexts(); });
+    F = { scale: $('#scale'), target: $('#target'), limit: $('#limit'), dlOn: $('#dl-on'), dl: $('#dl'), cpOn: $('#cp-on'), cp: $('#cp'), md: $('#md'), mc: $('#mc') };
     $('#kinds').innerHTML = KINDS.map(function (kd) {
       return '<label class="cx-sgo"><input type="radio" name="kind" value="' + kd.id + '" aria-describedby="kind-note"><span>' + esc(kd.name) + '</span></label>';
     }).join('');
@@ -2098,18 +2087,6 @@
     });
     form.addEventListener('change', function (e) {
       var el = e.target;
-      if (el === F.pick) {
-        var v = el.value, b = bk();
-        if (b.low && !b.stubs[v]) { st.m = ''; st.x = 1; b = STD; }   // no low drawdown record: its standard one, at 1x
-        if (b.recs[v]) { st.s = v; render(true); return; }
-        waiting();   // its record has not arrived yet: it is fetched now, ahead of the rest
-        fetchRec(v, b).then(function (ok) {
-          if (F.pick.value !== v || b !== bk()) return;   // another strategy or the other set was chosen meanwhile
-          if (ok) st.s = v; else F.pick.value = st.s;
-          render(true);
-        });
-        return;
-      }
       if (el.name === 'kind') { asked = true; st.k = el.value; syncSwitches(); render(false); return; }
       if (el === F.dlOn) { asked = true; st.dlOn = el.checked; syncSwitches(); render(false); if (el.checked) F.dl.focus(); return; }
       if (el === F.cpOn) {
@@ -2119,7 +2096,7 @@
         return;
       }
       if (el.name === 'cm') { asked = true; st.cm = el.value; render(false); return; }
-      if (el === F.pz || el === F.scale) setSize(el.value);
+      if (el === F.scale) setSize(el.value);
     });
     $('#examples').addEventListener('click', function (e) {
       var b = e.target.closest('button[data-ex]');
@@ -2157,7 +2134,6 @@
       } else if (o) {
         st.s = o.dataset.open;
         st.w = [];
-        F.pick.value = st.s;
         setView('one', false);
         $('#one-name').setAttribute('tabindex', '-1');
         $('#one-name').focus();
@@ -2176,7 +2152,7 @@
     });
     $('#dial').addEventListener('click', function (e) { if (e.target.closest('#fail-btn')) seeFail(); else if (e.target.closest('#fail-back')) failBack(); });
     $('#out').addEventListener('click', function (e) { var c = e.target.closest('button[data-copy]'); if (c) copyLink(c); });
-    $('#low-off').addEventListener('click', function () { setSize('1'); F.pz.focus(); });
+    $('#low-off').addEventListener('click', function () { setSize('1'); $('#one-name').setAttribute('tabindex', '-1'); $('#one-name').focus(); });
     $('#msum').addEventListener('click', function (e) {
       if (!e.target.closest('.cx-jump')) return;
       var v = $('#view-one');
@@ -2214,7 +2190,7 @@
     var b = bk();
     function go() {
       if (b !== bk()) return;
-      if (!b.low && !b.recs[st.s]) st.s = firstIn(b);   // its standard record did not load
+      if (st.s && !b.low && !b.recs[st.s]) st.s = firstIn(b);   // its standard record did not load
       render(true);
     }
     if (b.recs[st.s] || !b.stubs[st.s]) { go(); return; }
@@ -2241,14 +2217,12 @@
     if (!st.s) st.s = firstIn(bk()) || firstIn(STD);
     if (!bk().low && !recs[st.s]) st.s = firstIn(STD);
     if (!st.s) st.s = order[0];
+    if (st.w.length) propSet(propAll());   // in the order of the pickers
     fillControls();
     fillLive();
     var note = $('#addr-note');
     note.hidden = !reset.length;
     note.textContent = reset.length ? 'Some values in the address could not be used and were reset: ' + reset.join(', ') + '.' : '';
-    // The other groups' fold: open from 900 px wide and whenever the address names one; closed otherwise.
-    var w = withParts().length > 0;
-    if ($('#with-det')) { if (first) $('#with-det').open = w || window.innerWidth >= 900; else if (w) $('#with-det').open = true; }
     setView(st.v, false);
   }
   function applyHash() { wanted().then(function () { applyNow(false); }); }
@@ -2262,8 +2236,7 @@
   }
   // A record that did not load or cannot be replayed: its option reads "<name> (no record)" and cannot be chosen.
   function markGone() {
-    if (!F.pick) return;
-    selTexts(F.pick, bk());
+    if (!F.scale) return;
     syncWith();
     drawLegs();
   }

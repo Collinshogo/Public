@@ -342,8 +342,10 @@
 .cx-rules select.cx-lx{width:auto;padding:0 28px 0 10px;background-position:right 8px center}
 .cx-lpr select:first-child{text-overflow:ellipsis}
 /* One row for each market in the live account */
-.cx-leg{margin:0 0 10px}
-.cx-leg>label span{color:var(--dim);font-weight:500}
+.cx-leg,.cx-wg{margin:0 0 10px}
+.cx-leg>label span,.cx-wg>label span{color:var(--dim);font-weight:500}
+#pick-fld{margin:0 0 14px}
+#pick-fld[hidden]{display:none}
 .cx-leg-b:not(:has(select:not([hidden]))),.cx-wg[hidden]{display:none}
 .cx-leg-b{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}
 .cx-date{color-scheme:dark;font-variant-numeric:tabular-nums}
@@ -390,17 +392,6 @@
 .cx-more summary small{color:var(--dim);font-size:13px;font-weight:500}
 .cx-more summary:focus-visible{outline:2px solid #8ea0ff;outline-offset:2px;border-radius:6px}
 .cx-more>.cx-sw{margin-top:6px}
-/* The other groups, folded (calc.js opens it from 900 px wide and when the address names one): the same control as
-   "More rules", closed by a line under it too; two pickers per row while the form is a full-width column */
-.cx-with{margin:0 0 12px;border-bottom:1px solid var(--line)}
-.cx-with[hidden]{display:none}
-.cx-with summary{padding:10px 30px 8px 2px}   /* the site's chevron is set at the right edge (style.css): room for it beside the count */
-.cx-with summary small{white-space:nowrap}
-.cx-with>.cx-lp{margin:2px 0 12px}
-@media(min-width:600px) and (max-width:999.98px){
-  .cx-with>.cx-lp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
-  .cx-with>.cx-lp .cx-hint{grid-column:1/-1;margin-top:0}
-}
 .cx-rules>.cx-mxl{margin:-6px 0 14px}
 .cx-rules>.cx-mxl[hidden]{display:none}
 .cx-nw{white-space:nowrap}   /* a label and its figure on one line */

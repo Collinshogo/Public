@@ -12,15 +12,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/style.css?v=75">
-<link rel="stylesheet" href="../bots.css?v=75">
-<link rel="stylesheet" href="calc.css?v=75">
-<script src="/config.js?v=75"></script>
-<script src="/tracking.js?v=75" defer></script>
-<link rel="stylesheet" href="/trading-bots/nav.css?v=75">
-<script src="/trading-bots/nav.js?v=75" defer></script>
-<link rel="stylesheet" href="/trading-bots/cart.css?v=75">
-<script src="/trading-bots/cart.js?v=75" defer></script>
+<link rel="stylesheet" href="/style.css?v=76">
+<link rel="stylesheet" href="../bots.css?v=76">
+<link rel="stylesheet" href="calc.css?v=76">
+<script src="/config.js?v=76"></script>
+<script src="/tracking.js?v=76" defer></script>
+<link rel="stylesheet" href="/trading-bots/nav.css?v=76">
+<script src="/trading-bots/nav.js?v=76" defer></script>
+<link rel="stylesheet" href="/trading-bots/cart.css?v=76">
+<script src="/trading-bots/cart.js?v=76" defer></script>
 <meta name="description" content="Replay an AFT strategy's hypothetical test results through your own account's rules: profit target, loss limit and its kind, daily loss limit, consistency rule.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="All Fluence Trading">
@@ -93,27 +93,17 @@
         <p class="cx-hint">Trade one market or all of them. Two strategies on the same market can close each other's trades, so each market takes one. 1× is the size in the test. Low drawdown uses the backtest with the setting "Run in low drawdown mode" on.</p>
       </fieldset>
 
-      <!-- The size beside the picker: low drawdown mode (every result comes from the strategy's low drawdown record, calc.js
-           LOW) or a multiple of the tested size. -->
-      <div class="cx-fld cx-prop" id="pick-fld">
-        <label for="pick">Choose a strategy</label>
-        <div class="cx-lpr"><select id="pick" aria-describedby="pick-low"></select><select id="pick-z" class="cx-lx" aria-label="Size of the chosen strategy" aria-describedby="low-fine"></select></div>
+      <!-- One picker for each group (calc.js GROUPS), and the size beside it once a strategy is chosen: low drawdown mode (its
+           result comes from the strategy's low drawdown record, calc.js LOW) or a multiple of the tested size. -->
+      <div class="cx-prop" id="pick-fld">
+        <div class="cx-fld cx-wg"><label for="w-idx">Choose an index strategy <span>(MNQ/MES/MYM/M2K)</span></label><div class="cx-lpr"><select id="w-idx"></select><select id="wz-idx" class="cx-lx" aria-label="Size of the index strategy" aria-describedby="low-fine"></select></div></div>
+        <div class="cx-fld cx-wg"><label for="w-MGC">Choose a gold strategy <span>(MGC)</span></label><div class="cx-lpr"><select id="w-MGC"></select><select id="wz-MGC" class="cx-lx" aria-label="Size of the gold strategy" aria-describedby="low-fine"></select></div></div>
+        <div class="cx-fld cx-wg"><label for="w-MBT">Choose a Bitcoin strategy <span>(MBT)</span></label><div class="cx-lpr"><select id="w-MBT"></select><select id="wz-MBT" class="cx-lx" aria-label="Size of the Bitcoin strategy" aria-describedby="low-fine"></select></div></div>
+        <p class="cx-hint" id="low-fine">1× is the size in the test. Low drawdown uses the backtest with the setting "Run in low drawdown mode" on. A backtest's max drawdown is not a limit on a live or prop firm account's drawdown.</p>
+        <p class="cx-hint">One account trades them all: the target and the loss limit apply to the combined balance. The index markets move together, so only one index strategy can be in the account. Check your prop firm's own rules.</p>
         <p class="cx-cap cx-ldn" id="pick-low" role="status" hidden></p>
         <p class="cx-cap" id="pick-cap"></p>
-        <p class="cx-hint" id="low-fine">1× is the size in the test. Low drawdown uses the backtest with the setting "Run in low drawdown mode" on. A backtest's max drawdown is not a limit on a live or prop firm account's drawdown.</p>
       </div>
-
-      <!-- One strategy of each other group in the same account (calc.js GROUPS), each at its own size. calc.js opens it from
-           900 px wide and whenever the address names one. -->
-      <details class="cx-more cx-with cx-prop" id="with-det">
-        <summary><span><span id="with-sum">Add another market (optional)</span> <small id="with-n"></small></span></summary>
-        <div class="cx-kind cx-lp" id="with-fld" role="group" aria-labelledby="with-sum">
-          <div class="cx-fld cx-wg"><label for="w-idx">Index (MNQ, MES, MYM or M2K)</label><div class="cx-lpr"><select id="w-idx"></select><select id="wz-idx" class="cx-lx" aria-label="Size of the index strategy"></select></div></div>
-          <div class="cx-fld cx-wg"><label for="w-MGC">Gold (MGC)</label><div class="cx-lpr"><select id="w-MGC"></select><select id="wz-MGC" class="cx-lx" aria-label="Size of the gold strategy"></select></div></div>
-          <div class="cx-fld cx-wg"><label for="w-MBT">Bitcoin (MBT)</label><div class="cx-lpr"><select id="w-MBT"></select><select id="wz-MBT" class="cx-lx" aria-label="Size of the Bitcoin strategy"></select></div></div>
-          <p class="cx-hint">One account trades them all: the target and the loss limit apply to the combined balance. The index markets move together, so only one index strategy can be in the account. Check your prop firm's own rules.</p>
-        </div>
-      </details>
 
       <div class="cx-fld cx-inl cx-prop" id="scale-fld" hidden>
         <label for="scale">Every strategy at</label>
@@ -386,9 +376,9 @@
 </footer>
 <script>document.getElementById('y').textContent=new Date().getFullYear();</script>
 
-<script src="../bots-config.js?v=75"></script>
-<script src="../data/catalog.js?v=75"></script>
-<script src="../data/lowdd.js?v=75"></script>
-<script src="calc.js?v=75"></script>
+<script src="../bots-config.js?v=76"></script>
+<script src="../data/catalog.js?v=76"></script>
+<script src="../data/lowdd.js?v=76"></script>
+<script src="calc.js?v=76"></script>
 </body>
 </html>
