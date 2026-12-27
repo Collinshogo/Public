@@ -889,11 +889,13 @@
   }
 
   // Every start: one thin line per start day, balance after each trading day, coloured by how it ended.
+  // the screen's dots for one CSS pixel of an element: the page's zoom, and the enlargement of the whole page on a wide screen
+  function sharp(el) { return (window.devicePixelRatio || 1) * (el.offsetWidth ? el.getBoundingClientRect().width / el.offsetWidth : 1); }
   var lineAnim = 0;
   function drawLines(animate) {
     if (!cur) return;
     var box = $('#lines'), cv = $('#lines-c'), res = cur.res, R = cur.rules, n = res.code.length;
-    var W = box.clientWidth, H = W < 560 ? 250 : 320, dpr = window.devicePixelRatio || 1;
+    var W = box.clientWidth, H = W < 560 ? 250 : 320, dpr = sharp(box);
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     cv.style.width = W + 'px'; cv.style.height = H + 'px';
     var ctx = cv.getContext('2d');
@@ -1851,7 +1853,7 @@
     $('#live-chart-sub').textContent = (stop >= 0 ? 'The balance after each trading day, to the day the account would have stopped, ' + day(r.days[stop]) + '.' : 'The balance after each trading day.') +
       (names.length < 2 ? '' : ' The faint lines are each strategy on its own from the same starting balance.');
     if (!W || !n) return;
-    var H = W < 560 ? 250 : 320, dpr = window.devicePixelRatio || 1, i, j;
+    var H = W < 560 ? 250 : 320, dpr = sharp(box), i, j;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     cv.style.width = W + 'px'; cv.style.height = H + 'px';
     var lo = B, hi = B;
@@ -2234,16 +2236,20 @@
       }
       applyHash();
     });
-    var lw = 0;   // the Live account mode
-    if (window.ResizeObserver) new ResizeObserver(function () {
-      var w = $('#live-lines').clientWidth;
-      if (w && w !== lw) { lw = w; if (lv.on) drawLiveChart(); }
-    }).observe($('#live-lines'));
-    var rw = 0;
-    if (window.ResizeObserver) new ResizeObserver(function () {
-      var w = $('#lines').clientWidth;
-      if (w && w !== rw) { rw = w; if (cur && !cur.rec.low && st.v !== 'compare') drawLines(false); }
-    }).observe($('#lines'));
+    // both charts are drawn in the screen's own dots, so a new width, another zoom of the page or another screen draws them again
+    var lw = 0, rw = 0, late = 0;   // lw: the Live account mode's chart
+    function redraw() {
+      var a = $('#live-lines').clientWidth, b = $('#lines').clientWidth, d = sharp(a ? $('#live-lines') : $('#lines')).toFixed(3);
+      if (a && a + 'x' + d !== lw) { lw = a + 'x' + d; if (lv.on) drawLiveChart(); }
+      if (b && b + 'x' + d !== rw) { rw = b + 'x' + d; if (cur && !cur.rec.low && st.v !== 'compare') drawLines(false); }
+    }
+    if (window.ResizeObserver) { var seenBoth = new ResizeObserver(redraw); seenBoth.observe($('#live-lines')); seenBoth.observe($('#lines')); }
+    window.addEventListener('resize', function () { clearTimeout(late); late = setTimeout(redraw, 120); });
+    (function screen() {
+      if (!window.matchMedia) return;
+      var m = window.matchMedia('(resolution: ' + (window.devicePixelRatio || 1) + 'dppx)');
+      if (m.addEventListener) m.addEventListener('change', function () { redraw(); screen(); }, { once: true });
+    })();
   }
   // Low drawdown mode on or off: the same strategies from the other set of records. A strategy traded with the chosen one
   // that has no low drawdown record comes out, and the page says so.

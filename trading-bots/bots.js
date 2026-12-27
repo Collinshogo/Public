@@ -1283,9 +1283,9 @@
   }
   // Its trades on the market's own candles, any day of the record's last two calendar weeks: the hero's panel
   // (hero-sim.js), kept on this strategy. Its script, style and list are asked for when the first report opens; a
-  // strategy the list does not hold, a coming-soon one and a low drawdown record have no such part.
-  function replayPart(d, soonRec) {
-    if (d.mode || soonRec || !/^[a-z0-9-]+$/.test(String(d.slug))) return '';
+  // strategy the list does not hold and a low drawdown record have no such part.
+  function replayPart(d) {
+    if (d.mode || !/^[a-z0-9-]+$/.test(String(d.slug))) return '';
     return '<section class="bx-part bx-rep"><h3>Watch its trades</h3><p class="bx-note">Pick a day from the last two weeks of this test. Every trade is drawn as TradingView shows it, with its target, its stop and its result in dollars. Hypothetical backtest, not live trading.</p><div class="bx-rep-in" data-replay="' + d.slug + '"></div></section>';
   }
   function replayFill() {
@@ -1524,7 +1524,7 @@
     // Below the first screen: what it is, the test, the hard days, the check (recordParts).
     var more = '<div class="bx-more">' + what + recordParts(d, own, !!soon[d.slug]) + '</div>';
 
-    sheetBody.innerHTML = first + HYPO_FULL + replayPart(d, !!soon[d.slug]) + daily + calcLink(d) + more;
+    sheetBody.innerHTML = first + HYPO_FULL + replayPart(d) + daily + calcLink(d) + more;
     replayFill();
     if (hasCurve) {
       var box = $('#bx-chart');

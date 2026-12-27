@@ -13,9 +13,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/style.css?v=72">
-<link rel="stylesheet" href="/trading-bots/bots.css?v=72">
-<link rel="stylesheet" href="/trading-bots/strategies/page.css?v=72">
+<link rel="stylesheet" href="/style.css?v=73">
+<link rel="stylesheet" href="/trading-bots/bots.css?v=73">
+<link rel="stylesheet" href="/trading-bots/strategies/page.css?v=73">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="All Fluence Trading">
 <meta property="og:title" content="Keystone: MNQ strategy, hypothetical backtest">
@@ -30,14 +30,14 @@
 <meta name="twitter:description" content="Keystone: an automated Micro Nasdaq (MNQ) strategy for TradingView. Hypothetical backtest in full: equity curve, every month, the hard days. 14 days free.">
 <meta name="twitter:image" content="https://allfluencetrading.com/assets/og-top5-2026-11-1427aeb9.png">
 <meta name="twitter:image:alt" content="Top 5 AFT Trading Bots strategies for November 2026 by return on drawdown: Keystone 2,200%, Continuum 2,084%, Capstone 1,821%, Hemlock 1,779%, Moontide 1,732%. Hypothetical backtests.">
-<script src="/config.js?v=72"></script>
-<script src="/tracking.js?v=72" defer></script>
-<link rel="stylesheet" href="/trading-bots/nav.css?v=72">
-<script src="/trading-bots/nav.js?v=72" defer></script>
-<link rel="stylesheet" href="/trading-bots/cart.css?v=72">
-<script src="/trading-bots/cart.js?v=72" defer></script>
+<script src="/config.js?v=73"></script>
+<script src="/tracking.js?v=73" defer></script>
+<link rel="stylesheet" href="/trading-bots/nav.css?v=73">
+<script src="/trading-bots/nav.js?v=73" defer></script>
+<link rel="stylesheet" href="/trading-bots/cart.css?v=73">
+<script src="/trading-bots/cart.js?v=73" defer></script>
 <meta name="description" content="Keystone: an automated Micro Nasdaq (MNQ) strategy for TradingView. Hypothetical backtest in full: equity curve, every month, the hard days. 14 days free.">
-<link rel="stylesheet" href="/trading-bots/hero-sim.css?v=72">
+<link rel="stylesheet" href="/trading-bots/hero-sim.css?v=73">
 </head>
 <body class="bots sp" data-page="strategy">
 <!-- a strategy page, generated from the data files in /trading-bots/data/; never edited by hand -->
@@ -128,8 +128,8 @@
 <dl class="bx-dl"><dt>Tested with</dt><dd>TradingView Strategy Tester</dd><dt>Symbol</dt><dd>CME_MINI:MNQ1!</dd><dt>Chart</dt><dd>1-minute</dd><dt>Window</dt><dd>Jan 1 to Dec 24, 2026</dd><dt>Starting balance</dt><dd>$25,000</dd><dt class="bx-dl-long">Commission</dt><dd class="bx-dl-long">$0.75 per contract, each way ($1.50 for a full trade)</dd><dt>Slippage</dt><dd>2 ticks</dd><dt>Run on</dt><dd>Dec 26, 2026</dd></dl>
 <p class="sp-links"><a href="/trading-bots/#limits">What this test cannot tell you</a></p></section>
 <section class="sp-sec sp-low" aria-labelledby="h-low"><h2 id="h-low">In low drawdown mode</h2>
-<p class="sp-text">The strategy's settings have an option, "Run in low drawdown mode", to trade it with a reduced drawdown. This is the hypothetical backtest with that option on, Jan 1 to Dec 24, 2026, run Dec 26, 2026.</p>
-<dl class="sp-kpis"><div><dt>Net profit</dt><dd class="bx-pos">+$56,077.00</dd></div><div><dt>Max drawdown</dt><dd>$822.75</dd></div><div><dt>Return on drawdown</dt><dd>6,816%</dd></div><div><dt>Win rate</dt><dd>64.26%</dd></div><div><dt>Profit factor</dt><dd>2.17</dd></div><div><dt>Trades</dt><dd>1,108</dd></div></dl>
+<p class="sp-text">The strategy's settings have an option, "Run in low drawdown mode", to trade it with a reduced drawdown. This is the hypothetical backtest with that option on, Jan 1 to Dec 24, 2026, run Dec 27, 2026.</p>
+<dl class="sp-kpis"><div><dt>Net profit</dt><dd class="bx-pos">+$109,428.00</dd></div><div><dt>Max drawdown</dt><dd>$977.25</dd></div><div><dt>Return on drawdown</dt><dd>11,198%</dd></div><div><dt>Win rate</dt><dd>64.18%</dd></div><div><dt>Profit factor</dt><dd>2.12</dd></div><div><dt>Trades</dt><dd>2,468</dd></div></dl>
 <p class="sp-note">A backtest's max drawdown is not a limit on a live or prop firm account's drawdown.</p>
 <p class="sp-links"><a href="/trading-bots/calculator/#m=low&amp;s=keystone">Try this mode in the calculator</a><a href="/trading-bots/strategies/?mode=low#keystone">Open this mode's record</a></p></section>
 <section class="sp-sec" aria-labelledby="h-run"><h2 id="h-run">Running it</h2>
@@ -221,9 +221,9 @@ document.addEventListener('DOMContentLoaded', function () {
   if (buy && 'IntersectionObserver' in window) new IntersectionObserver(function (e) { bar.classList.toggle('is-off', e[e.length - 1].isIntersecting); }, { rootMargin: '-65px 0px 0px 0px' }).observe(buy);
 });
 </script>
-<script src="/trading-bots/bots-config.js?v=72"></script>
-<script src="/trading-bots/data/catalog.js?v=72"></script>
-<script src="/trading-bots/data/replay.js?v=72" defer></script>
-<script src="/trading-bots/hero-sim.js?v=72" defer></script>
+<script src="/trading-bots/bots-config.js?v=73"></script>
+<script src="/trading-bots/data/catalog.js?v=73"></script>
+<script src="/trading-bots/data/replay.js?v=73" defer></script>
+<script src="/trading-bots/hero-sim.js?v=73" defer></script>
 </body>
 </html>

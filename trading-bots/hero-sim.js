@@ -1,5 +1,5 @@
 /* AFT Trading Bots: the chart replay. It stands in the hero of the bots page (index.html, figure#hero-sim), where it
-   goes from strategy to strategy, and in each strategy's own report and page (any element with data-replay="<slug>",
+   goes from strategy to strategy (the released ones first, then those tagged "Coming soon"), and in each strategy's own report and page (any element with data-replay="<slug>",
    filled by AFT_REPLAY_FILL), where it stays on that strategy. Styles in hero-sim.css; README.md, "Chart replay".
    One day at a time from the last calendar week of the record or the week before: the market's 5-minute candles come
    in one by one and every trade the backtest made that day is drawn on them the way the strategy draws it on a
@@ -137,23 +137,35 @@
   var TEAL = '0,150,136', RED = '178,40,51', WIN = '#388e3c', LOSS = '#b22833', TP = '#4caf50', SL = '#f23645', BUY = '#2962ff', SELL = '#f23645', OUTC = '#d500f9', INK = '#b8bac2';
   function rgba(c, a) { return 'rgba(' + c + ',' + a + ')'; }
   function nice(x) { var e = Math.pow(10, Math.floor(Math.log(x) / Math.LN10)), f = x / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e; }
+  // the picture has exactly as many dots as the screen gives it, at every zoom of the page, on every screen and while a
+  // phone is pinched larger. dots: the canvas's size in the screen's dots as the browser measured it (left out: worked out here)
+  var R = 1, HAIR = 1, dots = null;          // R: the screen's dots for one CSS pixel; HAIR: the width of the thinnest even line
+  function ratio() { var v = window.visualViewport; return (window.devicePixelRatio || 1) * Math.max(1, (v && v.scale) || 1); }
   function size() {
-    var r = Math.min(window.devicePixelRatio || 1, 3), cs = getComputedStyle(fig), v = function (n, d) { return cs.getPropertyValue(n).trim() || d; };
+    var r = ratio(), d = window.devicePixelRatio || 1, q = cv.getBoundingClientRect(), cs = getComputedStyle(fig), v = function (n, d) { return cs.getPropertyValue(n).trim() || d; }, w, h, k;
     W = box.clientWidth; H = Math.min(box.clientHeight, 420);
     if (!W || !H) return;
-    cv.width = Math.round(W * r); cv.height = Math.round(H * r);
-    g.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+    k = q.width / W || 1;          // a wide screen's page is enlarged as a whole (zoom in the style file): the picture grows with it
+    w = Math.round((q.left + q.width) * d) - Math.round(q.left * d); h = Math.round((q.top + H * k) * d) - Math.round(q.top * d);
+    if (dots && Math.abs(dots[0] - w) < 3 && Math.abs(dots[1] - h) < 3) { w = dots[0]; h = dots[1]; }
+    k = Math.min(r / d, Math.sqrt(9e6 / (w * h)));          // a limit for very large screens: nine million dots
+    w = Math.round(w * k); h = Math.round(h * k);
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    R = w / W; HAIR = Math.max(1, Math.round(R)) / R;
+    g.setTransform(w / W, 0, 0, h / H, 0, 0);
     col = { dim: v('--dim', '#9a9fb3'), text: v('--text', '#d8dbe6'), bright: v('--bright', '#fff'), bg: '#000', line: v('--line2', '#2f3349'), font: v('--sans', 'sans-serif') };
     lo = hi = 0;
   }
   function levels(t, at) { var r = [t[5], t[6]]; (t[11] || []).forEach(function (m) { if (m[0] <= at) r = [m[1], m[2]]; }); return r; }
+  // the size of the chart's letters: a little larger on a page that is zoomed out, so they keep enough dots to be read
+  function letters(small) { var n = small ? 10 : 11; return R < 1 ? Math.min(14, Math.round(n / R)) : n; }
   // the price scale's width: the day's prices with a little room, in the chart's lettering
   function room(fs) { g.font = '500 ' + fs + 'px ' + col.font; return Math.ceil(Math.max(fs < 11 ? 46 : 56, g.measureText(price(C.length ? C[0][2] : 0)).width + 11)); }
   // draws the day as far as minute m; z: 0 the running view, 1 the whole day, between them on the way; ease: ms since
   // the last picture, over which the price scale moves (0: at once)
   function draw(m, z, ease) {
     if (!W || !M) return;
-    var small = W < 400, fs = small ? 10 : 11, gut = room(fs), foot = small ? 17 : 20, pw = W - gut, ph = H - foot;
+    var small = W < 400, fs = letters(small), gut = room(fs), foot = small ? 17 : 20, pw = W - gut, ph = H - foot;
     var S = m >= LEN ? LEN : Math.floor(m / 5) * 5, win = Math.max(0.55, Math.min(1, m / 0.84 / (pw / (small ? 5 : 6) * 5))) * pw / (small ? 5 : 6) * 5, a = Math.max(0, m - win * 0.84), b = a + win, e = z * z * (3 - 2 * z), i, t, c, n, v, x, y, q;
     a += (-8 - a) * e; b += (LEN + 8 - b) * e;
     var X = function (u) { return (u - a) / (b - a) * pw; }, slot = X(5) - X(0), per = slot < 2.7 ? 3 : 1, bars = [];
@@ -179,10 +191,10 @@
     // room over and under the prices for the words: a target's stands over its box, clear of the box "Today"
     n = seen.some(function (t) { return t[3] >= S; }) && z < 0.5; v = (h - l) / Math.max(60, ph - (n ? 62 : 44)); h += v * (n ? 42 : 24); l -= v * 20;
     if (!ease || hi <= lo) { hi = h; lo = l; } else { v = 1 - Math.exp(-ease / 170); hi += (h - hi) * v; lo += (l - lo) * v; }
-    var Y = function (p) { return (hi - p) / (hi - lo) * ph; }, cr = function (p) { return Math.round(p - 0.5) + 0.5; };
+    var Y = function (p) { return (hi - p) / (hi - lo) * ph; }, cr = function (p) { return Math.round((p - HAIR / 2) * R) / R + HAIR / 2; }, on = function (p) { return Math.round(p * R) / R; };
 
     g.clearRect(0, 0, W, H);
-    g.textBaseline = 'middle'; g.lineWidth = 1;
+    g.textBaseline = 'middle'; g.lineWidth = HAIR;
     // the grid and its scales
     var step = Math.max(nice((hi - lo) * M.k * (small ? 26 : 34) / ph), M.k) / M.k, hrs = [60, 120, 180, 240, 360], tm = 360;
     for (i = hrs.length - 1; i >= 0; i--) if (X(hrs[i]) - X(0) >= (small ? 42 : 50)) tm = hrs[i];
@@ -216,8 +228,10 @@
       if (q[0] < 0) return;
       var up = q[4] >= q[1], cx = X((q[0] + 0.5) * per * 5), y0 = Y(Math.max(q[1], q[4])), y1 = Y(Math.min(q[1], q[4]));
       g.fillStyle = 'rgb(' + (up ? UP : DN) + ')';
-      g.fillRect(cx - 0.5, Y(q[2]), 1, Math.max(1, Y(q[3]) - Y(q[2])));
-      g.fillRect(cx - bw / 2, y0, bw, Math.max(1, y1 - y0));
+      var x0 = on(cx - bw / 2), x1 = Math.max(x0 + HAIR, on(cx + bw / 2)), xw = on((x0 + x1 - HAIR) / 2);
+      y0 = on(y0); y1 = Math.max(y0 + HAIR, on(y1));
+      g.fillRect(xw, on(Y(q[2])), HAIR, Math.max(HAIR, on(Y(q[3])) - on(Y(q[2]))));
+      g.fillRect(x0, y0, x1 - x0, y1 - y0);
     });
     // the last price
     var last = bars[bars.length - 1], up = last[4] >= last[1];
@@ -309,7 +323,7 @@
   // the week's days together: a bar a day from a line at zero, each over its own day's button
   function week() {
     if (!W || !col) return;
-    var D = days(), c = D.map(function (d) { return d[1]; }), h = Math.max.apply(null, c.concat(0)), l = Math.min.apply(null, c.concat(0)), r = (h - l) || 1, top = 34, room = H - top - 26, fs = W < 400 ? 10 : 11, n = slots.length;
+    var D = days(), c = D.map(function (d) { return d[1]; }), h = Math.max.apply(null, c.concat(0)), l = Math.min.apply(null, c.concat(0)), r = (h - l) || 1, top = 34, room = H - top - 26, fs = letters(W < 400), n = slots.length;
     var Y = function (v) { return top + (h - v) / r * room; }, z = Math.round(Y(0)) + 0.5, w = W / n;
     g.clearRect(0, 0, W, H);
     g.font = '500 ' + fs + 'px ' + col.font; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = col.dim;
@@ -369,7 +383,7 @@
     WK = weeks(L[si]);
     var s = L[si], D = s.d, e = null, T = total(D);
     CAT.forEach(function (x) { if (x && x.slug === s.s) e = x; });
-    el('name').innerHTML = e && A.nameSpan ? A.nameSpan(e) : '<span class="bx-sname bx-wm" data-lvl="plain">' + esc(s.n) + '</span>';
+    el('name').innerHTML = e && A.nameSpan ? A.nameSpan(e) : '<span class="bx-sname bx-wm" data-lvl="plain">' + esc(s.n) + (s.c ? ' (coming soon)' : '') + '</span>';
     el('mk').textContent = s.m;
     i = e && A.combines ? A.combines(e) : 0;
     el('in').textContent = i ? (A.combCount ? A.combCount(e) || 'several' : i) + ' in one' : '';
@@ -379,7 +393,7 @@
     if (!only) el('rec').innerHTML = '<span><span class="hs-ra">Open ' + esc(s.n) + '\'s </span><span class="hs-rb">full record</span><span aria-hidden="true"> \u203a</span></span>';
     week_(WK.length - 1);
     // the text for screen readers: the strategy and its days as words; it changes only here
-    el('alt').textContent = 'Hypothetical backtest replay, not live trading. ' + s.n + ', ' + s.m + ', strategy ' + (si + 1) + ' of ' + L.length +
+    el('alt').textContent = 'Hypothetical backtest replay, not live trading. ' + s.n + ', ' + s.m + (s.c ? ', coming soon' : '') + ', strategy ' + (si + 1) + ' of ' + L.length +
       ': a price chart of each of ' + count(D.length) + ' in its record with every trade the backtest made: its entry, contracts, stop, target, exit and result in dollars. ' +
       D.map(function (d) { var c = cents(d[1]); return weekday(d[0]) + ', ' + day(d[0]) + ': ' + count(d[2], 'trade') + ', closed ' + money(c) + ', a ' + kind(c) + ' day'; }).join('; ') + '. ' +
       count(D.length) + ' together: ' + T[0] + '; ' + T[2] + '.';
@@ -442,7 +456,7 @@
     else if (!raf) { prev = prev || performance.now(); raf = requestAnimationFrame(tick); }
   }
   function button() { playBtn.classList.toggle('is-on', run); playBtn.setAttribute('aria-label', run ? 'Pause the replay' : 'Play the replay'); }
-  function go(i) { show(i); el('say').textContent = L[si].n + ', ' + (si + 1) + ' of ' + L.length; }     // Previous and Next
+  function go(i) { show(i); el('say').textContent = L[si].n + (L[si].c ? ', coming soon, ' : ', ') + (si + 1) + ' of ' + L.length; }     // Previous and Next
   playBtn.addEventListener('click', function () { run = !run; button(); if (run && ph === 'rest') show(si, di === WK[wi][WK[wi].length - 1] ? WK[wi][0] : di); else kick(); });
   if (!only) {
     el('prev').addEventListener('click', function () { go((si || L.length) - 1); });
@@ -465,7 +479,17 @@
   L.forEach(function (s, i) { if (s.s === want) first = i; });
   size(); show(first); button();
   function again() { size(); if (ph === 'sum') week(); else draw(now, out, 0); }
-  if ('ResizeObserver' in window) new ResizeObserver(again).observe(box);
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(again).observe(box);
+    // the canvas in the screen's own dots: this also tells when the page is zoomed and the panel keeps its width
+    try { new ResizeObserver(function (es) { var d = es[es.length - 1].devicePixelContentBoxSize; if (!d) return; d = d[0] || d; dots = [d.inlineSize, d.blockSize]; if (cv.width !== dots[0] || cv.height !== dots[1]) again(); }).observe(cv, { box: 'device-pixel-content-box' }); } catch (x) { /* an older browser: the two below */ }
+  }
+  // a zoom, another screen, a pinch: drawn again a moment after the last of them
+  var late = 0, drawnAt = ratio();
+  function zoomed() { clearTimeout(late); late = setTimeout(function () { if (ratio() !== drawnAt) { drawnAt = ratio(); again(); } }, 120); }
+  window.addEventListener('resize', zoomed);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', zoomed);
+  (function screen() { if (!window.matchMedia) return; var m = window.matchMedia('(resolution: ' + (window.devicePixelRatio || 1) + 'dppx)'), f = function () { zoomed(); screen(); }; if (m.addEventListener) m.addEventListener('change', f, { once: true }); })();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(again);
   if (!inView) new IntersectionObserver(function (es) { inView = es[es.length - 1].isIntersecting; kick(); }, { threshold: 0.2 }).observe(fig);
   document.addEventListener('visibilitychange', kick);

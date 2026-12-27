@@ -20,7 +20,7 @@ The bots' prices, trial length and FAQ are also stated in the JSON-LD in the `<h
 
 ## Cache token
 
-Every local stylesheet and script is linked with the same `?v=<n>` on every page (`?v=72` today), `/style.css`, `/config.js` and `/tracking.js` included, so a page read fresh never pairs a new file with an older cached one. On every push that changes a `.css` or `.js` file, or `trading-bots/data/catalog.js`, raise the number everywhere in one find-and-replace over the `.html` files, `?v=N` to `?v=N+1`, and where a script loads a file itself: the `V` constant at the top of `trading-bots/setup/guide-tools.js`, and the `V` constant beside `data()` in `trading-bots/cart.js`. `trading-bots/bots.js`, `trading-bots/strategies/strategies.js`, `trading-bots/costs/index.html` and `trading-bots/calculator/calc.js` ask for each strategy record with the token of their own script address (the `?v=` they were loaded with), so they hold no constant to raise and a record is never cached under two addresses. The publisher does not raise it yet: after a publish that rewrites `catalog.js`, raise it by hand in the same commit.
+Every local stylesheet and script is linked with the same `?v=<n>` on every page (`?v=73` today), `/style.css`, `/config.js` and `/tracking.js` included, so a page read fresh never pairs a new file with an older cached one. On every push that changes a `.css` or `.js` file, or `trading-bots/data/catalog.js`, raise the number everywhere in one find-and-replace over the `.html` files, `?v=N` to `?v=N+1`, and where a script loads a file itself: the `V` constant at the top of `trading-bots/setup/guide-tools.js`, and the `V` constant beside `data()` in `trading-bots/cart.js`. `trading-bots/bots.js`, `trading-bots/strategies/strategies.js`, `trading-bots/costs/index.html` and `trading-bots/calculator/calc.js` ask for each strategy record with the token of their own script address (the `?v=` they were loaded with), so they hold no constant to raise and a record is never cached under two addresses. The publisher does not raise it yet: after a publish that rewrites `catalog.js`, raise it by hand in the same commit.
 
 ## Shared footer and skip link
 
@@ -143,8 +143,8 @@ Publisher follow-up, not done yet: each record carries two sets of day paths. `d
 
 `trading-bots/hero-sim.js` and `trading-bots/hero-sim.css` draw a strategy's backtest trades on the market's own 5-minute candles, in the look of the strategy on a TradingView chart. The panel stands in three places:
 
-- the hero of `trading-bots/index.html` (`figure#hero-sim`), where it goes through the released strategies one after the other;
-- every released strategy's report on the plans page and in the Strategy Library (`replayPart()` and `replayFill()` in `bots.js`), kept on that strategy;
+- the hero of `trading-bots/index.html` (`figure#hero-sim`), where it goes through the released strategies one after the other, then through those that are coming soon, each with that tag;
+- the report of every strategy in the list, coming-soon ones included, on the plans page and in the Strategy Library (`replayPart()` and `replayFill()` in `bots.js`), kept on that strategy;
 - every strategy page (`trading-bots/strategies/<slug>/`, "Watch its trades").
 
 Any element with `data-replay="<slug>"` is filled by `window.AFT_REPLAY_FILL()`. In a report the panel waits: it shows the latest day whole, and a day's button plays that day.
