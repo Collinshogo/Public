@@ -12,13 +12,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/style.css?v=73">
+<link rel="stylesheet" href="/style.css?v=74">
 <!-- ?v= is the site's one cache token: the same value on every local stylesheet and script of every page, raised on
      every push that changes any of them (README.md, "Cache token"), so a page read fresh never runs an older cached copy -->
-<link rel="stylesheet" href="bots.css?v=73">
+<link rel="stylesheet" href="bots.css?v=74">
 <!-- the hero and its replay panel: the hero's layout and the panel's styles. Without JavaScript the panel and the
      line about it are not shown and the hero is one column. -->
-<link rel="stylesheet" href="hero-sim.css?v=73">
+<link rel="stylesheet" href="hero-sim.css?v=74">
 <noscript><style>.hs,.bx-hero .bx-hyp{display:none}.bx-hero .bx-hero-in{grid-template-columns:minmax(0,1fr)}@media(min-width:900px){.bx-hero{padding:64px 0 60px}}</style></noscript>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="All Fluence Trading">
@@ -34,12 +34,12 @@
 <meta name="twitter:description" content="Automated futures strategies for TradingView, built on the All Fluence method. Sold in monthly plans, one strategy at a time, or one Lifetime payment.">
 <meta name="twitter:image" content="https://allfluencetrading.com/assets/og-top5-2026-11-1427aeb9.png">
 <meta name="twitter:image:alt" content="Top 5 AFT Trading Bots strategies for November 2026 by return on drawdown: Keystone 2,200%, Continuum 2,084%, Capstone 1,821%, Hemlock 1,779%, Moontide 1,732%. Hypothetical backtests.">
-<script src="/config.js?v=73"></script>
-<script src="/tracking.js?v=73" defer></script>
-<link rel="stylesheet" href="/trading-bots/nav.css?v=73">
-<script src="/trading-bots/nav.js?v=73" defer></script>
-<link rel="stylesheet" href="/trading-bots/cart.css?v=73">
-<script src="/trading-bots/cart.js?v=73" defer></script>
+<script src="/config.js?v=74"></script>
+<script src="/tracking.js?v=74" defer></script>
+<link rel="stylesheet" href="/trading-bots/nav.css?v=74">
+<script src="/trading-bots/nav.js?v=74" defer></script>
+<link rel="stylesheet" href="/trading-bots/cart.css?v=74">
+<script src="/trading-bots/cart.js?v=74" defer></script>
 <meta name="description" content="AFT Trading Bots: automated MNQ, MGC, MES, MBT, MYM and M2K futures strategies for TradingView, each with a full hypothetical backtest record. Monthly plans, single strategies or Lifetime.">
 <!-- structured data: the breadcrumb, the product with the three offers whose prices this page prints, and the FAQ.
      The FAQ pairs are the text of the <details> in .bx-faq, word for word, with the trial's days as a number: change them
@@ -74,7 +74,7 @@
         {"@type": "Question", "name": "What do I need to run a bot on my own account?", "acceptedAnswer": {"@type": "Answer", "text": "Three things from other companies, separate from your plan and paid to those companies: a TradingView account on a paid plan with real-time futures data, a CrossTrade account, which carries the orders from TradingView to your account, and a Tradovate account or an account at a prop firm CrossTrade connects to (demo, prop or live). Some prop firms do not allow automated trading: check your firm's rules before you buy. The setup guide lists each one with its link."}},
         {"@type": "Question", "name": "How much money do I need?", "acceptedAnswer": {"@type": "Answer", "text": "You pay for three things first: your AFT plan or strategy, TradingView and CrossTrade. None of that is trading money. Your own account then needs margin for the open contracts, plus room for losses. The calculator's Live account view shows what each backtest needed. A live account can need more. If the plan takes most of your money, stay on a demo account. The page What it really costs lists every cost."}},
         {"@type": "Question", "name": "Can I use my stock or crypto app?", "acceptedAnswer": {"@type": "Answer", "text": "No. These bots trade futures, and their orders go through CrossTrade to a Tradovate account or a prop firm account it connects to. Your stocks and coins stay where they are. Micro Bitcoin (MBT) is a futures contract that follows Bitcoin's price. It is not your coins."}},
-        {"@type": "Question", "name": "Will my prop firm allow it?", "acceptedAnswer": {"@type": "Answer", "text": "Several prop firms do not. Being able to connect an account does not mean the firm allows a bot. Ask your firm three things before you buy. 1. Is a bot I pay for, and did not write, allowed? 2. Is a bot that other customers also run allowed? 3. May orders come from a server instead of my computer? Follow the firm's own rules, and use one strategy per prop firm: several can accidentally hedge each other. Ask for the evaluation and for the funded account. A message you can send: \"I want to run a TradingView strategy I subscribe to. Other customers run the same strategy. Its orders reach Tradovate through CrossTrade's servers. Is this allowed on my evaluation, and on the funded account?\""}},
+        {"@type": "Question", "name": "Will my prop firm allow it?", "acceptedAnswer": {"@type": "Answer", "text": "Several prop firms do not. Being able to connect an account does not mean the firm allows a bot. Ask your firm three things before you buy. 1. Is a bot I pay for, and did not write, allowed? 2. Is a bot that other customers also run allowed? 3. May orders come from a server instead of my computer? Follow the firm's own rules, and run only one index strategy (MNQ, MES, MYM or M2K) per prop firm: several can accidentally hedge each other. A gold or Bitcoin strategy can run beside it. Ask for the evaluation and for the funded account. A message you can send: \"I want to run a TradingView strategy I subscribe to. Other customers run the same strategy. Its orders reach Tradovate through CrossTrade's servers. Is this allowed on my evaluation, and on the funded account?\""}},
         {"@type": "Question", "name": "When do the bots trade?", "acceptedAnswer": {"@type": "Answer", "text": "Nearly around the clock, Sunday evening to Friday afternoon, New York time. In the tests most trades opened outside 9:30 to 16:00. On a normal trading day every position is closed by 16:09 New York time, and nothing new opens until 18:00. Each strategy's full record shows when its own trades opened."}},
         {"@type": "Question", "name": "Can I run a bot next to my own trading?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, on a separate account. At a prop firm, check its rules first: you and the bot can accidentally hedge each other. The bot keeps its account in step with its own position, so a trade you place by hand in the same contract there would be closed or resized. Let the bot run its full hours: it can trade day and night, from 18:00 to 16:09 New York time, and on a normal trading day it closes everything at 16:09."}},
         {"@type": "Question", "name": "Does my computer have to stay on?", "acceptedAnswer": {"@type": "Answer", "text": "No. The strategy's alert runs on TradingView's servers, so your computer can be off."}},
@@ -336,7 +336,7 @@
     <div class="bx-rule">
       <h3>How the plans fit together</h3>
       <p>Every strategy sits in one plan. Supreme includes Select's strategies, and Ultimate includes all of them. Read each strategy's record before you choose: a plan is a bundle, not a forecast, and no plan promises a result.</p>
-      <p>Run one strategy per account, and one per prop firm: several can accidentally hedge each other. <a href="/trading-bots/setup/#several">Running more than one strategy</a></p>
+      <p>Run one strategy per market in an account. At a prop firm, run only one index strategy (MNQ, MES, MYM or M2K): several can accidentally hedge each other. A gold or Bitcoin strategy can run beside it. <a href="/trading-bots/setup/#several">Running more than one strategy</a></p>
     </div>
 
     <p class="bx-fine">The bots are sold separately from the All Fluence membership. Every open monthly plan and every single strategy is billed monthly, through Whop, on these terms: <span data-trial-days>14</span>-day free trial. Cancel inside the <span data-trial-days>14</span> days and you're never charged. After that, the plan's or strategy's price a month until you cancel. No refunds once charged. You can cancel any time in your Whop account: canceling stops the next charge, and you keep access until the end of the month you paid for. Lifetime has no free trial: it is one payment of $15,000 through Whop, with no monthly charge, and it is yours for life. No refunds once charged. Prices do not include sales tax. Whop adds any tax that applies and shows the final amount before you pay. <a href="/trading-bots/billing/">Billing, access and canceling</a></p>
@@ -382,7 +382,7 @@
         <p>1. Is a bot I pay for, and did not write, allowed?<br>
         2. Is a bot that other customers also run allowed?<br>
         3. May orders come from a server instead of my computer?</p>
-        <p>Follow the firm's own rules, and <a href="/trading-bots/setup/#several">use one strategy per prop firm</a>: several can accidentally hedge each other.</p>
+        <p>Follow the firm's own rules, and <a href="/trading-bots/setup/#several">run only one index strategy (MNQ, MES, MYM or M2K) per prop firm</a>: several can accidentally hedge each other. A gold or Bitcoin strategy can run beside it.</p>
         <p>Ask for the evaluation and for the funded account. A message you can send: "<span id="firm-msg">I want to run a TradingView strategy I subscribe to. Other customers run the same strategy. Its orders reach Tradovate through CrossTrade's servers. Is this allowed on my evaluation, and on the funded account?</span>"</p>
         <div class="bx-msg"><button type="button" class="btn btn-ghost bx-msg-b" data-copy-from="firm-msg">Copy the message</button><span class="bx-vh" role="status"></span></div>
       </details>
@@ -614,15 +614,15 @@
   <div class="bx-sheet-body" id="sheet-body"></div>
 </aside>
 
-<script src="bots-config.js?v=73"></script>
-<script src="data/catalog.js?v=73"></script>
-<script src="bots.js?v=73"></script>
+<script src="bots-config.js?v=74"></script>
+<script src="data/catalog.js?v=74"></script>
+<script src="bots.js?v=74"></script>
 <!-- how each strategy traded (the box "How it trades" in a full record) and each record's weeks (the week's lowest result) -->
-<script src="data/extras.js?v=73" defer></script>
-<script src="data/months.js?v=73" defer></script>
+<script src="data/extras.js?v=74" defer></script>
+<script src="data/months.js?v=74" defer></script>
 <!-- the hero's replay: its data, then its script. Both wait until the page is read, so neither holds up first paint;
      if the script cannot load, the panel is taken away -->
-<script src="data/replay.js?v=73" defer></script>
-<script src="hero-sim.js?v=73" defer onerror="var f=document.getElementById('hero-sim');if(f){f.hidden=true;f.parentNode.classList.add('is-solo');}"></script>
+<script src="data/replay.js?v=74" defer></script>
+<script src="hero-sim.js?v=74" defer onerror="var f=document.getElementById('hero-sim');if(f){f.hidden=true;f.parentNode.classList.add('is-solo');}"></script>
 </body>
 </html>

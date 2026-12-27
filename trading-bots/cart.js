@@ -48,7 +48,7 @@
       document.head.appendChild(s);
     });
   }
-  var V = '?v=73';   // the site's cache token (README.md, "Cache token")
+  var V = '?v=74';   // the site's cache token (README.md, "Cache token")
   var ready = null;
   function data() {
     if (!ready) ready = Promise.all([cfg() ? 0 : load('/trading-bots/bots-config.js' + V), cat() ? 0 : load('/trading-bots/data/catalog.js' + V)]);

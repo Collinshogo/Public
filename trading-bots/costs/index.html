@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/style.css?v=73">
+<link rel="stylesheet" href="/style.css?v=74">
 <style>
 /* One form (what you would buy, how many accounts) and its answer: the 90-day sum, the balance the test needed, and the
    table by month. Colours, sizes and fields are the calculator's. Under 700 px each line of the table is a block: the
@@ -104,12 +104,12 @@
 @media(min-width:1800px){.ct .wrap{max-width:1320px}}
 </style>
 <noscript><style>.ct-form,.ct-sums,.ct-how,.ct-t,.ct .ct-acts{display:none}</style></noscript>
-<script src="/config.js?v=73"></script>
-<script src="/tracking.js?v=73" defer></script>
-<link rel="stylesheet" href="/trading-bots/nav.css?v=73">
-<script src="/trading-bots/nav.js?v=73" defer></script>
-<link rel="stylesheet" href="/trading-bots/cart.css?v=73">
-<script src="/trading-bots/cart.js?v=73" defer></script>
+<script src="/config.js?v=74"></script>
+<script src="/tracking.js?v=74" defer></script>
+<link rel="stylesheet" href="/trading-bots/nav.css?v=74">
+<script src="/trading-bots/nav.js?v=74" defer></script>
+<link rel="stylesheet" href="/trading-bots/cart.css?v=74">
+<script src="/trading-bots/cart.js?v=74" defer></script>
 </head>
 <body data-page="costs">
 <a class="skip" href="#main">Skip to content</a>
@@ -156,7 +156,7 @@
           <select id="ct-n"><option value="1">1 account</option><option value="2">2 accounts</option><option value="3">3 accounts</option><option value="4">4 accounts</option><option value="5">5 accounts</option></select>
           <p class="ct-hint" id="ct-n-h">The bot trades one account. Other accounts of yours can copy it through CrossTrade's trade copier, which is in its Pro plan: <a href="/trading-bots/setup/copy-trading/">copy trading guide</a>.</p>
         </div>
-        <p class="ct-hint">Trading at a prop firm? Follow the firm's own rules, and use one strategy per prop firm: several can accidentally hedge each other. The firm sets the account's size and limits, so test those in the <a href="/trading-bots/calculator/">calculator</a> instead of the balance here.</p>
+        <p class="ct-hint">Trading at a prop firm? Follow the firm's own rules, and run only one index strategy (MNQ, MES, MYM or M2K) per prop firm: several can accidentally hedge each other. A gold or Bitcoin strategy can run beside it. The firm sets the account's size and limits, so test those in the <a href="/trading-bots/calculator/">calculator</a> instead of the balance here.</p>
       </form>
 
       <div class="ct-out">
@@ -175,7 +175,7 @@
               <p class="ct-s"><b>A live account can need more.</b> <span id="ct-bal-s">This is not a fee: it stands in your own trading account, and trading can lose it.</span></p>
             </div>
           </div>
-          <p class="ct-how">How the balance is worked out: the most the account fell in the test, within the day in the worst case, plus margin for the open contracts at $200 a micro contract. Your broker's margin can differ. <a id="ct-calc" href="/trading-bots/calculator/#a=live">See it in the calculator</a></p>
+          <p class="ct-how">How the balance is worked out: the max drawdown in the test plus margin for the open contracts at $200 a micro contract. Your broker's margin can differ. <a id="ct-calc" href="/trading-bots/calculator/#a=live">See it in the calculator</a></p>
           <p class="ct-stop">If this is more than you can lose, stay on a <a href="/trading-bots/setup/#need-broker">demo account</a> or start with the <a data-dest="youtube" href="https://www.youtube.com/@shogotrades" rel="noopener" target="_blank">free lessons</a>.</p>
           <div class="ct-acts" id="ct-acts"></div>
           <p class="ct-vh" id="ct-live" role="status" aria-live="polite"></p>
@@ -249,8 +249,8 @@
 </footer>
 <script>document.getElementById('y').textContent=new Date().getFullYear();</script>
 
-<script src="/trading-bots/bots-config.js?v=73"></script>
-<script src="/trading-bots/data/catalog.js?v=73"></script>
+<script src="/trading-bots/bots-config.js?v=74"></script>
+<script src="/trading-bots/data/catalog.js?v=74"></script>
 <script>
 /* What the first 90 days cost.
    - The list, the names and AFT's prices come from data/catalog.js, what is on sale from bots-config.js (a checkout link,
@@ -259,8 +259,8 @@
      which its trade copier needs, is otherCosts.crosstradePro, or PRO below while that is not set (read on the same day).
    - A month here is 30 days: a price is charged on the first day after its free days and every 30 days after that.
    - The balance is the one the calculator's Live account view calls "the starting balance needed" for that strategy alone,
-     from its first tested day, as tested: need() repeats calc.js liveRun, liveNeeds and liveMargin for one record
-     (data/<slug>.json, day_paths and day_paths_alt), in whole cents. Change the two together, MARGIN with calc.js MPM.
+     at 1x, from its first tested day: its max drawdown plus the margin for its most contracts (data/<slug>.json figures),
+     in whole cents. Change it with calc.js liveRun and liveMargin, and MARGIN with calc.js MPM.
    - The address keeps the choice: #s=<slug> a strategy, #p=<plan>&s=<slug> a plan and the strategy run first, &n=<accounts>. */
 (function(){
 'use strict';
@@ -287,27 +287,11 @@ function strat(slug){return STRATS.filter(function(s){return s.slug===slug;})[0]
 function plan(id){return PLANS.filter(function(t){return t.id===id;})[0]||null;}
 if(!STRATS.length){['ct-total','ct-bal'].forEach(function(id){$(id).textContent='Not available';});$('ct-form').hidden=true;$('ct-when').textContent='The list of strategies could not be loaded. Reload the page to try again.';return;}
 
-/* the balance the test needed, as calc.js works it out for one strategy as tested */
-function usable(d){
-function ok(ps){return Array.isArray(ps)&&ps.length===d.days.length&&ps.every(function(p,i){return Array.isArray(p)&&p.length&&p.every(function(v){return typeof v==='number'&&isFinite(v);})&&cents(p[p.length-1])===cents(d.days[i][1]);});}
-return!!d&&d.status==='figures'&&Array.isArray(d.days)&&d.days.length>0&&ok(d.day_paths)&&ok(d.day_paths_alt);
-}
-function fallOf(paths,days){   // the largest fall from a high, a high or a low inside a day counting too
-var high=0,most=0,bal=0;
-paths.forEach(function(p,i){
-var lo=0,hi=0,f=0;
-p.forEach(function(v){v=cents(v);if(hi-v>f)f=hi-v;if(v>hi)hi=v;if(v<lo)lo=v;});
-most=Math.max(most,high-(bal+lo),f);
-high=Math.max(high,bal+hi);
-bal+=cents(days[i][1]);
-});
-return most;
-}
+/* the balance the test needed, as calc.js works it out for one strategy at 1x */
 function need(d){
-if(!usable(d))return null;
-var g=d.figures||{},dd=typeof g.max_drawdown_usd==='number'&&isFinite(g.max_drawdown_usd)?cents(g.max_drawdown_usd):0,mc=g.max_contracts;
-if(!(typeof mc==='number'&&isFinite(mc)&&mc>=0))return null;
-return Math.max(fallOf(d.day_paths,d.days),fallOf(d.day_paths_alt,d.days),dd)+mc*MARGIN;
+var g=(d&&d.status==='figures'&&d.figures)||{},dd=g.max_drawdown_usd,mc=g.max_contracts;
+if(!(typeof dd==='number'&&isFinite(dd)&&typeof mc==='number'&&isFinite(mc)&&mc>=0))return null;
+return cents(dd)+mc*MARGIN;
 }
 var got={};   // slug -> the balance in cents, or null when the record cannot be read
 function balance(slug,then){

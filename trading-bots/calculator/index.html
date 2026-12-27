@@ -12,15 +12,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/style.css?v=73">
-<link rel="stylesheet" href="../bots.css?v=73">
-<link rel="stylesheet" href="calc.css?v=73">
-<script src="/config.js?v=73"></script>
-<script src="/tracking.js?v=73" defer></script>
-<link rel="stylesheet" href="/trading-bots/nav.css?v=73">
-<script src="/trading-bots/nav.js?v=73" defer></script>
-<link rel="stylesheet" href="/trading-bots/cart.css?v=73">
-<script src="/trading-bots/cart.js?v=73" defer></script>
+<link rel="stylesheet" href="/style.css?v=74">
+<link rel="stylesheet" href="../bots.css?v=74">
+<link rel="stylesheet" href="calc.css?v=74">
+<script src="/config.js?v=74"></script>
+<script src="/tracking.js?v=74" defer></script>
+<link rel="stylesheet" href="/trading-bots/nav.css?v=74">
+<script src="/trading-bots/nav.js?v=74" defer></script>
+<link rel="stylesheet" href="/trading-bots/cart.css?v=74">
+<script src="/trading-bots/cart.js?v=74" defer></script>
 <meta name="description" content="Replay an AFT strategy's hypothetical test results through your own account's rules: profit target, loss limit and its kind, daily loss limit, consistency rule.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="All Fluence Trading">
@@ -79,42 +79,45 @@
     <form class="cx-rules" id="rules" aria-labelledby="rules-h" novalidate>
       <h2 class="cx-h2" id="rules-h">Your account's rules</h2>
 
-      <!-- The Account type choice; the Live account mode keeps the Multiplier and has its own boxes. -->
+      <!-- The Account type choice; the Live account mode has its own boxes. -->
       <div class="cx-fld cx-acct" id="acct-fld">
         <label for="acct">Account type</label>
         <select id="acct"><option value="prop">Prop firm account</option><option value="live">Live account</option></select>
       </div>
 
-      <div class="cx-fld cx-live" id="live-one">
-        <label for="l1">Choose a strategy</label>
-        <div class="cx-lpr"><select id="l1"></select><select id="l1x" class="cx-lx" aria-label="Multiplier"></select></div>
-      </div>
-
-      <!-- A picker for each market, for an account that holds several strategies. Not shown: calc.js MULTI puts it back. -->
-      <fieldset class="cx-kind cx-lp cx-live" id="live-pick" hidden>
-        <legend>Choose a strategy</legend>
-        <!-- Each market has its own multiplier, beside its picker; the shared Multiplier is the prop mode's only. -->
-        <div class="cx-fld cx-inl"><label for="lp-MNQ">MNQ</label><div class="cx-lpr"><select id="lp-MNQ"></select><select id="lx-MNQ" class="cx-lx" aria-label="MNQ multiplier"></select></div></div>
-        <div class="cx-fld cx-inl"><label for="lp-MES">MES</label><div class="cx-lpr"><select id="lp-MES"></select><select id="lx-MES" class="cx-lx" aria-label="MES multiplier"></select></div></div>
-        <div class="cx-fld cx-inl"><label for="lp-MGC">MGC</label><div class="cx-lpr"><select id="lp-MGC"></select><select id="lx-MGC" class="cx-lx" aria-label="MGC multiplier"></select></div></div>
-        <div class="cx-fld cx-inl" hidden><label for="lp-MYM">MYM</label><div class="cx-lpr"><select id="lp-MYM"></select><select id="lx-MYM" class="cx-lx" aria-label="MYM multiplier"></select></div></div>
-        <div class="cx-fld cx-inl" hidden><label for="lp-M2K">M2K</label><div class="cx-lpr"><select id="lp-M2K"></select><select id="lx-M2K" class="cx-lx" aria-label="M2K multiplier"></select></div></div>
-        <div class="cx-fld cx-inl" hidden><label for="lp-MBT">MBT</label><div class="cx-lpr"><select id="lp-MBT"></select><select id="lx-MBT" class="cx-lx" aria-label="MBT multiplier"></select></div></div>
-        <p class="cx-hint" id="live-pick-n"></p>
+      <!-- One row for each strategy in the live account, written by calc.js drawLegs(): its picker and its size. -->
+      <fieldset class="cx-kind cx-live" id="live-pick">
+        <legend>Strategies in the account</legend>
+        <div id="legs"></div>
+        <p class="cx-leg-b"><button type="button" class="btn btn-ghost btn-sm" id="leg-add">Add a strategy</button><select id="leg-all" class="cx-lx" aria-label="Set every strategy to one size" hidden></select></p>
+        <p class="cx-hint">One strategy for each market: two on the same market can close each other's trades. 1× is the size in the test. Low drawdown uses the backtest with the setting "Run in low drawdown mode" on.</p>
       </fieldset>
 
-      <!-- Low drawdown mode: every result comes from the strategy's low drawdown record (calc.js LOW). calc.js hides the
-           switch when no such record is listed. -->
-      <div class="cx-low cx-prop" id="low-fld">
-        <label class="cx-low-sw"><input type="checkbox" id="low" role="switch" aria-describedby="low-fine"><span class="cx-low-track" aria-hidden="true"></span><span>Low drawdown mode</span></label>
-        <p class="cx-hint" id="low-fine">Uses the backtest with the setting "Run in low drawdown mode" on. A backtest's max drawdown is not a limit on a live or prop firm account's drawdown.</p>
-      </div>
-
+      <!-- The size beside the picker: low drawdown mode (every result comes from the strategy's low drawdown record, calc.js
+           LOW) or a multiple of the tested size. -->
       <div class="cx-fld cx-prop" id="pick-fld">
         <label for="pick">Choose a strategy</label>
-        <select id="pick" aria-describedby="pick-low"></select>
+        <div class="cx-lpr"><select id="pick" aria-describedby="pick-low"></select><select id="pick-z" class="cx-lx" aria-label="Size of the chosen strategy" aria-describedby="low-fine"></select></div>
         <p class="cx-cap cx-ldn" id="pick-low" role="status" hidden></p>
         <p class="cx-cap" id="pick-cap"></p>
+        <p class="cx-hint" id="low-fine">1× is the size in the test. Low drawdown uses the backtest with the setting "Run in low drawdown mode" on. A backtest's max drawdown is not a limit on a live or prop firm account's drawdown.</p>
+      </div>
+
+      <!-- One strategy of each other group in the same account (calc.js GROUPS), each at its own size. calc.js opens it from
+           900 px wide and whenever the address names one. -->
+      <details class="cx-more cx-with cx-prop" id="with-det">
+        <summary><span><span id="with-sum">Add another market (optional)</span> <small id="with-n"></small></span></summary>
+        <div class="cx-kind cx-lp" id="with-fld" role="group" aria-labelledby="with-sum">
+          <div class="cx-fld cx-wg"><label for="w-idx">Index (MNQ, MES, MYM or M2K)</label><div class="cx-lpr"><select id="w-idx"></select><select id="wz-idx" class="cx-lx" aria-label="Size of the index strategy"></select></div></div>
+          <div class="cx-fld cx-wg"><label for="w-MGC">Gold (MGC)</label><div class="cx-lpr"><select id="w-MGC"></select><select id="wz-MGC" class="cx-lx" aria-label="Size of the gold strategy"></select></div></div>
+          <div class="cx-fld cx-wg"><label for="w-MBT">Bitcoin (MBT)</label><div class="cx-lpr"><select id="w-MBT"></select><select id="wz-MBT" class="cx-lx" aria-label="Size of the Bitcoin strategy"></select></div></div>
+          <p class="cx-hint">One account trades them all: the target and the loss limit apply to the combined balance. The index markets move together, so only one index strategy can be in the account. Check your prop firm's own rules.</p>
+        </div>
+      </details>
+
+      <div class="cx-fld cx-inl cx-prop" id="scale-fld" hidden>
+        <label for="scale">Every strategy at</label>
+        <select id="scale"></select>
       </div>
 
       <div class="cx-ex cx-prop" role="group" aria-labelledby="ex-h">
@@ -144,27 +147,7 @@
         <p class="cx-hint" id="kind-note"></p>
       </fieldset>
 
-      <!-- Strategies on the other markets in the same account (calc.js comboRec). Not shown: calc.js MULTI puts it back.
-           Folded: calc.js opens it from 900 px wide and whenever the address names another market. -->
-      <details class="cx-more cx-with cx-prop" id="with-det" hidden>
-        <summary><span><span id="with-sum">Trade other markets with it (optional)</span> <small id="with-n"></small></span></summary>
-        <div class="cx-kind cx-lp" id="with-fld" role="group" aria-labelledby="with-sum">
-          <div class="cx-fld cx-inl"><label for="wp-MNQ">MNQ</label><select id="wp-MNQ"></select></div>
-          <div class="cx-fld cx-inl"><label for="wp-MES">MES</label><select id="wp-MES"></select></div>
-          <div class="cx-fld cx-inl"><label for="wp-MGC">MGC</label><select id="wp-MGC"></select></div>
-          <div class="cx-fld cx-inl" hidden><label for="wp-MYM">MYM</label><select id="wp-MYM"></select></div>
-          <div class="cx-fld cx-inl" hidden><label for="wp-M2K">M2K</label><select id="wp-M2K"></select></div>
-          <div class="cx-fld cx-inl" hidden><label for="wp-MBT">MBT</label><select id="wp-MBT"></select></div>
-          <p class="cx-hint" id="with-n2"></p>
-        </div>
-      </details>
-
-      <div class="cx-fld cx-inl cx-prop" id="scale-fld" hidden>
-        <label for="scale">Multiplier</label>
-        <select id="scale" aria-describedby="mx-n"></select>
-      </div>
-
-      <!-- The chosen strategy's record as tested and at the chosen multiple, by the picker and the size control. -->
+      <!-- The chosen strategy's record at the chosen size. -->
       <div class="cx-mx cx-prop" id="mx" role="group" aria-labelledby="mx-h"></div>
 
       <div class="cx-fld cx-live">
@@ -258,14 +241,12 @@
       <!-- Low drawdown mode, and the chosen strategy has no such record (calc.js render). -->
       <div class="cx-card cx-gate cx-prop" id="no-low" hidden>
         <h2 class="cx-h3" id="no-low-h"></h2>
-        <p class="cx-gate-p">Choose another strategy, or turn low drawdown mode off to replay its standard record.</p>
-        <p class="cx-gate-b"><button type="button" class="btn btn-ghost" id="low-off">Turn low drawdown mode off</button></p>
+        <p class="cx-gate-p">Choose another strategy, or set this one to 1× to replay its standard record.</p>
+        <p class="cx-gate-b"><button type="button" class="btn btn-ghost" id="low-off">Set it to 1×</button></p>
       </div>
 
       <div class="cx-view cx-prop" id="view-one" role="tabpanel" aria-labelledby="tab-one" tabindex="-1">
         <h2 class="cx-name" id="one-name"></h2>
-        <!-- an address that names several strategies for one account (calc.js SHARE_ONE) -->
-        <div class="cx-note cx-share" id="share-one" hidden><p id="share-t"></p><button type="button" class="btn btn-ghost btn-sm" id="share-b"></button></div>
         <div class="cx-top">
           <div class="cx-card cx-dial-card" id="dial"></div>
           <div class="cx-card cx-kinds-card">
@@ -317,11 +298,11 @@
       <div class="cx-view cx-prop" id="view-cmp" role="tabpanel" aria-labelledby="tab-cmp" tabindex="-1" hidden>
         <h2 class="cx-name" id="cmp-h">Every strategy under these rules</h2>
         <p class="cx-must cx-must-top">A replay of hypothetical test results. Not a forecast, and not a chance of passing any account.</p>
-        <p class="cx-sub-l">The percentage passed counts passed and blown accounts, not those in progress. Where no finished account was blown, the count of finished replays that reached the target is shown in place of a percentage. Largest fall is the largest the replay found, measured the way your kind of loss limit counts it, at the chosen multiplier, in whichever of the replay's two orders gives the larger. <span id="cmp-room"></span> Choose a heading to sort; choose a strategy to open it.</p>
-        <p class="cx-sub-l" id="cmp-low" hidden>Low drawdown mode is on, so only the strategies with a low drawdown record are listed.</p>
+        <p class="cx-sub-l">The percentage passed counts passed and blown accounts, not those in progress. Where no finished account was blown, the count of finished replays that reached the target is shown in place of a percentage. Largest fall is the largest the replay found, measured the way your kind of loss limit counts it, at the chosen size, in whichever of the replay's two orders gives the larger. <span id="cmp-room"></span> Choose a heading to sort; choose a strategy to open it.</p>
+        <p class="cx-sub-l" id="cmp-low" hidden>At low drawdown only the strategies with a low drawdown record are listed.</p>
         <div class="cx-cmp-t"><div class="cx-sort" id="cmp-sort"></div><p class="cx-copy"><button type="button" class="btn btn-ghost btn-sm" data-copy="">Copy link to this table</button> <span role="status"></span></p></div>
         <table class="cx-cmp" id="cmp">
-          <caption class="bx-vh">Every strategy with figures, replayed through the rules above. For each: the percentage passed (the share of the finished starts, passed or blown, that passed; the count itself where none was blown), the starts blown, the starts still in progress when the test ended, the average days to the target (calendar days), and the largest fall in its test, measured the way the chosen loss limit counts it, at the chosen multiplier, with the room left under the limit where it is given.</caption>
+          <caption class="bx-vh">Every strategy with figures, replayed through the rules above. For each: the percentage passed (the share of the finished starts, passed or blown, that passed; the count itself where none was blown), the starts blown, the starts still in progress when the test ended, the average days to the target (calendar days), and the largest fall in its test, measured the way the chosen loss limit counts it, at the chosen size, with the room left under the limit where it is given.</caption>
           <thead><tr id="cmp-head"></tr></thead>
         </table>
         <p class="cx-must">A replay of hypothetical test results. Not a forecast, and not a chance of passing any account.</p>
@@ -334,10 +315,8 @@
         <div id="live-res">
           <!-- first when the account would have stopped (calc.js renderLive): the day, and the balance the test needed -->
           <p class="cx-stop" id="live-stop" role="status" hidden></p>
-          <p class="cx-note cx-share" id="live-share" hidden></p>
           <div class="cx-card" id="live-sum"></div>
-          <div class="cx-card cx-ddcard" id="live-dd"></div>
-          <div class="cx-card cx-lines-card">
+          <div class="cx-card cx-lines-card" id="live-chart">
             <h3 class="cx-h3">The account's balance</h3>
             <p class="cx-sub-l" id="live-chart-sub"></p>
             <div class="cx-lines" id="live-lines"><canvas id="live-c" role="img"></canvas></div>
@@ -348,11 +327,11 @@
         </div>
         <div class="cx-how">
           <h3 class="cx-h3">How this is worked out</h3>
-          <p>The account holds the chosen strategy at its tested size times the multiplier. The period runs from the start date to the last day of the record.</p>
-          <p class="cx-many" hidden>This address names several strategies: the account holds them together, each at its tested size times its own multiplier. Each day's result is the sum of the strategies' tested results that day; a strategy that did not trade that day adds nothing. The period runs from the start date to the last day every chosen record covers.</p>
-          <p>Three drawdown figures appear here, and each measures something different. On day closes is the largest fall from a high counting each day's closing balance only. Within the day, worst case, counts every turning point of a day as a possible high or low, following the strategy's own replay in whichever of its two orders gives the larger fall. A strategy's record max drawdown is TradingView Strategy Tester's own figure for its whole test; for one strategy over its whole test the worst case is never shown below it.</p>
-          <p class="cx-many" hidden>On a day more than one strategy traded, the records carry no trade times, so the worst case takes their moves together: their lowest points at one moment, their highest points at one moment, and each strategy's own largest fall of the day at the same time as the others'. The margin is added up as if every strategy held its most at the same moment.</p>
-          <p>Margin is the most micro contracts the strategy held open at one time in its test, times its multiplier, times the margin per micro contract. The starting balance needed is that margin plus the most the account fell from a high in the period, within the day in the worst case. The figure from the start date alone is shown beside it and is not a balance needed: one start date can miss the worst stretch of the period.</p>
+          <p>The account holds each strategy at the size chosen: 1× is its size in the test, and low drawdown is its backtest in low drawdown mode. The period runs from the start date to the last day of the record.</p>
+          <p class="cx-many" hidden>Each day's result is the sum of the strategies' tested results that day; a strategy that did not trade that day adds nothing. The period runs from the start date to the last day every chosen record covers.</p>
+          <p>Max drawdown is the largest fall from the highest balance to a later lowest point, open trades included. For one strategy over its whole test it is TradingView Strategy Tester's own figure. For several strategies, or from a later start date, it is worked out here from the highest day close.</p>
+          <p class="cx-many" hidden>The records carry no trade times. On a day more than one strategy traded, their lowest points are taken at one moment, and the margin is added up as if every strategy held its most at the same moment.</p>
+          <p>Margin is the most micro contracts the strategy held open at one time in its test, at the size chosen, times the margin per micro contract. The starting balance needed is that margin plus the max drawdown.</p>
           <p>An account that falls to the margin its contracts need has stopped: it could not open the next trade. From that day no balance, profit or month is given for it. The count of start days that would have stopped replays every start day in the range with the same starting balance.</p>
           <p>The figures are after the commission and slippage in each test. The plan's price is in none of them except the balance after the plan, which takes off the monthly price for each month of the period, the free trial not counted. Other fees and live fills are not included.</p>
           <p class="cx-must">A replay of hypothetical test results. Not a forecast.</p>
@@ -407,9 +386,9 @@
 </footer>
 <script>document.getElementById('y').textContent=new Date().getFullYear();</script>
 
-<script src="../bots-config.js?v=73"></script>
-<script src="../data/catalog.js?v=73"></script>
-<script src="../data/lowdd.js?v=73"></script>
-<script src="calc.js?v=73"></script>
+<script src="../bots-config.js?v=74"></script>
+<script src="../data/catalog.js?v=74"></script>
+<script src="../data/lowdd.js?v=74"></script>
+<script src="calc.js?v=74"></script>
 </body>
 </html>

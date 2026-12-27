@@ -26,12 +26,12 @@
 <meta name="twitter:description" content="Eight steps, in writing and on video: a CrossTrade account, your Tradovate connection, the strategy on your TradingView chart and the one alert that sends its orders.">
 <meta name="twitter:image" content="https://allfluencetrading.com/trading-bots/setup/media/aft-bot-setup-poster.jpg">
 <meta name="twitter:image:alt" content="Set up your AFT trading bot: the eight-step guide">
-<script src="/config.js?v=73"></script>
-<script src="/tracking.js?v=73" defer></script>
-<link rel="stylesheet" href="/trading-bots/nav.css?v=73">
-<script src="/trading-bots/nav.js?v=73" defer></script>
-<link rel="stylesheet" href="/trading-bots/cart.css?v=73">
-<script src="/trading-bots/cart.js?v=73" defer></script>
+<script src="/config.js?v=74"></script>
+<script src="/tracking.js?v=74" defer></script>
+<link rel="stylesheet" href="/trading-bots/nav.css?v=74">
+<script src="/trading-bots/nav.js?v=74" defer></script>
+<link rel="stylesheet" href="/trading-bots/cart.css?v=74">
+<script src="/trading-bots/cart.js?v=74" defer></script>
 <meta name="description" content="Setup guide for an AFT trading bot in eight steps: get a CrossTrade account, connect Tradovate, copy your webhook URL and secret key, add the strategy in TradingView, fill in its settings, create the alert and check the connection.">
 <style>
   :root{
@@ -274,7 +274,7 @@
     .su-pre.pre-shut>#before>.callout{order:5;margin:16px 0 0}
   }
 </style>
-<link rel="stylesheet" href="/trading-bots/setup/guide-tools.css?v=73">
+<link rel="stylesheet" href="/trading-bots/setup/guide-tools.css?v=74">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -688,7 +688,7 @@
     <p class="label">One alert, and only one</p>
     <ul>
       <li><strong>A second account never gets an alert of its own.</strong> To run the bot on more accounts, use the second guide, <a href="/trading-bots/setup/copy-trading/">Copy trading</a>. A second alert makes trades happen twice.</li>
-      <li><strong>Never create a second alert for the same strategy on the same account,</strong> or an alert for another strategy there. Both would send orders to it. See <a href="#several">Running more than one strategy</a>.</li>
+      <li><strong>Never create a second alert for the same strategy on the same account,</strong> or an alert for another strategy of the same market there. Both would send orders to the same position. See <a href="#several">Running more than one strategy</a>.</li>
       <li><strong>The alert remembers the settings it was created with.</strong> If you change a setting later, delete the alert and create a new one, while the strategy is flat (it holds no trade).</li>
       <li><strong>It also remembers the version.</strong> When a strategy gets a new version, your alert stays on the old one until you replace it: see <a href="#new-version">When a strategy gets a new version</a>.</li>
       <li><strong>Editing or re-saving a running alert restarts it.</strong> Only do it while the strategy is flat: <a href="#alert-start">what the bot does when its alert starts</a>.</li>
@@ -782,9 +782,9 @@
   <details id="several">
     <summary>Running more than one strategy</summary>
     <div>
-      <p><strong>One strategy per account.</strong> Each strategy has its own chart layout, its own alert and its own account. A second one on the same account can close or resize its trades.</p>
-      <p><strong>Trading at a prop firm?</strong> Follow the firm's own rules, and use one strategy per prop firm: several can accidentally hedge each other.</p>
-      <p><strong>Want several strategies on one account?</strong> The combined scripts are for that. A combined script runs several strategies in one script, with one alert and one position, and counts as one strategy. It does not take every trade each of them would take alone.</p>
+      <p><strong>One strategy per market in an account.</strong> Each strategy has its own chart layout and its own alert. A second one on the same market in the same account can close or resize its trades. Strategies of different markets, such as MNQ and gold, can share an account.</p>
+      <p><strong>Trading at a prop firm?</strong> Follow the firm's own rules, and run only one index strategy (MNQ, MES, MYM or M2K) per prop firm: several can accidentally hedge each other. A gold or Bitcoin strategy can run beside it.</p>
+      <p><strong>Want several strategies of one market on one account?</strong> The combined scripts are for that. A combined script runs several strategies in one script, with one alert and one position, and counts as one strategy. It does not take every trade each of them would take alone.</p>
       <p data-pk-comb hidden></p>
       <p class="go"><a href="/trading-bots/strategies/?type=combined">See the combined scripts</a></p>
       <p><strong>Only one demo account?</strong> Test one strategy at a time. When the first has finished a full trade, delete its alert while it holds no trade, then set up the next one.</p>
@@ -1292,8 +1292,8 @@ My TradingView username:</pre>
   }
 })();
 </script>
-<script src="/trading-bots/data/extras.js?v=73" defer></script>
-<script src="/trading-bots/setup/calendar.js?v=73" defer></script>
-<script src="/trading-bots/setup/guide-tools.js?v=73" defer></script>
+<script src="/trading-bots/data/extras.js?v=74" defer></script>
+<script src="/trading-bots/setup/calendar.js?v=74" defer></script>
+<script src="/trading-bots/setup/guide-tools.js?v=74" defer></script>
 </body>
 </html>

@@ -757,7 +757,7 @@
   // What the two have in common: one script that holds the other, two scripts that hold strategies in common, two in one
   // market, or none of these; then, for every pair, the one rule about accounts. A part that is not listed on this page
   // is counted and not named.
-  var ONE_EACH = ' Run one strategy per account, and one per prop firm: several can accidentally hedge each other.';
+  var ONE_EACH = ' Run one strategy per market in an account. At a prop firm, run only one index strategy (MNQ, MES, MYM or M2K): several can accidentally hedge each other. A gold or Bitcoin strategy can run beside it.';
   function togetherWords(a, b) {
     var holds = function (x, y) { return arr(x.contains).indexOf(y.slug) >= 0 || arr(y.inside).indexOf(x.slug) >= 0; };
     if (holds(a, b)) return a.name + ' already contains ' + b.name + '.' + ONE_EACH;

@@ -13,9 +13,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/style.css?v=73">
-<link rel="stylesheet" href="/trading-bots/bots.css?v=73">
-<link rel="stylesheet" href="/trading-bots/strategies/page.css?v=73">
+<link rel="stylesheet" href="/style.css?v=74">
+<link rel="stylesheet" href="/trading-bots/bots.css?v=74">
+<link rel="stylesheet" href="/trading-bots/strategies/page.css?v=74">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="All Fluence Trading">
 <meta property="og:title" content="Slate: M2K strategy, hypothetical backtest">
@@ -30,14 +30,14 @@
 <meta name="twitter:description" content="Slate: an automated Micro Russell 2000 (M2K) strategy for TradingView. Hypothetical backtest in full: equity curve, every month, the hard days. 14 days free.">
 <meta name="twitter:image" content="https://allfluencetrading.com/assets/og-top5-2026-11-1427aeb9.png">
 <meta name="twitter:image:alt" content="Top 5 AFT Trading Bots strategies for November 2026 by return on drawdown: Keystone 2,200%, Continuum 2,084%, Capstone 1,821%, Hemlock 1,779%, Moontide 1,732%. Hypothetical backtests.">
-<script src="/config.js?v=73"></script>
-<script src="/tracking.js?v=73" defer></script>
-<link rel="stylesheet" href="/trading-bots/nav.css?v=73">
-<script src="/trading-bots/nav.js?v=73" defer></script>
-<link rel="stylesheet" href="/trading-bots/cart.css?v=73">
-<script src="/trading-bots/cart.js?v=73" defer></script>
+<script src="/config.js?v=74"></script>
+<script src="/tracking.js?v=74" defer></script>
+<link rel="stylesheet" href="/trading-bots/nav.css?v=74">
+<script src="/trading-bots/nav.js?v=74" defer></script>
+<link rel="stylesheet" href="/trading-bots/cart.css?v=74">
+<script src="/trading-bots/cart.js?v=74" defer></script>
 <meta name="description" content="Slate: an automated Micro Russell 2000 (M2K) strategy for TradingView. Hypothetical backtest in full: equity curve, every month, the hard days. 14 days free.">
-<link rel="stylesheet" href="/trading-bots/hero-sim.css?v=73">
+<link rel="stylesheet" href="/trading-bots/hero-sim.css?v=74">
 </head>
 <body class="bots sp" data-page="strategy">
 <!-- a strategy page, generated from the data files in /trading-bots/data/; never edited by hand -->
@@ -134,7 +134,7 @@
 <p class="sp-links"><a href="/trading-bots/calculator/#m=low&amp;s=slate">Try this mode in the calculator</a><a href="/trading-bots/strategies/?mode=low#slate">Open this mode's record</a></p></section>
 <section class="sp-sec" aria-labelledby="h-run"><h2 id="h-run">Running it</h2>
 <ul class="sp-list">
-<li>Run one strategy per account, and one per prop firm: several can accidentally hedge each other. <a href="/trading-bots/setup/#several">Running more than one strategy</a></li>
+<li>Run one strategy per market in an account. At a prop firm, run only one index strategy (MNQ, MES, MYM or M2K): several can accidentally hedge each other. A gold or Bitcoin strategy can run beside it. <a href="/trading-bots/setup/#several">Running more than one strategy</a></li>
 <li>You do not need the strategies it combines as well: they are in it already.</li>
 <li>It shares strategies with <a href="/trading-bots/strategies/hemlock/">Hemlock</a> and <a href="/trading-bots/strategies/junction/">Junction</a>, so some of their trades are the same.</li>
 <li>Also needed, from other companies: a paid TradingView plan, CrossTrade, and a Tradovate or prop firm account. <a href="/trading-bots/costs/">What it really costs</a></li>
@@ -217,9 +217,9 @@ document.addEventListener('DOMContentLoaded', function () {
   if (buy && 'IntersectionObserver' in window) new IntersectionObserver(function (e) { bar.classList.toggle('is-off', e[e.length - 1].isIntersecting); }, { rootMargin: '-65px 0px 0px 0px' }).observe(buy);
 });
 </script>
-<script src="/trading-bots/bots-config.js?v=73"></script>
-<script src="/trading-bots/data/catalog.js?v=73"></script>
-<script src="/trading-bots/data/replay.js?v=73" defer></script>
-<script src="/trading-bots/hero-sim.js?v=73" defer></script>
+<script src="/trading-bots/bots-config.js?v=74"></script>
+<script src="/trading-bots/data/catalog.js?v=74"></script>
+<script src="/trading-bots/data/replay.js?v=74" defer></script>
+<script src="/trading-bots/hero-sim.js?v=74" defer></script>
 </body>
 </html>
