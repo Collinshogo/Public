@@ -845,11 +845,74 @@
   }
 
   // "Copy link to this result": the address holds every rule, so the link opens on the same result.
-  function copyHtml(id, what) {
-    return '<p class="cx-copy"><button type="button" class="btn btn-ghost btn-sm" data-copy="">Copy link to this ' + what + '</button> <span role="status" id="' + id + '"></span></p>';
+  function copyHtml(id) {
+    return '<p class="cx-copy"><button type="button" class="btn btn-ghost btn-sm" data-copy="">Copy short link</button> <button type="button" class="btn btn-ghost btn-sm" data-pic="">' + (canShare() ? 'Share picture and link' : 'Copy picture') +
+      '</button> <span role="status" id="' + id + '"></span></p>';
+  }
+  // The address to share: the short one (short.js, /c/), or the page's own where it has none.
+  function shareUrl() {
+    var c = window.AFT_SHORT ? window.AFT_SHORT.make(location.hash) : '';
+    return c ? location.origin + window.AFT_SHORT.short + '#' + c : location.href;
+  }
+  // A phone's own share sheet takes the picture and the link together; elsewhere the picture is copied, to be pasted.
+  function canShare() {
+    try { return !!(window.matchMedia && matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [new File([''], 'a.png', { type: 'image/png' })] })); } catch (e) { return false; }
+  }
+  // The result as a picture, 1200 by 630: what one sees when it is posted. Drawn from the result on screen, always with the
+  // words "hypothetical backtest" and the risk line. pic holds what it shows, set by render() and renderLive().
+  var pic = null;
+  function shortK(c) { var v = c / 100; return (v < 0 ? MINUS : '') + '$' + (Math.abs(v) >= 1e6 ? (Math.abs(v) / 1e6).toFixed(2) + 'M' : (Math.abs(v) / 1e3).toFixed(1) + 'K'); }
+  function drawPic() {
+    var W = 1200, H = 630, cv = document.createElement('canvas'), x = cv.getContext('2d'), P = pic, logo = new Image(), F1 = 'Archivo, Arial, sans-serif', F2 = '"IBM Plex Sans", Arial, sans-serif';
+    function fit(t, px, w, max, fam) { var z = px; x.font = w + ' ' + z + 'px ' + fam; while (z > 12 && x.measureText(t).width > max) { z--; x.font = w + ' ' + z + 'px ' + fam; } return z; }
+    function text(t, a, b, px, w, c, max, fam, al) { fit(t, px, w, max || 2000, fam || F2); x.fillStyle = c; x.textAlign = al || 'left'; x.textBaseline = 'alphabetic'; x.fillText(t, a, b); }
+    function box(a, b, w, h, fill, edge) { x.beginPath(); if (x.roundRect) x.roundRect(a, b, w, h, 12); else x.rect(a, b, w, h); x.fillStyle = fill; x.fill(); if (edge) { x.strokeStyle = edge; x.lineWidth = 1.5; x.stroke(); } }
+    var ready = [new Promise(function (ok) { logo.onload = logo.onerror = ok; logo.src = '/assets/aft-logo-nav.png'; })];
+    if (document.fonts && document.fonts.load) ['800 40px Archivo', '600 20px "IBM Plex Sans"', '400 20px "IBM Plex Sans"'].forEach(function (f) { ready.push(document.fonts.load(f).catch(function () { })); });
+    return Promise.all(ready).then(function () {
+      cv.width = W; cv.height = H;
+      var bg = x.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#141a33'); bg.addColorStop(0.5, '#0c0e17'); bg.addColorStop(1, '#0a0b12'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+      if (logo.naturalWidth) x.drawImage(logo, 44, 30, 52 * logo.naturalWidth / logo.naturalHeight, 52);
+      box(W - 44 - 300, 34, 300, 44, 'rgba(225,25,30,.12)', '#ff5257'); text('HYPOTHETICAL BACKTEST', W - 44 - 150, 63, 20, 800, '#ffffff', 270, F1, 'center');
+      text(P.title, 44, 138, 42, 800, '#ffffff', W - 88, F1); text(P.sub, 44, 172, 21, 400, '#a9afc6', W - 88);
+      var n = P.legs.length, rh = Math.min(56, 330 / n), y0 = 200;
+      P.legs.forEach(function (g, i) {
+        var y = y0 + i * rh; box(44, y, 390, rh - 8, 'rgba(255,255,255,.045)');
+        x.fillStyle = LCOL[i]; x.fillRect(44, y + 8, 5, rh - 24);
+        text(g.name, 64, y + rh / 2 + 3, 23, 600, '#ffffff', 190); text(g.size, 420, y + rh / 2 + 3, 19, 600, '#c9d0ff', 160, F2, 'right');
+      });
+      var two = !!P.days, hb = two ? 86 : 98, y1 = 200 + hb + 8, y2 = y1 + 70, top = two ? y2 + 70 : y1 + 80, ht = 522 - top;   // a second row of small figures takes its room from the chart
+      function small(g, i, y, h) { var a = 458 + i * 236; box(a, y, 224, h, 'rgba(255,255,255,.035)'); text(g[0], a + 16, y + (two ? 23 : 26), 16, 400, '#a9afc6', 194); text(g[1], a + 16, y + (two ? 49 : 55), 23, 600, g[2] || '#ffffff', 194); }
+      P.big.forEach(function (g, i) { var a = 458 + i * 236; box(a, 200, 224, hb, 'rgba(255,255,255,.055)', i ? null : 'rgba(142,160,255,.55)'); text(g[0], a + 16, two ? 227 : 230, 18, 400, '#a9afc6', 194); text(g[1], a + 16, two ? 267 : 274, 34, 800, g[2] || '#ffffff', 194, F1); });
+      P.small.forEach(function (g, i) { small(g, i, y1, two ? 62 : 70); });
+      if (two) P.days.forEach(function (g, i) { small(g, i, y2, 62); });
+      box(458, top, 696, ht, 'rgba(0,0,0,.32)');
+      if (P.line) {   // the balance after each day
+        var v = [0].concat(P.line), lo = Math.min.apply(null, v), hi = Math.max.apply(null, v), sp = hi - lo || 1;
+        x.beginPath(); v.forEach(function (q, i) { var a = 474 + 664 * i / (v.length - 1), b = 508 - (ht - 28) * (q - lo) / sp; if (i) x.lineTo(a, b); else x.moveTo(a, b); });
+        x.strokeStyle = '#ffffff'; x.lineWidth = 3; x.lineJoin = 'round'; x.shadowColor = 'rgba(142,160,255,.9)'; x.shadowBlur = 12; x.stroke(); x.shadowBlur = 0;
+        text('Balance after each trading day', 476, top + 22, 15, 400, '#8d94ad', 300);
+      }
+      text(P.foot || 'Hypothetical backtest, not live trading. Past results do not guarantee future results. Futures trading involves substantial risk of loss.', 44, 562, 17, 400, '#a9afc6', W - 88);
+      text(shareUrl().replace(/^https?:\/\//, ''), 44, 602, 23, 600, '#8ea0ff', W - 88);
+      return new Promise(function (ok, no) { cv.toBlob(function (b) { if (b) ok(b); else no(new Error('no picture')); }, 'image/png'); });
+    });
+  }
+  function sharePic(btn) {
+    var out = btn.parentNode.querySelector('[role="status"]'), name = 'aft-backtest-result.png';
+    function say(t) { if (out) out.textContent = t; }
+    function save(b) { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); say('Picture saved. Post it with the link.'); }
+    if (!pic) return;
+    var made = drawPic();
+    if (canShare()) {
+      made.then(function (b) { return navigator.share({ files: [new File([b], name, { type: 'image/png' })], text: pic.title + ' (hypothetical backtest) ' + shareUrl() }).then(function () { say('Shared.'); }, function (e) { if (!e || e.name !== 'AbortError') save(b); }); }).catch(function () { say('The picture could not be made.'); });
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.write && window.ClipboardItem) navigator.clipboard.write([new ClipboardItem({ 'image/png': made })]).then(function () { say('Picture copied. Paste it into your post.'); }, function () { made.then(save, function () { say('The picture could not be made.'); }); });
+    else made.then(save, function () { say('The picture could not be made.'); });
   }
   function copyLink(btn) {
-    var out = btn.parentNode.querySelector('[role="status"]'), url = location.href;
+    var out = btn.parentNode.querySelector('[role="status"]'), url = shareUrl();
     function say(ok) { if (out) out.textContent = ok ? 'Link copied.' : 'Copy it from the address bar.'; }
     function byHand() {
       var t = document.createElement('textarea'), ok = false;
@@ -891,7 +954,7 @@
       '<ul class="cx-facts">' + (over ? '<li id="dial-over">' + esc(over) + '</li>' : '') + (none ? failLine(rec, k, R, h) : '') + shufLine(rec, k, R, tal) +
         (tal.n > 1 ? '<li id="dial-win">These ' + num(tal.n) + ' starts are ' + num(tal.n) + ' windows of the same backtest days, not ' + num(tal.n) + ' independent tests.</li>' : '') +
         microsLine(mc) + (tw ? '<li id="dial-trail">' + esc(tw) + '</li>' : '') + '</ul>' +
-      copyHtml('copy-one', 'result') + '</div></div>';
+      copyHtml('copy-one') + '</div></div>';
     var dial = $('#dial .cx-dial');
     if (!still() && tal.fin) { dial.classList.add('is-in'); requestAnimationFrame(function () { requestAnimationFrame(function () { dial.classList.remove('is-in'); }); }); }
     if (!cl) countUp($('#big'), shownRate(tal), '%');
@@ -1585,7 +1648,7 @@
     });
   }
   window.AFT_CALC_LIVE = { run: function (slugs, ks, from) { return liveRun(slugs, ks, from); }, dd: liveDD, zero: liveZero, span: liveSpan,
-    margin: liveMargin, stops: liveStops, cost: planCost, months: monthsIn };
+    margin: liveMargin, picture: function () { return drawPic(); }, stops: liveStops, cost: planCost, months: monthsIn };
 
   var liveCur = null, TEXTP = null, ldOut = '';
   var LCOL = ['#8ea0ff', '#f5c542', '#c58cff', '#19e6f7', '#8ae234', '#8ea4bd'];   // one per strategy held: as many as there are markets
@@ -1800,6 +1863,12 @@
       if (loD < 0 || res.day[i] < res.day[loD]) loD = i;
     });
     var weeks = Object.keys(wk).length;
+    // How even the months are: the full months only, and the one farthest from their average, as a percentage of it.
+    var fm = mo.filter(function (q) { return !q.p; }).map(function (q) { return q.v; }), even = null;
+    if (fm.length > 2) {
+      var fa = fm.reduce(function (a, v) { return a + v; }, 0) / fm.length;
+      if (fa > 0) even = { off: Math.max.apply(null, fm.map(function (v) { return Math.abs(v - fa); })) / fa * 100, lo: Math.min.apply(null, fm), hi: Math.max.apply(null, fm), n: fm.length };
+    }
     $('#live-sum').innerHTML = '<h3 class="cx-h3">The account</h3>' +
       '<p class="cx-sub-l">Hypothetical backtest, ' + (n ? day(res.days[0]) + ' to ' + day(res.days[n - 1]) + ', ' + plural(n, 'trading day', 'trading days') : 'no trading days') +
       ', from a starting balance of ' + money(B) + '.</p>' +
@@ -1815,8 +1884,9 @@
           stat('Average week', mean(weeks), 'over ' + plural(weeks, 'week', 'weeks'), true) +
           stat('Average month', avg, 'over ' + plural(mo.length, 'month', 'months') + partWords(mo), true) +
           (n ? stat('Best day', res.day[hiD], day(res.days[hiD]), true) + stat('Worst day', res.day[loD], day(res.days[loD]), true) : '') +
-          (best ? stat('Best month', best.v, monthPart(best), true) + stat('Worst month', worst.v, monthPart(worst), true) : '') + '</dl>') +
-      copyHtml('copy-live', 'result');
+          (best ? stat('Best month', best.v, monthPart(best), true) + stat('Worst month', worst.v, monthPart(worst), true) : '') +
+          (even ? '<div id="live-even"><dt>Months stay within</dt><dd>' + even.off.toFixed(1) + '%<small>of the average: ' + even.n + ' full months, from ' + esc(money(Math.round(even.lo / 100) * 100)) + ' to ' + esc(money(Math.round(even.hi / 100) * 100)) + '</small></dd></div>' : '') + '</dl>') +
+      copyHtml('copy-live');
     // Margin plus the max drawdown: the balance that no start day of the period would have brought down to the margin.
     var mWords = mg.parts.map(function (p) { return p.micros === null ? DASH : num(p.micros); }).join(' + ') +
       (mg.parts.length > 1 ? ' = ' + plural(mg.micros, 'micro', 'micros') : (mg.micros === 1 ? ' micro' : ' micros')) + ', times ' + money(mg.per) + ' a micro';
@@ -1845,6 +1915,12 @@
         '<div><dt>Margin for those</dt><dd>' + (q.micros === null ? DASH : moneyFull(q.micros * mg.per)) + '<small>' + (q.micros === null ? '' : esc(mic + ' \u00d7 ' + money(mg.per))) + '</small></dd></div></dl>' +
         '<small>' + esc(capFor(r.d)) + '</small></div></li>';
     }).join('') + '</ul>';
+    pic = at || !n ? null : { title: slugs.length > 1 ? slugs.length + ' strategies, one live account' : recOf(slugs[0]).s.name + ', live account', sub: day(res.days[0]) + ' to ' + day(res.days[n - 1]) + ', starting with ' + money(B) + ', after commission and slippage',
+      legs: slugs.map(function (s, i) { return { name: recOf(s).s.name, size: zWords((recOf(s).low ? 'low' : '') + ks[i]) }; }), line: res.cum,
+      big: [['Return on drawdown', (rodd(net, dd) || {}).t || DASH, '#5fd99a'], ['Net profit', amt(net, true), net < 0 ? '#ff6b6b' : '#5fd99a'], ['Max drawdown', moneyFull(dd)]],
+      small: [['Average day', amt(mean(n), true)], ['Average week', amt(mean(weeks), true)], ['Average month', amt(avg, true)]],
+      days: [['Best day', amt(res.day[hiD], true), '#5fd99a'], ['Worst day', amt(res.day[loD], true), res.day[loD] < 0 ? '#ff6b6b' : ''], even ? ['Full months, low to high', shortK(even.lo) + ' to ' + shortK(even.hi)] : ['Starting balance needed', moneyFull(need)]] };
+    Array.prototype.forEach.call(document.querySelectorAll('#live-sum [data-pic]'), function (b) { b.hidden = !pic; });
     drawLiveChart();
     liveHash(); done();
   }
@@ -2033,6 +2109,12 @@
       drawCals();
       drawStops(cur.tal, R, rec, k);
       drawHist(cur.tal);
+      var sum = 0, tl = cur.tal, kd = KINDS.filter(function (x) { return x.id === R.kind; })[0], sc = scaled(rec, k);
+      pic = { title: rec.parts ? rec.parts.length + ' strategies, one prop firm account' : rec.s.name + ', prop firm account', sub: money(R.t) + ' target, ' + money(R.l) + ' ' + (kd ? kd.name : '') + (R.dl !== null || R.cp !== null || R.bd !== null || R.md ? ', with more rules' : '') + '. Replayed from every start day, ' + day(rec.dates[0]) + ' to ' + day(rec.dates[rec.dates.length - 1]),
+        legs: rec.parts ? rec.parts.map(function (p) { return { name: p.r.s.name, size: zWords(p.z) }; }) : [{ name: rec.s.name, size: zWords(curZ()) }], line: sc.tot.map(function (v) { sum += v; return sum; }),
+        big: [['Passed', num(tl.target) + ' of ' + num(tl.fin), '#5fd99a'], ['Blown', num(tl.limit), tl.limit ? '#ff6b6b' : ''], ['In progress', num(tl.open)]],
+        small: [['Average time to the target', tl.avgC === null ? DASH : plural(tl.avgC, 'day', 'days')], ['Net profit in the test', amt(times(recFig(rec).net, k), true)], ['Max drawdown in the test', amt(times(recFig(rec).dd, k))]],
+        foot: 'A replay of hypothetical test results. Not a forecast, and not a chance of passing any account. Futures trading involves substantial risk of loss.' };
       drawWL(rec, k);
       drawNext(rec);
       $('#how-rules').textContent = howRules(R);
@@ -2173,7 +2255,7 @@
       }
     });
     $('#dial').addEventListener('click', function (e) { if (e.target.closest('#fail-btn')) seeFail(); else if (e.target.closest('#fail-back')) failBack(); });
-    $('#out').addEventListener('click', function (e) { var c = e.target.closest('button[data-copy]'); if (c) copyLink(c); });
+    $('#out').addEventListener('click', function (e) { var c = e.target.closest('button[data-copy]'), q = e.target.closest('button[data-pic]'); if (c) copyLink(c); if (q) sharePic(q); });
     $('#low-off').addEventListener('click', function () { setSize('1'); $('#one-name').setAttribute('tabindex', '-1'); $('#one-name').focus(); });
     $('#msum').addEventListener('click', function (e) {
       if (!e.target.closest('.cx-jump')) return;

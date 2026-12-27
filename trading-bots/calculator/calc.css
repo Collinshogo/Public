@@ -309,10 +309,13 @@
 .cx-stats.cx-end{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
 .cx-end dd{font-size:22px;letter-spacing:-.01em}
 .cx-st5{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:519.98px){#live-even{grid-column:1/-1}}
 @media(min-width:520px){
   .cx-st5{grid-template-columns:repeat(12,minmax(0,1fr))}
   .cx-st5 div{grid-column:span 4}
   .cx-st5 div:nth-child(n+7){grid-column:span 3}
+  .cx-st5:has(#live-even) div:nth-child(n+7){grid-column:span 6}
+  .cx-st5:has(#live-even) div:nth-child(n+9){grid-column:span 4}
 }
 
 /* The size control on one line, the record panel under it, and the shorter form */
