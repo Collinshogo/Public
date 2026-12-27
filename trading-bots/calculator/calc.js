@@ -11,7 +11,7 @@
      without them is not offered. The replay walks each day's path, so the floors and both stops are exact.
    - Low drawdown mode (the switch, m=low in the address) replays each strategy's low drawdown record instead: the list
      and its figures are ../data/lowdd.js, the records ../data/lowdd/<slug>.json, in the same shape. The two sets are
-     kept apart (STD and LOW), the mode offers only strategies that have such a record, and it draws no balance curve.
+     kept apart (STD and LOW), the mode offers only strategies that have such a record. Its charts are drawn like the others.
    - Loading: the pickers are filled from the catalog at once (names, markets and figures); only the chosen strategy's
      record, and any the address names, is fetched before the first result is drawn. Another record is fetched when
      its strategy is chosen. The rest are fetched, four at a time, only when "Compare all" is opened, which waits for
@@ -1821,7 +1821,6 @@
         '<div><dt>Margin for those</dt><dd>' + (q.micros === null ? DASH : moneyFull(q.micros * mg.per)) + '<small>' + (q.micros === null ? '' : esc(mic + ' \u00d7 ' + money(mg.per))) + '</small></dd></div></dl>' +
         '<small>' + esc(capFor(r.d)) + '</small></div></li>';
     }).join('') + '</ul>';
-    $('#live-chart').hidden = liveLegs().some(function (p) { return zLow(p.z); });   // low drawdown mode shows figures only, no balance curve
     drawLiveChart();
     liveHash(); done();
   }
@@ -1999,15 +1998,14 @@
     } else if (!miss) {
       var rec = curRec(), res;
       k = kOf(rec);
-      res = run(rec, k, R, !rec.low);
+      res = run(rec, k, R, true);
       cur = { rec: rec, res: res, tal: tally(res, rec.dates), tal2: runHarsh(rec, k, R), rules: R, k: k };
       $('#one-name').innerHTML = (rec.parts ? rec.parts.map(function (p) { return nameSpan(p.r.s); }).join('<span class="cx-plus"> + </span>') : nameSpan(rec.s)) + '<span class="cx-name-m">' + esc(rec.s.market_line || '') + (rec.low && !rec.parts ? ' \u00b7 low drawdown mode' : '') + '</span>';
       $('#label').textContent = rec.d.label && rec.d.label.text ? rec.d.label.text : 'Hypothetical backtest';
       $('#pick-cap').textContent = capFor(rec.d);
       drawDial(cur.tal, cur.tal2, R.kind);
       drawTrio(rec, k, R);
-      $('#lines-card').hidden = !!rec.low;   // low drawdown mode shows figures only, no balance curve
-      if (!rec.low) drawLines(animate);
+      drawLines(animate);
       drawCals();
       drawStops(cur.tal, R, rec, k);
       drawHist(cur.tal);
@@ -2174,7 +2172,7 @@
     function redraw() {
       var a = $('#live-lines').clientWidth, b = $('#lines').clientWidth, d = sharp(a ? $('#live-lines') : $('#lines')).toFixed(3);
       if (a && a + 'x' + d !== lw) { lw = a + 'x' + d; if (lv.on) drawLiveChart(); }
-      if (b && b + 'x' + d !== rw) { rw = b + 'x' + d; if (cur && !cur.rec.low && st.v !== 'compare') drawLines(false); }
+      if (b && b + 'x' + d !== rw) { rw = b + 'x' + d; if (cur && st.v !== 'compare') drawLines(false); }
     }
     if (window.ResizeObserver) { var seenBoth = new ResizeObserver(redraw); seenBoth.observe($('#live-lines')); seenBoth.observe($('#lines')); }
     window.addEventListener('resize', function () { clearTimeout(late); late = setTimeout(redraw, 120); });
