@@ -12,15 +12,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/style.css?v=77">
-<link rel="stylesheet" href="../bots.css?v=77">
-<link rel="stylesheet" href="calc.css?v=77">
-<script src="/config.js?v=77"></script>
-<script src="/tracking.js?v=77" defer></script>
-<link rel="stylesheet" href="/trading-bots/nav.css?v=77">
-<script src="/trading-bots/nav.js?v=77" defer></script>
-<link rel="stylesheet" href="/trading-bots/cart.css?v=77">
-<script src="/trading-bots/cart.js?v=77" defer></script>
+<link rel="stylesheet" href="/style.css?v=78">
+<link rel="stylesheet" href="../bots.css?v=78">
+<link rel="stylesheet" href="calc.css?v=78">
+<script src="/config.js?v=78"></script>
+<script src="/tracking.js?v=78" defer></script>
+<link rel="stylesheet" href="/trading-bots/nav.css?v=78">
+<script src="/trading-bots/nav.js?v=78" defer></script>
+<link rel="stylesheet" href="/trading-bots/cart.css?v=78">
+<script src="/trading-bots/cart.js?v=78" defer></script>
 <meta name="description" content="Replay an AFT strategy's hypothetical test results through your own account's rules: profit target, loss limit and its kind, daily loss limit, consistency rule.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="All Fluence Trading">
@@ -322,6 +322,7 @@
           <p>Max drawdown is the largest fall from the highest balance to a later lowest point, open trades included. For one strategy over its whole test it is TradingView Strategy Tester's own figure. For several strategies, or from a later start date, it is worked out here from the highest day close.</p>
           <p class="cx-many" hidden>The records carry no trade times. On a day more than one strategy traded, their lowest points are taken at one moment, and the margin is added up as if every strategy held its most at the same moment.</p>
           <p>Margin is the most micro contracts the strategy held open at one time in its test, at the size chosen, times the margin per micro contract. The starting balance needed is that margin plus the max drawdown.</p>
+          <p>Return on drawdown is the net profit as a percentage of the max drawdown. For several strategies it is compared with the best of them alone, from the same start date and at the sizes chosen. The averages are the net profit divided by the trading days, the weeks and the months of the period; a part week or part month counts as one.</p>
           <p>An account that falls to the margin its contracts need has stopped: it could not open the next trade. From that day no balance, profit or month is given for it. The count of start days that would have stopped replays every start day in the range with the same starting balance.</p>
           <p>The figures are after the commission and slippage in each test. The plan's price is in none of them except the balance after the plan, which takes off the monthly price for each month of the period, the free trial not counted. Other fees and live fills are not included.</p>
           <p class="cx-must">A replay of hypothetical test results. Not a forecast.</p>
@@ -376,9 +377,9 @@
 </footer>
 <script>document.getElementById('y').textContent=new Date().getFullYear();</script>
 
-<script src="../bots-config.js?v=77"></script>
-<script src="../data/catalog.js?v=77"></script>
-<script src="../data/lowdd.js?v=77"></script>
-<script src="calc.js?v=77"></script>
+<script src="../bots-config.js?v=78"></script>
+<script src="../data/catalog.js?v=78"></script>
+<script src="../data/lowdd.js?v=78"></script>
+<script src="calc.js?v=78"></script>
 </body>
 </html>

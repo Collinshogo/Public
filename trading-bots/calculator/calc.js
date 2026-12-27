@@ -1711,6 +1711,17 @@
   function stat(label, c, small, signed) {
     return '<div><dt>' + label + '</dt><dd class="' + (signed ? tone(c) : '') + '">' + moneyFull(c, signed) + (small ? '<small>' + esc(small) + '</small>' : '') + '</dd></div>';
   }
+  // Return on drawdown, the net result as a percentage of the max drawdown (retPct, as in the pickers). For several
+  // strategies: whether together it is above or below the best of them alone, all from the same start date and at their sizes.
+  function rodd(net, dd) { return retPct(net, dd); }
+  function roddStat(res, net, dd) {
+    var r = rodd(net, dd), best = null, up, words = '';
+    if (res.per.length > 1 && r) {
+      res.per.forEach(function (p, i) { var q = rodd(p.net, p.dd); if (q && (best === null || q.v > best.v)) best = { v: q.v, t: q.t, name: recOf(res.slugs[i]).s.name }; });
+      if (best) { up = r.v > best.v; words = r.t === best.t ? 'the same as ' + best.name + ' alone' : (up ? '\u25b2 up from ' : '\u25bc down from ') + best.t + ', the best one alone (' + best.name + ')'; }
+    }
+    return '<div id="live-rodd"><dt>Return on drawdown</dt><dd>' + (r ? esc(r.t) : DASH) + (words ? '<small class="' + (r.t === best.t ? '' : up ? 'bx-pos' : 'bx-neg') + '">' + esc(words) + '</small>' : '') + '</dd></div>';
+  }
   function renderLive() {
     var late = lv.r.filter(function (p) { return p.s && !recOf(zKey(p.s, p.z)); });
     if (late.length) {   // records that have not arrived yet: the result waits for them all
@@ -1779,7 +1790,16 @@
     var costP = '<p class="cx-cost" id="live-cost">' + (costT ? (at ? 'On top of the balance: ' : 'The difference: ') + esc(costT) + '. ' : '') + (soonT ? esc(soonT) + ' ' : '') + '<a href="../costs/">What it really costs</a></p>';
     var best = null, worst = null;
     mo.forEach(function (x) { if (best === null || x.v > best.v) best = x; if (worst === null || x.v < worst.v) worst = x; });
-    var avg = mo.length ? (net < 0 ? -1 : 1) * halfUp(Math.abs(net), mo.length) : 0;
+    // The averages are the net result over the months, the weeks (Monday to Friday) and the days with a closed trade.
+    function mean(k) { return k ? (net < 0 ? -1 : 1) * halfUp(Math.abs(net), k) : 0; }
+    var avg = mean(mo.length), wk = {}, hiD = -1, loD = -1;
+    res.days.forEach(function (x, i) {
+      var d = new Date(x + 'T00:00:00Z');
+      wk[new Date(d.getTime() - (d.getUTCDay() + 6) % 7 * DAY_MS).toISOString().slice(0, 10)] = 1;
+      if (hiD < 0 || res.day[i] > res.day[hiD]) hiD = i;
+      if (loD < 0 || res.day[i] < res.day[loD]) loD = i;
+    });
+    var weeks = Object.keys(wk).length;
     $('#live-sum').innerHTML = '<h3 class="cx-h3">The account</h3>' +
       '<p class="cx-sub-l">Hypothetical backtest, ' + (n ? day(res.days[0]) + ' to ' + day(res.days[n - 1]) + ', ' + plural(n, 'trading day', 'trading days') : 'no trading days') +
       ', from a starting balance of ' + money(B) + '.</p>' +
@@ -1790,8 +1810,11 @@
           '<dl class="cx-stats cx-end">' + stat('Ending balance', B + net, '', false) +
           (paid ? stat(pc.c ? (oc.c ? 'After the plan and other costs' : 'After the plan') : 'After your other costs', B + net - paid, '', false) : '') + '</dl>' + costP +
           '<dl class="cx-stats cx-st5">' + stat('Net profit', net, '', true) +
-          stat('Max drawdown', dd, '', false) +
+          stat('Max drawdown', dd, '', false) + roddStat(res, net, dd) +
+          stat('Average day', mean(n), 'over ' + plural(n, 'trading day', 'trading days'), true) +
+          stat('Average week', mean(weeks), 'over ' + plural(weeks, 'week', 'weeks'), true) +
           stat('Average month', avg, 'over ' + plural(mo.length, 'month', 'months') + partWords(mo), true) +
+          (n ? stat('Best day', res.day[hiD], day(res.days[hiD]), true) + stat('Worst day', res.day[loD], day(res.days[loD]), true) : '') +
           (best ? stat('Best month', best.v, monthPart(best), true) + stat('Worst month', worst.v, monthPart(worst), true) : '') + '</dl>') +
       copyHtml('copy-live', 'result');
     // Margin plus the max drawdown: the balance that no start day of the period would have brought down to the margin.
@@ -1817,6 +1840,7 @@
       return '<li><i style="background:' + LCOL[i] + '" aria-hidden="true"></i><div class="cx-lpb">' + nameSpan(r.s) + '<small>' + esc(mktOf(r) + ' \u00b7 ' + zWords((r.low ? 'low' : '') + k)) + '</small>' +
         '<dl class="cx-stats cx-st4' + (at ? ' cx-st3' : '') + '">' + (at ? '' : stat('Net profit', g.net, '', true)) +   // no profit for an account that stopped
         stat('Max drawdown', g.dd, g.rec ? '' : 'from the start date on', false) +
+        (at ? '' : '<div><dt>Return on drawdown</dt><dd>' + ((rodd(g.net, g.dd) || {}).t || DASH) + '</dd></div>') +
         '<div><dt>Most micros open at once</dt><dd>' + mic + '<small>' + esc(micS) + '</small></dd></div>' +
         '<div><dt>Margin for those</dt><dd>' + (q.micros === null ? DASH : moneyFull(q.micros * mg.per)) + '<small>' + (q.micros === null ? '' : esc(mic + ' \u00d7 ' + money(mg.per))) + '</small></dd></div></dl>' +
         '<small>' + esc(capFor(r.d)) + '</small></div></li>';

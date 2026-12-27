@@ -309,11 +309,10 @@
 .cx-stats.cx-end{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
 .cx-end dd{font-size:22px;letter-spacing:-.01em}
 .cx-st5{grid-template-columns:repeat(2,minmax(0,1fr))}
-.cx-st5 div:nth-child(3){grid-column:1/-1}
 @media(min-width:520px){
-  .cx-st5{grid-template-columns:repeat(6,minmax(0,1fr))}
-  .cx-st5 div,.cx-st5 div:nth-child(3){grid-column:span 2}
-  .cx-st5 div:nth-child(n+4){grid-column:span 3}
+  .cx-st5{grid-template-columns:repeat(12,minmax(0,1fr))}
+  .cx-st5 div{grid-column:span 4}
+  .cx-st5 div:nth-child(n+7){grid-column:span 3}
 }
 
 /* The size control on one line, the record panel under it, and the shorter form */
@@ -353,7 +352,8 @@
 .cx-ldn[hidden]{display:none}
 .cx-lpl .cx-lpb{min-width:0;flex:1}
 .cx-st4{grid-template-columns:repeat(2,minmax(0,1fr));margin:8px 0 6px}
-@media(min-width:700px){.cx-st4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:699.98px){.cx-st4:not(.cx-st3) div:last-child:nth-child(odd){grid-column:1/-1}}
+@media(min-width:700px){.cx-st4{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .cx-stats.cx-st3{grid-template-columns:minmax(0,1fr)}
 @media(min-width:520px){.cx-stats.cx-st3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .cx-need tr.cx-need-sum th,.cx-need tr.cx-need-sum td{border-top:2px solid var(--line2)}
