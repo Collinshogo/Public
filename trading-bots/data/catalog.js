@@ -529,6 +529,16 @@ window.AFT_BOTS_CATALOG = {
       also_holds: ["Dockyard", "Cistern"]
     },
     {
+      slug: "ebb-tide",
+      coming_soon: true,
+      name: "Ebb Tide",
+      market_line: "MBT · Micro Bitcoin",
+      timeframe: "1-minute chart",
+      tier: "supreme",
+      grade: 2,
+      price: 697
+    },
+    {
       slug: "jetty",
       coming_soon: true,
       name: "Jetty",
@@ -2127,6 +2137,35 @@ window.AFT_BOTS_CATALOG.figures = {
    "trade_frequency": "4 per day"
   }
  },
+ "ebb-tide": {
+  "label": "Hypothetical backtest",
+  "window_from": "2026-01-01",
+  "window_to": "2026-12-24",
+  "run_date": "2026-12-26",
+  "start_capital_usd": 25000.0,
+  "net_profit_usd": 81740.0,
+  "profit_factor": 3.83,
+  "trades": 354,
+  "win_rate_pct": 75.14,
+  "max_drawdown_usd": 1397.5,
+  "return_on_drawdown": 58.49,
+  "avg_trade_usd": 230.9,
+  "monthly_profit_usd": 6811.67,
+  "trading_days": 256,
+  "trade_frequency": 1.3828,
+  "display": {
+   "net_profit": "+$81,740.00",
+   "profit_factor": "3.830",
+   "trades": "354",
+   "win_rate": "75.14%",
+   "max_drawdown_usd": "$1,397.50",
+   "return_on_drawdown": "58.49",
+   "avg_trade": "+$230.90",
+   "monthly_profit": "+$6,811.67",
+   "trading_days": "256",
+   "trade_frequency": "1 per day"
+  }
+ },
  "jetty": {
   "label": "Hypothetical backtest",
   "window_from": "2026-01-01",
@@ -2774,8 +2813,8 @@ window.AFT_BOTS_CATALOG.leaders = {
    "2026-12-24",
    "2026-12-24"
   ],
-  "ranked": 66,
-  "in_profit": 26,
+  "ranked": 67,
+  "in_profit": 27,
   "rows": [
    {
     "slug": "halyard",
@@ -2810,8 +2849,8 @@ window.AFT_BOTS_CATALOG.leaders = {
    "2026-11-30",
    "2026-11-30"
   ],
-  "ranked": 66,
-  "in_profit": 66,
+  "ranked": 67,
+  "in_profit": 67,
   "rows": [
    {
     "slug": "keystone",
