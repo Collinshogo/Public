@@ -12,15 +12,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/style.css?v=74">
-<link rel="stylesheet" href="../bots.css?v=74">
-<link rel="stylesheet" href="calc.css?v=74">
-<script src="/config.js?v=74"></script>
-<script src="/tracking.js?v=74" defer></script>
-<link rel="stylesheet" href="/trading-bots/nav.css?v=74">
-<script src="/trading-bots/nav.js?v=74" defer></script>
-<link rel="stylesheet" href="/trading-bots/cart.css?v=74">
-<script src="/trading-bots/cart.js?v=74" defer></script>
+<link rel="stylesheet" href="/style.css?v=75">
+<link rel="stylesheet" href="../bots.css?v=75">
+<link rel="stylesheet" href="calc.css?v=75">
+<script src="/config.js?v=75"></script>
+<script src="/tracking.js?v=75" defer></script>
+<link rel="stylesheet" href="/trading-bots/nav.css?v=75">
+<script src="/trading-bots/nav.js?v=75" defer></script>
+<link rel="stylesheet" href="/trading-bots/cart.css?v=75">
+<script src="/trading-bots/cart.js?v=75" defer></script>
 <meta name="description" content="Replay an AFT strategy's hypothetical test results through your own account's rules: profit target, loss limit and its kind, daily loss limit, consistency rule.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="All Fluence Trading">
@@ -85,12 +85,12 @@
         <select id="acct"><option value="prop">Prop firm account</option><option value="live">Live account</option></select>
       </div>
 
-      <!-- One row for each strategy in the live account, written by calc.js drawLegs(): its picker and its size. -->
+      <!-- One row for each market, written by calc.js drawLegs(): its picker, and the size once a strategy is chosen. -->
       <fieldset class="cx-kind cx-live" id="live-pick">
-        <legend>Strategies in the account</legend>
+        <legend>Strategies in the account: one for each market</legend>
         <div id="legs"></div>
-        <p class="cx-leg-b"><button type="button" class="btn btn-ghost btn-sm" id="leg-add">Add a strategy</button><select id="leg-all" class="cx-lx" aria-label="Set every strategy to one size" hidden></select></p>
-        <p class="cx-hint">One strategy for each market: two on the same market can close each other's trades. 1× is the size in the test. Low drawdown uses the backtest with the setting "Run in low drawdown mode" on.</p>
+        <p class="cx-leg-b"><select id="leg-all" class="cx-lx" aria-label="Set every strategy to one size" hidden></select></p>
+        <p class="cx-hint">Trade one market or all of them. Two strategies on the same market can close each other's trades, so each market takes one. 1× is the size in the test. Low drawdown uses the backtest with the setting "Run in low drawdown mode" on.</p>
       </fieldset>
 
       <!-- The size beside the picker: low drawdown mode (every result comes from the strategy's low drawdown record, calc.js
@@ -386,9 +386,9 @@
 </footer>
 <script>document.getElementById('y').textContent=new Date().getFullYear();</script>
 
-<script src="../bots-config.js?v=74"></script>
-<script src="../data/catalog.js?v=74"></script>
-<script src="../data/lowdd.js?v=74"></script>
-<script src="calc.js?v=74"></script>
+<script src="../bots-config.js?v=75"></script>
+<script src="../data/catalog.js?v=75"></script>
+<script src="../data/lowdd.js?v=75"></script>
+<script src="calc.js?v=75"></script>
 </body>
 </html>

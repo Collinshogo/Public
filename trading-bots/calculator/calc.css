@@ -341,15 +341,11 @@
 .cx-lpr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
 .cx-rules select.cx-lx{width:auto;padding:0 28px 0 10px;background-position:right 8px center}
 .cx-lpr select:first-child{text-overflow:ellipsis}
-/* One row for each strategy in the live account */
-.cx-leg{margin:0 0 12px}
-.cx-leg-h{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:28px;margin:0 0 2px;color:var(--dim);font-size:13.5px;line-height:1.35}
-.cx-leg-x{min-height:44px;margin:-8px 0;padding:0 2px;border:0;background:none;color:#aab6ff;font:600 13.5px/1.2 var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.cx-leg-x:hover{color:var(--bright)}
-.cx-leg-x:focus-visible{outline:2px solid #8ea0ff;outline-offset:2px;border-radius:6px}
-.cx-leg-x[hidden],.cx-leg-b [hidden],.cx-wg[hidden]{display:none}
+/* One row for each market in the live account */
+.cx-leg{margin:0 0 10px}
+.cx-leg>label span{color:var(--dim);font-weight:500}
+.cx-leg-b:not(:has(select:not([hidden]))),.cx-wg[hidden]{display:none}
 .cx-leg-b{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}
-.cx-leg-b .btn{min-height:46px}
 .cx-date{color-scheme:dark;font-variant-numeric:tabular-nums}
 .cx-ldn{color:var(--text)}
 .cx-ldn[hidden]{display:none}

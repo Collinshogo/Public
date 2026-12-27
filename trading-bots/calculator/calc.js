@@ -496,8 +496,8 @@
   // before; the address carries a=live and the live keys only in the Live account mode.
   var MKTS = ['MNQ', 'MES', 'MGC', 'MYM', 'M2K', 'MBT'];
   var HAS = {};   // market -> a listed strategy trades it (set in build())
-  // r: the strategies in the account, each with its size ({s: slug, z: size}); an empty s is a picker without a choice.
-  var lv = { on: false, r: [{ s: '', z: '1' }], d: '', b: null, bSet: false,   // bSet: a starting balance was typed
+  // r: one slot for each market (slots()), the strategy in it and its size ({m: market, s: slug, z: size}); s is empty for None.
+  var lv = { on: false, r: [], d: '', b: null, bSet: false,   // bSet: a starting balance was typed
     m: 20000, mSet: false, oc: 0 };   // the margin per micro (mSet: typed); other monthly costs
   var MPM = 20000;   // $200 of margin per micro contract by default, based on Tradovate's margins
   var MAXC = 1000000000;   // $10,000,000
@@ -1201,15 +1201,14 @@
     fillSize(F.pz, st.s, curZ());
     fillSize(F.scale, '', curZ());
   }
-  // A picker for several strategies: its options under each market's heading. taken: markets another picker holds.
-  function groupOpts(slugs, z, chosen, taken) {
+  // A picker's strategies, under each market's heading while it holds several markets.
+  function groupOpts(slugs, z, chosen) {
     return MKTS.map(function (m) {
       var a = slugs.filter(function (x) { return mktOf(known(x)) === m; });
-      var no1 = taken.indexOf(m) >= 0;
-      return !a.length ? '' : '<optgroup label="' + m + (no1 ? ' (already in the account)' : '') + '">' + a.map(function (x) {
+      return !a.length ? '' : (a.length === slugs.length ? '' : '<optgroup label="' + m + '">') + a.map(function (x) {
         var no = STD.gone[x] === true, r = known(x, zLow(z) ? LOW : STD), t = no ? stubs[x].s.name + ' (no record)' : x === chosen ? pickName(stubs[x]) : r ? optText(r) : stubs[x].s.name + NO_LOW;
-        return '<option value="' + esc(x) + '"' + (x !== chosen && (no || no1) ? ' disabled' : '') + '>' + esc(t) + '</option>';
-      }).join('') + '</optgroup>';
+        return '<option value="' + esc(x) + '"' + (x !== chosen && no ? ' disabled' : '') + '>' + esc(t) + '</option>';
+      }).join('') + (a.length === slugs.length ? '' : '</optgroup>');
     }).join('');
   }
   function optText(rec) {
@@ -1582,7 +1581,7 @@
       sel.closest('.cx-wg').hidden = !on;
       if (!on) return;
       add.push(g.add);
-      sel.innerHTML = '<option value="">None</option>' + groupOpts(slugs, hit ? hit.z : '1', hit ? hit.s : '', []);
+      sel.innerHTML = '<option value="">None</option>' + groupOpts(slugs, hit ? hit.z : '1', hit ? hit.s : '');
       sel.value = hit ? hit.s : '';
       sz.hidden = !hit;
       fillSize(sz, hit ? hit.s : '', hit ? hit.z : '1');
@@ -1606,31 +1605,33 @@
     margin: liveMargin, stops: liveStops, cost: planCost, months: monthsIn };
 
   var liveCur = null, TEXTP = null, ldOut = '';
-  var LCOL = ['#8ea0ff', '#f5c542', '#c58cff', '#19e6f7', '#8ae234', '#8ea4bd'];   // one per strategy held, in the order they were added: as many as MKTS
-  var LEAD_LIVE = 'Add your strategies, choose a size for each, and see how one account holding them all would have gone from a start date.';
-  // One row for each strategy in the account (index.html #legs): its picker, its size beside it, and a button that takes
-  // it out while there is more than one. A market already in the account cannot be chosen a second time.
-  function drawLegs() {
-    var box = $('#legs'), n = lv.r.length;
-    while (box.children.length > n) box.removeChild(box.lastChild);
-    while (box.children.length < n) {
-      box.insertAdjacentHTML('beforeend', '<div class="cx-leg" role="group"><p class="cx-leg-h"><span></span><button type="button" class="cx-leg-x">Remove</button></p>' +
-        '<div class="cx-lpr"><select class="cx-leg-s"></select><select class="cx-lx cx-leg-z"></select></div></div>');
-    }
-    var used = lv.r.map(function (p) { return p.s ? mktOf(stubs[p.s]) : ''; });
-    lv.r.forEach(function (p, i) {
-      var el = box.children[i], t = 'Strategy ' + (i + 1), sel = $('.cx-leg-s', el), x = $('.cx-leg-x', el), name = p.s ? stubs[p.s].s.name : t;
-      $('.cx-leg-h span', el).textContent = (n > 1 ? t : 'Strategy') + (p.s ? ' \u00b7 ' + mktOf(stubs[p.s]) : '');
-      el.setAttribute('aria-label', t);
-      sel.setAttribute('aria-label', t);
-      sel.innerHTML = (p.s ? '' : '<option value="">Choose a strategy</option>') + groupOpts(order, p.z, p.s, used.filter(function (m, j) { return m && j !== i; }));
-      sel.value = p.s;
-      x.hidden = n < 2; x.setAttribute('aria-label', 'Remove ' + name);
-      $('.cx-leg-z', el).setAttribute('aria-label', 'Size of ' + name);
-      fillSize($('.cx-leg-z', el), p.s, p.z);
+  var LCOL = ['#8ea0ff', '#f5c542', '#c58cff', '#19e6f7', '#8ae234', '#8ea4bd'];   // one per strategy held: as many as there are markets
+  var LEAD_LIVE = 'Choose a strategy for each market you want to trade, and see how one account holding them all would have gone from a start date.';
+  // One row for each market (index.html #legs), the index markets first: its picker, which starts at None, and the size
+  // beside it once a strategy is chosen.
+  var MNAME = { MNQ: 'Micro Nasdaq', MES: 'Micro S&P 500', MYM: 'Micro Dow', M2K: 'Micro Russell 2000', MGC: 'Micro Gold', MBT: 'Micro Bitcoin' };
+  function slots(ps) {   // ps: strategies with their sizes; the first of each market takes that market's slot
+    return GROUPS.reduce(function (a, g) { return a.concat(g.mk); }, []).filter(function (m) { return HAS[m]; }).map(function (m) {
+      var p = ps.filter(function (x) { return mktOf(stubs[x.s]) === m; })[0];
+      return { m: m, s: p ? p.s : '', z: p ? p.z : '1' };
     });
-    $('#leg-add').hidden = n >= MKTS.filter(function (m) { return HAS[m]; }).length || lv.r.some(function (p) { return !p.s; });
-    $('#leg-all').hidden = n < 2;
+  }
+  function drawLegs() {
+    var box = $('#legs');
+    if (box.children.length !== lv.r.length) {
+      box.innerHTML = lv.r.map(function (p) {
+        return '<div class="cx-fld cx-leg"><label for="lg-' + p.m + '">' + esc(MNAME[p.m] || p.m) + ' <span>(' + p.m + ')</span></label><div class="cx-lpr"><select id="lg-' + p.m + '" class="cx-leg-s"></select>' +
+          '<select class="cx-lx cx-leg-z" aria-label="Size of the ' + p.m + ' strategy"></select></div></div>';
+      }).join('');
+    }
+    lv.r.forEach(function (p, i) {
+      var sel = $('.cx-leg-s', box.children[i]), sz = $('.cx-leg-z', box.children[i]);
+      sel.innerHTML = '<option value="">None</option>' + groupOpts(order.filter(function (x) { return mktOf(stubs[x]) === p.m; }), p.z, p.s);
+      sel.value = p.s;
+      sz.hidden = !p.s;
+      fillSize(sz, p.s, p.z);
+    });
+    $('#leg-all').hidden = lv.r.filter(function (p) { return p.s; }).length < 2;
   }
   // The start date is the browser's calendar, limited to the first and last tested days every chosen record
   // covers. lv.d keeps the date as chosen (the address carries it); a date on which no chosen strategy
@@ -1689,7 +1690,7 @@
   // strategy. Without a=live the page is the Prop firm account mode.
   function readLive() {
     var raw = location.hash.replace(/^#/, ''), q = {}, reset = [];
-    lv.on = false; lv.r = [{ s: '', z: '1' }]; lv.d = ''; lv.b = null; lv.bSet = false;
+    lv.on = false; lv.r = slots([]); lv.d = ''; lv.b = null; lv.bSet = false;
     lv.m = MPM; lv.mSet = false; lv.oc = 0;
     raw.split('&').forEach(function (kv) {
       var i = kv.indexOf('=');
@@ -1706,7 +1707,7 @@
       got = got.filter(function (p) { var m = mktOf(stubs[p.s]); if (ms[m] || !recOf(zKey(p.s, p.z))) return false; ms[m] = 1; return true; });
       if (got.length !== q.ls.split(',').length) reset.push('live account strategies');
       if (lostLow(q.ls, q.lx, got)) reset.push('low drawdown mode');
-      if (got.length) lv.r = got;
+      lv.r = slots(got);
     }
     if ('ld' in q) {   // any date in the range every chosen record covers
       var sl = liveKeys(), sd = sl.length ? liveSpan(sl).days : [];
@@ -1719,7 +1720,7 @@
   }
   // The Live account opens on the strategies the Prop firm account had, at their sizes.
   function setAcct(on) {
-    if (on && !lv.r.some(function (p) { return p.s; }) && stubs[st.s]) lv.r = [{ s: st.s, z: zFix(st.s, curZ()) }].concat(withParts().map(function (p) { return { s: p.s, z: p.z }; }));
+    if (on && !lv.r.some(function (p) { return p.s; }) && stubs[st.s]) lv.r = slots([{ s: st.s, z: zFix(st.s, curZ()) }].concat(withParts()));
     lv.on = on;
     fillLive();
     if (on) render(true); else setView(st.v, false);
@@ -2071,25 +2072,14 @@
     $('#legs').addEventListener('change', function (e) {
       var p = lv.r[legAt(e.target)];
       if (!p) return;
-      if (e.target.classList.contains('cx-leg-s')) { if (!e.target.value) return; p.s = e.target.value; p.z = zFix(p.s, p.z); } else p.z = e.target.value;
+      if (e.target.classList.contains('cx-leg-s')) { p.s = e.target.value; p.z = p.s ? zFix(p.s, p.z) : '1'; } else p.z = e.target.value;
       drawLegs(); render(true);
-    });
-    $('#legs').addEventListener('click', function (e) {
-      if (!e.target.closest('.cx-leg-x')) return;
-      lv.r.splice(legAt(e.target), 1);
-      drawLegs(); render(true);
-      $('#leg-add').focus();
-    });
-    $('#leg-add').addEventListener('click', function () {
-      lv.r.push({ s: '', z: '1' });
-      drawLegs();
-      $('.cx-leg-s', $('#legs').lastChild).focus();
     });
     $('#leg-all').innerHTML = '<option value="">Set all to\u2026</option>' + (LOWN ? ['low'] : []).concat(SCALES.map(String)).map(function (z) { return '<option value="' + z + '">' + zWords(z) + '</option>'; }).join('');
     $('#leg-all').addEventListener('change', function () {
       var z = this.value;
       this.value = '';
-      if (z) { lv.r.forEach(function (p) { p.z = p.s ? zFix(p.s, z) : z; }); drawLegs(); render(true); }
+      if (z) { lv.r.forEach(function (p) { if (p.s) p.z = zFix(p.s, z); }); drawLegs(); render(true); }
     });
     F.acct.addEventListener('change', function () { setAcct(F.acct.value === 'live'); });
     F.ld.addEventListener('change', function () {   // a date outside the range is set to its nearer end
