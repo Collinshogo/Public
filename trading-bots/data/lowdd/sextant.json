@@ -14,41 +14,41 @@
  "test": {
   "tester": "TradingView Strategy Tester",
   "window_from": "2026-01-01",
-  "window_to": "2026-12-24",
-  "run_date": "2026-12-26",
+  "window_to": "2026-12-31",
+  "run_date": "2026-12-31",
   "symbol": "CME_MINI:MNQ1!",
   "timeframe": "1 minute",
   "start_capital_usd": 25000.0,
   "commission": "$0.75 per contract",
   "slippage": "2 ticks"
  },
- "record_line": "TradingView Strategy Tester · Jan 1, 2026 to Dec 24, 2026 · $25,000 start · commission $0.75 per contract · slippage 2 ticks · run Dec 26, 2026",
+ "record_line": "TradingView Strategy Tester · Jan 1, 2026 to Dec 31, 2026 · $25,000 start · commission $0.75 per contract · slippage 2 ticks · run Dec 31, 2026",
  "figures": {
-  "net_profit_usd": 56282.0,
-  "win_rate_pct": 66.52,
-  "profit_factor": 1.762,
-  "trades": 1631,
+  "net_profit_usd": 54675.5,
+  "win_rate_pct": 65.9,
+  "profit_factor": 1.713,
+  "trades": 1663,
   "display": {
-   "net_profit": "+$56,282.00",
-   "win_rate": "66.52%",
-   "profit_factor": "1.762",
-   "max_drawdown": "$778.25",
-   "max_drawdown_usd": "$778.25",
-   "return_on_drawdown": "72.32",
-   "avg_trade": "+$34.51",
-   "trades": "1,631",
-   "trading_days": "256",
+   "net_profit": "+$54,675.50",
+   "win_rate": "65.90%",
+   "profit_factor": "1.713",
+   "max_drawdown": "$1,678.00",
+   "max_drawdown_usd": "$1,678.00",
+   "return_on_drawdown": "32.58",
+   "avg_trade": "+$32.88",
+   "trades": "1,663",
+   "trading_days": "261",
    "trade_frequency": "6 per day",
-   "monthly_profit": "+$4,690.17"
+   "monthly_profit": "+$4,556.29"
   },
-  "max_drawdown_usd": 778.25,
-  "return_on_drawdown": 72.32,
-  "avg_trade_usd": 34.51,
-  "trading_days": 256,
-  "trade_frequency": 6.3711,
-  "winners": 1085,
+  "max_drawdown_usd": 1678.0,
+  "return_on_drawdown": 32.58,
+  "avg_trade_usd": 32.88,
+  "trading_days": 261,
+  "trade_frequency": 6.3716,
+  "winners": 1096,
   "max_contracts": 4,
-  "monthly_profit_usd": 4690.17
+  "monthly_profit_usd": 4556.29
  },
  "months": [
   {
@@ -108,8 +108,8 @@
   },
   {
    "month": "2026-12",
-   "pnl_usd": 3901.5,
-   "trades": 118
+   "pnl_usd": 2295.0,
+   "trades": 150
   }
  ],
  "equity": [
@@ -1120,11 +1120,27 @@
   [
    "2026-12-24",
    56282.0
+  ],
+  [
+   "2026-12-28",
+   55778.0
+  ],
+  [
+   "2026-12-29",
+   55257.0
+  ],
+  [
+   "2026-12-30",
+   54961.5
+  ],
+  [
+   "2026-12-31",
+   54675.5
   ]
  ],
  "worked_out": {
-  "worst_day_usd": -452.5,
-  "worst_day_date": "2026-11-04",
+  "worst_day_usd": -521.0,
+  "worst_day_date": "2026-12-29",
   "note": "Worked out from the trade list in the same export."
  },
  "days": [
@@ -2135,6 +2151,22 @@
   [
    "2026-12-24",
    219.0
+  ],
+  [
+   "2026-12-28",
+   -504.0
+  ],
+  [
+   "2026-12-29",
+   -521.0
+  ],
+  [
+   "2026-12-30",
+   -295.5
+  ],
+  [
+   "2026-12-31",
+   -286.0
   ]
  ],
  "day_paths": [
@@ -5966,6 +5998,73 @@
    51.5,
    220.5,
    219.0
+  ],
+  [
+   8.25,
+   -110.5,
+   -105.75,
+   -390.75,
+   -148.75,
+   -409.25,
+   -170.25,
+   -171.0,
+   -58.5,
+   -331.0,
+   -244.5,
+   -504.0
+  ],
+  [
+   100.5,
+   -189.0,
+   -131.5,
+   -406.25,
+   -254.75,
+   -360.25,
+   -226.25,
+   -235.25,
+   -148.75,
+   -149.5,
+   -64.25,
+   -260.0,
+   -142.75,
+   -456.5,
+   -449.75,
+   -581.75,
+   -521.0
+  ],
+  [
+   19.75,
+   -149.25,
+   4.25,
+   3.5,
+   78.75,
+   -172.5,
+   -129.25,
+   -283.0,
+   -261.25,
+   -474.25,
+   -361.75,
+   -383.0,
+   -224.0,
+   -293.25,
+   -136.75,
+   -137.5,
+   -130.25,
+   -295.5
+  ],
+  [
+   47.25,
+   -140.5,
+   28.5,
+   27.0,
+   50.5,
+   -245.5,
+   14.5,
+   13.0,
+   122.25,
+   -146.0,
+   -110.75,
+   -286.0
   ]
  ],
  "day_paths_alt": [
@@ -9884,16 +9983,87 @@
    220.5,
    51.5,
    219.0
+  ],
+  [
+   8.25,
+   -110.5,
+   -105.75,
+   -258.0,
+   -148.75,
+   -390.75,
+   -149.5,
+   -289.0,
+   -170.25,
+   -409.25,
+   -58.5,
+   -331.0,
+   -244.5,
+   -504.0
+  ],
+  [
+   100.5,
+   -189.0,
+   -131.5,
+   -342.0,
+   -254.75,
+   -406.25,
+   -255.5,
+   -344.0,
+   -226.25,
+   -360.25,
+   -148.75,
+   -235.25,
+   -64.25,
+   -260.0,
+   -142.75,
+   -456.5,
+   -449.75,
+   -581.75,
+   -521.0
+  ],
+  [
+   19.75,
+   -84.0,
+   4.25,
+   -149.25,
+   78.75,
+   -172.5,
+   -129.25,
+   -283.0,
+   -261.25,
+   -469.0,
+   -361.75,
+   -474.25,
+   -224.0,
+   -383.0,
+   -136.75,
+   -293.25,
+   -130.25,
+   -295.5
+  ],
+  [
+   47.25,
+   -110.0,
+   28.5,
+   -140.5,
+   50.5,
+   -131.0,
+   14.5,
+   -245.5,
+   122.25,
+   -146.0,
+   -110.75,
+   -286.0
   ]
  ],
  "proof": {
-  "run_date": "2026-12-26",
+  "run_date": "2026-12-31",
   "tradingview_url": null
  },
  "source": {
   "generated_by": "aft_strategy_export.py",
-  "properties_sha256": "75633acf354f561eb1c6a91fca68ddf2a9a47a1b9ba7a1b6d72dfbd2fe04e9f1",
-  "trade_list_sha256": "15b8ff39c34b8ce8cb2977ab7cee3be0707178ba347d270b0099dbf870ae3e54"
+  "properties_sha256": "6eae9a5c6ef96875a947c73f05a374035d5cd4e35fefcefeb3f55e32fa96bf66",
+  "trade_list_sha256": "719830dd8ad84afa808a9c50d55de52036f1ac5d51671b888c988d2d2ceb6fac"
  },
  "mode": "low_drawdown"
 }

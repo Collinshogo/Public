@@ -71,6 +71,7 @@
 .hs-sl{display:none}
 @container hs (max-width:359.98px){.hs-of{display:none}.hs-sl{display:inline}}
 @container hs (max-width:300px){.hs-nl{display:none}}
+.hs-ord{margin:5px 0 0;color:var(--dim);font-size:12px;line-height:16px;min-height:16px}
 .hs-pos{color:var(--dim);font-size:12px;font-weight:500;line-height:1;font-variant-numeric:tabular-nums}
 @container hs (min-width:300.02px) and (max-width:359.98px){.hs-k{font-size:11px;letter-spacing:.01em}}
 

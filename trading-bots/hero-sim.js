@@ -1,5 +1,5 @@
 /* AFT Trading Bots: the chart replay. It stands in the hero of the bots page (index.html, figure#hero-sim), where it
-   goes from strategy to strategy (the released ones first, then those tagged "Coming soon"), and in each strategy's own report and page (any element with data-replay="<slug>",
+   goes from strategy to strategy (those that were up in the latest week first: the list's own order), and in each strategy's own report and page (any element with data-replay="<slug>",
    filled by AFT_REPLAY_FILL), where it stays on that strategy. Styles in hero-sim.css; README.md, "Chart replay".
    One day at a time from the last calendar week of the record or the week before: the market's 5-minute candles come
    in one by one and every trade the backtest made that day is drawn on them the way the strategy draws it on a

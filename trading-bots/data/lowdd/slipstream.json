@@ -15,41 +15,41 @@
  "test": {
   "tester": "TradingView Strategy Tester",
   "window_from": "2026-01-01",
-  "window_to": "2026-12-24",
-  "run_date": "2026-12-26",
+  "window_to": "2026-12-31",
+  "run_date": "2026-12-31",
   "symbol": "CME_MINI:MNQ1!",
   "timeframe": "1 minute",
   "start_capital_usd": 25000.0,
   "commission": "$0.75 per contract",
   "slippage": "2 ticks"
  },
- "record_line": "TradingView Strategy Tester · Jan 1, 2026 to Dec 24, 2026 · $25,000 start · commission $0.75 per contract · slippage 2 ticks · run Dec 26, 2026",
+ "record_line": "TradingView Strategy Tester · Jan 1, 2026 to Dec 31, 2026 · $25,000 start · commission $0.75 per contract · slippage 2 ticks · run Dec 31, 2026",
  "figures": {
-  "net_profit_usd": 45645.5,
-  "win_rate_pct": 66.58,
-  "profit_factor": 2.179,
-  "trades": 748,
+  "net_profit_usd": 44649.0,
+  "win_rate_pct": 66.05,
+  "profit_factor": 2.111,
+  "trades": 760,
   "display": {
-   "net_profit": "+$45,645.50",
-   "win_rate": "66.58%",
-   "profit_factor": "2.179",
-   "max_drawdown": "$824.75",
-   "max_drawdown_usd": "$824.75",
-   "return_on_drawdown": "55.34",
-   "avg_trade": "+$61.02",
-   "trades": "748",
-   "trading_days": "256",
+   "net_profit": "+$44,649.00",
+   "win_rate": "66.05%",
+   "profit_factor": "2.111",
+   "max_drawdown": "$1,527.00",
+   "max_drawdown_usd": "$1,527.00",
+   "return_on_drawdown": "29.24",
+   "avg_trade": "+$58.75",
+   "trades": "760",
+   "trading_days": "261",
    "trade_frequency": "3 per day",
-   "monthly_profit": "+$3,803.79"
+   "monthly_profit": "+$3,720.75"
   },
-  "max_drawdown_usd": 824.75,
-  "return_on_drawdown": 55.34,
-  "avg_trade_usd": 61.02,
-  "trading_days": 256,
-  "trade_frequency": 2.9219,
-  "winners": 498,
+  "max_drawdown_usd": 1527.0,
+  "return_on_drawdown": 29.24,
+  "avg_trade_usd": 58.75,
+  "trading_days": 261,
+  "trade_frequency": 2.9119,
+  "winners": 502,
   "max_contracts": 2,
-  "monthly_profit_usd": 3803.79
+  "monthly_profit_usd": 3720.75
  },
  "months": [
   {
@@ -109,8 +109,8 @@
   },
   {
    "month": "2026-12",
-   "pnl_usd": 3539.0,
-   "trades": 55
+   "pnl_usd": 2542.5,
+   "trades": 67
   }
  ],
  "equity": [
@@ -1085,11 +1085,27 @@
   [
    "2026-12-24",
    45645.5
+  ],
+  [
+   "2026-12-28",
+   45766.0
+  ],
+  [
+   "2026-12-29",
+   45664.0
+  ],
+  [
+   "2026-12-30",
+   45129.0
+  ],
+  [
+   "2026-12-31",
+   44649.0
   ]
  ],
  "worked_out": {
-  "worst_day_usd": -530.5,
-  "worst_day_date": "2026-12-24",
+  "worst_day_usd": -535.0,
+  "worst_day_date": "2026-12-30",
   "note": "Worked out from the trade list in the same export."
  },
  "days": [
@@ -2064,6 +2080,22 @@
   [
    "2026-12-24",
    -530.5
+  ],
+  [
+   "2026-12-28",
+   120.5
+  ],
+  [
+   "2026-12-29",
+   -102.0
+  ],
+  [
+   "2026-12-30",
+   -535.0
+  ],
+  [
+   "2026-12-31",
+   -480.0
   ]
  ],
  "day_paths": [
@@ -4175,6 +4207,39 @@
    -621.75,
    -529.75,
    -530.5
+  ],
+  [
+   112.5,
+   -225.5,
+   -6.5,
+   -90.75,
+   121.25,
+   120.5
+  ],
+  [
+   10.25,
+   -114.25,
+   -8.75,
+   -9.5,
+   66.25,
+   -102.0
+  ],
+  [
+   43.75,
+   -95.5,
+   -12.0,
+   -292.5,
+   -218.25,
+   -535.0
+  ],
+  [
+   -38.25,
+   89.75,
+   89.0,
+   141.5,
+   -108.0,
+   -20.5,
+   -480.0
   ]
  ],
  "day_paths_alt": [
@@ -6316,16 +6381,49 @@
    -529.75,
    -621.75,
    -530.5
+  ],
+  [
+   112.5,
+   -173.0,
+   -6.5,
+   -225.5,
+   121.25,
+   -90.75,
+   120.5
+  ],
+  [
+   10.25,
+   -98.5,
+   -8.75,
+   -114.25,
+   66.25,
+   -102.0
+  ],
+  [
+   43.75,
+   -95.5,
+   -12.0,
+   -292.5,
+   -218.25,
+   -535.0
+  ],
+  [
+   89.75,
+   -38.25,
+   141.5,
+   -108.0,
+   -20.5,
+   -480.0
   ]
  ],
  "proof": {
-  "run_date": "2026-12-26",
+  "run_date": "2026-12-31",
   "tradingview_url": null
  },
  "source": {
   "generated_by": "aft_strategy_export.py",
-  "properties_sha256": "c97c1f47084c68a2f0437ee02ad0588db8e2a1403e801260743c1777b799523d",
-  "trade_list_sha256": "adaadb851edfcdeeae58df5aeef9b82718ba2a899879e777ad35c194aeeb63b3"
+  "properties_sha256": "217b5aa6b4774c0819fab6e619a0e3c41b0b4375e30ad0f51c3c76e2ebab7918",
+  "trade_list_sha256": "8cde88373b0acf982d34d9867b03fd06a0d4ec8c37134d27a17c41005864fa8f"
  },
  "mode": "low_drawdown"
 }
