@@ -26,12 +26,12 @@
 <meta name="twitter:description" content="Eight steps, in writing and on video: a CrossTrade account, your Tradovate connection, the strategy on your TradingView chart and the one alert that sends its orders.">
 <meta name="twitter:image" content="https://allfluencetrading.com/trading-bots/setup/media/aft-bot-setup-poster.jpg">
 <meta name="twitter:image:alt" content="Set up your AFT trading bot: the eight-step guide">
-<script src="/config.js?v=84"></script>
-<script src="/tracking.js?v=84" defer></script>
-<link rel="stylesheet" href="/trading-bots/nav.css?v=84">
-<script src="/trading-bots/nav.js?v=84" defer></script>
-<link rel="stylesheet" href="/trading-bots/cart.css?v=84">
-<script src="/trading-bots/cart.js?v=84" defer></script>
+<script src="/config.js?v=85"></script>
+<script src="/tracking.js?v=85" defer></script>
+<link rel="stylesheet" href="/trading-bots/nav.css?v=85">
+<script src="/trading-bots/nav.js?v=85" defer></script>
+<link rel="stylesheet" href="/trading-bots/cart.css?v=85">
+<script src="/trading-bots/cart.js?v=85" defer></script>
 <meta name="description" content="Setup guide for an AFT trading bot in eight steps: get a CrossTrade account, connect Tradovate, copy your webhook URL and secret key, add the strategy in TradingView, fill in its settings, create the alert and check the connection.">
 <style>
   :root{
@@ -274,7 +274,7 @@
     .su-pre.pre-shut>#before>.callout{order:5;margin:16px 0 0}
   }
 </style>
-<link rel="stylesheet" href="/trading-bots/setup/guide-tools.css?v=84">
+<link rel="stylesheet" href="/trading-bots/setup/guide-tools.css?v=85">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -299,7 +299,7 @@
   <div class="su-pre" id="su-pre">
   <p class="badge">Setup guide</p>
   <h1>Set up your AFT trading bot</h1>
-  <p class="callout warn su-note"><strong>December 26, 2026: check your alerts.</strong> Every strategy on sale has a new version, and 19 of them now trade differently, some with larger sizes than before. If your alert is from December 24 or earlier, replace it. If it is newer, <a href="#new-version">see what to do</a>.</p>
+  <p class="callout warn su-note"><strong>January 1, 2027: Midas and Moontide have changed.</strong> If your alert runs one of these two and is older than that, replace it. If your alert is from December 24, 2026 or earlier, replace it too, whichever strategy it runs. All other alerts can stay. <a href="#new-version">See how, and what is new</a>.</p>
   <p class="tagline">Eight steps. When you finish, your bot runs on your own TradingView chart and sends its orders to your own Tradovate account.</p>
   <p class="fine chk">Screens last checked against TradingView and CrossTrade: November 2026.</p>
 
@@ -888,7 +888,10 @@
         <li>Open its settings. Check the key, the account and the contract code (step 5).</li>
         <li>Create the alert again (step 6).</li>
       </ol>
-      <p><strong>December 26, 2026: check your alerts.</strong> Every strategy on sale has a new version. What to do depends on the day you created your alert:</p>
+      <p><strong>January 1, 2027: Midas and Moontide have changed.</strong> The Sluice is no longer part of Midas, and Starboard is no longer part of Moontide. In low drawdown mode Midas now trades The Ingot and Golden Meridian. An alert created before this change keeps trading the removed strategy: replace it with the steps above.</p>
+      <p>Every other strategy trades as before and only has a new display. That alone is no reason to replace an alert. To see the new display, remove the strategy from the chart and add it again.</p>
+      <p><strong>The new display.</strong> At the bottom left of the chart, one thin row shows the profit or loss of each of the last five trading days. In the strategy's settings, in the group <span class="ui">Display</span>, switch on <span class="ui">Show the full P&amp;L calendar</span> to see the last six weeks in its place. <span class="ui">P&amp;L calendar corner</span> moves both to another corner, and <span class="ui">off</span> hides them. The small box with only today's result is gone. In Midas and Moontide, the removed strategy stays in the settings as one grey line that says removed. It does nothing.</p>
+      <p><strong>December 26, 2026: every strategy on sale got a new version.</strong> If your alert is older than that, what to do depends on the day you created it:</p>
       <ul>
         <li><strong>December 24 or earlier:</strong> replace it with the steps above, whichever strategy it runs.</li>
         <li><strong>December 25 or later, before you added the new version:</strong> your alert keeps working the old way. To trade the new version, replace it. That concerns these 19 strategies: Aftershock, Continuum, Crossbeam, Floodgate, Golden Meridian, Grand Junction, Hallmark, Hemlock, Highline, Junction, Keystone, Midas, Moontide, Night Watch, Nightjar, Polaris, Prime Meridian, The Assay and The Press.</li>
@@ -1292,8 +1295,8 @@ My TradingView username:</pre>
   }
 })();
 </script>
-<script src="/trading-bots/data/extras.js?v=84" defer></script>
-<script src="/trading-bots/setup/calendar.js?v=84" defer></script>
-<script src="/trading-bots/setup/guide-tools.js?v=84" defer></script>
+<script src="/trading-bots/data/extras.js?v=85" defer></script>
+<script src="/trading-bots/setup/calendar.js?v=85" defer></script>
+<script src="/trading-bots/setup/guide-tools.js?v=85" defer></script>
 </body>
 </html>

@@ -76,7 +76,7 @@ window.AFT_BOTS_CATALOG = {
       chip: "MGC",
       market_line: "MGC · Micro Gold",
       lettering: ["#fff6dc", "#f7c948", "#ff8a3d"],
-      contains: ["the-sluice", "the-ingot", "golden-meridian", "the-assay", "the-print", "the-touchstone", "the-motherlode", "the-fix"]
+      contains: ["the-ingot", "golden-meridian", "the-assay", "the-print", "the-touchstone", "the-motherlode", "the-fix"]
     },
     {
       slug: "slipstream",
@@ -256,7 +256,7 @@ window.AFT_BOTS_CATALOG = {
       tier: "supreme",
       grade: 2,
       price: 697,
-      inside: ["midas", "the-alloy"]
+      inside: ["the-alloy"]
     },
     {
       slug: "the-touchstone",
@@ -395,7 +395,7 @@ window.AFT_BOTS_CATALOG = {
       chip: "MES",
       market_line: "MES · Micro S&P 500",
       lettering: ["#f3ecff", "#b57bff", "#ff5a5f"],
-      contains: ["narrows", "starboard", "slack-water", "anchorage", "landfall"]
+      contains: ["narrows", "slack-water", "anchorage", "landfall"]
     },
     {
       slug: "night-watch",
@@ -484,8 +484,7 @@ window.AFT_BOTS_CATALOG = {
       timeframe: "1-minute chart",
       tier: "supreme",
       grade: 2,
-      price: 697,
-      inside: ["moontide"]
+      price: 697
     },
     {
       slug: "causeway",
@@ -894,27 +893,27 @@ window.AFT_BOTS_CATALOG.figures = {
   "label": "Hypothetical backtest",
   "window_from": "2026-01-01",
   "window_to": "2026-12-31",
-  "run_date": "2026-12-31",
+  "run_date": "2027-01-01",
   "start_capital_usd": 25000.0,
-  "net_profit_usd": 184980.0,
-  "profit_factor": 1.771,
-  "trades": 4040,
-  "win_rate_pct": 65.35,
-  "max_drawdown_usd": 2628.5,
-  "return_on_drawdown": 70.37,
-  "avg_trade_usd": 45.79,
-  "monthly_profit_usd": 15415.0,
+  "net_profit_usd": 182067.0,
+  "profit_factor": 1.825,
+  "trades": 3857,
+  "win_rate_pct": 65.67,
+  "max_drawdown_usd": 1669.0,
+  "return_on_drawdown": 109.09,
+  "avg_trade_usd": 47.2,
+  "monthly_profit_usd": 15172.25,
   "trading_days": 261,
-  "trade_frequency": 15.4789,
+  "trade_frequency": 14.7778,
   "display": {
-   "net_profit": "+$184,980.00",
-   "profit_factor": "1.771",
-   "trades": "4,040",
-   "win_rate": "65.35%",
-   "max_drawdown_usd": "$2,628.50",
-   "return_on_drawdown": "70.37",
-   "avg_trade": "+$45.79",
-   "monthly_profit": "+$15,415.00",
+   "net_profit": "+$182,067.00",
+   "profit_factor": "1.825",
+   "trades": "3,857",
+   "win_rate": "65.67%",
+   "max_drawdown_usd": "$1,669.00",
+   "return_on_drawdown": "109.09",
+   "avg_trade": "+$47.20",
+   "monthly_profit": "+$15,172.25",
    "trading_days": "261",
    "trade_frequency": "15 per day"
   }
@@ -1416,29 +1415,29 @@ window.AFT_BOTS_CATALOG.figures = {
   "label": "Hypothetical backtest",
   "window_from": "2026-01-01",
   "window_to": "2026-12-31",
-  "run_date": "2026-12-31",
+  "run_date": "2027-01-01",
   "start_capital_usd": 25000.0,
-  "net_profit_usd": 161239.5,
-  "profit_factor": 2.459,
-  "trades": 3042,
-  "win_rate_pct": 69.86,
-  "max_drawdown_usd": 2015.0,
-  "return_on_drawdown": 80.02,
-  "avg_trade_usd": 53.0,
-  "monthly_profit_usd": 13436.63,
+  "net_profit_usd": 137645.25,
+  "profit_factor": 2.386,
+  "trades": 2639,
+  "win_rate_pct": 69.08,
+  "max_drawdown_usd": 1620.0,
+  "return_on_drawdown": 84.97,
+  "avg_trade_usd": 52.16,
+  "monthly_profit_usd": 11470.44,
   "trading_days": 261,
-  "trade_frequency": 11.6552,
+  "trade_frequency": 10.1111,
   "display": {
-   "net_profit": "+$161,239.50",
-   "profit_factor": "2.459",
-   "trades": "3,042",
-   "win_rate": "69.86%",
-   "max_drawdown_usd": "$2,015.00",
-   "return_on_drawdown": "80.02",
-   "avg_trade": "+$53.00",
-   "monthly_profit": "+$13,436.63",
+   "net_profit": "+$137,645.25",
+   "profit_factor": "2.386",
+   "trades": "2,639",
+   "win_rate": "69.08%",
+   "max_drawdown_usd": "$1,620.00",
+   "return_on_drawdown": "84.97",
+   "avg_trade": "+$52.16",
+   "monthly_profit": "+$11,470.44",
    "trading_days": "261",
-   "trade_frequency": "12 per day"
+   "trade_frequency": "10 per day"
   }
  },
  "night-watch": {
@@ -2827,6 +2826,11 @@ window.AFT_BOTS_CATALOG.leaders = {
     "to": "2026-12-31"
    },
    {
+    "slug": "midas",
+    "pnl_usd": 2099.5,
+    "to": "2026-12-31"
+   },
+   {
     "slug": "the-motherlode",
     "pnl_usd": 1924.5,
     "to": "2026-12-31"
@@ -2834,11 +2838,6 @@ window.AFT_BOTS_CATALOG.leaders = {
    {
     "slug": "hallmark",
     "pnl_usd": 1537.5,
-    "to": "2026-12-31"
-   },
-   {
-    "slug": "mooring",
-    "pnl_usd": 1520.5,
     "to": "2026-12-31"
    }
   ]
