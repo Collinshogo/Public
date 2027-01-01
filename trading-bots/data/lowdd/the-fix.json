@@ -15,41 +15,41 @@
  "test": {
   "tester": "TradingView Strategy Tester",
   "window_from": "2026-01-01",
-  "window_to": "2026-12-24",
-  "run_date": "2026-12-26",
+  "window_to": "2026-12-31",
+  "run_date": "2026-12-31",
   "symbol": "COMEX_MINI:MGC1!",
   "timeframe": "1 minute",
   "start_capital_usd": 25000.0,
   "commission": "$0.75 per contract",
   "slippage": "2 ticks"
  },
- "record_line": "TradingView Strategy Tester · Jan 1, 2026 to Dec 24, 2026 · $25,000 start · commission $0.75 per contract · slippage 2 ticks · run Dec 26, 2026",
+ "record_line": "TradingView Strategy Tester · Jan 1, 2026 to Dec 31, 2026 · $25,000 start · commission $0.75 per contract · slippage 2 ticks · run Dec 31, 2026",
  "figures": {
-  "net_profit_usd": 67348.0,
-  "win_rate_pct": 63.39,
-  "profit_factor": 1.893,
-  "trades": 1079,
+  "net_profit_usd": 68018.5,
+  "win_rate_pct": 63.35,
+  "profit_factor": 1.891,
+  "trades": 1094,
   "display": {
-   "net_profit": "+$67,348.00",
-   "win_rate": "63.39%",
-   "profit_factor": "1.893",
+   "net_profit": "+$68,018.50",
+   "win_rate": "63.35%",
+   "profit_factor": "1.891",
    "max_drawdown": "$971.75",
    "max_drawdown_usd": "$971.75",
-   "return_on_drawdown": "69.31",
-   "avg_trade": "+$62.42",
-   "trades": "1,079",
-   "trading_days": "256",
+   "return_on_drawdown": "70.00",
+   "avg_trade": "+$62.17",
+   "trades": "1,094",
+   "trading_days": "261",
    "trade_frequency": "4 per day",
-   "monthly_profit": "+$5,612.33"
+   "monthly_profit": "+$5,668.21"
   },
   "max_drawdown_usd": 971.75,
-  "return_on_drawdown": 69.31,
-  "avg_trade_usd": 62.42,
-  "trading_days": 256,
-  "trade_frequency": 4.2148,
-  "winners": 684,
+  "return_on_drawdown": 70.0,
+  "avg_trade_usd": 62.17,
+  "trading_days": 261,
+  "trade_frequency": 4.1916,
+  "winners": 693,
   "max_contracts": 2,
-  "monthly_profit_usd": 5612.33
+  "monthly_profit_usd": 5668.21
  },
  "months": [
   {
@@ -109,8 +109,8 @@
   },
   {
    "month": "2026-12",
-   "pnl_usd": 5234.0,
-   "trades": 82
+   "pnl_usd": 5904.5,
+   "trades": 97
   }
  ],
  "equity": [
@@ -1109,6 +1109,22 @@
   [
    "2026-12-24",
    67348.0
+  ],
+  [
+   "2026-12-28",
+   67085.0
+  ],
+  [
+   "2026-12-29",
+   67341.0
+  ],
+  [
+   "2026-12-30",
+   67928.5
+  ],
+  [
+   "2026-12-31",
+   68018.5
   ]
  ],
  "worked_out": {
@@ -2112,6 +2128,22 @@
   [
    "2026-12-24",
    174.0
+  ],
+  [
+   "2026-12-28",
+   -263.0
+  ],
+  [
+   "2026-12-29",
+   256.0
+  ],
+  [
+   "2026-12-30",
+   587.5
+  ],
+  [
+   "2026-12-31",
+   90.0
   ]
  ],
  "day_paths": [
@@ -4902,6 +4934,48 @@
    -23.25,
    180.75,
    174.0
+  ],
+  [
+   6.5,
+   -352.5,
+   -56.5,
+   -101.5,
+   94.5,
+   93.0,
+   215.5,
+   -116.0,
+   -33.5,
+   -345.5,
+   -263.0
+  ],
+  [
+   62.25,
+   -176.25,
+   10.75,
+   -44.75,
+   122.25,
+   109.75,
+   256.75,
+   256.0
+  ],
+  [
+   -43.5,
+   144.5,
+   -26.5,
+   413.5,
+   394.5,
+   682.5,
+   681.0,
+   689.25,
+   587.5
+  ],
+  [
+   -159.5,
+   140.5,
+   139.0,
+   207.5,
+   81.5,
+   90.0
   ]
  ],
  "day_paths_alt": [
@@ -7709,16 +7783,57 @@
    180.75,
    -23.25,
    174.0
+  ],
+  [
+   6.5,
+   -327.0,
+   -56.5,
+   -352.5,
+   94.5,
+   -101.5,
+   215.5,
+   -116.0,
+   -33.5,
+   -345.5,
+   -263.0
+  ],
+  [
+   62.25,
+   -93.5,
+   10.75,
+   -176.25,
+   122.25,
+   -44.75,
+   256.75,
+   109.75,
+   256.0
+  ],
+  [
+   144.5,
+   -43.5,
+   413.5,
+   -26.5,
+   682.5,
+   394.5,
+   689.25,
+   587.5
+  ],
+  [
+   140.5,
+   -159.5,
+   207.5,
+   81.5,
+   90.0
   ]
  ],
  "proof": {
-  "run_date": "2026-12-26",
+  "run_date": "2026-12-31",
   "tradingview_url": null
  },
  "source": {
   "generated_by": "aft_strategy_export.py",
-  "properties_sha256": "7aba4749331c5095edfb6523917be0700549047b96e4e90673ede44c60950083",
-  "trade_list_sha256": "176709e9288d24bbd46e631ec355f0d6e152f20e8917c031fed79aadaffb7d03"
+  "properties_sha256": "74ec472838413b1065a7718f866720db9a4a3e1ed2ad48a34d0dca98f983ca17",
+  "trade_list_sha256": "bf5e74e5cbc5b5428c6309ae326320d145db7b1781818c4a021d5052f6b0df66"
  },
  "mode": "low_drawdown"
 }

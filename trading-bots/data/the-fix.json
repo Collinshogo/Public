@@ -15,41 +15,41 @@
  "test": {
   "tester": "TradingView Strategy Tester",
   "window_from": "2026-01-01",
-  "window_to": "2026-12-24",
-  "run_date": "2026-12-26",
+  "window_to": "2026-12-31",
+  "run_date": "2026-12-31",
   "symbol": "COMEX_MINI:MGC1!",
   "timeframe": "1 minute",
   "start_capital_usd": 25000.0,
   "commission": "$0.75 per contract",
   "slippage": "2 ticks"
  },
- "record_line": "TradingView Strategy Tester · Jan 1, 2026 to Dec 24, 2026 · $25,000 start · commission $0.75 per contract · slippage 2 ticks · run Dec 26, 2026",
+ "record_line": "TradingView Strategy Tester · Jan 1, 2026 to Dec 31, 2026 · $25,000 start · commission $0.75 per contract · slippage 2 ticks · run Dec 31, 2026",
  "figures": {
-  "net_profit_usd": 89008.0,
-  "win_rate_pct": 63.39,
-  "profit_factor": 1.986,
-  "trades": 1079,
+  "net_profit_usd": 89876.0,
+  "win_rate_pct": 63.35,
+  "profit_factor": 1.984,
+  "trades": 1094,
   "display": {
-   "net_profit": "+$89,008.00",
-   "win_rate": "63.39%",
-   "profit_factor": "1.986",
+   "net_profit": "+$89,876.00",
+   "win_rate": "63.35%",
+   "profit_factor": "1.984",
    "max_drawdown": "$1,160.50",
    "max_drawdown_usd": "$1,160.50",
-   "return_on_drawdown": "76.70",
-   "avg_trade": "+$82.49",
-   "trades": "1,079",
-   "trading_days": "256",
+   "return_on_drawdown": "77.45",
+   "avg_trade": "+$82.15",
+   "trades": "1,094",
+   "trading_days": "261",
    "trade_frequency": "4 per day",
-   "monthly_profit": "+$7,417.33"
+   "monthly_profit": "+$7,489.67"
   },
   "max_drawdown_usd": 1160.5,
-  "return_on_drawdown": 76.7,
-  "avg_trade_usd": 82.49,
-  "trading_days": 256,
-  "trade_frequency": 4.2148,
-  "winners": 684,
+  "return_on_drawdown": 77.45,
+  "avg_trade_usd": 82.15,
+  "trading_days": 261,
+  "trade_frequency": 4.1916,
+  "winners": 693,
   "max_contracts": 6,
-  "monthly_profit_usd": 7417.33
+  "monthly_profit_usd": 7489.67
  },
  "months": [
   {
@@ -109,8 +109,8 @@
   },
   {
    "month": "2026-12",
-   "pnl_usd": 7576.5,
-   "trades": 82
+   "pnl_usd": 8444.5,
+   "trades": 97
   }
  ],
  "equity": [
@@ -1109,6 +1109,22 @@
   [
    "2026-12-24",
    89008.0
+  ],
+  [
+   "2026-12-28",
+   88716.0
+  ],
+  [
+   "2026-12-29",
+   88972.0
+  ],
+  [
+   "2026-12-30",
+   89765.5
+  ],
+  [
+   "2026-12-31",
+   89876.0
   ]
  ],
  "worked_out": {
@@ -2112,6 +2128,22 @@
   [
    "2026-12-24",
    174.0
+  ],
+  [
+   "2026-12-28",
+   -292.0
+  ],
+  [
+   "2026-12-29",
+   256.0
+  ],
+  [
+   "2026-12-30",
+   793.5
+  ],
+  [
+   "2026-12-31",
+   110.5
   ]
  ],
  "day_paths": [
@@ -4902,6 +4934,48 @@
    -23.25,
    180.75,
    174.0
+  ],
+  [
+   9.75,
+   -528.75,
+   -84.75,
+   -130.5,
+   65.5,
+   64.0,
+   186.5,
+   -145.0,
+   -62.5,
+   -374.5,
+   -292.0
+  ],
+  [
+   62.25,
+   -176.25,
+   10.75,
+   -44.75,
+   122.25,
+   109.75,
+   256.75,
+   256.0
+  ],
+  [
+   -65.25,
+   216.75,
+   -39.75,
+   620.25,
+   600.5,
+   888.5,
+   887.0,
+   895.25,
+   793.5
+  ],
+  [
+   -239.25,
+   210.75,
+   208.5,
+   345.5,
+   93.5,
+   110.5
   ]
  ],
  "day_paths_alt": [
@@ -7709,15 +7783,56 @@
    180.75,
    -23.25,
    174.0
+  ],
+  [
+   9.75,
+   -490.5,
+   -84.75,
+   -528.75,
+   65.5,
+   -130.5,
+   186.5,
+   -145.0,
+   -62.5,
+   -374.5,
+   -292.0
+  ],
+  [
+   62.25,
+   -93.5,
+   10.75,
+   -176.25,
+   122.25,
+   -44.75,
+   256.75,
+   109.75,
+   256.0
+  ],
+  [
+   216.75,
+   -65.25,
+   620.25,
+   -39.75,
+   888.5,
+   600.5,
+   895.25,
+   793.5
+  ],
+  [
+   210.75,
+   -239.25,
+   345.5,
+   93.5,
+   110.5
   ]
  ],
  "proof": {
-  "run_date": "2026-12-26",
+  "run_date": "2026-12-31",
   "tradingview_url": null
  },
  "source": {
   "generated_by": "aft_strategy_export.py",
-  "properties_sha256": "05e44af4c5cf117cfd259f59cca88d0b78d6407f9b958aef1405cd460cc6a635",
-  "trade_list_sha256": "adb75bb4ae14a1ac301bc72b88a7c74b5d66b80a01c5030114c28e986c93ea7f"
+  "properties_sha256": "371033ef4389bde6b859d023cf7a5556db63ff98c78f0e9aebc272ad58912dcd",
+  "trade_list_sha256": "fbacf825efaa11fea8bb22efd3822a328e5c765bd2c87c159fa5e9ccf4995751"
  }
 }

@@ -15,41 +15,41 @@
  "test": {
   "tester": "TradingView Strategy Tester",
   "window_from": "2026-01-01",
-  "window_to": "2026-12-24",
-  "run_date": "2026-12-24",
+  "window_to": "2026-12-31",
+  "run_date": "2026-12-31",
   "symbol": "CME_MINI:MES1!",
   "timeframe": "1 minute",
   "start_capital_usd": 25000.0,
   "commission": "$0.75 per contract",
   "slippage": "2 ticks"
  },
- "record_line": "TradingView Strategy Tester · Jan 1, 2026 to Dec 24, 2026 · $25,000 start · commission $0.75 per contract · slippage 2 ticks · run Dec 24, 2026",
+ "record_line": "TradingView Strategy Tester · Jan 1, 2026 to Dec 31, 2026 · $25,000 start · commission $0.75 per contract · slippage 2 ticks · run Dec 31, 2026",
  "figures": {
-  "net_profit_usd": 106292.5,
-  "win_rate_pct": 68.91,
-  "profit_factor": 2.012,
-  "trades": 1023,
+  "net_profit_usd": 106879.5,
+  "win_rate_pct": 68.85,
+  "profit_factor": 2.002,
+  "trades": 1037,
   "display": {
-   "net_profit": "+$106,292.50",
-   "win_rate": "68.91%",
-   "profit_factor": "2.012",
+   "net_profit": "+$106,879.50",
+   "win_rate": "68.85%",
+   "profit_factor": "2.002",
    "max_drawdown": "$1,432.00",
    "max_drawdown_usd": "$1,432.00",
-   "return_on_drawdown": "74.23",
-   "avg_trade": "+$103.90",
-   "trades": "1,023",
-   "trading_days": "256",
+   "return_on_drawdown": "74.64",
+   "avg_trade": "+$103.07",
+   "trades": "1,037",
+   "trading_days": "261",
    "trade_frequency": "4 per day",
-   "monthly_profit": "+$8,857.71"
+   "monthly_profit": "+$8,906.63"
   },
   "max_drawdown_usd": 1432.0,
-  "return_on_drawdown": 74.23,
-  "avg_trade_usd": 103.9,
-  "trading_days": 256,
-  "trade_frequency": 3.9961,
-  "winners": 705,
+  "return_on_drawdown": 74.64,
+  "avg_trade_usd": 103.07,
+  "trading_days": 261,
+  "trade_frequency": 3.9732,
+  "winners": 714,
   "max_contracts": 9,
-  "monthly_profit_usd": 8857.71
+  "monthly_profit_usd": 8906.63
  },
  "months": [
   {
@@ -109,8 +109,8 @@
   },
   {
    "month": "2026-12",
-   "pnl_usd": 8545.0,
-   "trades": 81
+   "pnl_usd": 9132.0,
+   "trades": 95
   }
  ],
  "equity": [
@@ -1129,6 +1129,22 @@
   [
    "2026-12-24",
    106292.5
+  ],
+  [
+   "2026-12-28",
+   107061.5
+  ],
+  [
+   "2026-12-29",
+   107037.5
+  ],
+  [
+   "2026-12-30",
+   106333.5
+  ],
+  [
+   "2026-12-31",
+   106879.5
   ]
  ],
  "worked_out": {
@@ -2152,6 +2168,22 @@
   [
    "2026-12-24",
    355.0
+  ],
+  [
+   "2026-12-28",
+   769.0
+  ],
+  [
+   "2026-12-29",
+   -24.0
+  ],
+  [
+   "2026-12-30",
+   -704.0
+  ],
+  [
+   "2026-12-31",
+   546.0
   ]
  ],
  "day_paths": [
@@ -4897,6 +4929,46 @@
    -147.5,
    358.75,
    355.0
+  ],
+  [
+   -273.0,
+   287.0,
+   249.0,
+   642.75,
+   516.5,
+   835.25,
+   769.0
+  ],
+  [
+   117.0,
+   -449.0,
+   -54.0,
+   -258.0,
+   57.0,
+   -24.0
+  ],
+  [
+   -41.5,
+   143.5,
+   142.0,
+   264.0,
+   -234.0,
+   31.0,
+   -704.0
+  ],
+  [
+   -173.0,
+   287.0,
+   284.0,
+   383.75,
+   -122.75,
+   227.25,
+   34.5,
+   559.5,
+   558.0,
+   649.5,
+   417.0,
+   546.0
   ]
  ],
  "day_paths_alt": [
@@ -7648,15 +7720,54 @@
    358.75,
    -147.5,
    355.0
+  ],
+  [
+   287.0,
+   -273.0,
+   642.75,
+   249.0,
+   835.25,
+   516.5,
+   769.0
+  ],
+  [
+   117.0,
+   -376.0,
+   -54.0,
+   -449.0,
+   57.0,
+   -258.0,
+   -24.0
+  ],
+  [
+   143.5,
+   -41.5,
+   264.0,
+   -234.0,
+   31.0,
+   -704.0
+  ],
+  [
+   287.0,
+   -173.0,
+   383.75,
+   -94.0,
+   227.25,
+   -122.75,
+   559.5,
+   34.5,
+   649.5,
+   417.0,
+   546.0
   ]
  ],
  "proof": {
-  "run_date": "2026-12-24",
+  "run_date": "2026-12-31",
   "tradingview_url": null
  },
  "source": {
   "generated_by": "aft_strategy_export.py",
-  "properties_sha256": "32135380ebbc9a6b78d8ea217cf959f7332fe7cbe043d2895d1122866069fa5c",
-  "trade_list_sha256": "9176911550d3b52269b6705b7230725efd56613ed928ef578dbff66893635c02"
+  "properties_sha256": "17e7e1183c25e8bd07854ed6c6bab970bf0f51317a8a1c0f158179842bb91398",
+  "trade_list_sha256": "0676c8deaf1b2343b3023adb0452c31848bae29a7ee2b60e68aea7d2cd2562b2"
  }
 }

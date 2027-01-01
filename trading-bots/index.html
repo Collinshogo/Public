@@ -12,34 +12,34 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/style.css?v=82">
+<link rel="stylesheet" href="/style.css?v=83">
 <!-- ?v= is the site's one cache token: the same value on every local stylesheet and script of every page, raised on
      every push that changes any of them (README.md, "Cache token"), so a page read fresh never runs an older cached copy -->
-<link rel="stylesheet" href="bots.css?v=82">
+<link rel="stylesheet" href="bots.css?v=83">
 <!-- the hero and its replay panel: the hero's layout and the panel's styles. Without JavaScript the panel and the
      line about it are not shown and the hero is one column. -->
-<link rel="stylesheet" href="hero-sim.css?v=82">
+<link rel="stylesheet" href="hero-sim.css?v=83">
 <noscript><style>.hs,.bx-hero .bx-hyp{display:none}.bx-hero .bx-hero-in{grid-template-columns:minmax(0,1fr)}@media(min-width:900px){.bx-hero{padding:64px 0 60px}}</style></noscript>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="All Fluence Trading">
 <meta property="og:title" content="All Fluence Trading — AFT Trading Bots">
 <meta property="og:description" content="Automated futures strategies for TradingView, built on the All Fluence method. Sold in monthly plans, one strategy at a time, or one Lifetime payment.">
 <meta property="og:url" content="https://allfluencetrading.com/trading-bots/">
-<meta property="og:image" content="https://allfluencetrading.com/assets/og-top5-2026-11-1427aeb9.png">
-<meta property="og:image:alt" content="Top 5 AFT Trading Bots strategies for November 2026 by return on drawdown: Keystone 2,200%, Continuum 2,084%, Capstone 1,821%, Hemlock 1,779%, Moontide 1,732%. Hypothetical backtests.">
+<meta property="og:image" content="https://allfluencetrading.com/assets/og-top5-2026-12-34683a3a.png">
+<meta property="og:image:alt" content="Top 5 AFT Trading Bots strategies for December 2026 by return on drawdown: Continuum 1,566%, Nightjar 1,292%, Floodgate 1,279%, Keystone 1,252%, Causeway 1,059%. Hypothetical backtests.">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="All Fluence Trading — AFT Trading Bots">
 <meta name="twitter:description" content="Automated futures strategies for TradingView, built on the All Fluence method. Sold in monthly plans, one strategy at a time, or one Lifetime payment.">
-<meta name="twitter:image" content="https://allfluencetrading.com/assets/og-top5-2026-11-1427aeb9.png">
-<meta name="twitter:image:alt" content="Top 5 AFT Trading Bots strategies for November 2026 by return on drawdown: Keystone 2,200%, Continuum 2,084%, Capstone 1,821%, Hemlock 1,779%, Moontide 1,732%. Hypothetical backtests.">
-<script src="/config.js?v=82"></script>
-<script src="/tracking.js?v=82" defer></script>
-<link rel="stylesheet" href="/trading-bots/nav.css?v=82">
-<script src="/trading-bots/nav.js?v=82" defer></script>
-<link rel="stylesheet" href="/trading-bots/cart.css?v=82">
-<script src="/trading-bots/cart.js?v=82" defer></script>
+<meta name="twitter:image" content="https://allfluencetrading.com/assets/og-top5-2026-12-34683a3a.png">
+<meta name="twitter:image:alt" content="Top 5 AFT Trading Bots strategies for December 2026 by return on drawdown: Continuum 1,566%, Nightjar 1,292%, Floodgate 1,279%, Keystone 1,252%, Causeway 1,059%. Hypothetical backtests.">
+<script src="/config.js?v=83"></script>
+<script src="/tracking.js?v=83" defer></script>
+<link rel="stylesheet" href="/trading-bots/nav.css?v=83">
+<script src="/trading-bots/nav.js?v=83" defer></script>
+<link rel="stylesheet" href="/trading-bots/cart.css?v=83">
+<script src="/trading-bots/cart.js?v=83" defer></script>
 <meta name="description" content="AFT Trading Bots: automated MNQ, MGC, MES, MBT, MYM and M2K futures strategies for TradingView, each with a full hypothetical backtest record. Monthly plans, single strategies or Lifetime.">
 <!-- structured data: the breadcrumb, the product with the three offers whose prices this page prints, and the FAQ.
      The FAQ pairs are the text of the <details> in .bx-faq, word for word, with the trial's days as a number: change them
@@ -151,7 +151,7 @@
       </div>
       <p class="bx-vh" id="hs-say" aria-live="polite"></p>
     </figure>
-    <p class="bx-lead">Automated futures strategies for TradingView, built on the All Fluence method. <span id="hero-count">Strategies on six micro futures markets</span>, each one on sale with its full hypothetical backtest record on this site: every month and every day, losing days included. Try any open monthly plan or released strategy free for <span data-trial-days>14</span> days.</p>
+    <p class="bx-lead">Automated futures strategies for TradingView, built on the All Fluence method. <span id="hero-count">Strategies on six micro futures markets</span>, each one on sale with its full hypothetical backtest record on this site: every month and every day up to the date on the record, losing days included. Try any open monthly plan or released strategy free for <span data-trial-days>14</span> days.</p>
     <p class="bx-cta"><a class="btn bx-btn-red btn-lg" href="#plans">See the plans</a><a class="btn btn-ghost btn-lg" href="strategies/">Open the Strategy Library</a></p>
     <div class="bx-hyp" id="bx-hyp">
       <p>Hypothetical backtest replay of the last two weeks in each strategy's record. Not live trading: a backtest runs a strategy's rules over past prices, and nobody traded these.</p>
@@ -614,15 +614,15 @@
   <div class="bx-sheet-body" id="sheet-body"></div>
 </aside>
 
-<script src="bots-config.js?v=82"></script>
-<script src="data/catalog.js?v=82"></script>
-<script src="bots.js?v=82"></script>
+<script src="bots-config.js?v=83"></script>
+<script src="data/catalog.js?v=83"></script>
+<script src="bots.js?v=83"></script>
 <!-- how each strategy traded (the box "How it trades" in a full record) and each record's weeks (the week's lowest result) -->
-<script src="data/extras.js?v=82" defer></script>
-<script src="data/months.js?v=82" defer></script>
+<script src="data/extras.js?v=83" defer></script>
+<script src="data/months.js?v=83" defer></script>
 <!-- the hero's replay: its data, then its script. Both wait until the page is read, so neither holds up first paint;
      if the script cannot load, the panel is taken away -->
-<script src="data/replay.js?v=82" defer></script>
-<script src="hero-sim.js?v=82" defer onerror="var f=document.getElementById('hero-sim');if(f){f.hidden=true;f.parentNode.classList.add('is-solo');}"></script>
+<script src="data/replay.js?v=83" defer></script>
+<script src="hero-sim.js?v=83" defer onerror="var f=document.getElementById('hero-sim');if(f){f.hidden=true;f.parentNode.classList.add('is-solo');}"></script>
 </body>
 </html>
